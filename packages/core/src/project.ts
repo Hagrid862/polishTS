@@ -213,3 +213,32 @@ export function translateProject(projectPath = process.cwd()): ProjectTranslatio
     outputDirectory,
   };
 }
+
+/**
+ * Translate once, then again after every change in the configured inputs.
+ * Returns a function that stops watching.
+ */
+export function watchProject(
+  projectPath = process.cwd(),
+  onResult: (outcome: ProjectTranslationResult | Error) => void = () => {},
+): () => void {
+  const projectRoot = path.resolve(projectPath);
+  let timer: NodeJS.Timeout | undefined;
+  const translate = (): void => {
+    try {
+      onResult(translateProject(projectRoot));
+    } catch (error) {
+      onResult(error as Error);
+    }
+  };
+  translate();
+  const config = resolveProjectConfig(projectRoot);
+  const watchers = config.include.map((input) => fs.watch(path.resolve(projectRoot, input), { recursive: true }, () => {
+    clearTimeout(timer);
+    timer = setTimeout(translate, 80);
+  }));
+  return () => {
+    clearTimeout(timer);
+    for (const watcher of watchers) watcher.close();
+  };
+}

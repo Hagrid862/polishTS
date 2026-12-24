@@ -3,7 +3,7 @@ import type { ParserOptions } from '@babel/parser';
 import { TranspileError } from './errors.js';
 import { translate } from './translator.js';
 
-export const LANGUAGE_VERSION = '0.3';
+export const LANGUAGE_VERSION = '0.4';
 
 export interface ParserAdapter {
   /** Informational parser package/version chosen by the caller. */
@@ -17,10 +17,11 @@ export function parseLanguage(source: string, parser: ParserAdapter = defaultPar
   const translated = translate(source);
   try {
     const plugins = jsx ? ['typescript', 'jsx', 'decorators-legacy'] : ['typescript', 'decorators-legacy'];
-    return parser.parse(translated.code, {
+    const ast = parser.parse(translated.code, {
       sourceType: 'module',
       plugins: plugins as NonNullable<ParserOptions['plugins']>,
     });
+    return { ast, translated };
   } catch (cause) {
     const error = cause as { message?: string; pos?: number; loc?: { line?: number; column?: number } };
     const generatedPos = typeof error.pos === 'number' ? error.pos : undefined;

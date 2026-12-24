@@ -12,7 +12,7 @@ const idContinue = /[$_\u200c\u200d\p{ID_Continue}]/u;
 
 function isRegexStart(previous: Lexeme | undefined): boolean {
   if (!previous) return true;
-  if (previous.kind === 'punctuation') return /^(?:[({[,:;=!?&|+*%^~<>-]|=>)$/.test(previous.value);
+  if (previous.kind === 'punctuation') return /^(?:\$\{|[({[,:;=!?&|+*%^~<>-]|=>)$/.test(previous.value);
   return previous.kind === 'identifier' && /^(?:return|throw|case|delete|void|typeof|instanceof|in|of|yield|await)$/.test(previous.value);
 }
 
@@ -26,15 +26,16 @@ function scanQuoted(source: string, start: number, quote: string): number {
   return source.length;
 }
 
-function scanTemplate(source: string, start: number): number {
-  let i = start + 1;
+/** Scans template text from \p from up to the closing backtick or the next `${`. */
+function scanTemplateChunk(source: string, from: number): { end: number; interpolation: boolean } {
+  let i = from;
   while (i < source.length) {
     if (source[i] === '\\') { i += 2; continue; }
-    if (source[i] === '`') return i + 1;
-    // Template text and interpolations are protected as a single literal in language version 0.2.
+    if (source[i] === '`') return { end: i + 1, interpolation: false };
+    if (source[i] === '$' && source[i + 1] === '{') return { end: i, interpolation: true };
     i++;
   }
-  return source.length;
+  return { end: source.length, interpolation: false };
 }
 
 function scanRegex(source: string, start: number): number {
@@ -58,28 +59,49 @@ function scanRegex(source: string, start: number): number {
 export function lex(source: string): Lexeme[] {
   const result: Lexeme[] = [];
   let i = 0;
+  // Brace depth of every template interpolation we are currently inside.
+  const interpolations: number[] = [];
+  let previous: Lexeme | undefined;
+  const push = (token: Lexeme): void => {
+    result.push(token);
+    if (token.kind !== 'trivia') previous = token;
+  };
+  const template = (from: number): void => {
+    const chunk = scanTemplateChunk(source, from);
+    push({ kind: 'literal', value: source.slice(i, chunk.end), start: i, end: chunk.end });
+    i = chunk.end;
+    if (chunk.interpolation) {
+      push({ kind: 'punctuation', value: '${', start: i, end: i + 2 });
+      i += 2;
+      interpolations.push(0);
+    }
+  };
   while (i < source.length) {
     const start = i;
     const ch = source[i]!;
     if (/\s/u.test(ch)) {
       while (i < source.length && /\s/u.test(source[i]!)) i++;
-      result.push({ kind: 'trivia', value: source.slice(start, i), start, end: i });
+      push({ kind: 'trivia', value: source.slice(start, i), start, end: i });
     } else if (ch === '/' && source[i + 1] === '/') {
       i += 2;
       while (i < source.length && source[i] !== '\n' && source[i] !== '\r') i++;
-      result.push({ kind: 'trivia', value: source.slice(start, i), start, end: i });
+      push({ kind: 'trivia', value: source.slice(start, i), start, end: i });
     } else if (ch === '/' && source[i + 1] === '*') {
       i += 2;
       const close = source.indexOf('*/', i);
       i = close < 0 ? source.length : close + 2;
-      result.push({ kind: 'trivia', value: source.slice(start, i), start, end: i });
+      push({ kind: 'trivia', value: source.slice(start, i), start, end: i });
     } else if (ch === '"' || ch === "'") {
       i = scanQuoted(source, i, ch);
-      result.push({ kind: 'literal', value: source.slice(start, i), start, end: i });
+      push({ kind: 'literal', value: source.slice(start, i), start, end: i });
     } else if (ch === '`') {
-      i = scanTemplate(source, i);
-      result.push({ kind: 'literal', value: source.slice(start, i), start, end: i });
+      template(i + 1);
+    } else if (ch === '}' && interpolations.at(-1) === 0) {
+      interpolations.pop();
+      push({ kind: 'punctuation', value: '}', start, end: ++i });
+      if (i < source.length) template(i);
     } else {
+      if (interpolations.length && (ch === '{' || ch === '}')) interpolations[interpolations.length - 1]! += ch === '{' ? 1 : -1;
       const cp = String.fromCodePoint(source.codePointAt(i)!);
       if (idStart.test(cp)) {
         i += cp.length;
@@ -88,14 +110,14 @@ export function lex(source: string): Lexeme[] {
           if (!idContinue.test(next)) break;
           i += next.length;
         }
-        result.push({ kind: 'identifier', value: source.slice(start, i), start, end: i });
-      } else if (ch === '/' && source[i - 1] !== '<' && isRegexStart(result.filter(x => x.kind !== 'trivia').at(-1))) {
+        push({ kind: 'identifier', value: source.slice(start, i), start, end: i });
+      } else if (ch === '/' && source[i - 1] !== '<' && isRegexStart(previous)) {
         i = scanRegex(source, i);
-        result.push({ kind: 'literal', value: source.slice(start, i), start, end: i });
+        push({ kind: 'literal', value: source.slice(start, i), start, end: i });
       } else {
         const op = ['===', '!==', '>>>', '**=', '...', '=>', '==', '!=', '<=', '>=', '&&', '||', '??', '?.', '+=', '-=', '*=', '/=', '%=', '++', '--', '**', '<<', '>>'].find(x => source.startsWith(x, i));
         i += op?.length ?? cp.length;
-        result.push({ kind: 'punctuation', value: source.slice(start, i), start, end: i });
+        push({ kind: 'punctuation', value: source.slice(start, i), start, end: i });
       }
     }
   }
@@ -122,7 +144,7 @@ function markJsx(tokens: Lexeme[]): Lexeme[] {
     const following = next(index);
     const before = previous(index);
     const followedByTag = following?.kind === 'identifier' || following?.value === '>';
-    const expressionPosition = !before || ['=', 'przypisz', 'return', 'zwróć', '=>', '(', '{', '[', ',', ':', '?', '&&', '||', 'i', 'lub', '??', 'default', 'domyślny_eksport'].includes(before.value);
+    const expressionPosition = !before || ['=', 'przypisz', 'return', 'zwróć', '=>', '(', '{', '${', '[', ',', ':', '?', '&&', '||', 'i', 'lub', '??', 'default', 'domyślny_eksport'].includes(before.value);
     return Boolean(followedByTag && expressionPosition);
   };
 

@@ -8,7 +8,9 @@ const typeWords = new Set(['liczba', 'ciąg', 'łańcuch', 'logiczna', 'dowolny'
 
 function significant(tokens: Lexeme[], index: number, direction: -1 | 1): Lexeme | undefined {
   for (let i = index + direction; i >= 0 && i < tokens.length; i += direction) {
-    if (tokens[i]!.kind !== 'trivia') return tokens[i];
+    const token = tokens[i]!;
+    // `${` opens an expression exactly like `{` does for the context rules.
+    if (token.kind !== 'trivia') return token.value === '${' ? { ...token, value: '{' } : token;
   }
   return undefined;
 }
@@ -56,11 +58,16 @@ function shouldTranslate(word: string, prev: Lexeme | undefined, next: Lexeme | 
   if (['nie', 'lub', 'równa', 'różne', 'mniejsze', 'większe', 'mniejsze_równe', 'większe_równe'].includes(word)) {
     return Boolean(prev && next && ![';', '{', '}', ',', ':', '=>'].includes(prev.value) && ![';', '{', '}', ',', ':', '=>'].includes(next.value));
   }
+  if (word === 'pustka') return prev?.value !== ':' || next?.value !== '=';
+  if (word === 'nowy' || word === 'nowa' || word === 'usuń') return next?.kind === 'identifier' && next.value !== 'z';
+  if (word === 'przełącz') return next?.value === '(' && (!prev || [';', '{', '}', ')', ':'].includes(prev.value));
   // TypeScript keywords and declarations are translated only in plausible syntactic positions.
   if (['stała', 'zmienna', 'funkcja', 'klasa', 'interfejs', 'typ', 'enumeracja', 'wyliczenie', 'jeżeli', 'inaczej', 'dla', 'dopóki', 'zrób', 'przerwij', 'kontynuuj', 'zwróć', 'spróbuj', 'złap', 'na_koniec', 'rzuć', 'eksportuj', 'importuj'].includes(word)) {
     if (word === 'eksportuj' && next?.value === 'domyślny_eksport') return false;
     if (word === 'eksportuj' && next && (declarationWords.has(next.value) || next.value === 'domyślny_eksport')) return true;
-    return !next || ['(', '{', '*', 'default'].includes(next.value) || !prev || [';', '{', '}', '(', 'export', 'eksportuj', 'default', 'domyślny_eksport', ')', 'else', 'inaczej', 'asynchroniczna', 'async'].includes(prev.value);
+    // Without semicolons a statement keyword simply starts a new line.
+    const startsLine = next?.kind === 'identifier' && /\n\s*$/.test(tokens[index - 1]?.value ?? '') && !/^(?:[=+\-*/%&|?.:,<>!]+|przypisz)$/.test(prev?.value ?? '');
+    return startsLine || !next || ['(', '{', '*', 'default'].includes(next.value) || !prev || [';', '{', '}', '(', 'export', 'eksportuj', 'default', 'domyślny_eksport', ')', 'else', 'inaczej', 'asynchroniczna', 'async'].includes(prev.value);
   }
   return !contextual.has(word);
 }

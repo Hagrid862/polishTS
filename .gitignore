@@ -1,5 +1,7 @@
-dist
-node_modules
-.env
-ROADMAP.md
+node_modules/
+dist/
+*.tgz
+*.tsbuildinfo
+.next/
 pltsxGenerated/
+.DS_Store

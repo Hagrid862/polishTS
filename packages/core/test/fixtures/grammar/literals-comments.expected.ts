@@ -1,3 +1,3 @@
 // prawda stała nie są tłumaczone w komentarzu
-const tekst = `prawda ${prawda}`;
+const tekst = `prawda ${true}`;
 const regex = /prawda/;

@@ -1,0 +1,57 @@
+{
+  "name": "@polishts/core",
+  "version": "0.4.0",
+  "description": "Polish TypeScript transpiler from plts to ts",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hagrid862/polishTS.git",
+    "directory": "packages/core"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "README.md",
+    "README.pl.md",
+    "LANGUAGE_SPEC.md",
+    "LANGUAGE_SPEC.pl.md"
+  ],
+  "bin": {
+    "plts": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc && node --input-type=module -e \"import { chmodSync } from 'node:fs'; chmodSync('dist/cli.js', 0o755)\"",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "keywords": [
+    "polish",
+    "typescript",
+    "transpiler"
+  ],
+  "author": "Mateusz Cichosz",
+  "license": "MIT",
+  "dependencies": {
+    "@babel/generator": "^7.23.6",
+    "@babel/parser": "^7.23.6",
+    "@babel/types": "^7.23.6",
+    "@jridgewell/gen-mapping": "^0.3.13"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "devDependencies": {
+    "@jridgewell/trace-mapping": "^0.3.31",
+    "typescript": "^7.0.2",
+    "@types/node": "^24.0.0"
+  }
+}

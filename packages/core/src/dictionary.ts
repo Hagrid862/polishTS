@@ -18,6 +18,7 @@ export const DICTIONARY: Record<string, string> = {
   duża_liczba: 'bigint',
 
   // Values
+  pustka: 'null',
   prawda: 'true',
   fałsz: 'false',
   nieokreślony: 'undefined',
@@ -42,6 +43,7 @@ export const DICTIONARY: Record<string, string> = {
   podwójne_pytajnik: '??',
 
   // Control flow
+  przełącz: 'switch',
   jeżeli: 'if',
   inaczej: 'else',
   dla: 'for',
@@ -52,6 +54,11 @@ export const DICTIONARY: Record<string, string> = {
   zwróć: 'return',
   przypadku: 'case',
   domyślny: 'default',
+
+  // Objects
+  nowy: 'new',
+  nowa: 'new',
+  usuń: 'delete',
 
   // Functions
   funkcja: 'function',

@@ -2,7 +2,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { transpile, TranspileError } from './index.js';
-import { translateProject } from './project.js';
+import { translateProject, watchProject } from './project.js';
 
 function showHelp(): void {
   console.log(`
@@ -14,7 +14,7 @@ Usage:
   plts <input> --print
   plts <input.pltsx> [output.tsx]
   plts <input> --tsx [--out output.tsx]
-  plts --project
+  plts --project [--watch]
   plts --stdin
 
 Options:
@@ -23,6 +23,7 @@ Options:
   --print   Write generated code to stdout instead of a file
   --tsx     Parse as TSX and preserve JSX in the output
   --project Translate all .plts/.pltsx files in the configured project to ./pltsxGenerated
+  --watch   With --project, translate again after every change
   --help    Show this help message
 
 Examples:
@@ -57,6 +58,12 @@ function fail(error: unknown): void {
 
 function main(): void {
   const args = process.argv.slice(2);
+  const watchMode = args.includes('--watch');
+  if (watchMode && !args.includes('--project')) {
+    console.error('Error: --watch can only be used with --project');
+    process.exitCode = 1;
+    return;
+  }
   if (args.includes('--help') || args.includes('-h')) {
     showHelp();
     return;
@@ -70,7 +77,7 @@ function main(): void {
   const positional: string[] = [];
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
-    if (arg === '--stdin' || arg === '--print' || arg === '--tsx' || arg === '--project') continue;
+    if (arg === '--stdin' || arg === '--print' || arg === '--tsx' || arg === '--project' || arg === '--watch') continue;
     if (arg === '--out') {
       const value = args[++i];
       if (!value || value.startsWith('--')) {
@@ -97,6 +104,18 @@ function main(): void {
   if (projectMode && (stdinMode || printMode || tsxMode || outputOption || positional.length > 0)) {
     console.error('Error: --project cannot be combined with file, stdin, print, TSX, or output options');
     process.exitCode = 1;
+    return;
+  }
+
+  if (projectMode && watchMode) {
+    try {
+      watchProject(process.cwd(), (outcome) => {
+        if (outcome instanceof Error) console.error(`Error: ${formatError(outcome)}`);
+        else console.log(`Project translated: ${outcome.sourceFiles} Polish source file(s)`);
+      });
+    } catch (error) {
+      fail(error);
+    }
     return;
   }
 

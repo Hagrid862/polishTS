@@ -68,7 +68,7 @@ importuj { useState jako stan } z "react";`);
     const code = transpile('const tekst = "stała \\\" prawda"; // stała\nconst wzorzec = /stała\\/prawda/i;\nconst szablon = `stała ${prawda}`;');
     assert.match(code, /"stała \\\" prawda"/);
     assert.match(code, /\/stała\\\/prawda\/i/);
-    assert.ok(code.includes('`stała ${prawda}`'));
+    assert.ok(code.includes('`stała ${true}`'));
     assert.match(code, /\/\/ stała/);
   });
 
