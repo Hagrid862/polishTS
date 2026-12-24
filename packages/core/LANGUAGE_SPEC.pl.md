@@ -1,17 +1,17 @@
 # Kontrakt języka PolishTS 0.4
 
-Wersja angielska: [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md). Dokument opisuje słownik obecny w `src/dictionary.ts` i zachowanie zaimplementowane w lexerze, translatorze oraz parserze. „Wpis słownika” nie oznacza bezwarunkowej zamiany — translacja zależy od rodzaju tokenu i sąsiednich tokenów.
+Wersja angielska: [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md). Dokument opisuje słownik obecny w `src/dictionary.ts` i zachowanie zaimplementowane w lexerze, translatorze oraz parserze. „Wpis słownika” nie oznacza bezwarunkowej zamiany — translacja zależy od pozycji gramatycznej słowa.
 
 ## 1. Model przetwarzania
 
 Implementacja wykonuje następujące etapy:
 
-1. `lex(source)` tworzy tokeny z offsetami UTF-16. Rozpoznaje identyfikatory Unicode, białe znaki, komentarze liniowe i blokowe, tekst w pojedynczych/podwójnych cudzysłowach, całe template literal, literały wyglądające jak regex oraz interpunkcję. W trybie JSX dodatkowy przebieg oznacza fragmenty tagów, nazw atrybutów i tekstu dzieci.
-2. `translate(source)` zmienia wybrane tokeny identyfikatorów według `DICTIONARY` i heurystyk kontekstu. Komentarze i literały są kopiowane. Tokeny oznaczone jako JSX nie są tłumaczone. Powstaje też tabela offsetów wyniku do źródła.
-3. Babel parsuje przetworzony tekst jako moduł TypeScript. `jsx: true` włącza JSX; w obu trybach aktywne są legacy decorators.
-4. Generator Babel emituje sformatowany kod z zachowanymi domyślnie komentarzami.
+1. `translate(source)` przechodzi przez źródło metodą rekurencyjnego zejścia. Śledzi gramatykę TypeScript (i TSX) zapisaną angielskimi lub polskimi słowami kluczowymi i zapisuje, które słowa stoją w pozycji słowa kluczowego: instrukcja, operator w wyrażeniu, typ lub klauzula modułu. Nazwy składowych i deklaracji, etykiety, komentarze, literały, nazwy tagów i atrybutów JSX oraz tekst JSX nigdy nie są w takiej pozycji. Przebieg nie buduje drzewa i nie zgłasza błędów; skaner czyta wyrażenia regularne, template literal i tekst JSX tylko wtedy, gdy wymaga tego gramatyka.
+2. Zapisane słowa są zamieniane według `DICTIONARY`. Pozostałe znaki są kopiowane bez zmian; powstaje tabela offsetów wyniku do źródła.
+3. Babel parsuje przetłumaczony tekst jako moduł TypeScript. `jsx: true` włącza JSX; w obu trybach działają dekoratory legacy. Wszystkie błędy składni pochodzą z tego etapu.
+4. Generator Babel emituje sformatowany kod z komentarzami.
 
-Implementacja nie jest parserem polskiej gramatyki ani translacją AST TypeScript. Podmienia tokeny leksykalne przed parsowaniem. To ważne przy niejednoznacznych słowach słownika: poniżej opisano faktyczne zachowanie, a nie kompletny projekt języka.
+O tłumaczeniu decyduje pozycja słowa, a nie jego sąsiedzi. Pisownię TypeScript można mieszać z polską.
 
 ## 2. Tryby wejścia i parser
 
@@ -37,54 +37,54 @@ Tabela jest wygenerowana na podstawie obecnego słownika implementacji. Kolumna 
 | `stała` | `const` | Słowo deklaracji zmiennej |
 | `zmienna` | `let` | Słowo deklaracji zmiennej |
 | `var` | `var` | Wpis bez zmiany zapisu |
-| `liczba` | `number` | Tłumaczone, gdy poprzedni token sugeruje typ (`:`, `<`, `|`, `&`, `as`, `extends`, `implements`, `)`) |
-| `ciąg`, `łańcuch` | `string` | Ta sama heurystyka pozycji typu |
-| `logiczna` | `boolean` | Ta sama heurystyka pozycji typu |
-| `dowolny` | `any` | Ta sama heurystyka pozycji typu |
-| `nieznany` | `unknown` | Ta sama heurystyka pozycji typu |
-| `nic` | `void` | Ta sama heurystyka pozycji typu |
-| `nigdy` | `never` | Ta sama heurystyka pozycji typu |
-| `obiekt` | `object` | Ta sama heurystyka pozycji typu |
-| `symbol` | `symbol` | Pozycja typu; zapis się nie zmienia |
-| `duża_liczba` | `bigint` | Ta sama heurystyka pozycji typu |
-| `prawda`, `fałsz` | `true`, `false` | Heurystyka literału logicznego; `:` chroni prawdopodobne nazwy właściwości/parametrów |
-| `nieokreślony` | `undefined` | Heurystyka pozycji wartości |
-| `i` | `&&` | Tylko gdy poprzedni i następny token wyglądają na argumenty wyrażenia |
-| `lub` | `||` | Heurystyka pozycji operatora |
-| `nie` | `!` | Heurystyka operatora/wartości; typowe nazwy właściwości/deklaracji są chronione |
-| `równa`, `różne` | `===`, `!==` | Heurystyka pozycji operatora |
-| `mniejsze`, `większe` | `<`, `>` | Heurystyka operatora; nie używać jako polskich delimitatorów generyków |
-| `mniejsze_równe`, `większe_równe` | `<=`, `>=` | Heurystyka pozycji operatora |
+| `liczba` | `number` | Pozycja typu |
+| `ciąg`, `łańcuch` | `string` | Pozycja typu |
+| `logiczna` | `boolean` | Pozycja typu |
+| `dowolny` | `any` | Pozycja typu |
+| `nieznany` | `unknown` | Pozycja typu |
+| `nic` | `void` | Pozycja typu; operator `void` w wyrażeniu |
+| `nigdy` | `never` | Pozycja typu |
+| `obiekt` | `object` | Pozycja typu |
+| `symbol` | `symbol` | Bez zmiany pisowni |
+| `duża_liczba` | `bigint` | Pozycja typu |
+| `prawda`, `fałsz` | `true`, `false` | Literał lub typ literałowy, o ile nie jest zadeklarowaną nazwą |
+| `nieokreślony` | `undefined` | Wartość lub typ, o ile nie jest zadeklarowaną nazwą |
+| `i` | `&&` | W miejscu operatora dwuargumentowego |
+| `lub` | `||` | W miejscu operatora dwuargumentowego |
+| `nie` | `!` | Operator przedrostkowy przed operandem |
+| `równa`, `różne` | `===`, `!==` | W miejscu operatora dwuargumentowego |
+| `mniejsze`, `większe` | `<`, `>` | W miejscu operatora dwuargumentowego; nigdy jako ogranicznik generyków |
+| `mniejsze_równe`, `większe_równe` | `<=`, `>=` | W miejscu operatora dwuargumentowego |
 | `przypisz` | `=` | Token przypisania |
 | `plus_równa`, `minus_równa`, `razy_równa` | `+=`, `-=`, `*=` | Tokeny przypisania z operacją |
 | `podziel_równo`, `modulo_równa` | `/=`, `%=` | Tokeny przypisania z operacją |
 | `pytajnik_kropka`, `podwójne_pytajnik` | `?.`, `??` | Optional chaining i nullish coalescing |
-| `jeżeli`, `inaczej` | `if`, `else` | Heurystyka pozycji instrukcji |
-| `dla`, `dopóki`, `zrób` | `for`, `while`, `do` | Heurystyka pozycji instrukcji |
-| `przerwij`, `kontynuuj`, `zwróć` | `break`, `continue`, `return` | Heurystyka pozycji instrukcji |
+| `jeżeli`, `inaczej` | `if`, `else` | Początek instrukcji; `inaczej` po swoim `if` |
+| `dla`, `dopóki`, `zrób` | `for`, `while`, `do` | Początek instrukcji |
+| `przerwij`, `kontynuuj`, `zwróć` | `break`, `continue`, `return` | Początek instrukcji |
 | `przypadku` | `case` | Słowo etykiety switch |
-| `domyślny` | `default` | Obecnie rozpoznawane w pozycji podobnej do `default:` |
-| `funkcja` | `function` | Heurystyka pozycji deklaracji |
+| `domyślny` | `default` | Etykieta w `switch` lub po `eksportuj` |
+| `funkcja` | `function` | Deklaracja lub wyrażenie funkcji |
 | `asynchroniczna`, `oczekuj` | `async`, `await` | Wpisy słownika; używać/testować w zwykłych pozycjach TS |
-| `klasa` | `class` | Heurystyka pozycji deklaracji |
+| `klasa` | `class` | Deklaracja lub wyrażenie klasy |
 | `rozszerza` | `extends` | Wpis słownika; kontekst klasy/typu parsuje Babel |
 | `implementuj` | `implements` | Modyfikator deklaracji klasy |
-| `konstruktor` | `constructor` | Token elementu klasy |
+| `konstruktor` | `constructor` | Nazwa składowej klasy, po której stoi `(` |
 | `modyfikator`, `tylko_czytelny` | `readonly` | Modyfikatory |
 | `publiczny`, `publiczne` | `public` | Modyfikatory |
 | `prywatny`, `prywatne` | `private` | Modyfikatory |
 | `chroniony`, `chronione` | `protected` | Modyfikatory |
 | `statyczny`, `abstrakcyjna` | `static`, `abstract` | Modyfikatory klasy |
-| `ten`, `rodzaj`, `instancja` | `this`, `typeof`, `instanceof` | Zamiany słownika z ochroną identyfikatorów; kontekst nie jest w pełni analizowany przez AST |
-| `interfejs`, `typ` | `interface`, `type` | Heurystyka pozycji deklaracji |
-| `enumeracja`, `wyliczenie` | `enum` | Heurystyka pozycji deklaracji |
-| `importuj`, `eksportuj` | `import`, `export` | Pozycje deklaracji modułu |
+| `ten`, `rodzaj`, `instancja` | `this`, `typeof`, `instanceof` | `this` jako wartość, typ lub pierwszy parametr `this:` |
+| `interfejs`, `typ` | `interface`, `type` | Deklaracja |
+| `enumeracja`, `wyliczenie` | `enum` | Deklaracja |
+| `importuj`, `eksportuj` | `import`, `export` | Instrukcja modułu |
 | `domyślny_eksport` | `export default` | Zamiana wielotokenowa |
 | `jako` | `as` | Token aliasu/asercji typu |
-| `z` | `from` | Tylko gdy znaleziono wcześniejszy token import/export, a kolejny istotny token jest literałem |
-| `narzędzie`, `klucze` | `keyof` | Heurystyka pozycji typu |
+| `z` | `from` | Klauzula modułu, między nazwami a ścieżką |
+| `narzędzie`, `klucze` | `keyof` | Operator typu |
 | `spełnia` | `satisfies` | Token TypeScript `satisfies` |
-| `spróbuj`, `złap`, `na_koniec`, `rzuć` | `try`, `catch`, `finally`, `throw` | Heurystyka pozycji instrukcji |
+| `spróbuj`, `złap`, `na_koniec`, `rzuć` | `try`, `catch`, `finally`, `throw` | Początek instrukcji |
 
 Słownik nie zawiera `switch`, `new`, `null`, `implements`, `extends`, `as`, `from` ani `=>` jako polskich aliasów. Można zapisywać standardowe tokeny TypeScript po angielsku. Wpisami słownika nie są obecnie `wybierz`, `pomiń`, `częściowy`, `wymagany`, `ogólny`, `duża_liczca`, `arrow`, `błąd` ani `nowy_błąd`.
 
@@ -92,29 +92,38 @@ Słownik nie zawiera `switch`, `new`, `null`, `implements`, `extends`, `as`, `fr
 
 ### Nazwy
 
-Zamierzoną konwencją jest zachowanie nazw użytkownika, w tym polskich identyfikatorów: nazw zmiennych, funkcji, klas, komponentów, parametrów, właściwości obiektów, typów, aliasów importu, tagów JSX i propsów. Testy obejmują reprezentatywne deklaracje, parametry, klucze obiektów, właściwości składowe, aliasy importu i nazwy typów.
+Słowo ze słownika użyte jako nazwa jest zachowywane:
 
-Translator ma ograniczony zbiór `declaredNames` oraz heurystyki pozycyjne. Nie jest resolverem symboli ani scope’ów. Forma słownikowa użyta jako nazwa w nieprzetestowanym lub niejednoznacznym miejscu może zostać zmieniona. Nie zakładaj, że każda forma z tabeli jest bezpieczna jako dowolny identyfikator w każdej składni TypeScript.
+- Nazwy składowych są zawsze zachowywane: składowe obiektów, klas, interfejsów, literałów typów i enumów, wszystko po `.` i `?.`, nazwy w specyfikatorach importu i eksportu, tagi i atrybuty JSX.
+- Nazwy deklaracji są zawsze zachowywane: zmienne, funkcje, klasy, typy, parametry typów, parametry, wzorce, importy i etykiety.
+- Odwołanie jest tłumaczone, chyba że gramatyka lub deklaracja wskazuje, że to nazwa. Deklaracje są śledzone zakresami, osobno dla wartości i typów.
+
+Niektóre programy można odczytać dwojako. Rozstrzygają to reguły:
+
+- Zadeklarowana nazwa ma pierwszeństwo przed wartością, typem lub operatorem o tej pisowni: po `stała prawda = 1` słowo `prawda` w tym zakresie oznacza zmienną, a po `typ liczba = string` zapis `: liczba` oznacza ten typ.
+- Zadeklarowane `nie`, `rodzaj`, `usuń`, `nowy`, `oczekuj`, `funkcja` itp. są nadal operatorem lub słowem kluczowym przed zwykłą nazwą lub literałem (`nie x`), a w innym przypadku nazwą (`nie(x)`, `nie - 1`). Bez deklaracji `nie(x)` oznacza `!(x)`.
+- Słowo instrukcji, po którym stoi `=`, `.`, `,`, `)` itp., jest zmienną (`zwróć = 1`). Przed `(` jest nazwą tylko wtedy, gdy ją zadeklarowano.
+- Operator słowny na początku wiersza jest operatorem tylko wtedy, gdy w tym samym wierszu następuje operand (`i b`); `i++` i `i = 0` to instrukcje dotyczące `i`.
+- Jak w TypeScript, `new()` w literale typu lub interfejsie to sygnatura konstruktora, więc `nowy()` również. W klasie lub obiekcie `nowy()` jest nazwą metody.
+- Pierwszy parametr `ten:` funkcji (nie strzałkowej) to parametr `this` z TypeScript. W klasie `konstruktor(` to konstruktor.
 
 ### Komentarze i literały
 
-Komentarze liniowe/blokowe i tekst w pojedynczych/podwójnych cudzysłowach są nieprzezroczyste dla translacji. Escape’y w cytowanych tekstach są skanowane, by escaped quote nie kończył tokenu. Literały przypominające regex są skanowane i kopiowane z heurystyką rozróżniania `/regex/` i dzielenia.
+Komentarze liniowe/blokowe i tekst w pojedynczych/podwójnych cudzysłowach są nieprzezroczyste dla translacji. Escape’y w cytowanych tekstach są skanowane, by escaped quote nie kończył tokenu. O tym, czy `/` zaczyna wyrażenie regularne, czy dzielenie, decyduje gramatyka; wyrażenia regularne są kopiowane.
 
 Tekst template literal jest chroniony; kod wewnątrz interpolacji `${...}` jest tłumaczony jak każdy inny.
 
 ### JSX
 
-JSX jest dostępny tylko w jawnym trybie JSX. CLI wybiera go dla `.pltsx` i `--tsx`; biblioteka używa `{ jsx: true }`. W tym trybie lexer próbuje chronić nazwy tagów, atrybutów, tekst dzieci oraz cytowane wartości atrybutów. Tokeny wewnątrz `{ ... }` są kodem i mogą podlegać translacji. Rozpoznawanie JSX jest heurystyką leksykalną, a nie przejściem po AST Babel, więc nietypowa składnia może działać niepoprawnie.
+JSX jest dostępny tylko w jawnym trybie JSX. CLI wybiera go dla `.pltsx` i `--tsx`; biblioteka używa `{ jsx: true }`. Nazwy tagów i atrybutów, tekstowe wartości atrybutów i tekst dzieci nigdy nie są tłumaczone; kod wewnątrz `{ ... }` jest tłumaczony. `translate(source)` wywołane bez opcji `jsx` samo wykrywa elementy.
 
 PolishTS zachowuje JSX dla dalszego toolchainu TypeScript/React. Nie obniża go do `React.createElement`. Opcję TypeScript `jsx` (`react-jsx`, `react` lub `preserve`) ustawia projekt korzystający z wyniku.
 
 ## 5. Składnia TypeScript i pass-through
 
-Translator nie przepisuje nierozpoznanych identyfikatorów ani tokenów składni. Następnie Babel parsuje wynik jako TypeScript (opcjonalnie JSX). Testy w repozytorium obejmują m.in. unie/przecięcia, typy literałowe, tuple, `keyof`, `typeof`, typy indeksowane, parametry generyczne, ograniczenia/wartości domyślne, `implements`, `satisfies`, `switch` i formy TSX. Testy zgodności kompilują wybrane wyniki przez TypeScript; to reprezentatywne pokrycie, a nie gwarancja wszystkich konstrukcji TS.
+Translator zmienia tylko słowa ze słownika w pozycjach słów kluczowych. Następnie Babel parsuje wynik jako TypeScript (i opcjonalnie JSX). Testy przekładają prawdziwy kod TypeScript na polskie słowa kluczowe i z powrotem, wymagając identycznego AST; to szerokie pokrycie, ale nie dowód obsługi każdej formy TypeScript.
 
-Niektóre polskie nazwy typów prymitywnych są tłumaczone tylko po określonych poprzedzających tokenach. Reguła sprawdza krótką listę poprzedników, a nie pełny parser typów. Polska nazwa typu po prawej stronie aliasu typu lub w innej nieprzetestowanej pozycji może pozostać bez translacji. W niepewnym miejscu użyj standardowego zapisu TypeScript albo najpierw dodaj regresję i test `tsc`.
-
-Nieznana składnia TypeScript przechodzi przez translator bez zmian, o ile nie zawiera rozpoznanej polskiej formy spełniającej heurystykę zamiany. Wynik nadal musi zaakceptować Babel. Nie ma opcji konfiguracji „wersji języka TypeScript”: gramatykę parsera określa wybrane wydanie Babel. `ParserAdapter` zastępuje funkcję parsującą, lecz nie negocjuje wersji parsera z TypeScriptem.
+Nie ma opcji konfiguracji „wersji języka TypeScript”: gramatykę parsera określa wybrane wydanie Babel. `ParserAdapter` zastępuje funkcję parsującą, lecz nie negocjuje wersji parsera z TypeScriptem.
 
 ## 6. Diagnostyka i wynik
 

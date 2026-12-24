@@ -1,0 +1,110 @@
+{
+  "name": "@polishts/vscode",
+  "version": "0.1.0",
+  "description": "PolishTS w VS Code",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hagrid862/polishTS.git",
+    "directory": "packages/vscode"
+  },
+  "engines": {
+    "node": ">=22.15",
+    "vscode": "^1.100.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc && node scripts/build.mjs --vsix",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@polishts/core": "workspace:^",
+    "@polishts/check": "workspace:^"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "tsx": "^4.23.13",
+    "@types/node": "^24.0.0",
+    "@types/vscode": "^1.100.0",
+    "esbuild": "^0.25.0",
+    "@vscode/vsce": "^3.6.0"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "plts",
+        "aliases": [
+          "PolishTS"
+        ],
+        "extensions": [
+          ".plts"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "pltsx",
+        "aliases": [
+          "PolishTS JSX"
+        ],
+        "extensions": [
+          ".pltsx"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "plts",
+        "scopeName": "source.plts",
+        "path": "./syntaxes/plts.tmLanguage.json"
+      },
+      {
+        "scopeName": "polishts.injection.plts",
+        "path": "./syntaxes/plts.injection.tmLanguage.json",
+        "injectTo": [
+          "source.plts"
+        ]
+      },
+      {
+        "language": "pltsx",
+        "scopeName": "source.pltsx",
+        "path": "./syntaxes/pltsx.tmLanguage.json"
+      },
+      {
+        "scopeName": "polishts.injection.pltsx",
+        "path": "./syntaxes/pltsx.injection.tmLanguage.json",
+        "injectTo": [
+          "source.pltsx"
+        ]
+      }
+    ],
+    "snippets": [
+      {
+        "language": "plts",
+        "path": "./snippets/plts.json"
+      },
+      {
+        "language": "pltsx",
+        "path": "./snippets/plts.json"
+      },
+      {
+        "language": "pltsx",
+        "path": "./snippets/pltsx.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "Stała": {
+    "prefix": "stała",
+    "description": "stała (const)",
+    "body": [
+      "stała ${1:nazwa} przypisz ${2:wartość};"
+    ]
+  },
+  "Zmienna": {
+    "prefix": "zmienna",
+    "description": "zmienna (let)",
+    "body": [
+      "zmienna ${1:nazwa} przypisz ${2:wartość};"
+    ]
+  },
+  "Funkcja": {
+    "prefix": "funkcja",
+    "description": "deklaracja funkcji",
+    "body": [
+      "funkcja ${1:nazwa}(${2:argument}: ${3:ciąg}): ${4:nic} {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Funkcja asynchroniczna": {
+    "prefix": "asfunkcja",
+    "description": "funkcja asynchroniczna",
+    "body": [
+      "asynchroniczna funkcja ${1:nazwa}(${2}) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Jeżeli": {
+    "prefix": "jeżeli",
+    "description": "if",
+    "body": [
+      "jeżeli (${1:warunek}) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Jeżeli inaczej": {
+    "prefix": "jeżeliinaczej",
+    "description": "if / else",
+    "body": [
+      "jeżeli (${1:warunek}) {",
+      "\t$2",
+      "} inaczej {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Pętla dla": {
+    "prefix": "dla",
+    "description": "pętla for",
+    "body": [
+      "dla (zmienna ${1:n} przypisz 0; $1 mniejsze ${2:limit}; $1++) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Pętla dla z kolekcji": {
+    "prefix": "dlakażdego",
+    "description": "pętla for...of",
+    "body": [
+      "dla (stała ${1:element} of ${2:lista}) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Dopóki": {
+    "prefix": "dopóki",
+    "description": "pętla while",
+    "body": [
+      "dopóki (${1:warunek}) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Przełącz": {
+    "prefix": "przełącz",
+    "description": "switch",
+    "body": [
+      "przełącz (${1:wartość}) {",
+      "\tprzypadku ${2:opcja}:",
+      "\t\t$0",
+      "\t\tprzerwij;",
+      "\tdomyślny:",
+      "\t\tprzerwij;",
+      "}"
+    ]
+  },
+  "Spróbuj": {
+    "prefix": "spróbuj",
+    "description": "try / catch",
+    "body": [
+      "spróbuj {",
+      "\t$1",
+      "} złap (${2:błąd}) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Klasa": {
+    "prefix": "klasa",
+    "description": "klasa z konstruktorem",
+    "body": [
+      "klasa ${1:Nazwa} {",
+      "\tkonstruktor(prywatny ${2:pole}: ${3:ciąg}) {}",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Interfejs": {
+    "prefix": "interfejs",
+    "description": "interface",
+    "body": [
+      "interfejs ${1:Nazwa} {",
+      "\t${2:pole}: ${3:ciąg};",
+      "}"
+    ]
+  },
+  "Typ": {
+    "prefix": "typ",
+    "description": "alias typu",
+    "body": [
+      "typ ${1:Nazwa} = $0;"
+    ]
+  },
+  "Importuj": {
+    "prefix": "importuj",
+    "description": "import",
+    "body": [
+      "importuj { $2 } z \"${1:./moduł}\";"
+    ]
+  },
+  "Eksportuj funkcję": {
+    "prefix": "eksfunkcja",
+    "description": "eksport funkcji",
+    "body": [
+      "eksportuj funkcja ${1:nazwa}(${2}) {",
+      "\t$0",
+      "}"
+    ]
+  }
+}

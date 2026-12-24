@@ -1,0 +1,33 @@
+importuj { schemat, BłądWalidacji, typ Wywnioskuj } z "../dist/index.js";
+
+eksportuj stała Osoba = schemat.obiekt({
+  imie: schemat.ciąg().przytnij().minimum(2),
+  wiek: schemat.liczba().całkowita().nieujemna(),
+  email: schemat.email().opcjonalny(),
+  rola: schemat.wyliczenie(["admin", "gość"]).domyślnie("gość"),
+  tagi: schemat.ciąg().tablica().maksimum(3).domyślnie([]),
+  pseudonim: schemat.ciąg().dopuszczaPustkę(),
+});
+
+eksportuj typ Osoba = Wywnioskuj<rodzaj Osoba>;
+
+eksportuj funkcja przywitaj(dane: nieznany): ciąg {
+  stała wynik = Osoba.parsujBezpiecznie(dane);
+  jeżeli (nie wynik.sukces) {
+    zwróć wynik.błąd.issues.map((p) => `${p.path.join(".")}: ${p.message}`).join("; ");
+  }
+  stała osoba: Osoba = wynik.dane;
+  stała rola: "admin" | "gość" = osoba.rola;
+  stała email: ciąg = osoba.email ?? "";
+  zwróć `${osoba.imie} (${osoba.wiek}, ${rola}${email})`;
+}
+
+eksportuj funkcja błądParsowania(dane: nieznany): nieznany {
+  spróbuj {
+    Osoba.parsuj(dane);
+  } złap (błąd) {
+    jeżeli (błąd instancja BłądWalidacji) zwróć "błąd walidacji";
+    rzuć błąd;
+  }
+  zwróć pustka;
+}

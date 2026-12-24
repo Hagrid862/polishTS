@@ -1,17 +1,17 @@
 # PolishTS language contract 0.4
 
-Polish translation: [`LANGUAGE_SPEC.pl.md`](LANGUAGE_SPEC.pl.md). This document describes the vocabulary currently present in `src/dictionary.ts` and the behavior implemented by the lexer, translator, and parser. “Dictionary entry” does not mean “unconditional replacement”: translation depends on token kind and nearby tokens.
+Polish translation: [`LANGUAGE_SPEC.pl.md`](LANGUAGE_SPEC.pl.md). This document describes the vocabulary currently present in `src/dictionary.ts` and the behavior implemented by the lexer, translator, and parser. “Dictionary entry” does not mean “unconditional replacement”: translation depends on the grammatical position of the word.
 
 ## 1. Processing model
 
 The implementation runs these stages:
 
-1. `lex(source)` creates tokens with UTF-16 offsets. It recognizes Unicode identifiers, whitespace, line/block comments, single/double-quoted strings, whole template literals, regex-like literals, and punctuation. In JSX mode, an additional lexical pass marks tag, attribute-name, and child-text tokens.
-2. `translate(source)` changes selected identifier tokens using `DICTIONARY` and context heuristics. Comments and literal tokens are copied. JSX-marked tokens are not translated. It also creates an output-offset-to-source-offset table.
-3. Babel parses the translated text as a TypeScript module. `jsx: true` enables JSX; legacy decorators are enabled in both modes.
+1. `translate(source)` runs a recursive descent pass over the source. It follows the grammar of TypeScript (and TSX) spelled with either English or Polish keywords, and records which words stand in a keyword position: statement, expression operator, type, or module clause. Member names, binding names, labels, comments, literals, JSX tag and attribute names and JSX text are never in a keyword position. The pass builds no tree and reports no errors; the scanner reads regular expressions, templates and JSX text only when the grammar calls for them.
+2. The recorded words are replaced using `DICTIONARY`. Every other character is copied unchanged, and an output-offset-to-source-offset table is created.
+3. Babel parses the translated text as a TypeScript module. `jsx: true` enables JSX; legacy decorators are enabled in both modes. All syntax errors come from this step.
 4. Babel generator emits formatted source code with comments enabled.
 
-The implementation is not a Polish grammar parser and does not translate a TypeScript AST. It substitutes lexical tokens before parsing. This distinction matters for ambiguous dictionary words and is why the rules below describe current behavior rather than a complete language design.
+Words decide positions, not their neighbours. TypeScript spellings keep working and can be mixed with Polish ones.
 
 ## 2. Supported input modes and parser
 
@@ -37,54 +37,54 @@ This table is generated from the current implementation dictionary. The context 
 | `stała` | `const` | Variable declaration keyword |
 | `zmienna` | `let` | Variable declaration keyword |
 | `var` | `var` | No-op entry |
-| `liczba` | `number` | Translated when the preceding token suggests a type position (`:`, `<`, `|`, `&`, `as`, `extends`, `implements`, `)`) |
-| `ciąg`, `łańcuch` | `string` | Same type-position heuristic |
-| `logiczna` | `boolean` | Same type-position heuristic |
-| `dowolny` | `any` | Same type-position heuristic |
-| `nieznany` | `unknown` | Same type-position heuristic |
-| `nic` | `void` | Same type-position heuristic |
-| `nigdy` | `never` | Same type-position heuristic |
-| `obiekt` | `object` | Same type-position heuristic |
-| `symbol` | `symbol` | Same type-position heuristic; no visible spelling change |
-| `duża_liczba` | `bigint` | Same type-position heuristic |
-| `prawda`, `fałsz` | `true`, `false` | Boolean-literal heuristic; a following `:` protects likely property/parameter names |
-| `nieokreślony` | `undefined` | Value-position heuristic |
-| `i` | `&&` | Only when previous and next tokens look like expression operands; not a general word replacement |
-| `lub` | `||` | Operator-position heuristic |
-| `nie` | `!` | Operator/value-position heuristic; member/property/declaration names are protected in common forms |
-| `równa`, `różne` | `===`, `!==` | Operator-position heuristic |
-| `mniejsze`, `większe` | `<`, `>` | Operator-position heuristic; do not use as Polish generic delimiters |
-| `mniejsze_równe`, `większe_równe` | `<=`, `>=` | Operator-position heuristic |
+| `liczba` | `number` | Type position |
+| `ciąg`, `łańcuch` | `string` | Type position |
+| `logiczna` | `boolean` | Type position |
+| `dowolny` | `any` | Type position |
+| `nieznany` | `unknown` | Type position |
+| `nic` | `void` | Type position; `void` operator in an expression |
+| `nigdy` | `never` | Type position |
+| `obiekt` | `object` | Type position |
+| `symbol` | `symbol` | No spelling change |
+| `duża_liczba` | `bigint` | Type position |
+| `prawda`, `fałsz` | `true`, `false` | Literal or literal type, unless declared as a name |
+| `nieokreślony` | `undefined` | Value or type, unless declared as a name |
+| `i` | `&&` | Where a binary operator goes |
+| `lub` | `||` | Where a binary operator goes |
+| `nie` | `!` | Prefix operator, in front of an operand |
+| `równa`, `różne` | `===`, `!==` | Where a binary operator goes |
+| `mniejsze`, `większe` | `<`, `>` | Where a binary operator goes; never a generic delimiter |
+| `mniejsze_równe`, `większe_równe` | `<=`, `>=` | Where a binary operator goes |
 | `przypisz` | `=` | Assignment token |
 | `plus_równa`, `minus_równa`, `razy_równa` | `+=`, `-=`, `*=` | Compound assignment tokens |
 | `podziel_równo`, `modulo_równa` | `/=`, `%=` | Compound assignment tokens |
 | `pytajnik_kropka`, `podwójne_pytajnik` | `?.`, `??` | Optional chaining/nullish coalescing tokens |
-| `jeżeli`, `inaczej` | `if`, `else` | Statement-position heuristic |
-| `dla`, `dopóki`, `zrób` | `for`, `while`, `do` | Statement-position heuristic |
-| `przerwij`, `kontynuuj`, `zwróć` | `break`, `continue`, `return` | Statement-position heuristic |
+| `jeżeli`, `inaczej` | `if`, `else` | Start of a statement; `inaczej` after its `if` |
+| `dla`, `dopóki`, `zrób` | `for`, `while`, `do` | Start of a statement |
+| `przerwij`, `kontynuuj`, `zwróć` | `break`, `continue`, `return` | Start of a statement |
 | `przypadku` | `case` | Switch label keyword |
-| `domyślny` | `default` | Currently recognized for a `default:`-like token position |
-| `funkcja` | `function` | Declaration-position heuristic |
+| `domyślny` | `default` | Switch label, or after `eksportuj` |
+| `funkcja` | `function` | Function declaration or expression |
 | `asynchroniczna`, `oczekuj` | `async`, `await` | Dictionary entries; use/test in ordinary TS positions |
-| `klasa` | `class` | Declaration-position heuristic |
+| `klasa` | `class` | Class declaration or expression |
 | `rozszerza` | `extends` | Dictionary entry; class/type context is parsed by Babel |
 | `implementuj` | `implements` | Class declaration modifier |
-| `konstruktor` | `constructor` | Class member token |
+| `konstruktor` | `constructor` | Name of a class member followed by `(` |
 | `modyfikator`, `tylko_czytelny` | `readonly` | Modifier tokens |
 | `publiczny`, `publiczne` | `public` | Modifier tokens |
 | `prywatny`, `prywatne` | `private` | Modifier tokens |
 | `chroniony`, `chronione` | `protected` | Modifier tokens |
 | `statyczny`, `abstrakcyjna` | `static`, `abstract` | Modifier tokens |
-| `ten`, `rodzaj`, `instancja` | `this`, `typeof`, `instanceof` | Dictionary replacements subject to identifier protection; context is not fully AST-aware |
-| `interfejs`, `typ` | `interface`, `type` | Declaration-position heuristic |
-| `enumeracja`, `wyliczenie` | `enum` | Declaration-position heuristic |
-| `importuj`, `eksportuj` | `import`, `export` | Module declaration positions |
+| `ten`, `rodzaj`, `instancja` | `this`, `typeof`, `instanceof` | `this` as a value, a type, or a first `this:` parameter |
+| `interfejs`, `typ` | `interface`, `type` | Declaration |
+| `enumeracja`, `wyliczenie` | `enum` | Declaration |
+| `importuj`, `eksportuj` | `import`, `export` | Module statement |
 | `domyślny_eksport` | `export default` | Multi-token replacement |
 | `jako` | `as` | Alias/type assertion token |
-| `z` | `from` | Only when a preceding import/export token is found and the next significant token is a literal |
-| `narzędzie`, `klucze` | `keyof` | Type-position heuristic |
+| `z` | `from` | Module clause, between the names and the module string |
+| `narzędzie`, `klucze` | `keyof` | Type operator |
 | `spełnia` | `satisfies` | TypeScript `satisfies` token |
-| `spróbuj`, `złap`, `na_koniec`, `rzuć` | `try`, `catch`, `finally`, `throw` | Statement-position heuristic |
+| `spróbuj`, `złap`, `na_koniec`, `rzuć` | `try`, `catch`, `finally`, `throw` | Start of a statement |
 
 The dictionary does not contain `switch`, `new`, `null`, `implements`, `extends`, `as`, `from`, or `=>` as Polish aliases. Those standard TypeScript tokens can be written directly. `wybierz`, `pomiń`, `częściowy`, `wymagany`, `ogólny`, `duża_liczca`, `arrow`, `błąd`, and `nowy_błąd` are not current dictionary entries.
 
@@ -92,29 +92,38 @@ The dictionary does not contain `switch`, `new`, `null`, `implements`, `extends`
 
 ### Names
 
-The intended convention is to preserve user-defined names, including Polish identifiers: variable/function/class/component names, parameter names, object properties, type names, import aliases, JSX tags, and props. Tests cover representative declaration names, parameters, object keys, member properties, import aliases, and type names.
+A dictionary word used as a name is preserved:
 
-The translator has a limited `declaredNames` guard plus position heuristics. It is not a symbol-table or scope-aware resolver. A dictionary spelling used as a name in an untested or ambiguous position can still be changed. In particular, do not assume every spelling in this table is safe as an arbitrary identifier in every valid TypeScript context.
+- Member names are always preserved: object, class, interface and type literal members, enum members, anything after `.` or `?.`, import and export specifier names, JSX tags and attributes.
+- Binding names are always preserved: variables, functions, classes, types, type parameters, parameters, patterns, imports and labels.
+- A reference is translated unless the grammar or a declaration says it is a name. Declarations are followed by scope, with values and types kept apart.
+
+Some programs can be read both ways. These rules settle them:
+
+- A declared name wins over the value, type or operator it spells: after `stała prawda = 1`, `prawda` in that scope is the variable, and after `typ liczba = string`, `: liczba` is that type.
+- A declared `nie`, `rodzaj`, `usuń`, `nowy`, `oczekuj`, `funkcja` and the like is still an operator or keyword when a plain name or literal follows it (`nie x`), and a name otherwise (`nie(x)`, `nie - 1`). Without a declaration, `nie(x)` means `!(x)`.
+- A statement keyword followed by `=`, `.`, `,`, `)` and similar is a variable (`zwróć = 1`). Followed by `(` it is a name only if declared.
+- A binary word at the start of a line is an operator only if an operand follows on the same line (`i b`); `i++` and `i = 0` are statements about `i`.
+- As in TypeScript, `new()` inside a type literal or interface is a construct signature, so `nowy()` there is too. In a class or object, `nowy()` is a method name.
+- A first parameter `ten:` of a function (not an arrow function) is TypeScript's `this` parameter. In a class, `konstruktor(` is the constructor.
 
 ### Comments and literals
 
-Line comments, block comments, single-quoted strings, and double-quoted strings are lexed as opaque tokens and copied. Escapes in quoted strings are scanned so that escaped quotes do not end the token early. Regex-like literals are scanned and copied using a heuristic that decides whether `/` begins a regex or division.
+Line comments, block comments, single-quoted strings, and double-quoted strings are lexed as opaque tokens and copied. Escapes in quoted strings are scanned so that escaped quotes do not end the token early. The grammar decides whether `/` begins a regular expression or a division; regular expressions are copied.
 
 Template text is protected; code inside `${...}` interpolations is translated like any other code.
 
 ### JSX
 
-JSX is available only when the parser is explicitly in JSX mode. The CLI selects this mode for `.pltsx` and `--tsx`; library callers use `{ jsx: true }`. In JSX mode the lexer attempts to protect tag names, attribute names, child text, and quoted attribute values. Tokens inside `{ ... }` are treated as code and may be translated. JSX recognition is a lexical heuristic rather than Babel-AST traversal, so unusual syntax may not be handled correctly.
+JSX is available only when the parser is explicitly in JSX mode. The CLI selects this mode for `.pltsx` and `--tsx`; library callers use `{ jsx: true }`. Tag names, attribute names, attribute strings and child text are never translated; code inside `{ ... }` is. `translate(source)` called without a `jsx` option detects elements itself.
 
 PolishTS preserves JSX for the downstream TypeScript/React toolchain. It does not lower JSX to `React.createElement`. TypeScript's `jsx` option (`react-jsx`, `react`, or `preserve`) is configured by the consuming project.
 
 ## 5. TypeScript syntax and pass-through
 
-The translator does not rewrite unlisted identifiers or syntax tokens. Babel then parses the result as TypeScript (and optionally JSX). Common TS constructs tested in this repository include unions/intersections, literal types, tuple types, `keyof`, `typeof`, indexed access, generic parameters, constraints/defaults, `implements`, `satisfies`, `switch`, and TSX forms. The compatibility tests compile selected output with the repository's resolved TypeScript compiler; they are representative coverage, not proof of support for every TypeScript feature.
+The translator changes only dictionary words in keyword positions. Babel then parses the result as TypeScript (and optionally JSX). The tests translate real TypeScript into Polish keywords and back and require an identical AST; this is broad coverage, not proof of support for every TypeScript form.
 
-Some Polish primitive type words are translated only after selected preceding tokens. In particular, the implementation's type-word check is a short predecessor list, not a complete type parser. A Polish primitive in a type-alias right-hand side or another untested position may remain untranslated. Write the standard TypeScript spelling in uncertain positions or add a regression/`tsc` test before relying on the form.
-
-Unknown TypeScript syntax passes through the translator unchanged unless it contains a recognized Polish spelling that matches a replacement heuristic. Babel must still accept the result. There is no configured “TypeScript language version” option: the selected Babel parser release controls parser grammar. The library's `ParserAdapter` can replace the parse function, but no parser/TypeScript version negotiation is performed.
+There is no configured “TypeScript language version” option: the selected Babel parser release controls parser grammar. The library's `ParserAdapter` can replace the parse function, but no parser/TypeScript version negotiation is performed.
 
 ## 6. Diagnostics and output
 

@@ -1,0 +1,15 @@
+{
+  "Komponent": {
+    "prefix": "komponent",
+    "description": "komponent React",
+    "body": [
+      "typ Właściwości = {",
+      "\t${2:tytuł}: ciąg;",
+      "};",
+      "",
+      "eksportuj funkcja ${1:Komponent}({ $2 }: Właściwości) {",
+      "\tzwróć <div>{$2}$0</div>;",
+      "}"
+    ]
+  }
+}

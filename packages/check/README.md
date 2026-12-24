@@ -1,0 +1,44 @@
+# @polishts/check
+
+Sprawdzanie typów plików `.plts` i `.pltsx` kompilatorem TypeScript. Pliki są tłumaczone w pamięci (nic nie jest zapisywane), a błędy wskazują linię i kolumnę w polskim kodzie.
+
+## pltsc
+
+```sh
+pltsc                      # projekt w bieżącym katalogu
+pltsc -p ścieżka           # katalog lub plik tsconfig
+pltsc --watch              # ponowne sprawdzanie po zmianach
+pltsc --locale pl          # komunikaty TypeScript po polsku
+pltsc src/a.plts           # tylko wybrane pliki (i to, co importują)
+```
+
+Kod wyjścia: `0` bez błędów, `1` z błędami, `2` przy błędnym wywołaniu.
+
+`pltsc` czyta `tsconfig.json` (`include`, `files`, `extends`, `paths` itd.) i sprawdza też pliki `.ts` z projektu. Wzorce takie jak `"src"` obejmują pliki polskie. Jeżeli `include` wskazuje tylko pliki `.ts`, dołączane są wszystkie pliki `.plts`/`.pltsx` z katalogu projektu. Zawartość `pltsxGenerated/` jest pomijana.
+
+Importy między plikami: `"./a.plts"`, `"./a"` i `"./a.js"` mogą wskazywać `a.plts`.
+
+## API dla edytorów
+
+```ts
+import { createProject, formatDiagnostic } from '@polishts/check';
+
+const project = createProject({ project: '.' });
+project.setFile(plik, niezapisanaTreść);   // closeFile(plik) wraca do wersji z dysku
+project.diagnostics(plik);                 // bez argumentu: cały projekt
+project.hover(plik, offset);
+project.completions(plik, offset);
+project.definition(plik, offset);
+project.refresh();                         // po dodaniu lub usunięciu plików
+```
+
+Pozycje wejściowe to indeksy UTF-16 (`positionToOffset` przelicza linię i kolumnę). Wyniki mają `start`, `length` oraz `line`/`column` liczone od 1. Klasa `Mapping` mapuje pozycje w obie strony.
+
+## Ograniczenia
+
+- Błąd tłumaczenia pliku zgłaszany jest pojedynczo (pierwszy na plik), a jego typy nie są wtedy sprawdzane; importujące go pliki widzą jego eksporty jako `any`.
+- Komunikaty TypeScript używają nazw angielskich (`string`, nie `ciąg`).
+- Tłumacz formatuje kod od nowa, więc `// @ts-ignore` i `// @ts-expect-error` działają pewnie tylko przed instrukcją mieszczącą się w jednej linii.
+- Uzupełnianie w kodzie, którego nie da się naprawić przez domknięcie nawiasów, może nic nie zwrócić.
+- Zwykły `tsc` i edytor nie widzą typów z `.plts`; pliki `.ts` importujące `.plts` sprawdzaj przez `pltsc`.
+- `references` w tsconfig nie są budowane jak w `tsc -b`.

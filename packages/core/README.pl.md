@@ -8,7 +8,7 @@
 
 **PolishTS** to translator źródło-do-źródła dla podzbioru TypeScript ze słowami składniowymi po polsku. Czyta pliki `.plts` i emituje `.ts`. W trybie TSX czyta `.pltsx` i emituje `.tsx`. Nie generuje JavaScriptu, nie sprawdza typów i nie zastępuje `tsc`, Reacta ani bundlera.
 
-Bieżący kontrakt języka ma wersję **0.4** (`LANGUAGE_SPEC.pl.md`; angielski dokument: [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md)). Wydanie używa własnego, świadomego Unicode lexera i kontekstowego translatora tokenów, parsera TypeScript z Babel oraz generatora kodu Babel. Błędy parsera są mapowane na pozycje w oryginalnym źródle. Translator nie jest pełną polską gramatyką ani translacją AST TypeScript na AST TypeScript; przed użyciem w dużym projekcie zapoznaj się z ograniczeniami.
+Bieżący kontrakt języka ma wersję **0.4** (`LANGUAGE_SPEC.pl.md`; angielski dokument: [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md)). Wydanie używa przebiegu metodą rekurencyjnego zejścia, który tłumaczy słowa według ich pozycji gramatycznej, parsera TypeScript z Babel oraz generatora kodu Babel. Błędy parsera są mapowane na pozycje w oryginalnym źródle. Translator nie jest translacją AST TypeScript na AST TypeScript; przed użyciem w dużym projekcie zapoznaj się z ograniczeniami.
 
 - Dokumentacja angielska: [`README.md`](README.md)
 - Kontrakt języka i słownika: [`LANGUAGE_SPEC.pl.md`](LANGUAGE_SPEC.pl.md)
@@ -171,7 +171,7 @@ try {
 
 ## Słownik w skrócie
 
-Tabela zawiera wszystkie wpisy obecne w słowniku implementacji. Wpis jest kandydatem do translacji, a nie bezwarunkową zamianą tekstową: lexer i translator stosują reguły kontekstowe dla wybranych grup. Jednoznakowe `i` i modułowe `z` mają specjalne heurystyki. Nazwy w pozycjach deklaracji, właściwości, parametrów, aliasów importu i JSX powinny pozostać niezmienione; implementacja jest heurystyczna, więc granice opisuje [`LANGUAGE_SPEC.pl.md`](LANGUAGE_SPEC.pl.md).
+Tabela zawiera wszystkie wpisy obecne w słowniku implementacji. Wpis jest kandydatem do translacji, a nie bezwarunkową zamianą tekstową: jest tłumaczony tylko w pozycji słowa kluczowego. Nazwy w pozycjach deklaracji, właściwości, parametrów, aliasów importu i JSX pozostają niezmienione; nieliczne przypadki niejednoznaczne opisuje [`LANGUAGE_SPEC.pl.md`](LANGUAGE_SPEC.pl.md).
 
 
 | Forma polska                                 | Forma TypeScript                   | Uwagi                                                          |
@@ -217,7 +217,7 @@ Tabela zawiera wszystkie wpisy obecne w słowniku implementacji. Wpis jest kandy
 | `importuj`, `eksportuj`                      | `import`, `export`                 | Deklaracje modułu                                             |
 | `domyślny_eksport`                          | `export default`                   | Domyślny eksport                                              |
 | `jako`                                       | `as`                               | Alias/asercja typu                                             |
-| `z`                                          | `from`                             | Heurystycznie rozpoznawane w klauzuli import/export            |
+| `z`                                          | `from`                             | W klauzuli import/export                                      |
 | `narzędzie`, `klucze`                       | `keyof`                            | Operator typów                                                |
 | `spełnia`                                   | `satisfies`                        | Operator TypeScript`satisfies`                                 |
 | `spróbuj`, `złap`, `na_koniec`, `rzuć`    | `try`, `catch`, `finally`, `throw` | Obsługa wyjątków                                            |
@@ -270,19 +270,17 @@ Starter używa `jsx: "react-jsx"` w TypeScripcie. PolishTS zachowuje składnię 
 
 ## Jak działa translacja
 
-1. Lexer skanuje identyfikatory Unicode, białe znaki/komentarze, literały w cudzysłowach, template literal, literały regex i znaki interpunkcyjne. W trybie TSX oznacza fragmenty tagów i tekstu JSX.
-2. Translator rozpatruje polskie tokeny ze słownika i ich sąsiedztwo. Wybrane formy mają osobne reguły kontekstowe; inne używają heurystyk opisanych w specyfikacji.
-3. Babel parsuje przetworzony tekst jako moduł TypeScript. Tryb TSX włącza parser JSX. W obu trybach aktywne są legacy decorators.
+1. Przebieg metodą rekurencyjnego zejścia śledzi gramatykę TypeScript i zapisuje słowa stojące w pozycji słowa kluczowego. Nazwy składowych i deklaracji, literały, komentarze i tekst JSX nigdy w niej nie stoją.
+2. Te słowa są zamieniane według słownika; reszta jest kopiowana bez zmian.
+3. Babel parsuje przetłumaczony tekst jako moduł TypeScript. Tryb TSX dodaje wtyczkę JSX. W obu trybach działają dekoratory legacy.
 4. Generator Babel wypisuje program. Może zmieniać odstępy i interpunkcję; domyślnie zachowuje komentarze.
 
 Błędy Babel są opakowywane w `TranspileError`, a ich pozycje są mapowane przez tabelę offsetów tokenów do oryginalnego źródła. `transpileWithMap` zwraca pełną source mapę.
 
 ## Bieżące ograniczenia
 
-- To nie jest pełna polska gramatyka, lecz lexer i kontekstowa zamiana tokenów przed parsowaniem.
-- Tekst template literal jest chroniony, a kod wewnątrz `${...}` jest tłumaczony.
-- Reguły kontekstowe operatorów i słów typów są heurystyczne. Polska forma słownika użyta jako identyfikator w niejednoznacznym wyrażeniu może zostać przetłumaczona albo nie zostać przetłumaczona w oczekiwanym miejscu. Testy obejmują typowe przypadki, nie każdą poprawną składnię TS.
-- Rozpoznawanie JSX jest leksykalne i heurystyczne. Testy obejmują standardowe tagi, atrybuty, tekst i wyrażenia; rzadkie lub głęboko zagnieżdżone przypadki mogą wymagać poprawki.
+- Słowo ze słownika zadeklarowane jako nazwa bywa niejednoznaczne (`nie(x)` przy zmiennej `nie`). Reguły opisuje specyfikacja.
+- Przy błędnym źródle translacja w okolicy błędu jest przybliżona; błąd zgłasza Babel.
 - Akceptacja przez parser Babel nie gwarantuje, że `tsc` zaakceptuje wynik lub że kod będzie typowany poprawnie. PolishTS nie uruchamia TypeScript checkera.
 - Wynik formatuje Babel. CLI nie zapisuje plików source map, a tryb projektowy nie sprawdza typów wygenerowanego drzewa.
 - Zakres składni TypeScript zależy od wybranej wersji parsera Babel. Adapter parsera może podmienić funkcję parsera, ale pole `version` jest tylko opisowe.

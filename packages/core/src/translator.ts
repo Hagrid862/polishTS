@@ -1,76 +1,5 @@
 import { DICTIONARY } from './dictionary.js';
-import { lex, type Lexeme } from './lexer.js';
-
-const contextual = new Set(['i', 'z', 'prawda', 'fałsz', 'nieokreślony', 'nie', 'lub', 'równa', 'różne', 'mniejsze', 'większe', 'mniejsze_równe', 'większe_równe']);
-const declarationWords = new Set(['funkcja', 'klasa', 'interfejs', 'typ', 'enumeracja', 'wyliczenie', 'stała', 'zmienna', 'importuj', 'eksportuj']);
-const nameIntroducers = new Set(['funkcja', 'klasa', 'interfejs', 'typ', 'enumeracja', 'wyliczenie', 'stała', 'zmienna']);
-const typeWords = new Set(['liczba', 'ciąg', 'łańcuch', 'logiczna', 'dowolny', 'nieznany', 'nic', 'nigdy', 'obiekt', 'symbol', 'duża_liczba']);
-
-function significant(tokens: Lexeme[], index: number, direction: -1 | 1): Lexeme | undefined {
-  for (let i = index + direction; i >= 0 && i < tokens.length; i += direction) {
-    const token = tokens[i]!;
-    // `${` opens an expression exactly like `{` does for the context rules.
-    if (token.kind !== 'trivia') return token.value === '${' ? { ...token, value: '{' } : token;
-  }
-  return undefined;
-}
-
-function isDeclarationName(token: Lexeme, prev: Lexeme | undefined, next: Lexeme | undefined): boolean {
-  if (prev?.value === '.' || prev?.value === '?.') return true;
-  if (next?.value === ':' && prev?.value !== '?') return true; // object keys and named parameters, not `a ? b : c`
-  if (prev?.kind === 'identifier' && (nameIntroducers.has(prev.value) || ['function', 'class', 'interface', 'type', 'enum'].includes(prev.value))) return true;
-  if (prev?.value === 'as') return true; // import/export alias
-  if (prev?.value === '{' && next?.value === ',') return true;
-  return false;
-}
-
-function isModuleFrom(tokens: Lexeme[], index: number): boolean {
-  // Walk back over what an import or export clause may contain, across any number of lines.
-  for (let i = index - 1; i >= 0; i--) {
-    const token = tokens[i]!;
-    if (token.kind === 'trivia') continue;
-    if (['importuj', 'eksportuj', 'import', 'export'].includes(token.value)) return true;
-    if (token.kind !== 'identifier' && !['{', '}', ',', '*'].includes(token.value)) return false;
-  }
-  return false;
-}
-
-function shouldTranslate(word: string, prev: Lexeme | undefined, next: Lexeme | undefined, token: Lexeme, tokens: Lexeme[], index: number): boolean {
-  if (!(word in DICTIONARY)) return false;
-  if (word === 'domyślny' && next?.value === ':' && (prev?.value === '{' || prev?.value === ';')) return true;
-  if (word === 'domyślny' && (prev?.value === 'eksportuj' || prev?.value === 'export')) return true;
-  if (isDeclarationName(token, prev, next)) return false;
-  if (typeWords.has(word)) return Boolean(prev && [':', '<', '|', '&', 'as', 'extends', 'implements', ')'].includes(prev.value));
-  if (word === 'z') return isModuleFrom(tokens, index) && next?.kind === 'literal';
-  if (word === 'i') {
-    const leftCanEnd = Boolean(prev && (prev.kind === 'identifier' || prev.kind === 'literal' || [')', ']', '}', '++', '--'].includes(prev.value)));
-    const rightCanStart = Boolean(next && (next.kind === 'identifier' || next.kind === 'literal' || ['(', '[', '{', '!', '~'].includes(next.value)));
-    // `a i <b/>`: a JSX element can follow too, unlike in `i < 5` where `i` is a variable.
-    const tag = next?.value === '<' ? significant(tokens, tokens.indexOf(next, index), 1) : undefined;
-    const element = tag?.kind === 'jsx' || tag?.value === '>';
-    return leftCanEnd && (rightCanStart || element);
-  }
-  if (word === 'prawda' || word === 'fałsz' || word === 'nieokreślony') {
-    return !next || [';', ')', ']', '}', ',', '.', '?.', '&&', '||', '??', '?', ':'].includes(next.value) || Boolean(prev && ['=', '(', '[', '{', ',', 'return', 'zwróć', '=>', '&&', '||', 'i', 'lub', 'nie'].includes(prev.value));
-  }
-  if (['nie', 'lub', 'równa', 'różne', 'mniejsze', 'większe', 'mniejsze_równe', 'większe_równe'].includes(word)) {
-    return Boolean(prev && next && ![';', '{', '}', ',', ':', '=>'].includes(prev.value) && ![';', '{', '}', ',', ':', '=>'].includes(next.value));
-  }
-  // `import { a, typ B } from "x"`
-  if (word === 'typ' && next?.kind === 'identifier' && (prev?.value === '{' || prev?.value === ',') && isModuleFrom(tokens, index)) return true;
-  if (word === 'pustka') return prev?.value !== ':' || next?.value !== '=';
-  if (word === 'nowy' || word === 'nowa' || word === 'usuń') return next?.kind === 'identifier' && next.value !== 'z';
-  if (word === 'przełącz') return next?.value === '(' && (!prev || [';', '{', '}', ')', ':'].includes(prev.value));
-  // TypeScript keywords and declarations are translated only in plausible syntactic positions.
-  if (['stała', 'zmienna', 'funkcja', 'klasa', 'interfejs', 'typ', 'enumeracja', 'wyliczenie', 'jeżeli', 'inaczej', 'dla', 'dopóki', 'zrób', 'przerwij', 'kontynuuj', 'zwróć', 'spróbuj', 'złap', 'na_koniec', 'rzuć', 'eksportuj', 'importuj'].includes(word)) {
-    if (word === 'eksportuj' && next?.value === 'domyślny_eksport') return false;
-    if (word === 'eksportuj' && next && (declarationWords.has(next.value) || next.value === 'domyślny_eksport')) return true;
-    // Without semicolons a statement keyword simply starts a new line.
-    const startsLine = (next?.kind === 'identifier' || next?.kind === 'literal') && /\n\s*$/.test(tokens[index - 1]?.value ?? '') && !/^(?:[=+\-*/%&|?.:,<>!]+|przypisz)$/.test(prev?.value ?? '');
-    return startsLine || !next || ['(', '{', '*', 'default'].includes(next.value) || !prev || [';', '{', '}', '(', 'export', 'eksportuj', 'default', 'domyślny_eksport', 'domyślny', ')', 'else', 'inaczej', 'asynchroniczna', 'async'].includes(prev.value);
-  }
-  return !contextual.has(word);
-}
+import { Classifier } from './parser.js';
 
 export interface TranslatedSource {
   code: string;
@@ -78,45 +7,45 @@ export interface TranslatedSource {
   sourceOffsets: number[];
 }
 
-export function translate(source: string): TranslatedSource {
-  const tokens = lex(source);
-  const declaredNames = new Set<string>();
-  // `prawda`, `fałsz` and `nieokreślony` used as parameter or variable names stay names everywhere.
-  const brackets: string[] = [];
-  for (let i = 0; i < tokens.length; i++) {
-    const token = tokens[i]!;
-    if (['(', '[', '{', '${'].includes(token.value)) brackets.push(token.value);
-    else if ([')', ']', '}'].includes(token.value)) brackets.pop();
-    if (!['prawda', 'fałsz', 'nieokreślony'].includes(token.value)) continue;
-    const prev = significant(tokens, i, -1);
-    const parameter = brackets.at(-1) === '(' && (prev?.value === '(' || prev?.value === ',') && significant(tokens, i, 1)?.value === ':';
-    if (parameter || (prev && (nameIntroducers.has(prev.value) || ['const', 'let', 'var'].includes(prev.value)))) declaredNames.add(token.value);
+export interface TranslateOptions {
+  /** Whether `<` starts JSX (`true`) or a type assertion (`false`). Detected when omitted. */
+  jsx?: boolean;
+}
+
+/**
+ * Translates the words that stand in a keyword position and leaves everything
+ * else byte for byte. Never throws: invalid input is left for the TypeScript
+ * parser to reject.
+ */
+export function translate(source: string, options: TranslateOptions = {}): TranslatedSource {
+  let classifier = new Classifier(source, options.jsx);
+  classifier.run();
+  // A file that declares a dictionary word as a name needs a second look, now
+  // that every declaration (including later, hoisted ones) is known.
+  if (classifier.bindings.length > 0) {
+    classifier = new Classifier(source, options.jsx, classifier.bindings);
+    classifier.run();
   }
-  for (let i = 0; i < tokens.length; i++) {
-    const token = tokens[i]!;
-    if (token.kind !== 'identifier') continue;
-    const next = significant(tokens, i, 1);
-    const prev = significant(tokens, i, -1);
-    if (prev && (declarationWords.has(prev.value) || ['const', 'let', 'var', 'function', 'class', 'interface', 'type', 'enum'].includes(prev.value)) && !(token.value in DICTIONARY)) {
-      declaredNames.add(token.value);
-    }
-  }
-  let code = '';
+
+  const parts: string[] = [];
   const sourceOffsets: number[] = [];
-  for (let i = 0; i < tokens.length; i++) {
-    const token = tokens[i]!;
-    const prev = significant(tokens, i, -1);
-    const next = significant(tokens, i, 1);
-    const isLogicalAnd = token.value === 'i';
-    const value = token.kind === 'identifier' && (isLogicalAnd || !declaredNames.has(token.value)) && shouldTranslate(token.value, prev, next, token, tokens, i)
-      ? DICTIONARY[token.value]!
-      : token.value;
-    code += value;
+  let copied = 0;
+  const copy = (end: number): void => {
+    parts.push(source.slice(copied, end));
+    for (; copied < end; copied++) sourceOffsets.push(copied);
+  };
+  for (const token of classifier.marks.sort((a, b) => a.start - b.start)) {
+    if (token.start < copied) continue;
+    copy(token.start);
+    const value = DICTIONARY[token.value]!;
+    parts.push(value);
+    const length = token.value.length;
     for (let j = 0; j < value.length; j++) {
-      const relative = value.length === token.value.length ? j : Math.min(token.value.length - 1, Math.floor(j * token.value.length / value.length));
-      sourceOffsets.push(token.start + Math.max(0, relative));
+      sourceOffsets.push(token.start + (value.length === length ? j : Math.min(length - 1, Math.floor(j * length / value.length))));
     }
+    copied = token.end;
   }
+  copy(source.length);
   sourceOffsets.push(source.length);
-  return { code, sourceOffsets };
+  return { code: parts.join(''), sourceOffsets };
 }

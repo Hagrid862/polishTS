@@ -1,0 +1,161 @@
+import { DICTIONARY, type SourceMap } from '@polishts/core';
+
+interface Token {
+  start: number;
+  text: string;
+}
+
+const TOKEN = /(\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'|[\p{ID_Start}$_#][\p{ID_Continue}$\u200c\u200d]*|\d[\w.]*|===|!==|>>>=|\.\.\.|\*\*=|&&=|\|\|=|\?\?=|<<=|>>=|=>|==|!=|<=|>=|&&|\|\||\?\?|\?\.|\+\+|--|\+=|-=|\*=|\/=|%=|&=|\|=|\^=|\*\*|<<|[\s\S])/gu;
+
+export function tokenize(text: string): Token[] {
+  const tokens: Token[] = [];
+  for (const match of text.matchAll(TOKEN)) {
+    if (match[2] !== undefined) tokens.push({ start: match.index, text: match[2] });
+  }
+  return tokens;
+}
+
+export function lineStarts(text: string): number[] {
+  const starts = [0];
+  for (let i = 0; i < text.length; i++) if (text[i] === '\n') starts.push(i + 1);
+  return starts;
+}
+
+/** Index of the last item whose key is <= value, or -1. */
+function lastAtOrBefore<T>(items: readonly T[], value: number, key: (item: T) => number): number {
+  let low = 0;
+  let high = items.length - 1;
+  let found = -1;
+  while (low <= high) {
+    const middle = (low + high) >> 1;
+    if (key(items[middle]!) <= value) {
+      found = middle;
+      low = middle + 1;
+    } else high = middle - 1;
+  }
+  return found;
+}
+
+export function offsetToPosition(text: string, offset: number, starts = lineStarts(text)): { line: number; column: number } {
+  const line = lastAtOrBefore(starts, offset, (start) => start);
+  return { line: line + 1, column: offset - starts[line]! + 1 };
+}
+
+/** One-based line and column to a UTF-16 offset, clamped to the text. */
+export function positionToOffset(text: string, line: number, column: number): number {
+  const starts = lineStarts(text);
+  const index = Math.min(Math.max(line, 1), starts.length) - 1;
+  const end = index + 1 < starts.length ? starts[index + 1]! - 1 : text.length;
+  return Math.min(starts[index]! + Math.max(column, 1) - 1, end);
+}
+
+export interface Pair {
+  generated: number;
+  generatedLength: number;
+  source: number;
+  sourceLength: number;
+}
+
+function equivalent(source: string, generated: string): boolean {
+  if (source === generated || DICTIONARY[source] === generated) return true;
+  if (source === 'domyślny_eksport') return generated === 'export';
+  const quote = /^['"]/;
+  return quote.test(source) && quote.test(generated) && source.slice(1, -1) === generated.slice(1, -1);
+}
+
+const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+/** Generated offset -> source offset for every segment of a version 3 source map. */
+function anchors(map: SourceMap, generated: string, source: string): Map<number, number> {
+  const from = lineStarts(generated);
+  const to = lineStarts(source);
+  const result = new Map<number, number>();
+  let sourceLine = 0;
+  let sourceColumn = 0;
+  map.mappings.split(';').forEach((line, lineIndex) => {
+    let column = 0;
+    for (const segment of line.split(',')) {
+      const values: number[] = [];
+      let value = 0;
+      let shift = 0;
+      for (const char of segment) {
+        const digit = BASE64.indexOf(char);
+        value += (digit & 31) << shift;
+        if (digit & 32) shift += 5;
+        else {
+          values.push(value & 1 ? -(value >>> 1) : value >>> 1);
+          value = shift = 0;
+        }
+      }
+      if (values.length === 0) continue;
+      column += values[0]!;
+      if (values.length < 4) continue;
+      sourceLine += values[2]!;
+      sourceColumn += values[3]!;
+      const offset = (from[lineIndex] ?? generated.length) + column;
+      if (!result.has(offset)) result.set(offset, (to[sourceLine] ?? source.length) + sourceColumn);
+    }
+  });
+  return result;
+}
+
+/**
+ * Token-exact translation between Polish and generated positions. The source map
+ * only marks node starts, so tokens are aligned one by one between those anchors.
+ */
+export class Mapping {
+  private readonly byGenerated: Pair[] = [];
+  private readonly bySource: Pair[];
+
+  constructor(source: string, generated: string, map: SourceMap) {
+    const sourceTokens = tokenize(source);
+    const marks = anchors(map, generated, source);
+    let j = 0;
+    for (const token of tokenize(generated)) {
+      const anchor = marks.get(token.start);
+      if (anchor !== undefined) {
+        const k = lastAtOrBefore(sourceTokens, anchor, (t) => t.start);
+        if (k >= 0 && sourceTokens[k]!.start === anchor && equivalent(sourceTokens[k]!.text, token.text)) j = k;
+      }
+      // Skip the few tokens the generator drops (semicolons, commas, parentheses).
+      for (let k = j; k < Math.min(j + 8, sourceTokens.length); k++) {
+        const candidate = sourceTokens[k]!;
+        if (!equivalent(candidate.text, token.text)) continue;
+        this.byGenerated.push({ generated: token.start, generatedLength: token.text.length, source: candidate.start, sourceLength: candidate.text.length });
+        j = k + 1;
+        break;
+      }
+    }
+    this.bySource = [...this.byGenerated].sort((a, b) => a.source - b.source);
+  }
+
+  /** The aligned token containing a generated offset. */
+  atGenerated(offset: number): Pair | undefined {
+    const pair = this.byGenerated[lastAtOrBefore(this.byGenerated, offset, (p) => p.generated)];
+    return pair && offset < pair.generated + pair.generatedLength ? pair : undefined;
+  }
+
+  toSource(offset: number): number {
+    const pair = this.byGenerated[lastAtOrBefore(this.byGenerated, offset, (p) => p.generated)];
+    if (!pair) return 0;
+    const inside = offset - pair.generated;
+    return pair.source + (inside >= pair.generatedLength ? pair.sourceLength : Math.min(inside, pair.sourceLength - 1));
+  }
+
+  /** Map a half-open generated range. */
+  spanToSource(start: number, length: number): { start: number; length: number } {
+    const from = this.toSource(start);
+    if (length <= 0) return { start: from, length: 0 };
+    const last = start + length - 1;
+    const pair = this.atGenerated(last);
+    const end = pair && last === pair.generated + pair.generatedLength - 1 ? pair.source + pair.sourceLength : this.toSource(last) + 1;
+    return { start: from, length: Math.max(end - from, 1) };
+  }
+
+  toGenerated(offset: number): number {
+    const pair = this.bySource[lastAtOrBefore(this.bySource, offset, (p) => p.source)];
+    if (!pair) return 0;
+    const inside = offset - pair.source;
+    return pair.generated + (inside >= pair.sourceLength ? pair.generatedLength : Math.min(inside, pair.generatedLength - 1));
+  }
+}

@@ -1,0 +1,75 @@
+/** Zod 4 with Polish names. Every schema is an ordinary zod schema, so types and libraries keep working. */
+import * as z from 'zod';
+import { ustawPolskieBłędy } from './bledy.js';
+import { zainstalujMetody } from './metody.js';
+
+zainstalujMetody();
+ustawPolskieBłędy();
+
+export { ustawPolskieBłędy } from './bledy.js';
+export type { Wynik } from './metody.js';
+
+/** Schema builders: `schemat.obiekt({ imie: schemat.ciąg() })`. */
+export const schemat = {
+  ciąg: z.string,
+  liczba: z.number,
+  całkowita: z.int,
+  dużaLiczba: z.bigint,
+  logiczna: z.boolean,
+  data: z.date,
+  symbol: z.symbol,
+  pustka: z.null,
+  nieokreślony: z.undefined,
+  nic: z.void,
+  dowolny: z.any,
+  nieznany: z.unknown,
+  nigdy: z.never,
+
+  obiekt: z.object,
+  obiektŚcisły: z.strictObject,
+  obiektLuźny: z.looseObject,
+  tablica: z.array,
+  krotka: z.tuple,
+  słownik: z.record,
+  mapa: z.map,
+  zbiór: z.set,
+  unia: z.union,
+  uniaRozróżniana: z.discriminatedUnion,
+  przecięcie: z.intersection,
+  wyliczenie: z.enum,
+  literał: z.literal,
+  opcjonalny: z.optional,
+  dopuszczaPustkę: z.nullable,
+  leniwy: z.lazy,
+  instancja: z.instanceof,
+  własny: z.custom,
+
+  email: z.email,
+  adresUrl: z.url,
+  uuid: z.uuid,
+  dataIso: z.iso.date,
+  dataCzasIso: z.iso.datetime,
+
+  /** Converts the input first, like `z.coerce`. */
+  wymuś: {
+    ciąg: z.coerce.string,
+    liczba: z.coerce.number,
+    logiczna: z.coerce.boolean,
+    data: z.coerce.date,
+    dużaLiczba: z.coerce.bigint,
+  },
+};
+
+/** Type of a parsed value (`z.infer`): `Wywnioskuj<typeof Osoba>`. */
+export type Wywnioskuj<T> = z.output<T>;
+/** Type accepted as input (`z.input`). */
+export type WywnioskujWejście<T> = z.input<T>;
+export type Schemat<Wyjście = unknown, Wejście = unknown> = z.ZodType<Wyjście, Wejście>;
+
+export {
+  ZodError as BłądWalidacji,
+  prettifyError as czytelnyBłąd,
+  flattenError as spłaszczBłąd,
+  treeifyError as drzewoBłędów,
+  toJSONSchema as doSchematuJson,
+} from 'zod';

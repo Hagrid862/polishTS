@@ -14,7 +14,7 @@ export interface ParserAdapter {
 const defaultParser: ParserAdapter = { version: 'bundled @babel/parser', parse: babelParser.parse };
 
 export function parseLanguage(source: string, parser: ParserAdapter = defaultParser, jsx = false) {
-  const translated = translate(source);
+  const translated = translate(source, { jsx });
   try {
     const plugins = jsx ? ['typescript', 'jsx', 'decorators-legacy'] : ['typescript', 'decorators-legacy'];
     const ast = parser.parse(translated.code, {

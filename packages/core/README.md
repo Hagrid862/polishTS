@@ -7,7 +7,7 @@
 
 **PolishTS** is a source-to-source translator for a Polish-keyword subset of TypeScript. It reads `.plts` files and emits `.ts` files. In TSX mode it reads `.pltsx` and emits `.tsx`. It does not emit JavaScript, type-check programs, or replace `tsc`, React, or a bundler.
 
-The current language contract is **0.4** (`LANGUAGE_SPEC.md`; Polish translation: [`LANGUAGE_SPEC.pl.md`](LANGUAGE_SPEC.pl.md)). This release uses a custom Unicode-aware lexer and context-sensitive token translator, Babel's TypeScript parser, and Babel's code generator. Parser errors are mapped back to positions in the original source. The translator is not a full Polish grammar or a TypeScript AST-to-AST translator; see the documented limitations before adopting it for a large codebase.
+The current language contract is **0.4** (`LANGUAGE_SPEC.md`; Polish translation: [`LANGUAGE_SPEC.pl.md`](LANGUAGE_SPEC.pl.md)). This release uses a recursive descent pass that translates words by their grammatical position, Babel's TypeScript parser, and Babel's code generator. Parser errors are mapped back to positions in the original source. The translator is not a TypeScript AST-to-AST translator; see the documented limitations before adopting it for a large codebase.
 
 - Polish documentation: [`README.pl.md`](README.pl.md)
 - Language and dictionary contract: [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md)
@@ -170,7 +170,7 @@ try {
 
 ## Dictionary at a glance
 
-The table lists every entry currently present in the implementation dictionary. An entry is a candidate translation, not an unconditional textual replacement: the lexer and translator apply contextual rules to selected categories. In particular, the single-letter conjunction `i` and the module word `z` have special heuristics. Names in declaration, property, parameter, import-alias, and JSX positions are intended to remain unchanged; the implementation is heuristic, so check [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md) for known boundaries.
+The table lists every entry currently present in the implementation dictionary. An entry is a candidate translation, not an unconditional textual replacement: it is translated only in a keyword position. Names in declaration, property, parameter, import-alias, and JSX positions remain unchanged; for the few ambiguous cases check [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md) for known boundaries.
 
 
 | Polish spelling                              | TypeScript spelling                | Notes                                                    |
@@ -216,7 +216,7 @@ The table lists every entry currently present in the implementation dictionary. 
 | `importuj`, `eksportuj`                      | `import`, `export`                 | Module declarations                                      |
 | `domyślny_eksport`                          | `export default`                   | Default export declaration                               |
 | `jako`                                       | `as`                               | Alias/type assertion positions                           |
-| `z`                                          | `from`                             | Recognized heuristically in import/export module clauses |
+| `z`                                          | `from`                             | Import/export module clauses                             |
 | `narzędzie`, `klucze`                       | `keyof`                            | Type operator positions                                  |
 | `spełnia`                                   | `satisfies`                        | TypeScript`satisfies` operator                           |
 | `spróbuj`, `złap`, `na_koniec`, `rzuć`    | `try`, `catch`, `finally`, `throw` | Exception handling                                       |
@@ -269,8 +269,8 @@ The starter uses TypeScript's `jsx: "react-jsx"`. PolishTS preserves JSX syntax;
 
 ## How translation works
 
-1. The lexer scans Unicode identifiers, trivia/comments, quoted strings, template literals, regular-expression literals, and punctuation. It marks JSX tag/text regions when TSX mode is enabled.
-2. The translator considers candidate Polish dictionary tokens and their nearby tokens. Some forms have dedicated contextual checks; others use the position heuristics described in the language spec.
+1. A recursive descent pass follows the TypeScript grammar and records the words that stand in a keyword position. Member names, binding names, literals, comments and JSX text never do.
+2. Those words are replaced using the dictionary; everything else is copied unchanged.
 3. Babel parses the translated text as a TypeScript module. TSX mode adds Babel's JSX parser plugin. Legacy decorators are enabled in both modes.
 4. Babel's generator prints the parsed program. It may normalize whitespace and punctuation; comments are retained by default.
 
@@ -278,9 +278,8 @@ Babel parser errors are translated to `TranspileError` and mapped through the to
 
 ## Current limitations
 
-- This is not a full Polish-language grammar. It is a lexer plus context-sensitive token substitution before parsing.
-- Context checks for operators and type words are heuristic. A Polish dictionary spelling used as an identifier in an ambiguous expression may still be translated or may not be translated where intended. Tests cover common cases, not every valid TypeScript parse.
-- JSX detection is lexical and heuristic. Standard tags, attributes, child text, and expressions are tested; uncommon or deeply nested grammar edge cases may require a fix before use.
+- A dictionary word declared as a name can be ambiguous (`nie(x)` with a variable `nie`). The rules are in the language spec.
+- On invalid input the translation around the error is best effort; Babel reports the error.
 - Babel parser acceptance does not guarantee that `tsc` accepts the output or that it type-checks. PolishTS does not run TypeScript's checker.
 - Output formatting is generated by Babel. The CLI writes no source map files, and project mode does not type-check the generated tree.
 - The selected Babel parser release determines which TypeScript syntax can be parsed. The library parser adapter can replace the parser function, but `version` is informational.

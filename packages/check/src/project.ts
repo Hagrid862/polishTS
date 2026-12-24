@@ -1,0 +1,453 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import ts from 'typescript';
+import { DICTIONARY, isPolishFile, isPolishJsx } from '@polishts/core';
+import { offsetToPosition, tokenize } from './mapping.js';
+import { MARKER, translateAtCursor, translateText, type Translation } from './translate.js';
+import { POLISH_KEYWORDS } from './keywords.js';
+
+export interface Location {
+  file: string;
+  /** UTF-16 offset in the file as the user sees it. */
+  start: number;
+  length: number;
+  /** One-based. */
+  line: number;
+  column: number;
+  endLine: number;
+  endColumn: number;
+}
+
+export interface PltsDiagnostic {
+  message: string;
+  /** TypeScript error code; absent for PolishTS translation errors. */
+  code?: number;
+  category: 'error' | 'warning' | 'suggestion' | 'message';
+  /** Absent for errors that concern the whole project (tsconfig, options). */
+  location?: Location;
+}
+
+export interface Hover {
+  /** TypeScript signature, or the meaning of a Polish keyword. */
+  text: string;
+  documentation: string;
+  location: Location;
+}
+
+export interface Completion {
+  label: string;
+  /** TypeScript completion kind, or `polish-keyword`. */
+  kind: string;
+  detail?: string;
+  sortText: string;
+  insertText?: string;
+}
+
+export interface CompletionResult {
+  /** Offset where the word being completed starts. */
+  start: number;
+  length: number;
+  items: Completion[];
+}
+
+export interface ProjectOptions {
+  /** Project directory, or a path to a tsconfig file. Defaults to the current directory. */
+  project?: string;
+  /** Check just these files (and what they import) with the tsconfig options. */
+  files?: string[];
+}
+
+const SKIPPED_DIRECTORIES = ['node_modules', 'dist', 'build', 'coverage', '.next', '.git', 'pltsxGenerated'];
+
+const EXTRA_EXTENSIONS: ts.FileExtensionInfo[] = ['.plts', '.pltsx'].map((extension) => ({
+  extension,
+  isMixedContent: false,
+  scriptKind: ts.ScriptKind.Deferred,
+}));
+
+/** `a.plts` is shown to TypeScript as `a.plts.ts`, `a.pltsx` as `a.pltsx.tsx`. */
+function toVirtual(file: string): string {
+  return isPolishFile(file) ? file + (isPolishJsx(file) ? '.tsx' : '.ts') : file;
+}
+
+function polishOf(file: string): string | undefined {
+  if (/\.plts\.ts$/i.test(file)) return file.slice(0, -3);
+  if (/\.pltsx\.tsx$/i.test(file)) return file.slice(0, -4);
+  return undefined;
+}
+
+const DEFAULT_OPTIONS: ts.CompilerOptions = {
+  target: ts.ScriptTarget.ES2022,
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  jsx: ts.JsxEmit.ReactJSX,
+  strict: true,
+  skipLibCheck: true,
+};
+
+export class PltsProject {
+  readonly configFile: string | undefined;
+  readonly directory: string;
+  private readonly onlyFiles: string[] | undefined;
+  private options: ts.CompilerOptions = {};
+  private roots: string[] = [];
+  private configErrors: ts.Diagnostic[] = [];
+  private references: readonly ts.ProjectReference[] | undefined;
+  private readonly overlays = new Map<string, { text: string; version: number }>();
+  private readonly translations = new Map<string, { version: string; text: string; translation: Translation }>();
+  private cursor: { file: string; code: string; version: number } | undefined;
+  private counter = 0;
+  private readonly service: ts.LanguageService;
+
+  constructor(options: ProjectOptions = {}) {
+    const target = path.resolve(options.project ?? process.cwd());
+    if (!fs.existsSync(target)) throw new Error(`Nie znaleziono: ${target}`);
+    if (fs.statSync(target).isDirectory()) {
+      this.directory = target;
+      const config = path.join(target, 'tsconfig.json');
+      this.configFile = fs.existsSync(config) ? config : undefined;
+    } else {
+      this.directory = path.dirname(target);
+      this.configFile = target;
+    }
+    this.onlyFiles = options.files?.map((file) => path.resolve(file));
+    this.refresh();
+    this.service = ts.createLanguageService(this.createHost());
+  }
+
+  /** Re-read tsconfig and the file list after files were added or removed. */
+  refresh(): void {
+    let json: unknown = {};
+    const errors: ts.Diagnostic[] = [];
+    if (this.configFile) {
+      const read = ts.readConfigFile(this.configFile, ts.sys.readFile);
+      if (read.error) errors.push(read.error);
+      json = read.config ?? {};
+    }
+    const base = this.configFile ? path.dirname(this.configFile) : this.directory;
+    const parsed = ts.parseJsonConfigFileContent(
+      json,
+      ts.sys,
+      base,
+      this.configFile ? undefined : DEFAULT_OPTIONS,
+      this.configFile,
+      undefined,
+      EXTRA_EXTENSIONS,
+    );
+    this.options = { ...parsed.options, noEmit: true };
+    this.references = parsed.projectReferences;
+
+    let files = this.onlyFiles ?? parsed.fileNames.map((file) => path.resolve(file));
+    files = files.filter((file) => !file.split(path.sep).includes('pltsxGenerated'));
+    // An `include` written for plain TypeScript does not see Polish files: add them all.
+    if (!this.onlyFiles && !files.some(isPolishFile)) {
+      const found = ts.sys
+        .readDirectory(base, ['.plts', '.pltsx'], SKIPPED_DIRECTORIES.map((name) => `**/${name}`), ['**/*'])
+        .map((file) => path.resolve(file));
+      files = [...files, ...found];
+    }
+    const noInputs = 18003;
+    this.configErrors = [...errors, ...parsed.errors.filter((error) => error.code !== noInputs || files.length === 0)];
+    this.roots = [...new Set(files.map(toVirtual))];
+  }
+
+  /** Use unsaved editor contents for a file. */
+  setFile(file: string, text: string): void {
+    const absolute = path.resolve(file);
+    if (this.overlays.get(absolute)?.text === text) return;
+    this.overlays.set(absolute, { text, version: ++this.counter });
+  }
+
+  /** Forget the unsaved contents and go back to the file on disk. */
+  closeFile(file: string): void {
+    this.overlays.delete(path.resolve(file));
+  }
+
+  /** Files of the program that belong to the project (no libraries or declarations). */
+  files(): string[] {
+    const program = this.service.getProgram()!;
+    return program
+      .getSourceFiles()
+      .filter((source) => !source.isDeclarationFile && !program.isSourceFileFromExternalLibrary(source))
+      .map((source) => polishOf(source.fileName) ?? path.resolve(source.fileName));
+  }
+
+  /** The TypeScript a Polish file is checked as. */
+  generatedCode(file: string): string {
+    return this.translation(path.resolve(file)).translation.code;
+  }
+
+  /** Diagnostics for one file, or for the whole project. */
+  diagnostics(file?: string): PltsDiagnostic[] {
+    if (file !== undefined) {
+      const absolute = path.resolve(file);
+      this.ensureRoot(absolute);
+      return this.fileDiagnostics(absolute);
+    }
+    const global = [...this.configErrors, ...this.service.getCompilerOptionsDiagnostics()].map((d) => this.convert(d));
+    const result = [...global, ...this.files().flatMap((name) => this.fileDiagnostics(name))];
+    const seen = new Set<string>();
+    return result.filter((d) => {
+      const key = `${d.location?.file}:${d.location?.start}:${d.code}:${d.message}`;
+      return !seen.has(key) && Boolean(seen.add(key));
+    });
+  }
+
+  hover(file: string, offset: number): Hover | undefined {
+    const absolute = path.resolve(file);
+    this.ensureRoot(absolute);
+    const virtual = toVirtual(absolute);
+    const polish = isPolishFile(absolute) ? this.translation(absolute) : undefined;
+    let position = offset;
+    let keyword: Hover | undefined;
+    if (polish) {
+      const { mapping } = polish.translation;
+      if (!mapping) return undefined;
+      const token = tokenize(polish.text).find((t) => t.start <= offset && offset < t.start + t.text.length);
+      if (!token) return undefined;
+      position = mapping.toGenerated(offset);
+      const pair = mapping.atGenerated(position);
+      if (!pair || pair.source !== token.start) return undefined;
+      const typescript = DICTIONARY[token.text];
+      if (typescript && typescript !== token.text && polish.translation.code.startsWith(typescript, pair.generated)) {
+        keyword = {
+          text: `${token.text} → ${typescript}`,
+          documentation: 'Słowo kluczowe PolishTS',
+          location: this.location(absolute, token.start, token.text.length),
+        };
+      }
+    }
+    if (keyword) return keyword;
+    const info = this.service.getQuickInfoAtPosition(virtual, position);
+    if (!info) return undefined;
+    const span = polish?.translation.mapping?.spanToSource(info.textSpan.start, info.textSpan.length) ?? info.textSpan;
+    return {
+      text: ts.displayPartsToString(info.displayParts),
+      documentation: ts.displayPartsToString(info.documentation),
+      location: this.location(absolute, span.start, span.length),
+    };
+  }
+
+  completions(file: string, offset: number): CompletionResult {
+    const absolute = path.resolve(file);
+    this.ensureRoot(absolute);
+    const virtual = toVirtual(absolute);
+    const text = this.text(absolute) ?? '';
+    const prefix = /[\p{ID_Start}$_][\p{ID_Continue}$]*$/u.exec(text.slice(0, offset))?.[0] ?? '';
+    const start = offset - prefix.length;
+    const suffix = /^[\p{ID_Continue}$]*/u.exec(text.slice(offset))![0];
+    const result: CompletionResult = { start, length: prefix.length + suffix.length, items: [] };
+
+    let position = offset;
+    if (isPolishFile(absolute)) {
+      const at = translateAtCursor(absolute, text, start, offset + suffix.length);
+      if (!at) return result;
+      position = at.position;
+      this.cursor = { file: virtual, code: at.code, version: ++this.counter };
+    }
+    try {
+      const info = this.service.getCompletionsAtPosition(virtual, position, { includeCompletionsWithInsertText: true });
+      const replaced = new Set(POLISH_KEYWORDS.map((k) => k.typescript));
+      for (const entry of info?.entries ?? []) {
+        if (entry.name === MARKER) continue;
+        if (isPolishFile(absolute) && entry.kind === ts.ScriptElementKind.keyword && replaced.has(entry.name)) continue;
+        result.items.push({
+          label: entry.name,
+          kind: entry.kind,
+          sortText: entry.sortText,
+          ...(entry.insertText ? { insertText: entry.insertText } : {}),
+        });
+      }
+      const inText = /^(?:\/\/|\/\*|["'`])/.test(lastPiece(text.slice(0, start)));
+      if (isPolishFile(absolute) && !info?.isMemberCompletion && !inText && !/\.\s*$/.test(text.slice(0, start))) {
+        for (const { polish, typescript } of POLISH_KEYWORDS) {
+          result.items.push({ label: polish, kind: 'polish-keyword', detail: typescript, sortText: `15_${polish}` });
+        }
+      }
+    } finally {
+      this.cursor = undefined;
+    }
+    return result;
+  }
+
+  definition(file: string, offset: number): Location[] {
+    const absolute = path.resolve(file);
+    this.ensureRoot(absolute);
+    let position = offset;
+    if (isPolishFile(absolute)) {
+      const { mapping } = this.translation(absolute).translation;
+      if (!mapping) return [];
+      position = mapping.toGenerated(offset);
+    }
+    return (this.service.getDefinitionAtPosition(toVirtual(absolute), position) ?? []).map((definition) => {
+      const target = polishOf(definition.fileName) ?? definition.fileName;
+      let span = definition.textSpan;
+      if (isPolishFile(target)) {
+        span = this.translation(target).translation.mapping?.spanToSource(span.start, span.length) ?? { start: 0, length: 0 };
+      }
+      return this.location(target, span.start, span.length);
+    });
+  }
+
+  dispose(): void {
+    this.service.dispose();
+  }
+
+  private ensureRoot(file: string): void {
+    const virtual = toVirtual(file);
+    if (!this.roots.includes(virtual)) this.roots.push(virtual);
+  }
+
+  private text(file: string): string | undefined {
+    return this.overlays.get(file)?.text ?? ts.sys.readFile(file);
+  }
+
+  private version(file: string): string {
+    const overlay = this.overlays.get(file);
+    if (overlay) return `o${overlay.version}`;
+    try {
+      const stat = fs.statSync(file);
+      return `d${stat.mtimeMs}:${stat.size}`;
+    } catch {
+      return 'missing';
+    }
+  }
+
+  private translation(file: string): { text: string; translation: Translation } {
+    const version = this.version(file);
+    let cached = this.translations.get(file);
+    if (cached?.version !== version) {
+      const text = this.text(file) ?? '';
+      let translation = translateText(file, text);
+      const previous = cached?.translation;
+      // While the user is typing, keep the last good types for importers.
+      if (translation.failure && previous && this.overlays.has(file) && previous.code) {
+        translation = { code: previous.code, mapping: undefined, failure: translation.failure };
+      }
+      cached = { version, text, translation };
+      this.translations.set(file, cached);
+    }
+    return cached;
+  }
+
+  private location(file: string, start: number, length: number): Location {
+    const text = this.text(file) ?? '';
+    const from = offsetToPosition(text, start);
+    const to = offsetToPosition(text, start + length);
+    return { file, start, length, line: from.line, column: from.column, endLine: to.line, endColumn: to.column };
+  }
+
+  private fileDiagnostics(file: string): PltsDiagnostic[] {
+    const virtual = toVirtual(file);
+    if (isPolishFile(file)) {
+      if (this.text(file) === undefined) return [{ message: `Nie znaleziono pliku ${file}`, category: 'error' }];
+      const { failure } = this.translation(file).translation;
+      if (failure) return [{ message: failure.message, category: 'error', location: this.location(file, failure.offset, 1) }];
+    }
+    return [...this.service.getSyntacticDiagnostics(virtual), ...this.service.getSemanticDiagnostics(virtual)].map((d) => this.convert(d));
+  }
+
+  private convert(diagnostic: ts.Diagnostic): PltsDiagnostic {
+    const result: PltsDiagnostic = {
+      message: ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'),
+      code: diagnostic.code,
+      category: (['warning', 'error', 'suggestion', 'message'] as const)[diagnostic.category],
+    };
+    if (diagnostic.file && diagnostic.start !== undefined) {
+      const name = diagnostic.file.fileName;
+      const file = polishOf(name) ?? path.resolve(name);
+      let span = { start: diagnostic.start, length: diagnostic.length ?? 0 };
+      if (isPolishFile(file)) {
+        span = this.translation(file).translation.mapping?.spanToSource(span.start, span.length) ?? { start: 0, length: 0 };
+      }
+      result.location = this.location(file, span.start, span.length);
+    }
+    return result;
+  }
+
+  private createHost(): ts.LanguageServiceHost {
+    const exists = (file: string): boolean => {
+      const polish = polishOf(file);
+      if (polish) return this.overlays.has(path.resolve(polish)) || ts.sys.fileExists(polish);
+      return this.overlays.has(path.resolve(file)) || ts.sys.fileExists(file);
+    };
+    const read = (file: string): string | undefined => {
+      if (this.cursor?.file === file) return this.cursor.code;
+      const polish = polishOf(file);
+      if (!polish) return this.text(path.resolve(file));
+      return exists(file) ? this.translation(path.resolve(polish)).translation.code : undefined;
+    };
+    const resolutionHost: ts.ModuleResolutionHost = {
+      fileExists: exists,
+      readFile: read,
+      directoryExists: ts.sys.directoryExists,
+      getDirectories: ts.sys.getDirectories,
+      ...(ts.sys.realpath
+        ? {
+            realpath: (file: string) => {
+              const polish = polishOf(file);
+              return polish ? toVirtual(ts.sys.realpath!(polish)) : ts.sys.realpath!(file);
+            },
+          }
+        : {}),
+    };
+
+    return {
+      getCompilationSettings: () => this.options,
+      getProjectReferences: () => this.references,
+      getCurrentDirectory: () => this.directory,
+      getDefaultLibFileName: (options) => ts.getDefaultLibFilePath(options),
+      getScriptFileNames: () => this.roots,
+      getScriptVersion: (file) => {
+        if (this.cursor?.file === file) return `c${this.cursor.version}`;
+        return this.version(path.resolve(polishOf(file) ?? file));
+      },
+      getScriptSnapshot: (file) => {
+        const text = read(file);
+        return text === undefined ? undefined : ts.ScriptSnapshot.fromString(text);
+      },
+      useCaseSensitiveFileNames: () => ts.sys.useCaseSensitiveFileNames,
+      fileExists: exists,
+      readFile: read,
+      readDirectory: ts.sys.readDirectory,
+      directoryExists: ts.sys.directoryExists,
+      getDirectories: ts.sys.getDirectories,
+      ...(resolutionHost.realpath ? { realpath: resolutionHost.realpath } : {}),
+      resolveModuleNameLiterals: (literals, containingFile, redirected, options, sourceFile) =>
+        literals.map((literal) => {
+          const mode = ts.getModeForUsageLocation(sourceFile, literal, options);
+          const resolve = (name: string) => ts.resolveModuleName(name, containingFile, options, resolutionHost, undefined, redirected, mode);
+          const name = literal.text;
+          let result = resolve(name);
+          // `./a.plts`, `./a.js` and `./a` may all mean the Polish file `./a.plts`.
+          const stem = name.replace(/\.jsx?$/, '');
+          const fallbacks = isPolishFile(name)
+            ? [`${name}.js`]
+            : [`${stem}.plts.js`, `${stem}.pltsx.js`, `${name}/index.plts.js`, `${name}/index.pltsx.js`];
+          for (const fallback of fallbacks) {
+            if (result.resolvedModule) break;
+            const next = resolve(fallback);
+            if (next.resolvedModule && polishOf(next.resolvedModule.resolvedFileName)) result = next;
+          }
+          return result;
+        }),
+    };
+  }
+}
+
+/** The unterminated string or comment the text ends in, if any. */
+function lastPiece(text: string): string {
+  const pieces = /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\.|[^`\\])*`?/g;
+  for (const match of text.matchAll(pieces)) {
+    const [piece] = match;
+    if (match.index + piece.length !== text.length) continue;
+    if (piece.startsWith('//')) return piece;
+    if (piece.startsWith('/*')) return piece.endsWith('*/') ? '' : piece;
+    return piece.length > 1 && piece.endsWith(piece[0]!) ? '' : piece;
+  }
+  return '';
+}
+
+export function createProject(options: ProjectOptions = {}): PltsProject {
+  return new PltsProject(options);
+}
