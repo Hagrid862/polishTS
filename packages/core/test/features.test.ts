@@ -62,3 +62,15 @@ describe('watch mode', () => {
     }
   });
 });
+
+describe('values and type imports', () => {
+  it('translates booleans after keys and in ternaries', () => {
+    assert.equal(transpile('stała a przypisz c ? prawda : fałsz;'), 'const a = c ? true : false;');
+    assert.equal(transpile('stała a przypisz c ? 1 : prawda;'), 'const a = c ? 1 : true;');
+    assert.equal(transpile('f({ b: fałsz, prawda: nieokreślony });'), 'f({\n  b: false,\n  prawda: undefined\n});');
+  });
+  it('translates inline type imports', () => {
+    assert.equal(transpile('importuj { a, typ B } z "x";'), 'import { a, type B } from "x";');
+    assert.equal(transpile('f(x, typ);'), 'f(x, typ);');
+  });
+});

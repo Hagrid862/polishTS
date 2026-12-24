@@ -17,7 +17,7 @@ function significant(tokens: Lexeme[], index: number, direction: -1 | 1): Lexeme
 
 function isDeclarationName(token: Lexeme, prev: Lexeme | undefined, next: Lexeme | undefined): boolean {
   if (prev?.value === '.' || prev?.value === '?.') return true;
-  if (next?.value === ':') return true; // object keys and named parameters
+  if (next?.value === ':' && prev?.value !== '?') return true; // object keys and named parameters, not `a ? b : c`
   if (prev?.kind === 'identifier' && (nameIntroducers.has(prev.value) || ['function', 'class', 'interface', 'type', 'enum'].includes(prev.value))) return true;
   if (prev?.value === 'as') return true; // import/export alias
   if (prev?.value === '{' && next?.value === ',') return true;
@@ -52,12 +52,13 @@ function shouldTranslate(word: string, prev: Lexeme | undefined, next: Lexeme | 
     return leftCanEnd && rightCanStart;
   }
   if (word === 'prawda' || word === 'fałsz' || word === 'nieokreślony') {
-    if (prev?.value === ':') return false;
     return !next || [';', ')', ']', '}', ',', '.', '?.', '&&', '||', '??', '?', ':'].includes(next.value) || Boolean(prev && ['=', '(', '[', '{', ',', 'return', 'zwróć', '=>', '&&', '||', 'i', 'lub', 'nie'].includes(prev.value));
   }
   if (['nie', 'lub', 'równa', 'różne', 'mniejsze', 'większe', 'mniejsze_równe', 'większe_równe'].includes(word)) {
     return Boolean(prev && next && ![';', '{', '}', ',', ':', '=>'].includes(prev.value) && ![';', '{', '}', ',', ':', '=>'].includes(next.value));
   }
+  // `import { a, typ B } from "x"`
+  if (word === 'typ' && next?.kind === 'identifier' && (prev?.value === '{' || prev?.value === ',') && isModuleFrom(tokens, index)) return true;
   if (word === 'pustka') return prev?.value !== ':' || next?.value !== '=';
   if (word === 'nowy' || word === 'nowa' || word === 'usuń') return next?.kind === 'identifier' && next.value !== 'z';
   if (word === 'przełącz') return next?.value === '(' && (!prev || [';', '{', '}', ')', ':'].includes(prev.value));
@@ -81,6 +82,17 @@ export interface TranslatedSource {
 export function translate(source: string): TranslatedSource {
   const tokens = lex(source);
   const declaredNames = new Set<string>();
+  // `prawda`, `fałsz` and `nieokreślony` used as parameter or variable names stay names everywhere.
+  const brackets: string[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]!;
+    if (['(', '[', '{', '${'].includes(token.value)) brackets.push(token.value);
+    else if ([')', ']', '}'].includes(token.value)) brackets.pop();
+    if (!['prawda', 'fałsz', 'nieokreślony'].includes(token.value)) continue;
+    const prev = significant(tokens, i, -1);
+    const parameter = brackets.at(-1) === '(' && (prev?.value === '(' || prev?.value === ',') && significant(tokens, i, 1)?.value === ':';
+    if (parameter || (prev && (nameIntroducers.has(prev.value) || ['const', 'let', 'var'].includes(prev.value)))) declaredNames.add(token.value);
+  }
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i]!;
     if (token.kind !== 'identifier') continue;
