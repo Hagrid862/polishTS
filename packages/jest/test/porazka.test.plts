@@ -1,0 +1,14 @@
+importuj { to, sprawdź } z "@polishts/jest";
+
+interfejs Wynik {
+  suma: liczba;
+}
+
+to("zawodzi w znanej linii", () => {
+  stała wynik: Wynik = { suma: 2 + 2 };
+  sprawdź(wynik.suma).będzie(5);
+});
+
+to("zawodzi asynchronicznie", asynchroniczna () => {
+  oczekuj sprawdź(Promise.resolve(1)).rozwiązana.będzie(2);
+});

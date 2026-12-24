@@ -1,0 +1,5 @@
+importuj { hostname } z "node:os";
+
+eksportuj funkcja powitanie(): ciąg {
+  zwróć "cześć z " + hostname();
+}

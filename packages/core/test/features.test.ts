@@ -89,3 +89,12 @@ describe('numbers, default exports and JSX operands', () => {
     assert.equal(transpile('funkcja f(i) { zwróć i < 5; }'), 'function f(i) {\n  return i < 5;\n}');
   });
 });
+
+describe('multi-line module clauses', () => {
+  it('translates `z` after a clause spread over lines', () => {
+    assert.match(transpile('importuj {\n  a,\n  b\n} z "x";'), /from "x"/);
+    assert.match(transpile('eksportuj {\n  a\n} z "x";'), /from "x"/);
+    assert.match(transpile('importuj * jako y\n  z "x";'), /from "x"/);
+    assert.equal(transpile('stała z przypisz 1;\nf(z, "x");'), 'const z = 1;\nf(z, "x");');
+  });
+});

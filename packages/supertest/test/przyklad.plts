@@ -1,0 +1,48 @@
+importuj express z "express";
+importuj { żądanie, sesja } z "@polishts/supertest";
+
+stała aplikacja = express();
+aplikacja.use(express.json());
+aplikacja.get("/osoby/:imie", (req, res) => {
+  res.json({ imie: req.params.imie, ile: req.query.ile, żeton: req.get("authorization") });
+});
+aplikacja.post("/osoby", (req, res) => {
+  res.status(201).json(req.body);
+});
+aplikacja.get("/zaloguj", (_req, res) => {
+  res.setHeader("set-cookie", "kto=ola");
+  res.send("ok");
+});
+aplikacja.get("/kto", (req, res) => {
+  res.send(req.headers.cookie ?? "nikt");
+});
+
+eksportuj asynchroniczna funkcja scenariusz() {
+  stała pobrane = oczekuj żądanie(aplikacja)
+    .pobierz("/osoby/Ola")
+    .zapytanie({ ile: 2 })
+    .żeton("abc")
+    .sprawdźStatus(200)
+    .sprawdźNagłówek("content-type", /json/);
+
+  stała dodane = oczekuj żądanie(aplikacja)
+    .dodaj("/osoby")
+    .wyślij({ imie: "Jan" })
+    .sprawdź((odpowiedź) => {
+      jeżeli (odpowiedź.treść.imie różne "Jan") rzuć nowy Error("złe imię");
+    })
+    .sprawdźStatus(201)
+    .sprawdźTreść({ imie: "Jan" });
+
+  stała klient = sesja(aplikacja);
+  oczekuj klient.pobierz("/zaloguj").sprawdźStatus(200);
+  stała kto = oczekuj klient.pobierz("/kto");
+
+  zwróć { pobrane: pobrane.treść, status: dodane.status, kto: kto.tekst };
+}
+
+eksportuj asynchroniczna funkcja porażka() {
+  oczekuj żądanie(aplikacja)
+    .pobierz("/kto")
+    .sprawdźStatus(404);
+}

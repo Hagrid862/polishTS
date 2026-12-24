@@ -1,0 +1,18 @@
+importuj { Moduł, utwórzAplikację, typ Aplikacja } z "@polishts/nest";
+importuj { OsobyKontroler, OsobyUsługa } z "./osoby.plts";
+
+@Moduł({
+  kontrolery: [OsobyKontroler],
+  dostawcy: [OsobyUsługa],
+})
+klasa GłównyModuł {}
+
+eksportuj asynchroniczna funkcja zbuduj(): Promise<Aplikacja> {
+  stała aplikacja = oczekuj utwórzAplikację(GłównyModuł, { logger: fałsz });
+  aplikacja.ustawPrefiks("api");
+  zwróć aplikacja;
+}
+
+eksportuj funkcja śladStosu(): ciąg {
+  zwróć nowy Error("tu").stack ?? "";
+}

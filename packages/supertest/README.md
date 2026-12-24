@@ -1,0 +1,30 @@
+# @polishts/supertest
+
+Testy HTTP z Supertest i polskim łańcuchem żądań.
+
+```ts
+importuj { żądanie, sesja } z "@polishts/supertest";
+
+stała odpowiedź = oczekuj żądanie(aplikacja)
+  .dodaj("/osoby")
+  .żeton("abc")
+  .wyślij({ imie: "Jan" })
+  .sprawdźStatus(201)
+  .sprawdźNagłówek("content-type", /json/);
+
+odpowiedź.treść; // { imie: "Jan" }
+```
+
+`żądanie` przyjmuje aplikację Express (także z `@polishts/express`), `http.Server` albo adres URL. `sesja` zachowuje ciasteczka między żądaniami. Żądanie jest wysyłane dopiero po `oczekuj`.
+
+| PolishTS | Supertest |
+|---|---|
+| `pobierz`, `dodaj`, `zastąp`, `popraw`, `skasuj` | `get`, `post`, `put`, `patch`, `delete` |
+| `sprawdźNagłówki`, `opcje` | `head`, `options` |
+| `nagłówek`, `nagłówki`, `zapytanie`, `wyślij` | `set`, `set`, `query`, `send` |
+| `typ`, `akceptuj`, `żeton`, `logowanie` | `type`, `accept`, `auth` |
+| `pole`, `plik`, `limitCzasu`, `przekierowania` | `field`, `attach`, `timeout`, `redirects` |
+| `sprawdźStatus`, `sprawdźNagłówek`, `sprawdźTreść`, `sprawdź` | `expect` |
+
+Odpowiedź ma pola `status`, `treść`, `tekst`, `nagłówki`, `nagłówek()` i `oryginał`.
+Działa z `@polishts/jest`, `@polishts/vitest` i `node:test`.

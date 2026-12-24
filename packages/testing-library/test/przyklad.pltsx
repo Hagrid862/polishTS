@@ -1,0 +1,38 @@
+importuj { useState } z "react";
+importuj { renderuj, ekran, użytkownik, wewnątrz, zdarzenia, posprzątaj } z "@polishts/testing-library";
+
+funkcja Licznik({ tytuł }: { tytuł: ciąg }) {
+  stała [ile, ustawIle] = useState<liczba>(0);
+  stała [imie, ustawImie] = useState("");
+  zwróć (
+    <section aria-label="licznik">
+      <h1>{tytuł}</h1>
+      <label>
+        Imię
+        <input value={imie} onChange={(e) => ustawImie(e.target.value)} />
+      </label>
+      {imie i <p>Cześć, {imie}</p>}
+      <button onClick={() => ustawIle(ile + 1)}>Kliknięto {ile}</button>
+    </section>
+  );
+}
+
+eksportuj asynchroniczna funkcja scenariusz() {
+  stała klient = użytkownik();
+  stała { pobierzPoRoli } = renderuj(<Licznik tytuł="Witaj" />);
+
+  oczekuj klient.kliknij(pobierzPoRoli("button", { name: "Kliknięto 0" }));
+  zdarzenia.kliknij(pobierzPoRoli("button"));
+  oczekuj klient.wpisz(ekran.pobierzPoEtykiecie("Imię"), "Ola");
+
+  stała sekcja = wewnątrz(ekran.pobierzPoRoli("region", { name: "licznik" }));
+  stała powitanie = oczekuj sekcja.znajdźPoTekście("Cześć, Ola");
+  stała wynik = {
+    przycisk: ekran.pobierzPoRoli("button").textContent,
+    powitanie: powitanie.textContent,
+    brak: ekran.poszukajPoTekście("nie ma takiego"),
+    nagłówki: ekran.pobierzWszystkiePoRoli("heading").length,
+  };
+  posprzątaj();
+  zwróć wynik;
+}

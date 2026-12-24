@@ -1,0 +1,54 @@
+importuj { Wstrzykiwalny, Kontroler, Pobierz, Dodaj, Skasuj, Treść, Parametr, Zapytanie, Nagłówki, KodHttp, NieZnaleziono, ParsujLiczbęCałkowitą } z "@polishts/nest";
+
+eksportuj interfejs NowaOsoba {
+  imie: ciąg;
+}
+
+@Wstrzykiwalny()
+eksportuj klasa OsobyUsługa {
+  prywatny modyfikator lista: ciąg[] = ["Ola"];
+
+  wszystkie(): ciąg[] {
+    zwróć ten.lista;
+  }
+
+  dodaj(imie: ciąg): ciąg[] {
+    ten.lista.push(imie);
+    zwróć ten.lista;
+  }
+
+  jedna(numer: liczba): ciąg {
+    stała osoba = ten.lista[numer];
+    jeżeli (osoba równa nieokreślony) rzuć nowy NieZnaleziono("Brak osoby");
+    zwróć osoba;
+  }
+}
+
+@Kontroler("osoby")
+eksportuj klasa OsobyKontroler {
+  konstruktor(prywatny modyfikator osoby: OsobyUsługa) {}
+
+  @Pobierz()
+  lista(@Zapytanie("ile") ile?: ciąg, @Nagłówki("x-kto") kto?: ciąg) {
+    zwróć { osoby: ten.osoby.wszystkie(), ile, kto };
+  }
+
+  @Pobierz(":numer")
+  jedna(@Parametr("numer", ParsujLiczbęCałkowitą) numer: liczba) {
+    zwróć { imie: ten.osoby.jedna(numer), rodzajNumeru: rodzaj numer };
+  }
+
+  @Dodaj()
+  dodaj(@Treść() dane: NowaOsoba) {
+    zwróć ten.osoby.dodaj(dane.imie);
+  }
+
+  @Skasuj()
+  @KodHttp(204)
+  wyczyść(): nic {}
+
+  @Pobierz("blad/serwera")
+  błąd(): nic {
+    rzuć nowy Error("bum");
+  }
+}

@@ -1,0 +1,139 @@
+/** Testing Library (React) with Polish queries and events. */
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  waitForElementToBeRemoved,
+  within,
+  type RenderOptions,
+  type RenderResult,
+} from '@testing-library/react';
+import { userEvent, type Options as OpcjeUżytkownika } from '@testing-library/user-event';
+import type { ReactNode } from 'react';
+
+const RODZAJE = {
+  pobierz: 'getBy',
+  pobierzWszystkie: 'getAllBy',
+  poszukaj: 'queryBy',
+  poszukajWszystkich: 'queryAllBy',
+  znajdź: 'findBy',
+  znajdźWszystkie: 'findAllBy',
+} as const;
+
+const CECHY = {
+  PoRoli: 'Role',
+  PoEtykiecie: 'LabelText',
+  PoPodpowiedzi: 'PlaceholderText',
+  PoTekście: 'Text',
+  PoWartości: 'DisplayValue',
+  PoTekścieZastępczym: 'AltText',
+  PoTytule: 'Title',
+  PoIdentyfikatorze: 'TestId',
+} as const;
+
+type Rodzaje = typeof RODZAJE;
+type Cechy = typeof CECHY;
+type Angielskie = `${Rodzaje[keyof Rodzaje]}${Cechy[keyof Cechy]}`;
+
+/** `pobierzPoRoli` = getByRole, `znajdźWszystkiePoTekście` = findAllByText and so on. */
+export type Zapytania = {
+  [K in `${keyof Rodzaje}|${keyof Cechy}` as K extends `${infer R}|${infer C}` ? `${R}${C}` : never]:
+    K extends `${infer R extends keyof Rodzaje}|${infer C extends keyof Cechy}`
+      ? (typeof screen)[`${Rodzaje[R]}${Cechy[C]}`]
+      : never;
+};
+
+function spolszcz(źródło: object): Zapytania {
+  const wynik: Record<string, unknown> = {};
+  for (const [rodzaj, kind] of Object.entries(RODZAJE)) {
+    for (const [cecha, by] of Object.entries(CECHY)) {
+      wynik[rodzaj + cecha] = (źródło as Record<string, unknown>)[kind + by];
+    }
+  }
+  return wynik as Zapytania;
+}
+
+/** Queries over the whole document. */
+export const ekran: Zapytania & { pokaż: typeof screen.debug } = Object.assign(spolszcz(screen), {
+  pokaż: ((...argumenty) => screen.debug(...argumenty)) as typeof screen.debug,
+});
+
+/** Queries limited to one element. */
+export function wewnątrz(element: HTMLElement): Zapytania {
+  return spolszcz(within(element));
+}
+
+export type Wyrenderowane = Zapytania & {
+  kontener: HTMLElement;
+  odmontuj(): void;
+  przerenderuj(element: ReactNode): void;
+  oryginał: RenderResult;
+};
+
+export function renderuj(element: ReactNode, opcje?: RenderOptions): Wyrenderowane {
+  const wynik = render(element, opcje);
+  return Object.assign(spolszcz(wynik), {
+    kontener: wynik.container,
+    odmontuj: () => wynik.unmount(),
+    przerenderuj: (nowy: ReactNode) => wynik.rerender(nowy),
+    oryginał: wynik,
+  });
+}
+
+export interface Użytkownik {
+  kliknij(element: Element): Promise<void>;
+  kliknijDwukrotnie(element: Element): Promise<void>;
+  wpisz(element: Element, tekst: string): Promise<void>;
+  wyczyść(element: Element): Promise<void>;
+  wybierz(element: Element, opcje: string | string[] | HTMLElement | HTMLElement[]): Promise<void>;
+  odznacz(element: Element, opcje: string | string[] | HTMLElement | HTMLElement[]): Promise<void>;
+  wgraj(element: HTMLElement, pliki: File | File[]): Promise<void>;
+  najedź(element: Element): Promise<void>;
+  zjedź(element: Element): Promise<void>;
+  tabulator(opcje?: { shift?: boolean }): Promise<void>;
+  /** userEvent.keyboard, e.g. "{Enter}" */
+  klawiatura(tekst: string): Promise<void>;
+}
+
+/** A simulated user (`userEvent.setup()`); every action is awaited. */
+export function użytkownik(opcje?: OpcjeUżytkownika): Użytkownik {
+  const u = userEvent.setup(opcje);
+  return {
+    kliknij: (e) => u.click(e),
+    kliknijDwukrotnie: (e) => u.dblClick(e),
+    wpisz: (e, tekst) => u.type(e, tekst),
+    wyczyść: (e) => u.clear(e),
+    wybierz: (e, o) => u.selectOptions(e, o),
+    odznacz: (e, o) => u.deselectOptions(e, o),
+    wgraj: (e, pliki) => u.upload(e, pliki),
+    najedź: (e) => u.hover(e),
+    zjedź: (e) => u.unhover(e),
+    tabulator: (o) => u.tab(o),
+    klawiatura: async (tekst) => void (await u.keyboard(tekst)),
+  };
+}
+
+type Cel = Element | Window | Document | Node;
+
+/** Single DOM events (`fireEvent`). Prefer {@link użytkownik} for user behaviour. */
+export const zdarzenia = {
+  kliknij: (cel: Cel, dane?: {}) => fireEvent.click(cel, dane),
+  zmień: (cel: Cel, dane?: {}) => fireEvent.change(cel, dane),
+  wprowadź: (cel: Cel, dane?: {}) => fireEvent.input(cel, dane),
+  prześlij: (cel: Cel, dane?: {}) => fireEvent.submit(cel, dane),
+  naciśnijKlawisz: (cel: Cel, dane?: {}) => fireEvent.keyDown(cel, dane),
+  puśćKlawisz: (cel: Cel, dane?: {}) => fireEvent.keyUp(cel, dane),
+  skup: (cel: Cel, dane?: {}) => fireEvent.focus(cel, dane),
+  opuść: (cel: Cel, dane?: {}) => fireEvent.blur(cel, dane),
+};
+
+export const poczekajNa: typeof waitFor = (...argumenty) => waitFor(...argumenty);
+export const poczekajNaZniknięcie: typeof waitForElementToBeRemoved = (...argumenty) => waitForElementToBeRemoved(...argumenty);
+export const działaj: typeof act = act;
+export const renderujHook: typeof renderHook = renderHook;
+/** Unmounts everything; automatic in Jest and Vitest with globals, manual elsewhere. */
+export const posprzątaj: typeof cleanup = cleanup;

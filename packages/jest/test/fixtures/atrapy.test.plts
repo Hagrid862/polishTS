@@ -1,0 +1,8 @@
+importuj { to, sprawdź, atrapa } z "@polishts/jest";
+importuj { powitanie } z "./powitanie.plts";
+
+atrapa.moduł("node:os", () => ({ hostname: atrapa.funkcja().zwraca("atrapy") }));
+
+to("podmienia moduł importowany przez inny plik .plts", () => {
+  sprawdź(powitanie()).będzie("cześć z atrapy");
+});

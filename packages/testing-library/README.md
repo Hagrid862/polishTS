@@ -1,0 +1,46 @@
+# @polishts/testing-library
+
+Testing Library dla Reacta z polskimi zapytaniami i zdarzeniami.
+
+```tsx
+importuj { renderuj, ekran, użytkownik } z "@polishts/testing-library";
+
+stała klient = użytkownik();
+renderuj(<Licznik />);
+oczekuj klient.kliknij(ekran.pobierzPoRoli("button", { name: "Kliknięto 0" }));
+ekran.pobierzPoTekście("Kliknięto 1");
+```
+
+Potrzebny jest DOM: w Vitest `environment: "jsdom"`, w Jest `testEnvironment: "jsdom"` (pakiet `jest-environment-jsdom`), a w `node:test`:
+
+```sh
+node --import global-jsdom/register --import @polishts/node/register --test
+```
+
+## Zapytania
+
+Nazwa to rodzaj i cecha, np. `znajdźWszystkiePoRoli` = `findAllByRole`.
+
+| Rodzaj | Testing Library |
+|---|---|
+| `pobierz`, `pobierzWszystkie` | `getBy`, `getAllBy` |
+| `poszukaj`, `poszukajWszystkich` | `queryBy`, `queryAllBy` |
+| `znajdź`, `znajdźWszystkie` | `findBy`, `findAllBy` |
+
+| Cecha | Testing Library |
+|---|---|
+| `PoRoli`, `PoEtykiecie`, `PoPodpowiedzi` | `Role`, `LabelText`, `PlaceholderText` |
+| `PoTekście`, `PoWartości`, `PoTekścieZastępczym` | `Text`, `DisplayValue`, `AltText` |
+| `PoTytule`, `PoIdentyfikatorze` | `Title`, `TestId` |
+
+Role i opcje (`"button"`, `name`) pozostają angielskie, bo pochodzą z ARIA.
+
+## Pozostałe
+
+- `renderuj` zwraca zapytania oraz `kontener`, `przerenderuj`, `odmontuj`, `oryginał`.
+- `ekran` (także `ekran.pokaż()`), `wewnątrz(element)`, `renderujHook`, `działaj`, `poczekajNa`, `poczekajNaZniknięcie`, `posprzątaj`.
+- `użytkownik()`: `kliknij`, `kliknijDwukrotnie`, `wpisz`, `wyczyść`, `wybierz`, `odznacz`, `wgraj`, `najedź`, `zjedź`, `tabulator`, `klawiatura`.
+- `zdarzenia` (`fireEvent`): `kliknij`, `zmień`, `wprowadź`, `prześlij`, `naciśnijKlawisz`, `puśćKlawisz`, `skup`, `opuść`.
+
+Sprzątanie po teście jest automatyczne tylko przy globalnym `afterEach` (Jest, Vitest z `globals: true`); inaczej wywołaj `posprzątaj()`.
+Brak dopasowań z `jest-dom`.

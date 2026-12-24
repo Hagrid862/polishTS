@@ -1,0 +1,56 @@
+importuj { opisz, to, sprawdź, atrapa, przedKażdym, poKażdym } z "@polishts/vitest";
+
+interfejs Osoba {
+  imie: ciąg;
+  wiek: liczba;
+}
+
+opisz("przykład", () => {
+  zmienna osoby: Osoba[] = [];
+  przedKażdym(() => {
+    osoby = [{ imie: "Ola", wiek: 30 }];
+  });
+  poKażdym(() => atrapa.przywróćWszystkie());
+
+  to("porównuje wartości", () => {
+    sprawdź(2 + 2).będzie(4);
+    sprawdź(osoby).równy([{ imie: "Ola", wiek: 30 }]);
+    sprawdź(osoby).nie.maDługość(0);
+    sprawdź(osoby[0]).pasujeDoObiektu({ imie: sprawdź.ciągZawierający("Ol") });
+    sprawdź(() => {
+      rzuć nowy Error("bum");
+    }).rzuca("bum");
+  });
+
+  to("obsługuje obietnice", asynchroniczna () => {
+    sprawdź.liczbaAsercji(2);
+    oczekuj sprawdź(Promise.resolve(1)).rozwiązana.będzie(1);
+    oczekuj sprawdź(Promise.reject(nowy Error("nie ma"))).odrzucona.rzuca("nie ma");
+  });
+
+  to.każdy([[1, 2, 3], [2, 3, 5]])("dodaje %i i %i", (a, b, suma) => {
+    sprawdź(a + b).będzie(suma);
+  });
+
+  to("ma atrapy i szpiegów", asynchroniczna () => {
+    stała pobierz = atrapa.funkcja<(id: liczba) => Promise<ciąg>>().rozwiązuje("Ola");
+    sprawdź(oczekuj pobierz(7)).będzie("Ola");
+    sprawdź(pobierz).wywołanaZ(7);
+    sprawdź(pobierz.wywołania).równy([[7]]);
+
+    stała cel = { podwój: (n: liczba) => n * 2 };
+    atrapa.szpieguj(cel, "podwój").zwraca(0);
+    sprawdź(cel.podwój(4)).będzie(0);
+  });
+
+  to("steruje czasem", () => {
+    atrapa.fikcyjnyCzas();
+    stała później = atrapa.funkcja();
+    setTimeout(później, 1000);
+    atrapa.przesuńCzas(1000);
+    sprawdź(później).wywołanaRazy(1);
+    atrapa.prawdziwyCzas();
+  });
+
+  to.doZrobienia("kiedyś");
+});

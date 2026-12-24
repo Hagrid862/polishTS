@@ -1,0 +1,51 @@
+{
+  "name": "@polishts/jest",
+  "version": "0.1.0",
+  "description": "Testy Jest po polsku",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hagrid862/polishTS.git",
+    "directory": "packages/jest"
+  },
+  "engines": {
+    "node": ">=22.15"
+  },
+  "main": "./dist/index.cjs",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.cts",
+      "default": "./dist/index.cjs"
+    },
+    "./transformer": "./dist/transformer.js",
+    "./jest-preset": "./jest-preset.cjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "jest-preset.cjs",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node ../../scripts/typecheck-examples.mjs && tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@polishts/node": "workspace:^",
+    "babel-jest": "^30.0.0"
+  },
+  "peerDependencies": {
+    "jest": ">=29"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "tsx": "^4.23.13",
+    "@types/node": "^24.0.0",
+    "jest": "^30.0.0",
+    "@jest/globals": "^30.0.0",
+    "@polishts/core": "workspace:^"
+  }
+}

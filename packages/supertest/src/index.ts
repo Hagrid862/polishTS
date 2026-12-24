@@ -1,0 +1,166 @@
+/** Supertest with a Polish request chain. Everything underneath is an ordinary supertest request. */
+import { fileURLToPath } from 'node:url';
+import supertest, { type Response, type Test } from 'supertest';
+
+export interface Odpowiedź {
+  status: number;
+  /** res.body */
+  treść: any;
+  /** res.text */
+  tekst: string;
+  nagłówki: Record<string, string>;
+  nagłówek(nazwa: string): string | undefined;
+  oryginał: Response;
+}
+
+export type Aplikacja = Parameters<typeof supertest>[0];
+
+const SAM = fileURLToPath(new URL('.', import.meta.url));
+
+function odpowiedź(res: Response): Odpowiedź {
+  return {
+    status: res.status,
+    treść: res.body,
+    tekst: res.text,
+    nagłówki: res.headers as Record<string, string>,
+    nagłówek: (nazwa) => res.headers[nazwa.toLowerCase()],
+    oryginał: res,
+  };
+}
+
+/** One request. Await it (`oczekuj`) to send it and get an {@link Odpowiedź}. */
+export class Zapytanie implements PromiseLike<Odpowiedź> {
+  constructor(readonly oryginał: Test) {}
+
+  nagłówek(nazwa: string, wartość: string): this {
+    this.oryginał.set(nazwa, wartość);
+    return this;
+  }
+  nagłówki(nagłówki: Record<string, string>): this {
+    this.oryginał.set(nagłówki);
+    return this;
+  }
+  /** Query string. */
+  zapytanie(parametry: Record<string, unknown> | string): this {
+    this.oryginał.query(parametry as string);
+    return this;
+  }
+  /** Request body. */
+  wyślij(treść: string | object): this {
+    this.oryginał.send(treść);
+    return this;
+  }
+  typ(typ: string): this {
+    this.oryginał.type(typ);
+    return this;
+  }
+  akceptuj(typ: string): this {
+    this.oryginał.accept(typ);
+    return this;
+  }
+  /** Authorization: Bearer */
+  żeton(żeton: string): this {
+    this.oryginał.auth(żeton, { type: 'bearer' });
+    return this;
+  }
+  /** HTTP Basic */
+  logowanie(użytkownik: string, hasło: string): this {
+    this.oryginał.auth(użytkownik, hasło);
+    return this;
+  }
+  /** Multipart form field. */
+  pole(nazwa: string, wartość: string): this {
+    this.oryginał.field(nazwa, wartość);
+    return this;
+  }
+  /** Multipart file: a path or a Buffer. */
+  plik(pole: string, plik: string | Buffer, nazwaPliku?: string): this {
+    this.oryginał.attach(pole, plik, nazwaPliku);
+    return this;
+  }
+  limitCzasu(milisekundy: number): this {
+    this.oryginał.timeout(milisekundy);
+    return this;
+  }
+  przekierowania(ile: number): this {
+    this.oryginał.redirects(ile);
+    return this;
+  }
+
+  sprawdźStatus(status: number): this {
+    this.oryginał.expect(status);
+    return this;
+  }
+  sprawdźNagłówek(nazwa: string, wartość: string | RegExp): this {
+    this.oryginał.expect(nazwa, wartość as string);
+    return this;
+  }
+  /** Exact body: a string or RegExp is matched against the text, an object against the parsed body. */
+  sprawdźTreść(treść: string | RegExp | object): this {
+    this.oryginał.expect(treść as string);
+    return this;
+  }
+  /** Any custom assertion; throw to fail. */
+  sprawdź(warunek: (odpowiedź: Odpowiedź) => void): this {
+    this.oryginał.expect((res: Response) => warunek(odpowiedź(res)));
+    return this;
+  }
+
+  then<A = Odpowiedź, B = never>(
+    sukces?: ((odpowiedź: Odpowiedź) => A | PromiseLike<A>) | null,
+    porażka?: ((błąd: any) => B | PromiseLike<B>) | null,
+  ): Promise<A | B> {
+    const wynik = new Promise<Odpowiedź>((resolve, reject) => {
+      this.oryginał.then(
+        (res) => resolve(odpowiedź(res)),
+        (błąd) => {
+          // Drop this file's frames so the failure points at the test.
+          if (typeof błąd?.stack === 'string') błąd.stack = błąd.stack.split('\n').filter((linia: string) => !linia.includes(SAM)).join('\n');
+          reject(błąd);
+        },
+      );
+    });
+    return wynik.then(sukces, porażka);
+  }
+}
+
+export interface Klient {
+  /** GET */
+  pobierz(adres: string): Zapytanie;
+  /** POST */
+  dodaj(adres: string): Zapytanie;
+  /** PUT */
+  zastąp(adres: string): Zapytanie;
+  /** PATCH */
+  popraw(adres: string): Zapytanie;
+  /** DELETE */
+  skasuj(adres: string): Zapytanie;
+  /** HEAD */
+  sprawdźNagłówki(adres: string): Zapytanie;
+  /** OPTIONS */
+  opcje(adres: string): Zapytanie;
+}
+
+type Metody = Record<'get' | 'post' | 'put' | 'patch' | 'delete' | 'head' | 'options', (adres: string) => Test>;
+
+function klient(cel: Metody): Klient {
+  return {
+    pobierz: (adres) => new Zapytanie(cel.get(adres)),
+    dodaj: (adres) => new Zapytanie(cel.post(adres)),
+    zastąp: (adres) => new Zapytanie(cel.put(adres)),
+    popraw: (adres) => new Zapytanie(cel.patch(adres)),
+    skasuj: (adres) => new Zapytanie(cel.delete(adres)),
+    sprawdźNagłówki: (adres) => new Zapytanie(cel.head(adres)),
+    opcje: (adres) => new Zapytanie(cel.options(adres)),
+  };
+}
+
+/** `aplikacja` is an Express app, an http.Server, a request handler or a base URL. */
+export function żądanie(aplikacja: Aplikacja): Klient {
+  return klient(supertest(aplikacja) as unknown as Metody);
+}
+
+/** Like {@link żądanie}, but keeps cookies between requests. */
+export function sesja(aplikacja: Aplikacja): Klient {
+  return klient(supertest.agent(aplikacja) as unknown as Metody);
+}

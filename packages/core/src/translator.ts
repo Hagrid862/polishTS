@@ -25,17 +25,12 @@ function isDeclarationName(token: Lexeme, prev: Lexeme | undefined, next: Lexeme
 }
 
 function isModuleFrom(tokens: Lexeme[], index: number): boolean {
+  // Walk back over what an import or export clause may contain, across any number of lines.
   for (let i = index - 1; i >= 0; i--) {
     const token = tokens[i]!;
-    if (token.kind === 'trivia') {
-      if (/\n/.test(token.value) && i < index - 2) {
-        const sameStatement = tokens.slice(i + 1, index).some(item => item.kind !== 'trivia' && ['importuj', 'eksportuj', 'import', 'export'].includes(item.value));
-        if (!sameStatement) return false;
-      }
-      continue;
-    }
-    if (token.value === ';') break;
+    if (token.kind === 'trivia') continue;
     if (['importuj', 'eksportuj', 'import', 'export'].includes(token.value)) return true;
+    if (token.kind !== 'identifier' && !['{', '}', ',', '*'].includes(token.value)) return false;
   }
   return false;
 }
