@@ -33,7 +33,7 @@
   "scripts": {
     "build": "tsc && chmod +x dist/cli.js",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test test/*.test.ts"
+    "test": "node ../../scripts/typecheck-examples.mjs && tsx --test test/*.test.ts"
   },
   "bin": {
     "pltsn": "./dist/cli.js"

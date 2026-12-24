@@ -1,0 +1,24 @@
+importuj { utwórzAplikację, utwórzTrasownik, parsujJson } z "../dist/index.js";
+
+eksportuj funkcja zbuduj() {
+  stała aplikacja = utwórzAplikację();
+  stała osoby = utwórzTrasownik();
+  stała lista: ciąg[] = [];
+
+  osoby.pobierz("/:imie", (żądanie, odpowiedź) => {
+    odpowiedź.wyślij(`cześć ${żądanie.parametry.imie}, ${żądanie.zapytanie.ile}`);
+  });
+  osoby.dodaj("/", (żądanie, odpowiedź) => {
+    lista.push(żądanie.treść.imie);
+    odpowiedź.status(201).json(lista);
+  });
+  osoby.skasuj("/", (_żądanie, odpowiedź) => odpowiedź.status(204).zakończ());
+
+  aplikacja.użyj(parsujJson()).użyj("/osoby", osoby);
+  aplikacja.pobierz("/blad", asynchroniczna () => {
+    rzuć nowy Error("bum");
+  });
+  aplikacja.pobierz("/stare", (_ż, odpowiedź) => odpowiedź.przekieruj("/nowe", 301));
+  aplikacja.użyj((błąd, _ż, odpowiedź, _dalej) => odpowiedź.status(500).json({ błąd: błąd.message }));
+  zwróć aplikacja;
+}
