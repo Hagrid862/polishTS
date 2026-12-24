@@ -10,6 +10,8 @@ Piszesz TypeScript po polsku (`.plts`, `.pltsx`).
 | [`@polishts/core`](packages/core) | transpiler i CLI `plts` |
 | [`@polishts/node`](packages/node) | uruchamianie `.plts` w Node i polskie API |
 | [`@polishts/express`](packages/express) | Express z polskimi nazwami |
+| [`@polishts/react`](packages/react) | polskie hooki i plugin Vite |
+| [`@polishts/next`](packages/next) | `.pltsx` w Next.js (Turbopack i webpack) |
 
 ```sh
 pnpm install

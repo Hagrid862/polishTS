@@ -74,3 +74,18 @@ describe('values and type imports', () => {
     assert.equal(transpile('f(x, typ);'), 'f(x, typ);');
   });
 });
+
+describe('numbers, default exports and JSX operands', () => {
+  it('treats numbers as values', () => {
+    assert.equal(transpile('stała y = 2 i b;'), 'const y = 2 && b;');
+    assert.equal(transpile('stała y = a równa 0x1F i 1_000n;'), 'const y = a === 0x1F && 1_000n;');
+    assert.match(transpile('funkcja f() { jeżeli (x) zwróć pustka\n zwróć 1 }'), /return null;\n\s+return 1;/);
+  });
+  it('translates `eksportuj domyślny`', () => {
+    assert.match(transpile('eksportuj domyślny funkcja f() {}'), /^export default function f/);
+  });
+  it('accepts an element after `i`, and keeps a variable called i', () => {
+    assert.equal(transpile('stała x = a i <b/>;', { jsx: true }), 'const x = a && <b />;');
+    assert.equal(transpile('funkcja f(i) { zwróć i < 5; }'), 'function f(i) {\n  return i < 5;\n}');
+  });
+});

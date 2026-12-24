@@ -7,6 +7,7 @@ export interface Lexeme {
   end: number;
 }
 
+const numberPattern = /(?:0[xXbBoO][\da-fA-F_]+|(?:\d[\d_]*(?:\.[\d_]*)?|\.\d[\d_]*)(?:[eE][+-]?\d+)?)n?/y;
 const idStart = /[$_\p{ID_Start}]/u;
 const idContinue = /[$_\u200c\u200d\p{ID_Continue}]/u;
 
@@ -93,6 +94,10 @@ export function lex(source: string): Lexeme[] {
       push({ kind: 'trivia', value: source.slice(start, i), start, end: i });
     } else if (ch === '"' || ch === "'") {
       i = scanQuoted(source, i, ch);
+      push({ kind: 'literal', value: source.slice(start, i), start, end: i });
+    } else if (/\d/.test(ch) || (ch === '.' && /\d/.test(source[i + 1] ?? ''))) {
+      numberPattern.lastIndex = i;
+      i += numberPattern.exec(source)![0].length;
       push({ kind: 'literal', value: source.slice(start, i), start, end: i });
     } else if (ch === '`') {
       template(i + 1);

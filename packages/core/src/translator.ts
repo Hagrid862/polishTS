@@ -43,13 +43,17 @@ function isModuleFrom(tokens: Lexeme[], index: number): boolean {
 function shouldTranslate(word: string, prev: Lexeme | undefined, next: Lexeme | undefined, token: Lexeme, tokens: Lexeme[], index: number): boolean {
   if (!(word in DICTIONARY)) return false;
   if (word === 'domyślny' && next?.value === ':' && (prev?.value === '{' || prev?.value === ';')) return true;
+  if (word === 'domyślny' && (prev?.value === 'eksportuj' || prev?.value === 'export')) return true;
   if (isDeclarationName(token, prev, next)) return false;
   if (typeWords.has(word)) return Boolean(prev && [':', '<', '|', '&', 'as', 'extends', 'implements', ')'].includes(prev.value));
   if (word === 'z') return isModuleFrom(tokens, index) && next?.kind === 'literal';
   if (word === 'i') {
     const leftCanEnd = Boolean(prev && (prev.kind === 'identifier' || prev.kind === 'literal' || [')', ']', '}', '++', '--'].includes(prev.value)));
     const rightCanStart = Boolean(next && (next.kind === 'identifier' || next.kind === 'literal' || ['(', '[', '{', '!', '~'].includes(next.value)));
-    return leftCanEnd && rightCanStart;
+    // `a i <b/>`: a JSX element can follow too, unlike in `i < 5` where `i` is a variable.
+    const tag = next?.value === '<' ? significant(tokens, tokens.indexOf(next, index), 1) : undefined;
+    const element = tag?.kind === 'jsx' || tag?.value === '>';
+    return leftCanEnd && (rightCanStart || element);
   }
   if (word === 'prawda' || word === 'fałsz' || word === 'nieokreślony') {
     return !next || [';', ')', ']', '}', ',', '.', '?.', '&&', '||', '??', '?', ':'].includes(next.value) || Boolean(prev && ['=', '(', '[', '{', ',', 'return', 'zwróć', '=>', '&&', '||', 'i', 'lub', 'nie'].includes(prev.value));
@@ -67,8 +71,8 @@ function shouldTranslate(word: string, prev: Lexeme | undefined, next: Lexeme | 
     if (word === 'eksportuj' && next?.value === 'domyślny_eksport') return false;
     if (word === 'eksportuj' && next && (declarationWords.has(next.value) || next.value === 'domyślny_eksport')) return true;
     // Without semicolons a statement keyword simply starts a new line.
-    const startsLine = next?.kind === 'identifier' && /\n\s*$/.test(tokens[index - 1]?.value ?? '') && !/^(?:[=+\-*/%&|?.:,<>!]+|przypisz)$/.test(prev?.value ?? '');
-    return startsLine || !next || ['(', '{', '*', 'default'].includes(next.value) || !prev || [';', '{', '}', '(', 'export', 'eksportuj', 'default', 'domyślny_eksport', ')', 'else', 'inaczej', 'asynchroniczna', 'async'].includes(prev.value);
+    const startsLine = (next?.kind === 'identifier' || next?.kind === 'literal') && /\n\s*$/.test(tokens[index - 1]?.value ?? '') && !/^(?:[=+\-*/%&|?.:,<>!]+|przypisz)$/.test(prev?.value ?? '');
+    return startsLine || !next || ['(', '{', '*', 'default'].includes(next.value) || !prev || [';', '{', '}', '(', 'export', 'eksportuj', 'default', 'domyślny_eksport', 'domyślny', ')', 'else', 'inaczej', 'asynchroniczna', 'async'].includes(prev.value);
   }
   return !contextual.has(word);
 }
