@@ -1,4 +1,4 @@
-# PolishTS language contract 0.3
+# PolishTS language contract 0.4
 
 Polish translation: [`LANGUAGE_SPEC.pl.md`](LANGUAGE_SPEC.pl.md). This document describes the vocabulary currently present in `src/dictionary.ts` and the behavior implemented by the lexer, translator, and parser. “Dictionary entry” does not mean “unconditional replacement”: translation depends on token kind and nearby tokens.
 
@@ -100,7 +100,7 @@ The translator has a limited `declaredNames` guard plus position heuristics. It 
 
 Line comments, block comments, single-quoted strings, and double-quoted strings are lexed as opaque tokens and copied. Escapes in quoted strings are scanned so that escaped quotes do not end the token early. Regex-like literals are scanned and copied using a heuristic that decides whether `/` begins a regex or division.
 
-A complete backtick template, including `${...}` interpolations, is currently treated as one opaque literal. Consequently, Polish keywords inside an interpolation are not translated. For example, write `true` rather than `prawda` inside `` `${...}` `` until interpolation-aware lexing is implemented.
+Template text is protected; code inside `${...}` interpolations is translated like any other code.
 
 ### JSX
 
@@ -124,4 +124,4 @@ Babel generator can normalize whitespace, semicolons, and line wrapping. The out
 
 ## 7. Grammar versioning
 
-`LANGUAGE_VERSION` is exported by the package and currently equals `0.3`. It versions the documented Polish vocabulary/behavior, not the npm package or the Babel/TypeScript parser. Compatibility and release policy is described in [`docs/RELEASING.md`](docs/RELEASING.md). Every stable vocabulary change should update this document, its Polish counterpart, tests, and `LANGUAGE_VERSION` when the contract version changes.
+`LANGUAGE_VERSION` is exported by the package and currently equals `0.4`. It versions the documented Polish vocabulary/behavior, not the npm package or the Babel/TypeScript parser. Version 0.4 adds `nowy`, `nowa` (`new`), `usuń` (`delete`), `przełącz` (`switch`), `pustka` (`null`) and translation inside template interpolations. Every stable vocabulary change should update this document, its Polish counterpart, tests, and `LANGUAGE_VERSION` when the contract version changes.

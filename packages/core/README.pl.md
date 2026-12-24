@@ -1,26 +1,35 @@
 # PolishTS
 
+> Oryginalny PolishTS napisał **Mateusz Cichosz** ([@ressca](https://github.com/ressca)): [ressca/polishTS](https://github.com/ressca/polishTS). To jest fork.
+
 <p align="center"><img src="assets/plts-logo.svg" alt="PolishTS PLTS logo" width="112" /></p>
 
-<p align="center"><a href="https://www.npmjs.com/package/@ressca/polishts?activeTab=readme">PolishTS w npm</a></p>
+<p align="center"><a href="https://www.npmjs.com/package/@polishts/core?activeTab=readme">PolishTS w npm</a></p>
 
 **PolishTS** to translator źródło-do-źródła dla podzbioru TypeScript ze słowami składniowymi po polsku. Czyta pliki `.plts` i emituje `.ts`. W trybie TSX czyta `.pltsx` i emituje `.tsx`. Nie generuje JavaScriptu, nie sprawdza typów i nie zastępuje `tsc`, Reacta ani bundlera.
 
-Bieżący kontrakt języka ma wersję **0.3** (`LANGUAGE_SPEC.pl.md`; angielski dokument: [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md)). Wydanie używa własnego, świadomego Unicode lexera i kontekstowego translatora tokenów, parsera TypeScript z Babel oraz generatora kodu Babel. Błędy parsera są mapowane na pozycje w oryginalnym źródle. Translator nie jest pełną polską gramatyką ani translacją AST TypeScript na AST TypeScript; przed użyciem w dużym projekcie zapoznaj się z ograniczeniami.
+Bieżący kontrakt języka ma wersję **0.4** (`LANGUAGE_SPEC.pl.md`; angielski dokument: [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md)). Wydanie używa własnego, świadomego Unicode lexera i kontekstowego translatora tokenów, parsera TypeScript z Babel oraz generatora kodu Babel. Błędy parsera są mapowane na pozycje w oryginalnym źródle. Translator nie jest pełną polską gramatyką ani translacją AST TypeScript na AST TypeScript; przed użyciem w dużym projekcie zapoznaj się z ograniczeniami.
 
 - Dokumentacja angielska: [`README.md`](README.md)
 - Kontrakt języka i słownika: [`LANGUAGE_SPEC.pl.md`](LANGUAGE_SPEC.pl.md)
 
+## Nowe w 0.4
+
+- Słowa wewnątrz `${...}` są tłumaczone.
+- Source mapy: `transpileWithMap`.
+- `plts --project --watch`.
+- Nowe słowa: `nowy`, `nowa`, `usuń`, `przełącz`, `pustka`.
+
 ## Wymagania
 
-- Node.js `>=18` dla pakietu `@ressca/polishts` i CLI.
+- Node.js `>=18` dla pakietu `@polishts/core` i CLI.
 - Starter React/Vite używa Vite 8, więc wymaga Node.js 20.19+ lub 22.12+.
 - Parser akceptuje składnię TypeScript obsługiwaną przez rozwiązaną wersję `@babel/parser`. Zgodność parsera Babel nie jest tym samym co zgodność kompilatora TypeScript; do sprawdzania wynikowych plików używaj `tsc`.
 
 ## Instalacja i CLI
 
 ```sh
-npm install @ressca/polishts
+npm install @polishts/core
 
 plts src/program.plts                 # zapisuje ./program.ts
 plts src/program.plts --out out.ts    # zapisuje wskazany plik
@@ -133,9 +142,9 @@ Starter w [`examples/react-vite/`](examples/react-vite/) zawiera kompletną, dzi
 ## Użycie biblioteki
 
 ```ts
-import { transpile, TranspileError, LANGUAGE_VERSION } from '@ressca/polishts';
+import { transpile, TranspileError, LANGUAGE_VERSION } from '@polishts/core';
 
-console.log(LANGUAGE_VERSION); // "0.3"
+console.log(LANGUAGE_VERSION); // "0.4"
 const output = transpile('stała wynik: liczba przypisz 42');
 // const wynik: number = 42;
 
@@ -266,28 +275,23 @@ Starter używa `jsx: "react-jsx"` w TypeScripcie. PolishTS zachowuje składnię 
 3. Babel parsuje przetworzony tekst jako moduł TypeScript. Tryb TSX włącza parser JSX. W obu trybach aktywne są legacy decorators.
 4. Generator Babel wypisuje program. Może zmieniać odstępy i interpunkcję; domyślnie zachowuje komentarze.
 
-Błędy Babel są opakowywane w `TranspileError`, a ich pozycje są mapowane przez tabelę offsetów tokenów do oryginalnego źródła. Tabela służy diagnostyce — PolishTS nie generuje jeszcze plików source map.
+Błędy Babel są opakowywane w `TranspileError`, a ich pozycje są mapowane przez tabelę offsetów tokenów do oryginalnego źródła. `transpileWithMap` zwraca pełną source mapę.
 
 ## Bieżące ograniczenia
 
 - To nie jest pełna polska gramatyka, lecz lexer i kontekstowa zamiana tokenów przed parsowaniem.
-- Scanner template literal traktuje cały tekst między backtickami jako chroniony literał. Polskie słowa wewnątrz `${...}` **nie są** w tej wersji tłumaczone. W interpolacjach stosuj standardowe angielskie słowa TypeScript.
+- Tekst template literal jest chroniony, a kod wewnątrz `${...}` jest tłumaczony.
 - Reguły kontekstowe operatorów i słów typów są heurystyczne. Polska forma słownika użyta jako identyfikator w niejednoznacznym wyrażeniu może zostać przetłumaczona albo nie zostać przetłumaczona w oczekiwanym miejscu. Testy obejmują typowe przypadki, nie każdą poprawną składnię TS.
 - Rozpoznawanie JSX jest leksykalne i heurystyczne. Testy obejmują standardowe tagi, atrybuty, tekst i wyrażenia; rzadkie lub głęboko zagnieżdżone przypadki mogą wymagać poprawki.
 - Akceptacja przez parser Babel nie gwarantuje, że `tsc` zaakceptuje wynik lub że kod będzie typowany poprawnie. PolishTS nie uruchamia TypeScript checkera.
-- Wynik formatuje Babel. Brak zachowania formatowania źródła, source maps, watch mode i pluginów Vite. Tryb projektowy wykonuje jednorazową translację katalogu; nie obserwuje zmian i nie sprawdza typów wygenerowanego drzewa.
+- Wynik formatuje Babel. CLI nie zapisuje plików source map, a tryb projektowy nie sprawdza typów wygenerowanego drzewa.
 - Zakres składni TypeScript zależy od wybranej wersji parsera Babel. Adapter parsera może podmienić funkcję parsera, ale pole `version` jest tylko opisowe.
 
 ## Rozwój i weryfikacja
 
 ```sh
-npm ci
-npm run build
-npm test
-npm run package:smoke
-npm pack --dry-run
+pnpm install
+pnpm test
 ```
 
-`npm test` obejmuje testy CLI, regresje słownika/translacji, fixture’y gramatyki, deterministyczne testy Unicode i dużego wejścia, kompilację TS/TSX oraz kontrakt startera React. `npm run package:smoke` pakuje projekt, instaluje tarball w tymczasowym projekcie i sprawdza CLI oraz API. `npm run benchmark` podaje medianę dla wygenerowanego wejścia z 10 000 deklaracji; to pomiar informacyjny bez progu w CI.
 
-GitHub Actions testuje Node 18, 20, 22, 24 i 26. Osobny job wykonuje `npm ci` i produkcyjny build startera React. Publikacja z `main` wymaga powodzenia obu zadań. Zobacz [`docs/RELEASING.pl.md`](docs/RELEASING.pl.md) oraz [`CHANGELOG.pl.md`](CHANGELOG.pl.md).

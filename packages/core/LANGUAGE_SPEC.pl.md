@@ -1,4 +1,4 @@
-# Kontrakt języka PolishTS 0.3
+# Kontrakt języka PolishTS 0.4
 
 Wersja angielska: [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md). Dokument opisuje słownik obecny w `src/dictionary.ts` i zachowanie zaimplementowane w lexerze, translatorze oraz parserze. „Wpis słownika” nie oznacza bezwarunkowej zamiany — translacja zależy od rodzaju tokenu i sąsiednich tokenów.
 
@@ -100,7 +100,7 @@ Translator ma ograniczony zbiór `declaredNames` oraz heurystyki pozycyjne. Nie 
 
 Komentarze liniowe/blokowe i tekst w pojedynczych/podwójnych cudzysłowach są nieprzezroczyste dla translacji. Escape’y w cytowanych tekstach są skanowane, by escaped quote nie kończył tokenu. Literały przypominające regex są skanowane i kopiowane z heurystyką rozróżniania `/regex/` i dzielenia.
 
-Cały template literal między backtickami, wraz z interpolacjami `${...}`, jest obecnie traktowany jako jeden nieprzezroczysty literał. Polskie słowa kluczowe wewnątrz interpolacji nie są tłumaczone. Przykładowo do interpolacji `` `${...}` `` wpisz `true`, a nie `prawda`, dopóki lexer nie obsłuży interpolacji.
+Tekst template literal jest chroniony; kod wewnątrz interpolacji `${...}` jest tłumaczony jak każdy inny.
 
 ### JSX
 
@@ -118,10 +118,10 @@ Nieznana składnia TypeScript przechodzi przez translator bez zmian, o ile nie z
 
 ## 6. Diagnostyka i wynik
 
-`TranspileError` udostępnia `kind: 'parse' | 'transform'`, komunikat, opcjonalne `location` i pierwotny błąd parsera/generatora w `cause`. Pozycje błędów parsowania są mapowane z offsetów tekstu przetworzonego na oryginalne źródło przez tabelę offsetów tokenów. Translator nie emituje obecnie plików source map.
+`TranspileError` udostępnia `kind: 'parse' | 'transform'`, komunikat, opcjonalne `location` i pierwotny błąd parsera/generatora w `cause`. Pozycje błędów parsowania są mapowane z offsetów tekstu przetworzonego na oryginalne źródło przez tabelę offsetów tokenów. Source mapy zwraca `transpileWithMap`.
 
 Generator Babel może normalizować białe znaki, średniki i łamanie wierszy. Wynik to źródło TypeScript/TSX, nie JavaScript. PolishTS nie sprawdza typów, nie rozwiązuje importów, nie uruchamia kodu ani nie buduje projektu.
 
 ## 7. Wersjonowanie gramatyki
 
-Pakiet eksportuje `LANGUAGE_VERSION`, obecnie `0.3`. Wersjonuje ona udokumentowany słownik/zachowanie, a nie numer npm ani wersję parsera Babel/TypeScript. Zasady kompatybilności i wydawania opisuje [`docs/RELEASING.pl.md`](docs/RELEASING.pl.md). Każda stabilna zmiana słownika powinna aktualizować ten dokument, wersję polską, testy oraz `LANGUAGE_VERSION`, jeśli zmienia się kontrakt.
+Pakiet eksportuje `LANGUAGE_VERSION`, obecnie `0.4`. Wersjonuje ona udokumentowany słownik/zachowanie, a nie numer npm ani wersję parsera Babel/TypeScript. Wersja 0.4 dodaje `nowy`, `nowa` (`new`), `usuń` (`delete`), `przełącz` (`switch`), `pustka` (`null`) i tłumaczenie wewnątrz interpolacji. Każda stabilna zmiana słownika powinna aktualizować ten dokument, wersję polską, testy oraz `LANGUAGE_VERSION`, jeśli zmienia się kontrakt.
