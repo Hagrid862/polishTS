@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    // Next ships no `exports` map, and its aliases only match `next/server`, without `.js`.
+    "module": "preserve",
+    "moduleResolution": "bundler"
+  },
+  "include": [
+    "src"
+  ]
+}

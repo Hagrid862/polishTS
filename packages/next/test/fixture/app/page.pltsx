@@ -1,0 +1,12 @@
+importuj { dorośli, osoby } z "../lib/dane";
+importuj Licznik z "./licznik/Granica";
+
+domyślny_eksport funkcja Strona() {
+  stała imiona = dorośli(osoby).map((osoba) => osoba.imie).join(", ");
+  zwróć (
+    <main>
+      <h1>{`Dorośli: ${imiona}`}</h1>
+      <Licznik początek={5} />
+    </main>
+  );
+}

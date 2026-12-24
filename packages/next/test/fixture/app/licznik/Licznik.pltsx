@@ -1,0 +1,9 @@
+"use client";
+
+importuj { useState } z "react";
+importuj { podwój } z "./akcje";
+
+domyślny_eksport funkcja Licznik({ początek }: { początek: liczba }) {
+  stała [stan, ustawStan] = useState<liczba>(początek);
+  zwróć <button onClick={asynchroniczna () => ustawStan(oczekuj podwój(stan))}>{`Stan: ${stan}`}</button>;
+}

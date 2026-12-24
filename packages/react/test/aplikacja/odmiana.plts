@@ -1,0 +1,4 @@
+eksportuj funkcja odmień(ile: liczba): ciąg {
+  jeżeli (ile równa 1) zwróć "1 kliknięcie";
+  zwróć `${ile} kliknięć`;
+}

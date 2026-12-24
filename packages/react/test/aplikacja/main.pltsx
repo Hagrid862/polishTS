@@ -1,0 +1,9 @@
+importuj { TrybŚcisły } z "@polishts/react";
+importuj { renderuj } z "@polishts/react/dom";
+importuj { App } z "./App.pltsx";
+
+renderuj(
+  <TrybŚcisły>
+    <App />
+  </TrybŚcisły>,
+);

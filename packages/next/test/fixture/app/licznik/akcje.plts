@@ -1,0 +1,5 @@
+"use server";
+
+eksportuj asynchroniczna funkcja podwój(wartość: liczba): Promise<liczba> {
+  zwróć wartość * 2;
+}

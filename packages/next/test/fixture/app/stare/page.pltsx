@@ -1,0 +1,5 @@
+importuj { przekieruj } z "@polishts/next/serwer";
+
+domyślny_eksport funkcja Stare() {
+  przekieruj("/");
+}

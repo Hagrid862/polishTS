@@ -1,0 +1,18 @@
+importuj { nieZnaleziono, odpowiedźJson, odpowiedźTekst, przekieruj, przekierujNaStałe, pustaOdpowiedź, treśćJson, zapytanie } z "@polishts/next/serwer";
+importuj { zPolishTS } z "@polishts/next";
+
+eksportuj stała konfiguracja = zPolishTS({ distDir: ".next" });
+
+eksportuj asynchroniczna funkcja POST(żądanie: Request) {
+  stała dane = oczekuj treśćJson<{ imie: ciąg }>(żądanie);
+  jeżeli (nie dane.imie) zwróć pustaOdpowiedź();
+  jeżeli (zapytanie(żądanie).has("tekst")) zwróć odpowiedźTekst(dane.imie);
+  zwróć odpowiedźJson(dane, { status: 201 });
+}
+
+eksportuj funkcja Strona({ id }: { id: ciąg }) {
+  jeżeli (id równa "stare") przekieruj("/");
+  jeżeli (id równa "dawne") przekierujNaStałe("/");
+  jeżeli (id równa "brak") nieZnaleziono();
+  zwróć <p>{id}</p>;
+}

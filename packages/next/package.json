@@ -1,0 +1,56 @@
+{
+  "name": "@polishts/next",
+  "version": "0.1.0",
+  "description": "PolishTS w Next.js",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hagrid862/polishTS.git",
+    "directory": "packages/next"
+  },
+  "engines": {
+    "node": ">=22.15"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./loader": "./dist/loader.cjs",
+    "./serwer": {
+      "types": "./dist/serwer.d.ts",
+      "default": "./dist/serwer.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node ../../scripts/typecheck-examples.mjs && tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@polishts/core": "workspace:^",
+    "@polishts/node": "workspace:^"
+  },
+  "peerDependencies": {
+    "next": ">=15.3",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "tsx": "^4.23.13",
+    "@types/node": "^24.0.0",
+    "next": "^16.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0"
+  }
+}

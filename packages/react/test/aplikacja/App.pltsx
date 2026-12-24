@@ -1,0 +1,12 @@
+importuj { useStan } z "@polishts/react";
+importuj { odmień } z "./odmiana.plts";
+
+eksportuj funkcja App() {
+  stała [ile, ustawIle] = useStan(0);
+  zwróć (
+    <main>
+      <h1>Witaj w aplikacji</h1>
+      <button onClick={() => ustawIle(ile + 1)}>{odmień(ile)}</button>
+    </main>
+  );
+}

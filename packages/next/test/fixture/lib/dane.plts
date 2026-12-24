@@ -1,0 +1,10 @@
+eksportuj interfejs Osoba {
+  imie: ciąg;
+  wiek: liczba;
+}
+
+eksportuj stała osoby: Osoba[] = [{ imie: "Ola", wiek: 30 }, { imie: "Jan", wiek: 15 }];
+
+eksportuj funkcja dorośli(lista: Osoba[]): Osoba[] {
+  zwróć lista.filter((osoba) => osoba.wiek większe_równe 18);
+}

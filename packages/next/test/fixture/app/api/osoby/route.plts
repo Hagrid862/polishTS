@@ -1,0 +1,18 @@
+importuj { nieZnaleziono, odpowiedźJson, treśćJson, zapytanie } z "@polishts/next/serwer";
+importuj { osoby } z "../../../lib/dane";
+importuj typ { Osoba } z "../../../lib/dane";
+
+eksportuj stała dynamic = "force-dynamic";
+
+eksportuj funkcja GET(żądanie: Request) {
+  stała imie = zapytanie(żądanie).get("imie");
+  jeżeli (imie równa pustka) zwróć odpowiedźJson(osoby);
+  stała osoba = osoby.find((kandydat) => kandydat.imie równa imie);
+  jeżeli (nie osoba) nieZnaleziono();
+  zwróć odpowiedźJson(osoba);
+}
+
+eksportuj asynchroniczna funkcja POST(żądanie: Request) {
+  stała osoba = oczekuj treśćJson<Osoba>(żądanie);
+  zwróć odpowiedźJson(osoba, { status: 201, nagłówki: { "x-jezyk": "pl" } });
+}

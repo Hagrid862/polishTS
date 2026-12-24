@@ -1,0 +1,7 @@
+importuj typ { ReactNode } z "react";
+
+eksportuj stała metadata = { title: "PolishTS" };
+
+domyślny_eksport funkcja Układ({ children }: { children: ReactNode }) {
+  zwróć <html lang="pl"><body>{children}</body></html>;
+}

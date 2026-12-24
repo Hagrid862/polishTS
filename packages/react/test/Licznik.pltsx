@@ -1,0 +1,37 @@
+importuj { useStan, useEfekt, useZapamiętane, useReferencja, useReduktor, useKontekst, utwórzKontekst, useIdentyfikator, Fragment } z "@polishts/react";
+importuj typ { Węzeł } z "@polishts/react";
+
+stała Powitanie = utwórzKontekst("cześć");
+
+interfejs Właściwości {
+  start?: liczba;
+  dzieci?: Węzeł;
+}
+
+funkcja Nagłówek({ imię }: { imię: ciąg }) {
+  stała powitanie = useKontekst(Powitanie);
+  zwróć <h1>{powitanie}, {imię}</h1>;
+}
+
+domyślny_eksport funkcja Licznik({ start = 0, dzieci }: Właściwości) {
+  stała [licznik, ustawLicznik] = useStan(start);
+  stała [kliknięcia, kliknij] = useReduktor((n: liczba) => n + 1, 0);
+  stała podwójnie = useZapamiętane(() => licznik * 2, [licznik]);
+  stała przycisk = useReferencja<HTMLButtonElement>(pustka);
+  stała id = useIdentyfikator();
+
+  useEfekt(() => {
+    przycisk.current?.focus();
+  }, []);
+
+  zwróć (
+    <Fragment>
+      <Nagłówek imię="Ola" />
+      <p id={id}>Licznik: {licznik}, podwójnie: {podwójnie}, kliknięcia: {kliknięcia}</p>
+      {licznik większe_równe start i (<em>dużo z i lub nie</em>)}
+      {licznik równa 0 ? <em>zero</em> : pustka}
+      <button ref={przycisk} onClick={() => { ustawLicznik((n) => n + 1); kliknij(); }}>Dodaj</button>
+      {dzieci}
+    </Fragment>
+  );
+}
