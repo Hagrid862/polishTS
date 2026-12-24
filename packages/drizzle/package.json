@@ -1,0 +1,57 @@
+{
+  "name": "@polishts/drizzle",
+  "version": "0.1.0",
+  "description": "drizzle-orm po polsku",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hagrid862/polishTS.git",
+    "directory": "packages/drizzle"
+  },
+  "engines": {
+    "node": ">=22.15"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./sqlite": {
+      "types": "./dist/sqlite.d.ts",
+      "default": "./dist/sqlite.js"
+    },
+    "./pg": {
+      "types": "./dist/pg.d.ts",
+      "default": "./dist/pg.js"
+    },
+    "./node-sqlite": {
+      "types": "./dist/node-sqlite.d.ts",
+      "default": "./dist/node-sqlite.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node ../../scripts/typecheck-examples.mjs && tsc -p tsconfig.test.json && tsx --test test/*.test.ts"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "drizzle-orm": "^0.45.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "tsx": "^4.23.13",
+    "@types/node": "^24.0.0",
+    "drizzle-orm": "^0.45.4",
+    "@polishts/node": "workspace:^",
+    "@polishts/core": "workspace:^"
+  }
+}

@@ -1,0 +1,23 @@
+importuj { utwórzKlienta, czyBłądHttp, KodStatusuHttp, typ Odpowiedź } z "../dist/index.js";
+
+interfejs Osoba {
+  id: liczba;
+  imie: ciąg;
+}
+
+eksportuj asynchroniczna funkcja przykład(adres: ciąg) {
+  stała api = utwórzKlienta({ adresBazowy: adres, limitCzasu: 5000, nagłówki: { "x-klucz": "tajne" } });
+  stała odpowiedź: Odpowiedź<Osoba[]> = oczekuj api.pobierz<Osoba[]>("/osoby", { parametry: { strona: 1 } });
+  stała imiona: ciąg[] = odpowiedź.dane.map((o) => o.imie);
+  stała nowaOsoba = oczekuj api.dodaj<Osoba>("/osoby", { imie: "Jan" });
+
+  zmienna błąd: ciąg = "";
+  spróbuj {
+    oczekuj api.pobierz("/brak");
+  } złap (problem) {
+    jeżeli (nie czyBłądHttp(problem)) rzuć problem;
+    jeżeli (problem.odpowiedź?.status równa KodStatusuHttp.NotFound) błąd = problem.message;
+  }
+
+  zwróć { imiona, status: nowaOsoba.status, id: nowaOsoba.dane.id, błąd };
+}

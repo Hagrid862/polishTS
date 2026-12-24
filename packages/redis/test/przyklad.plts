@@ -1,0 +1,24 @@
+importuj { utwórzKlienta } z "../dist/index.js";
+
+eksportuj asynchroniczna funkcja przykład(url: ciąg) {
+  stała klient = utwórzKlienta({ url });
+  klient.gdy("error", (błąd) => console.error(błąd));
+  oczekuj klient.połączSię();
+
+  oczekuj klient.ustaw("powitanie", "cześć", { EX: 60 });
+  stała powitanie: ciąg | pustka = oczekuj klient.pobierz("powitanie");
+  stała licznik: liczba = oczekuj klient.zwiększ("licznik");
+  oczekuj klient.ustawPole("osoba:1", { imie: "Ola", miasto: "Gdańsk" });
+  stała osoba = oczekuj klient.pobierzPola("osoba:1");
+  oczekuj klient.dodajDoZbioru("tagi", ["ts", "pl"]);
+  stała tagi: ciąg[] = oczekuj klient.elementyZbioru("tagi");
+
+  stała [ustawiono, drugi, odczyt] = oczekuj klient.transakcja().ustaw("a", "1").zwiększ("licznik").pobierz("a").wykonaj();
+  stała suma: liczba = drugi + licznik;
+  stała tekst: ciąg | pustka = odczyt;
+
+  stała skasowane: liczba = oczekuj klient.skasuj(["a", "powitanie"]);
+  oczekuj klient.zamknij();
+
+  zwróć { powitanie, licznik, osoba: { ...osoba }, tagi: tagi.sort(), ustawiono, suma, tekst, skasowane };
+}

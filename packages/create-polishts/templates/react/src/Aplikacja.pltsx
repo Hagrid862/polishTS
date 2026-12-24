@@ -1,0 +1,14 @@
+importuj { useStan } z "@polishts/react";
+
+eksportuj funkcja Aplikacja() {
+  stała [ile, ustawIle] = useStan(0);
+  zwróć (
+    <main>
+      <h1>Cześć z PolishTS!</h1>
+      <button type="button" onClick={() => ustawIle(ile + 1)}>
+        Kliknięcia: {ile}
+      </button>
+      <p>Edytuj src/Aplikacja.pltsx i zapisz plik.</p>
+    </main>
+  );
+}

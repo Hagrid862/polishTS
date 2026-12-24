@@ -1,0 +1,35 @@
+{
+  "name": "create-polishts",
+  "version": "0.1.0",
+  "description": "Generator nowych projektów PolishTS",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hagrid862/polishTS.git",
+    "directory": "packages/create-polishts"
+  },
+  "engines": {
+    "node": ">=22.15"
+  },
+  "bin": {
+    "create-polishts": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "templates",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc && chmod +x dist/cli.js",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc && tsx --test test/*.test.ts",
+    "test:e2e": "tsc && POLISHTS_E2E=1 tsx --test test/*.test.ts"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "tsx": "^4.23.13",
+    "@types/node": "^24.0.0"
+  }
+}

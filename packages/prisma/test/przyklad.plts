@@ -1,0 +1,35 @@
+// W projekcie: importuj { PrismaClient } z "@prisma/client"; i przykład(nowy PrismaClient()).
+// Tu klientem jest atrapa o tych samych kształtach typów.
+importuj typ { AtrapaKlienta } z "./atrapa.js";
+importuj { spolszcz, czyNaruszaUnikalność } z "../dist/index.js";
+
+eksportuj asynchroniczna funkcja przykład(klient: AtrapaKlienta) {
+  stała baza = spolszcz(klient);
+
+  stała ola = oczekuj baza.user.utwórz({ data: { email: "ola@example.com", name: "Ola" } });
+  stała id: liczba = ola.id;
+
+  zmienna powtórzony = fałsz;
+  spróbuj {
+    oczekuj baza.user.utwórz({ data: { email: "ola@example.com" } });
+  } złap (błąd) {
+    jeżeli (nie czyNaruszaUnikalność(błąd)) rzuć błąd;
+    powtórzony = prawda;
+  }
+
+  stała maile = oczekuj baza.user.znajdźWiele({ select: { email: prawda } });
+  stała email: ciąg = maile[0]!.email;
+
+  stała ile = oczekuj baza.transakcja(asynchroniczna (transakcja) => {
+    oczekuj transakcja.user.utwórz({ data: { email: "jan@example.com" } });
+    zwróć transakcja.user.zlicz();
+  });
+  stała [ludzie, razem] = oczekuj baza.transakcja([baza.user.znajdźWiele(), baza.user.zlicz()]);
+  stała suma: liczba = razem + ile;
+
+  oczekuj baza.user.skasuj({ where: { id } });
+  stała brak = oczekuj baza.user.znajdźUnikalny({ where: { id } });
+  oczekuj baza.rozłącz();
+
+  zwróć { email, powtórzony, suma, imiona: ludzie.map((u) => u.name), brak };
+}

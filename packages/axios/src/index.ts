@@ -1,0 +1,169 @@
+/** axios z polskimi nazwami i komunikatami błędów po polsku. Pod spodem zwykła instancja axiosa. */
+import axios, {
+  type AxiosError,
+  type AxiosInstance,
+  type AxiosInterceptorOptions,
+  type AxiosResponse,
+  type CreateAxiosDefaults,
+  type InternalAxiosRequestConfig,
+} from 'axios';
+import { przetłumaczKomunikat } from './bledy.js';
+import { naKonfiguracjęAxios, type Konfiguracja } from './konfiguracja.js';
+
+export { przetłumaczKomunikat } from './bledy.js';
+export { naKonfiguracjęAxios, type Konfiguracja, type PolskieOpcje } from './konfiguracja.js';
+
+/** An axios response that can also be read in Polish. `status` is the same word in both. */
+export type Odpowiedź<T = any, D = any> = AxiosResponse<T, D> & {
+  readonly dane: T;
+  readonly tekstStatusu: string;
+  readonly nagłówki: AxiosResponse['headers'];
+  readonly konfiguracja: InternalAxiosRequestConfig<D>;
+};
+
+/** `AxiosError` with a Polish `message`, `kod` and `odpowiedź`. */
+export type BłądHttp<T = any, D = any> = AxiosError<T, D> & {
+  readonly kod: string | undefined;
+  readonly odpowiedź: Odpowiedź<T, D> | undefined;
+};
+
+export interface Przechwytywacz<V> {
+  użyj(przyPowodzeniu?: ((wartość: V) => V | Promise<V>) | null, przyBłędzie?: ((błąd: any) => any) | null, opcje?: AxiosInterceptorOptions): number;
+  skasuj(identyfikator: number): void;
+  wyczyść(): void;
+}
+
+type BezTreści = <T = any, D = any>(adres: string, konfiguracja?: Konfiguracja<D>) => Promise<Odpowiedź<T, D>>;
+type ZTreścią = <T = any, D = any>(adres: string, dane?: D, konfiguracja?: Konfiguracja<D>) => Promise<Odpowiedź<T, D>>;
+
+export interface Klient {
+  żądanie<T = any, D = any>(konfiguracja: Konfiguracja<D>): Promise<Odpowiedź<T, D>>;
+  pobierz: BezTreści;
+  skasuj: BezTreści;
+  pobierzNagłówki: BezTreści;
+  opcje: BezTreści;
+  dodaj: ZTreścią;
+  zastąp: ZTreścią;
+  popraw: ZTreścią;
+  dodajFormularz: ZTreścią;
+  zastąpFormularz: ZTreścią;
+  poprawFormularz: ZTreścią;
+  pobierzAdres(konfiguracja?: Konfiguracja): string;
+  przechwytywacze: {
+    żądanie: Przechwytywacz<InternalAxiosRequestConfig>;
+    odpowiedź: Przechwytywacz<Odpowiedź>;
+  };
+  /** Default options of the underlying instance (English keys). */
+  domyślne: AxiosInstance['defaults'];
+  /** The underlying instance, for libraries that expect axios. */
+  axios: AxiosInstance;
+}
+
+function polskaOdpowiedź(odpowiedź: AxiosResponse): void {
+  if (!odpowiedź || typeof odpowiedź !== 'object' || !('config' in odpowiedź) || 'dane' in odpowiedź) return;
+  Object.defineProperties(odpowiedź, {
+    dane: { get: () => odpowiedź.data, configurable: true },
+    tekstStatusu: { get: () => odpowiedź.statusText, configurable: true },
+    nagłówki: { get: () => odpowiedź.headers, configurable: true },
+    konfiguracja: { get: () => odpowiedź.config, configurable: true },
+  });
+}
+
+function polskiBłąd(błąd: unknown): unknown {
+  if (!axios.isCancel(błąd) && !axios.isAxiosError(błąd)) return błąd;
+  const cel = błąd as AxiosError;
+  cel.message = przetłumaczKomunikat(cel.message);
+  if (cel.response) polskaOdpowiedź(cel.response);
+  if (!('kod' in cel)) {
+    Object.defineProperties(cel, {
+      kod: { get: () => cel.code, configurable: true },
+      odpowiedź: { get: () => cel.response, configurable: true },
+    });
+  }
+  return cel;
+}
+
+function przechwytywacz<V>(menedżer: { use: (...a: any[]) => number; eject(id: number): void; clear(): void }, własne: Set<number>): Przechwytywacz<V> {
+  return {
+    użyj(przyPowodzeniu, przyBłędzie, opcje) {
+      const id = menedżer.use(przyPowodzeniu, przyBłędzie, opcje);
+      własne.add(id);
+      return id;
+    },
+    skasuj(id) {
+      menedżer.eject(id);
+      własne.delete(id);
+    },
+    // Removes only the ones added here, so the Polish translation stays.
+    wyczyść() {
+      for (const id of własne) menedżer.eject(id);
+      własne.clear();
+    },
+  };
+}
+
+/** Wraps an existing axios instance. Adds one response interceptor to it. */
+export function naKlienta(instancja: AxiosInstance): Klient {
+  instancja.interceptors.response.use(
+    (odpowiedź) => {
+      polskaOdpowiedź(odpowiedź);
+      return odpowiedź;
+    },
+    (błąd) => Promise.reject(polskiBłąd(błąd)),
+  );
+
+  const żądanie = (konfiguracja: Konfiguracja): Promise<any> => instancja.request(naKonfiguracjęAxios(konfiguracja));
+  const bezTreści = (metoda: 'get' | 'delete' | 'head' | 'options') =>
+    ((adres: string, konfiguracja?: Konfiguracja): Promise<any> => instancja[metoda](adres, naKonfiguracjęAxios(konfiguracja))) as BezTreści;
+  const zTreścią = (metoda: 'post' | 'put' | 'patch' | 'postForm' | 'putForm' | 'patchForm') =>
+    ((adres: string, dane?: unknown, konfiguracja?: Konfiguracja): Promise<any> => {
+      const { data, ...reszta } = naKonfiguracjęAxios(konfiguracja);
+      return instancja[metoda](adres, dane === undefined ? data : dane, reszta);
+    }) as ZTreścią;
+
+  return {
+    żądanie,
+    pobierz: bezTreści('get'),
+    skasuj: bezTreści('delete'),
+    pobierzNagłówki: bezTreści('head'),
+    opcje: bezTreści('options'),
+    dodaj: zTreścią('post'),
+    zastąp: zTreścią('put'),
+    popraw: zTreścią('patch'),
+    dodajFormularz: zTreścią('postForm'),
+    zastąpFormularz: zTreścią('putForm'),
+    poprawFormularz: zTreścią('patchForm'),
+    pobierzAdres: (konfiguracja) => instancja.getUri(naKonfiguracjęAxios(konfiguracja)),
+    przechwytywacze: {
+      żądanie: przechwytywacz(instancja.interceptors.request, new Set()),
+      odpowiedź: przechwytywacz(instancja.interceptors.response, new Set()),
+    },
+    domyślne: instancja.defaults,
+    axios: instancja,
+  };
+}
+
+export function utwórzKlienta(konfiguracja?: Konfiguracja): Klient {
+  return naKlienta(axios.create(naKonfiguracjęAxios(konfiguracja) as CreateAxiosDefaults));
+}
+
+/** Ready-to-use client, like the default `axios` import. */
+export const http: Klient = utwórzKlienta();
+
+export function czyBłądHttp<T = any, D = any>(błąd: unknown): błąd is BłądHttp<T, D> {
+  return axios.isAxiosError(błąd);
+}
+
+export {
+  AxiosError as BłądAxios,
+  AxiosHeaders as NagłówkiAxios,
+  CanceledError as BłądAnulowania,
+  HttpStatusCode as KodStatusuHttp,
+  all as wszystkie,
+  spread as rozpakuj,
+  isCancel as czyAnulowane,
+  isAxiosError as czyBłądAxios,
+  toFormData as naFormData,
+  formToJSON as formularzNaJson,
+  mergeConfig as połączKonfiguracje,
+} from 'axios';

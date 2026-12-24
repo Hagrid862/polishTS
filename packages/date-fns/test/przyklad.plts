@@ -1,0 +1,17 @@
+importuj { formatuj, parsuj, parsujIso, dodajDni, opiszOdstęp, różnicaWDniach, każdyDzieńPrzedziału, czyWeekend, początekTygodnia, typ CzasTrwania, formatujCzasTrwania } z "../dist/index.js";
+
+eksportuj funkcja przykład() {
+  stała wigilia: Date = parsuj("24 grudnia 2026", "d MMMM yyyy", nowa Date(2026, 0, 1));
+  stała sylwester = parsujIso("2026-12-31");
+  stała dni: Date[] = każdyDzieńPrzedziału({ start: wigilia, end: sylwester });
+  stała czas: CzasTrwania = { days: 2, hours: 5 };
+  stała ile: liczba = różnicaWDniach(sylwester, wigilia);
+  zwróć {
+    data: formatuj(wigilia, "EEEE, d MMMM yyyy"),
+    za: opiszOdstęp(dodajDni(wigilia, 7), wigilia, { addSuffix: prawda }),
+    ile,
+    weekendy: dni.filter((d) => czyWeekend(d)).length,
+    poniedziałek: formatuj(początekTygodnia(wigilia), "yyyy-MM-dd"),
+    czas: formatujCzasTrwania(czas),
+  };
+}

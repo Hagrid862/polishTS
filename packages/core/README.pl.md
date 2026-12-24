@@ -4,7 +4,6 @@
 
 <p align="center"><img src="assets/plts-logo.svg" alt="PolishTS PLTS logo" width="112" /></p>
 
-<p align="center"><a href="https://www.npmjs.com/package/@polishts/core?activeTab=readme">PolishTS w npm</a></p>
 
 **PolishTS** to translator źródło-do-źródła dla podzbioru TypeScript ze słowami składniowymi po polsku. Czyta pliki `.plts` i emituje `.ts`. W trybie TSX czyta `.pltsx` i emituje `.tsx`. Nie generuje JavaScriptu, nie sprawdza typów i nie zastępuje `tsc`, Reacta ani bundlera.
 
@@ -27,6 +26,8 @@ Bieżący kontrakt języka ma wersję **0.4** (`LANGUAGE_SPEC.pl.md`; angielski 
 - Parser akceptuje składnię TypeScript obsługiwaną przez rozwiązaną wersję `@babel/parser`. Zgodność parsera Babel nie jest tym samym co zgodność kompilatora TypeScript; do sprawdzania wynikowych plików używaj `tsc`.
 
 ## Instalacja i CLI
+
+> Paczka nie jest jeszcze opublikowana na npm; używaj jej z tego repozytorium.
 
 ```sh
 npm install @polishts/core
@@ -191,7 +192,7 @@ Tabela zawiera wszystkie wpisy obecne w słowniku implementacji. Wpis jest kandy
 | `duża_liczba`                               | `bigint`                           | Pozycja typu prymitywnego                                      |
 | `prawda`, `fałsz`                           | `true`, `false`                    | Pozycja literału logicznego                                   |
 | `nieokreślony`                              | `undefined`                        | Pozycja wartości                                              |
-| `i`, `lub`, `nie`                            | `&&`, `                            |                                                                |
+| `i`, `lub`, `nie` | `&&`, `\|\|`, `!` | Operatory logiczne |
 | `równa`, `różne`                          | `===`, `!==`                       | Pozycje operatorów porównania                                |
 | `mniejsze`, `większe`                       | `<`, `>`                           | Pozycje operatorów porównania                                |
 | `mniejsze_równe`, `większe_równe`         | `<=`, `>=`                         | Pozycje operatorów porównania                                |

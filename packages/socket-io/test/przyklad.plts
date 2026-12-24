@@ -1,0 +1,38 @@
+importuj { utwórzSerwer } z "../dist/index.js";
+
+interfejs OdKlienta {
+  dolacz: (pokoj: ciąg, potwierdz: (ile: liczba) => nic) => nic;
+  wiadomosc: (tekst: ciąg) => nic;
+}
+
+interfejs DoKlienta {
+  wiadomosc: (autor: ciąg, tekst: ciąg) => nic;
+  witaj: (id: ciąg) => nic;
+}
+
+eksportuj funkcja zbuduj(port: liczba) {
+  stała serwer = utwórzSerwer<OdKlienta, DoKlienta, {}, { pokoj: ciąg }>(port);
+
+  serwer.użyj((gniazdo, dalej) => {
+    jeżeli (gniazdo.uścisk.auth.token równa "zly") dalej(nowy Error("brak dostępu"));
+    inaczej dalej();
+  });
+
+  serwer.na("connection", (gniazdo) => {
+    gniazdo.emituj("witaj", gniazdo.id);
+
+    gniazdo.na("dolacz", asynchroniczna (pokoj, potwierdz) => {
+      gniazdo.dane.pokoj = pokoj;
+      oczekuj gniazdo.dołącz(pokoj);
+      stała gniazda = oczekuj serwer.wPokoju(pokoj).pobierzGniazda();
+      potwierdz(gniazda.length);
+    });
+
+    gniazdo.na("wiadomosc", (tekst) => {
+      serwer.doPokoju(gniazdo.dane.pokoj).emituj("wiadomosc", gniazdo.id, tekst);
+      gniazdo.rozgłoś.emituj("wiadomosc", "rozgłoszenie", tekst);
+    });
+  });
+
+  zwróć serwer;
+}

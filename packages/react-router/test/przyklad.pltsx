@@ -1,0 +1,39 @@
+importuj { renderToStaticMarkup } z "react-dom/server";
+importuj {
+  DostawcaTrasownika, Odnośnik, TrasownikWPamięci, Trasa, Trasy, Wylot,
+  useDaneŁadowarki, useParametry, useParametryZapytania, utwórzTrasownikWPamięci,
+  typ ArgumentyŁadowarki, typ ObiektTrasy,
+} z "../dist/index.js";
+
+eksportuj funkcja ładujUżytkownika({ params }: ArgumentyŁadowarki) {
+  zwróć { imię: params.id równa "1" ? "Ola" : "Ktoś" };
+}
+
+funkcja Układ() {
+  zwróć <main><Odnośnik to="/uzytkownik/1">Profil</Odnośnik><Wylot /></main>;
+}
+
+funkcja Użytkownik() {
+  stała { imię } = useDaneŁadowarki<typeof ładujUżytkownika>();
+  stała { id } = useParametry<"id">();
+  stała [zapytanie] = useParametryZapytania();
+  zwróć <h1>{imię} #{id} {zapytanie.get("karta")}</h1>;
+}
+
+eksportuj stała trasy: ObiektTrasy[] = [
+  { path: "/", element: <Układ />, children: [{ path: "uzytkownik/:id", loader: ładujUżytkownika, element: <Użytkownik /> }] },
+];
+
+eksportuj funkcja przykład(): ciąg {
+  stała trasownik = utwórzTrasownikWPamięci(trasy, {
+    initialEntries: ["/uzytkownik/1?karta=posty"],
+    hydrationData: { loaderData: { "0-0": { imię: "Ola" } } },
+  });
+  stała zDanymi = renderToStaticMarkup(<DostawcaTrasownika router={trasownik} />);
+  stała deklaratywne = renderToStaticMarkup(
+    <TrasownikWPamięci initialEntries={["/o-nas"]}>
+      <Trasy><Trasa path="/o-nas" element={<p>O nas</p>} /></Trasy>
+    </TrasownikWPamięci>,
+  );
+  zwróć zDanymi + deklaratywne;
+}

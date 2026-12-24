@@ -1,0 +1,52 @@
+{
+  "name": "@polishts/lodash",
+  "version": "0.1.0",
+  "description": "lodash-es po polsku",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hagrid862/polishTS.git",
+    "directory": "packages/lodash"
+  },
+  "engines": {
+    "node": ">=22.15"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node ../../scripts/typecheck-examples.mjs && tsc -p tsconfig.test.json && tsx --test test/*.test.ts"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "lodash-es": "^4.0.0",
+    "@types/lodash-es": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/lodash-es": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "tsx": "^4.23.13",
+    "@types/node": "^24.0.0",
+    "lodash-es": "^4.18.1",
+    "@types/lodash-es": "^4.17.12",
+    "@polishts/node": "workspace:^",
+    "@polishts/core": "workspace:^"
+  }
+}

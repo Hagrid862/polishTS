@@ -1,0 +1,121 @@
+/**
+ * Prisma Client z polskimi nazwami. Klient jest generowany z Twojego schematu, więc paczka go nie
+ * tworzy, tylko nakłada nazwy na gotowy: `spolszcz(nowy PrismaClient())`. Typy argumentów i wyników
+ * to typy wygenerowane przez Prismę, razem z zawężaniem przez `select` i `include`.
+ */
+import { PrismaClientInitializationError, PrismaClientKnownRequestError, PrismaClientValidationError } from '@prisma/client/runtime/library';
+
+/** Polska nazwa → operacja na modelu. */
+const OPERACJE = {
+  znajdźUnikalny: 'findUnique',
+  pobierzUnikalny: 'findUniqueOrThrow',
+  znajdźPierwszy: 'findFirst',
+  pobierzPierwszy: 'findFirstOrThrow',
+  znajdźWiele: 'findMany',
+  utwórz: 'create',
+  utwórzWiele: 'createMany',
+  utwórzWieleIZwróć: 'createManyAndReturn',
+  popraw: 'update',
+  poprawWiele: 'updateMany',
+  poprawWieleIZwróć: 'updateManyAndReturn',
+  poprawLubUtwórz: 'upsert',
+  skasuj: 'delete',
+  skasujWiele: 'deleteMany',
+  zlicz: 'count',
+  agreguj: 'aggregate',
+  grupuj: 'groupBy',
+} as const;
+
+/** Polska nazwa → metoda klienta. */
+const KLIENT = {
+  połącz: '$connect',
+  rozłącz: '$disconnect',
+  transakcja: '$transaction',
+  zapytanieSurowe: '$queryRaw',
+  wykonajSurowe: '$executeRaw',
+  zapytanieSuroweNiebezpieczne: '$queryRawUnsafe',
+  wykonajSuroweNiebezpieczne: '$executeRawUnsafe',
+  gdy: '$on',
+} as const;
+
+type Operacje = typeof OPERACJE;
+type Klient = typeof KLIENT;
+
+/** Model z polskimi operacjami: `klient.user.znajdźWiele(...)`. */
+export type Model<D> = D & {
+  [N in keyof Operacje as Operacje[N] extends keyof D ? N : never]: D[Operacje[N] & keyof D];
+};
+
+type Modele<K> = {
+  [P in keyof K as P extends `$${string}` ? never : K[P] extends { findMany: unknown } ? P : never]: Model<K[P]>;
+};
+
+/** Klient w środku transakcji, jak `Prisma.TransactionClient`. */
+export type KlientTransakcji<K> = Spolszczony<Omit<K, '$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'>>;
+
+export interface OpcjeTransakcji {
+  maxWait?: number;
+  timeout?: number;
+  isolationLevel?: 'ReadUncommitted' | 'ReadCommitted' | 'RepeatableRead' | 'Snapshot' | 'Serializable';
+}
+
+export interface Transakcja<K> {
+  /** Transakcja interaktywna. */
+  <Wynik>(funkcja: (transakcja: KlientTransakcji<K>) => Promise<Wynik>, opcje?: OpcjeTransakcji): Promise<Wynik>;
+  /** Lista operacji w jednej transakcji. */
+  <P extends PromiseLike<unknown>[]>(operacje: [...P], opcje?: Pick<OpcjeTransakcji, 'isolationLevel'>): Promise<{ [I in keyof P]: Awaited<P[I]> }>;
+}
+
+export type Spolszczony<K> = K &
+  Modele<K> & {
+    [N in keyof Klient as Klient[N] extends keyof K ? N : never]: N extends 'transakcja' ? Transakcja<K> : K[Klient[N] & keyof K];
+  };
+
+type Obiekt = Record<PropertyKey, any>;
+
+/** Pośrednik, który pod polską nazwą oddaje angielską metodę obiektu `cel`. */
+function pośrednik(cel: Obiekt, nazwy: Record<string, string>, przekształć: (angielska: string | symbol, wartość: any) => unknown): Obiekt {
+  return new Proxy(cel, {
+    get(obiekt, właściwość) {
+      const angielska = typeof właściwość === 'string' && Object.hasOwn(nazwy, właściwość) ? nazwy[właściwość]! : właściwość;
+      return przekształć(angielska, obiekt[angielska]);
+    },
+  });
+}
+
+const czyModel = (wartość: unknown): wartość is Obiekt => typeof wartość === 'object' && wartość !== null && 'findMany' in wartość;
+
+/** Nakłada polskie nazwy na klienta Prismy (także po `$extends`). Angielskie działają dalej. */
+export function spolszcz<K extends object>(klient: K): Spolszczony<K> {
+  const cel = klient as Obiekt;
+  return pośrednik(cel, KLIENT, (nazwa, wartość) => {
+    if (nazwa === '$transaction' && typeof wartość === 'function') {
+      return (argument: unknown, opcje?: unknown) =>
+        cel['$transaction'](
+          typeof argument === 'function' ? (transakcja: object) => argument(spolszcz(transakcja)) : argument,
+          opcje,
+        );
+    }
+    if (typeof wartość === 'function') return wartość.bind(cel);
+    if (typeof nazwa === 'string' && !/^[$_]/.test(nazwa) && czyModel(wartość)) {
+      return pośrednik(wartość, OPERACJE, (_, operacja) => (typeof operacja === 'function' ? operacja.bind(wartość) : operacja));
+    }
+    return wartość;
+  }) as Spolszczony<K>;
+}
+
+export {
+  PrismaClientKnownRequestError as BłądZapytaniaPrismy,
+  PrismaClientValidationError as BłądWalidacjiPrismy,
+  PrismaClientInitializationError as BłądPołączeniaPrismy,
+};
+
+const maKod = (błąd: unknown, kod: string): błąd is PrismaClientKnownRequestError =>
+  błąd instanceof PrismaClientKnownRequestError && błąd.code === kod;
+
+/** P2002: złamane ograniczenie unikalności. */
+export const czyNaruszaUnikalność = (błąd: unknown): błąd is PrismaClientKnownRequestError => maKod(błąd, 'P2002');
+/** P2025: rekord wymagany przez operację nie istnieje. */
+export const czyBrakRekordu = (błąd: unknown): błąd is PrismaClientKnownRequestError => maKod(błąd, 'P2025');
+/** P2003: złamany klucz obcy. */
+export const czyNaruszaKluczObcy = (błąd: unknown): błąd is PrismaClientKnownRequestError => maKod(błąd, 'P2003');

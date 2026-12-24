@@ -1,0 +1,54 @@
+importuj { DatabaseSync } z "node:sqlite";
+importuj { równe, większeNiż, oraz, malejąco, zlicz, relacje, typ Wiersz } z "../dist/index.js";
+importuj { tabela, tekst, całkowita } z "../dist/sqlite.js";
+importuj { utwórzBazęNodeSqlite } z "../dist/node-sqlite.js";
+
+eksportuj stała autorzy = tabela("autorzy", {
+  id: całkowita("id").kluczGłówny({ autoIncrement: prawda }),
+  imie: tekst("imie").wymagana().unikalna(),
+  wiek: całkowita("wiek").wymagana().domyślnie(18),
+});
+
+eksportuj stała ksiazki = tabela("ksiazki", {
+  id: całkowita("id").kluczGłówny(),
+  tytul: tekst("tytul").wymagana(),
+  autorId: całkowita("autor_id").wymagana().odwołujeSięDo(() => autorzy.id),
+});
+
+stała autorzyRelacje = relacje(autorzy, ({ many }) => ({ ksiazki: many(ksiazki) }));
+stała ksiazkiRelacje = relacje(ksiazki, ({ one }) => ({
+  autor: one(autorzy, { fields: [ksiazki.autorId], references: [autorzy.id] }),
+}));
+
+eksportuj asynchroniczna funkcja przykład() {
+  stała połączenie = nowy DatabaseSync(":memory:");
+  połączenie.exec(`
+    create table autorzy (id integer primary key autoincrement, imie text not null unique, wiek integer not null default 18);
+    create table ksiazki (id integer primary key, tytul text not null, autor_id integer not null references autorzy(id));
+  `);
+  stała baza = utwórzBazęNodeSqlite(połączenie, { schema: { autorzy, ksiazki, autorzyRelacje, ksiazkiRelacje } });
+
+  stała dodani = oczekuj baza.dodaj(autorzy).wartości([{ imie: "Ola", wiek: 30 }, { imie: "Jan" }]).zwracając();
+  stała pierwszy: Wiersz<rodzaj autorzy> = dodani[0]!;
+  oczekuj baza.dodaj(ksiazki).wartości({ tytul: "Lalka", autorId: pierwszy.id });
+
+  stała dorosli = oczekuj baza
+    .wybierz({ imie: autorzy.imie, wiek: autorzy.wiek })
+    .z(autorzy)
+    .gdzie(oraz(większeNiż(autorzy.wiek, 17), równe(autorzy.imie, "Ola")))
+    .sortuj(malejąco(autorzy.wiek))
+    .ogranicz(5);
+  stała imie: ciąg = dorosli[0]!.imie;
+
+  stała zlaczone = oczekuj baza.wybierz().z(autorzy).dołączLewo(ksiazki, równe(ksiazki.autorId, autorzy.id)).sortuj(autorzy.id);
+  stała tytul: ciąg | pustka = zlaczone[1]!.ksiazki?.tytul ?? pustka;
+
+  oczekuj baza.popraw(autorzy).ustaw({ wiek: 31 }).gdzie(równe(autorzy.id, pierwszy.id));
+  stała zKsiazkami = oczekuj baza.zapytanie.autorzy.znajdźPierwszy({ with: { ksiazki: prawda }, where: równe(autorzy.id, pierwszy.id) });
+
+  oczekuj baza.skasuj(ksiazki).gdzie(równe(ksiazki.autorId, pierwszy.id));
+  stała [ile] = oczekuj baza.wybierz({ ksiazki: zlicz() }).z(ksiazki);
+
+  połączenie.close();
+  zwróć { imie, tytul, wiek: zKsiazkami?.wiek, tytuly: zKsiazkami?.ksiazki.map((k) => k.tytul), ile: ile!.ksiazki };
+}

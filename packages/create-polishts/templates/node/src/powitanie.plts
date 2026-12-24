@@ -1,0 +1,3 @@
+eksportuj funkcja powitaj(imię: ciąg): ciąg {
+  zwróć `Cześć, ${imię}!`;
+}

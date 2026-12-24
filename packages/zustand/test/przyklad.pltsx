@@ -1,0 +1,39 @@
+importuj { renderToStaticMarkup } z "react-dom/server";
+importuj { utwórzMagazyn, usePłytkiePorównanie, utrwalaj, utwórzMagazynJson, typ SchowekStanu } z "../dist/index.js";
+
+interfejs Licznik {
+  licznik: liczba;
+  krok: liczba;
+  zwiększ: () => nic;
+}
+
+stała pamięć = nowa Map<ciąg, ciąg>();
+stała schowek: SchowekStanu = {
+  getItem: (klucz) => pamięć.get(klucz) ?? pustka,
+  setItem: (klucz, wartość) => { pamięć.set(klucz, wartość); },
+  removeItem: (klucz) => { pamięć.delete(klucz); },
+};
+
+eksportuj stała useLicznik = utwórzMagazyn<Licznik>()(
+  utrwalaj(
+    (ustaw) => ({
+      licznik: 0,
+      krok: 2,
+      zwiększ: () => ustaw((stan) => ({ licznik: stan.licznik + stan.krok })),
+    }),
+    { name: "licznik", storage: utwórzMagazynJson(() => schowek) },
+  ),
+);
+
+eksportuj funkcja Widok() {
+  stała licznik = useLicznik((stan) => stan.licznik);
+  stała { krok } = useLicznik(usePłytkiePorównanie((stan) => ({ krok: stan.krok })));
+  zwróć <p>Licznik: {licznik}, krok: {krok}</p>;
+}
+
+eksportuj funkcja przykład() {
+  useLicznik.pobierzStan().zwiększ();
+  stała licznik: liczba = useLicznik.pobierzStan().licznik;
+  // Na serwerze zustand renderuje stan początkowy.
+  zwróć { licznik, zapisane: pamięć.get("licznik"), html: renderToStaticMarkup(<Widok />) };
+}

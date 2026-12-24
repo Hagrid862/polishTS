@@ -1,0 +1,49 @@
+importuj { utwórzSerwer, typ Serwer } z "../dist/index.js";
+
+interfejs Osoba {
+  imie: ciąg;
+}
+
+asynchroniczna funkcja osoby(serwer: Serwer): Promise<nic> {
+  stała lista: ciąg[] = [];
+
+  serwer.pobierz<{ Params: { imie: ciąg }; Querystring: { ile?: ciąg } }>("/:imie", asynchroniczna (żądanie) => {
+    stała imie: ciąg = żądanie.parametry.imie;
+    zwróć `cześć ${imie}, ${żądanie.zapytanie.ile}`;
+  });
+
+  serwer.dodaj<{ Body: Osoba }>("/", asynchroniczna (żądanie, odpowiedź) => {
+    lista.push(żądanie.treść.imie);
+    zwróć odpowiedź.kod(201).wyślij(lista);
+  });
+
+  serwer.skasuj("/", asynchroniczna (_żądanie, odpowiedź) => odpowiedź.kod(204).wyślij());
+}
+
+eksportuj funkcja zbuduj() {
+  stała serwer = utwórzSerwer();
+
+  serwer.dodajHak("onRequest", asynchroniczna (żądanie, odpowiedź) => {
+    odpowiedź.ustawNagłówek("x-metoda", żądanie.metoda);
+  });
+  serwer.zarejestruj(osoby, { prefix: "/osoby" });
+  serwer.pobierz("/blad", asynchroniczna () => {
+    rzuć nowy Error("bum");
+  });
+  serwer.pobierz("/stare", asynchroniczna (_ż, odpowiedź) => odpowiedź.przekieruj("/nowe", 301));
+  serwer.trasa({
+    method: "GET",
+    url: "/schemat",
+    schema: {
+      querystring: { type: "object", properties: { n: { type: "integer" } }, required: ["n"] },
+    },
+    handler: asynchroniczna (żądanie) => ({ zapytanie: żądanie.zapytanie, adres: żądanie.adres }),
+  });
+  serwer.ustawObsługęBłędów((błąd: Error & { statusCode?: liczba }, _żądanie, odpowiedź) => {
+    odpowiedź.kod(błąd.statusCode ?? 500).wyślij({ błąd: błąd.message });
+  });
+  serwer.ustawObsługęNieznalezionych((_żądanie, odpowiedź) => {
+    odpowiedź.kod(404).wyślij({ błąd: "brak" });
+  });
+  zwróć serwer;
+}

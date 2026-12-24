@@ -1,0 +1,6 @@
+importuj { konsola, proces } z "@polishts/node";
+importuj { aplikacja } z "./aplikacja.plts";
+
+stała port = Number(proces.zmienna("PORT", "3000"));
+
+aplikacja.nasłuchuj(port, () => konsola.wypisz(`Serwer działa: http://localhost:${port}`));

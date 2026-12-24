@@ -1,0 +1,37 @@
+importuj { utwórzPolecenie, utwórzOpcję, NieprawidłowyArgument, BłądCommandera, typ Polecenie } z "../dist/index.js";
+
+funkcja naLiczbę(wartość: ciąg): liczba {
+  stała n = Number(wartość);
+  jeżeli (Number.isNaN(n)) rzuć nowy NieprawidłowyArgument("to nie liczba");
+  zwróć n;
+}
+
+eksportuj funkcja uruchom(argumenty: ciąg[]): ciąg[] {
+  stała wyniki: ciąg[] = [];
+  stała program = utwórzPolecenie("sklep")
+    .opis("Mały sklep")
+    .wersja("1.0.0")
+    .przechwyćWyjście()
+    .skonfigurujWyjście({ writeOut: (s) => { wyniki.push(s.trim()); }, writeErr: () => {} })
+    .opcja("-g, --glosno", "krzycz");
+
+  program
+    .polecenie("kup")
+    .skrót("k")
+    .argument("<towar>", "co kupić")
+    .opcja("-i, --ile <n>", "ile sztuk", naLiczbę, 1)
+    .dodajOpcję(utwórzOpcję("-r, --rozmiar <r>", "rozmiar").dozwolone(["S", "M"]).domyślnie("M"))
+    .akcja((towar: ciąg, _o, polecenie: Polecenie) => {
+      stała opcje = polecenie.opcje<{ ile: liczba; rozmiar: ciąg }>();
+      stała tekst = `${towar} x${opcje.ile} ${opcje.rozmiar}`;
+      wyniki.push(polecenie.wszystkieOpcje<{ glosno?: logiczna }>().glosno ? tekst.toUpperCase() : tekst);
+    });
+
+  spróbuj {
+    program.parsuj(argumenty, { from: "user" });
+  } złap (błąd) {
+    jeżeli (błąd instancja BłądCommandera) wyniki.push(błąd.code);
+    inaczej rzuć błąd;
+  }
+  zwróć wyniki;
+}

@@ -1,0 +1,33 @@
+importuj { renderToStaticMarkup } z "react-dom/server";
+importuj {
+  DostawcaKlientaZapytań, KlientZapytań, opcjeZapytania, useKlientZapytań, useMutacja, useZapytanie,
+} z "../dist/index.js";
+
+interfejs Zadanie { id: liczba; nazwa: ciąg }
+
+eksportuj stała zadania = opcjeZapytania({
+  queryKey: ["zadania"],
+  queryFn: asynchroniczna (): Promise<Zadanie[]> => [{ id: 1, nazwa: "kawa" }],
+});
+
+eksportuj funkcja Lista() {
+  stała klient = useKlientZapytań();
+  stała { data, isPending } = useZapytanie(zadania);
+  stała dodawanie = useMutacja({
+    mutationFn: asynchroniczna (nazwa: ciąg): Promise<Zadanie> => ({ id: 2, nazwa }),
+    onSuccess: () => klient.unieważnijZapytania({ queryKey: zadania.queryKey }),
+  });
+  jeżeli (isPending) zwróć <p>Ładowanie</p>;
+  zwróć <ul onClick={() => dodawanie.mutate("herbata")}>{data?.map((zadanie) => <li key={zadanie.id}>{zadanie.nazwa}</li>)}</ul>;
+}
+
+eksportuj asynchroniczna funkcja przykład(): Promise<ciąg> {
+  stała klient = nowy KlientZapytań();
+  oczekuj klient.pobierzZWyprzedzeniem(zadania);
+  stała pierwsze: Zadanie | nieokreślony = klient.pobierzDaneZapytania(zadania.queryKey)?.[0];
+  stała html = renderToStaticMarkup(
+    <DostawcaKlientaZapytań client={klient}><Lista /></DostawcaKlientaZapytań>,
+  );
+  klient.wyczyść();
+  zwróć `${pierwsze?.nazwa} ${html}`;
+}

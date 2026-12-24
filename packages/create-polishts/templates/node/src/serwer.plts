@@ -1,0 +1,11 @@
+importuj { konsola, proces, utwórzSerwer } z "@polishts/node";
+importuj { powitaj } z "./powitanie.plts";
+
+stała port = Number(proces.zmienna("PORT", "3000"));
+
+stała serwer = utwórzSerwer((żądanie, odpowiedź) => {
+  stała imię = żądanie.adres.searchParams.get("imie") podwójne_pytajnik "świecie";
+  odpowiedź.json({ wiadomość: powitaj(imię) });
+});
+
+serwer.listen(port, () => konsola.wypisz(`Serwer działa: http://localhost:${port}`));

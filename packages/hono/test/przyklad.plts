@@ -1,0 +1,37 @@
+importuj { utwórzAplikację, WyjątekHttp } z "../dist/index.js";
+
+typ Env = { Variables: { kto: ciąg } };
+
+eksportuj funkcja zbuduj() {
+  stała aplikacja = utwórzAplikację<Env>();
+  stała lista: ciąg[] = [];
+
+  stała osoby = utwórzAplikację()
+    .pobierz("/:imie", (c) => {
+      stała imie: ciąg = c.żądanie.parametr("imie");
+      zwróć c.tekst(`cześć ${imie}, ${c.żądanie.zapytanie("ile")}`);
+    })
+    .dodaj("/", asynchroniczna (c) => {
+      stała dane = oczekuj c.żądanie.json<{ imie: ciąg }>();
+      lista.push(dane.imie);
+      zwróć c.json(lista, 201);
+    })
+    .skasuj("/", (c) => c.treść(pustka, 204));
+
+  aplikacja.użyj("*", asynchroniczna (c, dalej) => {
+    c.ustaw("kto", c.żądanie.nagłówek("x-kto") ?? "nikt");
+    oczekuj dalej();
+    c.ustawNagłówek("x-metoda", c.żądanie.metoda);
+  });
+  aplikacja.pobierz("/kto", (c) => {
+    stała kto: ciąg = c.pobierz("kto");
+    zwróć c.json({ kto, też: c.zmienne.kto, ścieżka: c.żądanie.ścieżka });
+  });
+  aplikacja.pobierz("/blad", () => {
+    rzuć nowy WyjątekHttp(418, { message: "bum" });
+  });
+  aplikacja.pobierz("/stare", (c) => c.przekieruj("/nowe", 301));
+  aplikacja.przyBłędzie((błąd, c) => c.json({ błąd: błąd.message }, 418));
+  aplikacja.gdyNieZnaleziono((c) => c.tekst("brak", 404));
+  zwróć aplikacja.podłącz("/osoby", osoby);
+}

@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { describe, it } from 'node:test';
+import { BłądZapytaniaPrismy, czyBrakRekordu, czyNaruszaUnikalność, spolszcz } from '../src/index.js';
+import { AtrapaKlienta, type User } from './atrapa.js';
+
+/** Fails to type-check unless the two types are identical. */
+type Równe<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+const potwierdź = <T extends true>(): T | void => {};
+
+const skrypt = `
+const { przykład } = await import('./test/przyklad.plts');
+const { AtrapaKlienta } = await import('./test/atrapa.ts');
+console.log(JSON.stringify(await przykład(new AtrapaKlienta())));
+`;
+
+describe('@polishts/prisma', () => {
+  it('runs an example written in PolishTS', () => {
+    const wynik = spawnSync(process.execPath, ['--experimental-strip-types', '--import', '@polishts/node/register', '--input-type=module', '-e', skrypt], { encoding: 'utf8', timeout: 20000 });
+    assert.equal(wynik.status, 0, wynik.stderr);
+    assert.deepEqual(JSON.parse(wynik.stdout), { email: 'ola@example.com', powtórzony: true, suma: 4, imiona: ['Ola', null], brak: null });
+  });
+
+  it('keeps generic operation types', async () => {
+    const baza = spolszcz(new AtrapaKlienta());
+    await baza.user.utwórz({ data: { email: 'a@b.pl' } });
+    const całe = await baza.user.znajdźWiele();
+    potwierdź<Równe<typeof całe, User[]>>();
+    const wybrane = await baza.user.znajdźWiele({ select: { id: true } });
+    potwierdź<Równe<keyof (typeof wybrane)[number], 'id'>>();
+    assert.deepEqual(wybrane, [{ id: 1 }]);
+    assert.equal(await baza.user.count(), 1);
+    // Atrapa nie ma `$connect` ani `update`, więc ich polskich nazw też nie ma w typie.
+    potwierdź<Równe<Extract<keyof typeof baza, 'połącz'>, never>>();
+    potwierdź<Równe<Extract<keyof typeof baza.user, 'popraw'>, never>>();
+  });
+
+  it('rolls back through the wrapped transaction and recognises error codes', async () => {
+    const baza = spolszcz(new AtrapaKlienta());
+    await assert.rejects(
+      baza.transakcja(async (transakcja) => {
+        await transakcja.user.utwórz({ data: { email: 'a@b.pl' } });
+        await transakcja.user.utwórz({ data: { email: 'a@b.pl' } });
+      }),
+      (błąd) => czyNaruszaUnikalność(błąd) && błąd instanceof BłądZapytaniaPrismy,
+    );
+    assert.equal(await baza.user.zlicz(), 0);
+    await assert.rejects(baza.user.skasuj({ where: { id: 9 } }), czyBrakRekordu);
+  });
+});

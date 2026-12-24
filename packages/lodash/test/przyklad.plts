@@ -1,0 +1,22 @@
+importuj { grupujWedług, odwzorujWartości, odwzoruj, sumaWedług, podzielNaPorcje, pobierz, klonujGłęboko, czyRówne, naKebabCase, bezOgonków, typ FunkcjaOdroczona, odbij } z "../dist/index.js";
+
+interfejs Zamówienie {
+  miasto: ciąg;
+  kwota: liczba;
+}
+
+stała zamówienia: Zamówienie[] = [
+  { miasto: "Łódź", kwota: 10 },
+  { miasto: "Gdańsk", kwota: 5 },
+  { miasto: "Łódź", kwota: 7 },
+];
+
+eksportuj funkcja przykład() {
+  stała sumy: Record<ciąg, liczba> = odwzorujWartości(grupujWedług(zamówienia, "miasto"), (lista) => sumaWedług(lista, "kwota"));
+  stała porcje: liczba[][] = podzielNaPorcje(odwzoruj(zamówienia, "kwota"), 2);
+  stała kopia = klonujGłęboko(zamówienia);
+  stała miasto: ciąg = pobierz(kopia, [0, "miasto"], "");
+  stała zapis: FunkcjaOdroczona<(tekst: ciąg) => nic> = odbij((tekst: ciąg) => console.error(tekst), 10);
+  zapis.cancel();
+  zwróć { sumy, porcje, miasto, równe: czyRówne(kopia, zamówienia), adres: naKebabCase(bezOgonków("Zielona Góra")) };
+}

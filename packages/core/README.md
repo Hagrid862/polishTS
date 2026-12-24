@@ -27,6 +27,8 @@ The current language contract is **0.4** (`LANGUAGE_SPEC.md`; Polish translation
 
 ## Install and use the CLI
 
+> Not published to npm yet; use it from this repository.
+
 ```sh
 npm install @polishts/core
 
@@ -190,7 +192,7 @@ The table lists every entry currently present in the implementation dictionary. 
 | `duża_liczba`                               | `bigint`                           | Primitive type position                                  |
 | `prawda`, `fałsz`                           | `true`, `false`                    | Boolean literal position                                 |
 | `nieokreślony`                              | `undefined`                        | Value position                                           |
-| `i`, `lub`, `nie`                            | `&&`, `                            |                                                          |
+| `i`, `lub`, `nie` | `&&`, `\|\|`, `!` | Logical operators |
 | `równa`, `różne`                          | `===`, `!==`                       | Comparison operator positions                            |
 | `mniejsze`, `większe`                       | `<`, `>`                           | Comparison operator positions                            |
 | `mniejsze_równe`, `większe_równe`         | `<=`, `>=`                         | Comparison operator positions                            |

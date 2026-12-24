@@ -1,0 +1,65 @@
+# @polishts/axios
+
+[axios](https://axios-http.com) z polskimi nazwami i polskimi komunikatami błędów. Klient to zwykła instancja axiosa w cienkiej nakładce.
+
+```bash
+npm install @polishts/axios axios
+```
+
+```ts
+importuj { utwórzKlienta, czyBłądHttp } z "@polishts/axios";
+
+stała api = utwórzKlienta({ adresBazowy: "https://example.com", limitCzasu: 5000 });
+
+spróbuj {
+  stała { dane } = oczekuj api.pobierz<{ imie: ciąg }>("/osoby/1", { parametry: { pełne: prawda } });
+  console.log(dane.imie);
+} złap (błąd) {
+  jeżeli (czyBłądHttp(błąd)) console.log(błąd.message, błąd.odpowiedź?.status);
+  inaczej rzuć błąd;
+}
+```
+
+| PolishTS | axios |
+|---|---|
+| `http`, `utwórzKlienta`, `naKlienta(instancja)` | `axios`, `axios.create` |
+| `żądanie`, `pobierz`, `dodaj`, `zastąp`, `popraw`, `skasuj` | `request`, `get`, `post`, `put`, `patch`, `delete` |
+| `pobierzNagłówki`, `opcje` | `head`, `options` |
+| `dodajFormularz`, `zastąpFormularz`, `poprawFormularz` | `postForm`, `putForm`, `patchForm` |
+| `pobierzAdres`, `domyślne` | `getUri`, `defaults` |
+| `przechwytywacze.żądanie` / `.odpowiedź`: `użyj`, `skasuj`, `wyczyść` | `interceptors`: `use`, `eject`, `clear` |
+| `dane`, `status`, `tekstStatusu`, `nagłówki`, `konfiguracja` | `data`, `status`, `statusText`, `headers`, `config` |
+| `błąd.kod`, `błąd.odpowiedź` | `error.code`, `error.response` |
+| `czyBłądHttp`, `czyBłądAxios`, `czyAnulowane` | `isAxiosError`, `isCancel` |
+| `BłądAxios`, `BłądAnulowania`, `NagłówkiAxios`, `KodStatusuHttp` | `AxiosError`, `CanceledError`, `AxiosHeaders`, `HttpStatusCode` |
+| `wszystkie`, `rozpakuj`, `naFormData`, `formularzNaJson`, `połączKonfiguracje` | `all`, `spread`, `toFormData`, `formToJSON`, `mergeConfig` |
+
+## Opcje
+
+| PolishTS | axios |
+|---|---|
+| `adres` | `url` |
+| `adresBazowy` | `baseURL` |
+| `metoda` | `method` |
+| `nagłówki` | `headers` |
+| `parametry` | `params` |
+| `dane` | `data` |
+| `limitCzasu` | `timeout` |
+| `uwierzytelnienie` | `auth` |
+| `typOdpowiedzi` | `responseType` |
+| `sygnał` | `signal` |
+| `sprawdźStatus` | `validateStatus` |
+| `maksPrzekierowań` | `maxRedirects` |
+| `zPoświadczeniami` | `withCredentials` |
+| `przyPostępieWysyłania` | `onUploadProgress` |
+| `przyPostępiePobierania` | `onDownloadProgress` |
+
+`uwierzytelnienie` przyjmuje też `{ użytkownik, hasło }`. Angielskie nazwy opcji nadal działają; gdy podasz obie, wygrywa polska. `domyślne` i przechwytywacze żądań pracują na zwykłych obiektach axiosa (angielskie pola).
+
+## Błędy
+
+`message` jest po polsku dla domyślnych komunikatów axiosa (status, limit czasu, anulowanie, przekierowania, rozmiar, adres, protokół, odmowa połączenia, nieznany host). Własny `timeoutErrorMessage` i inne komunikaty zostają bez zmian. `kod` to oryginalny kod (`ECONNABORTED`, `ERR_BAD_REQUEST`).
+
+`axios` (pole klienta) to instancja pod spodem, np. dla bibliotek do ponawiania lub atrap. Globalny `axios` nie jest zmieniany.
+
+Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.

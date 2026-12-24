@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { after, before, describe, it } from 'node:test';
+import { czyAnulowane, czyBłądHttp, http, utwórzKlienta, type Klient } from '../src/index.js';
+
+const serwer = createServer((req, res) => {
+  const url = new URL(req.url!, 'http://localhost');
+  let treść = '';
+  req.on('data', (porcja) => (treść += porcja));
+  req.on('end', () => {
+    const json = (status: number, dane: unknown) => res.writeHead(status, { 'content-type': 'application/json', 'x-test': 'tak' }).end(JSON.stringify(dane));
+    if (url.pathname === '/wolne') return void setTimeout(() => json(200, {}), 500);
+    if (url.pathname === '/brak') return void json(404, { powód: 'nie ma' });
+    if (url.pathname === '/osoby' && req.method === 'GET') return void json(200, [{ id: 1, imie: 'Ola' }]);
+    if (url.pathname === '/osoby') return void json(201, { id: 2, ...JSON.parse(treść) });
+    json(200, { metoda: req.method, parametry: Object.fromEntries(url.searchParams), nagłówki: req.headers, treść });
+  });
+});
+
+let adres = '';
+let api: Klient;
+
+const błądZ = async (obietnica: Promise<unknown>): Promise<Error> => {
+  try {
+    await obietnica;
+  } catch (błąd) {
+    return błąd as Error;
+  }
+  return assert.fail('expected a rejection');
+};
+
+describe('@polishts/axios', () => {
+  before(async () => {
+    await new Promise<void>((gotowe) => serwer.listen(0, '127.0.0.1', gotowe));
+    adres = `http://127.0.0.1:${(serwer.address() as AddressInfo).port}`;
+    api = utwórzKlienta({ adresBazowy: adres, nagłówki: { 'x-klucz': 'tajne' } });
+  });
+  after(() => {
+    serwer.closeAllConnections();
+    serwer.close();
+  });
+
+  it('runs an example written in PolishTS', async () => {
+    const skrypt = `
+      const { przykład } = await import('./test/przyklad.plts');
+      console.log(JSON.stringify(await przykład(${JSON.stringify(adres)})));
+    `;
+    // spawn, not spawnSync: the server lives in this process.
+    const proces = spawn(process.execPath, ['--import', '@polishts/node/register', '--input-type=module', '-e', skrypt], { timeout: 20000 });
+    let wyjście = '';
+    let błędy = '';
+    proces.stdout.on('data', (d) => (wyjście += d));
+    proces.stderr.on('data', (d) => (błędy += d));
+    const kod = await new Promise((gotowe) => proces.on('close', gotowe));
+    assert.equal(kod, 0, błędy);
+    assert.deepEqual(JSON.parse(wyjście), { imiona: ['Ola'], status: 201, id: 2, błąd: 'Żądanie nie powiodło się: kod statusu 404' });
+  });
+
+  it('sends every method with Polish options', async () => {
+    for (const [nazwa, metoda] of [['pobierz', 'GET'], ['skasuj', 'DELETE'], ['opcje', 'OPTIONS']] as const) {
+      const { dane } = await api[nazwa]('/echo', { parametry: { q: 'ż' } });
+      assert.equal(dane.metoda, metoda);
+      assert.deepEqual(dane.parametry, { q: 'ż' });
+      assert.equal(dane.nagłówki['x-klucz'], 'tajne');
+    }
+    for (const [nazwa, metoda] of [['dodaj', 'POST'], ['zastąp', 'PUT'], ['popraw', 'PATCH']] as const) {
+      const { dane } = await api[nazwa]('/echo', { a: 1 });
+      assert.equal(dane.metoda, metoda);
+      assert.equal(dane.treść, '{"a":1}');
+    }
+    const formularz = await api.dodajFormularz('/echo', { pole: 'x' });
+    assert.match(formularz.dane.nagłówki['content-type'], /^multipart\/form-data/);
+    const odpowiedź = await api.żądanie({ adres: '/echo', metoda: 'post', dane: 'abc', uwierzytelnienie: { użytkownik: 'ola', hasło: 'kot' } });
+    assert.equal(odpowiedź.dane.treść, 'abc');
+    assert.equal(odpowiedź.dane.nagłówki.authorization, `Basic ${Buffer.from('ola:kot').toString('base64')}`);
+    assert.equal(odpowiedź.nagłówki['x-test'], 'tak');
+    assert.equal((await api.pobierzNagłówki('/echo')).status, 200);
+    assert.equal(api.pobierzAdres({ adres: '/a', parametry: { b: 1 } }), `${adres}/a?b=1`);
+    assert.equal((await http.pobierz(`${adres}/echo`)).dane.metoda, 'GET');
+  });
+
+  it('runs interceptors and keeps translation after clearing them', async () => {
+    const klient = utwórzKlienta({ adresBazowy: adres });
+    klient.przechwytywacze.żądanie.użyj((konfiguracja) => {
+      konfiguracja.headers.set('x-dodany', '1');
+      return konfiguracja;
+    });
+    let widziane = 0;
+    const id = klient.przechwytywacze.odpowiedź.użyj((o) => ((widziane = o.dane ? o.status : 0), o));
+    assert.equal((await klient.pobierz('/echo')).dane.nagłówki['x-dodany'], '1');
+    assert.equal(widziane, 200);
+    klient.przechwytywacze.odpowiedź.skasuj(id);
+    klient.przechwytywacze.odpowiedź.wyczyść();
+    assert.match((await błądZ(klient.pobierz('/brak'))).message, /^Żądanie nie powiodło się/);
+  });
+
+  it('reports errors in Polish', async () => {
+    const błąd = await błądZ(api.pobierz('/brak'));
+    assert.ok(czyBłądHttp<{ powód: string }>(błąd));
+    assert.equal(błąd.odpowiedź?.dane.powód, 'nie ma');
+    assert.equal(błąd.kod, 'ERR_BAD_REQUEST');
+
+    assert.equal((await błądZ(api.pobierz('/wolne', { limitCzasu: 20 }))).message, 'Przekroczono limit czasu 20 ms');
+    assert.equal((await błądZ(api.pobierz('/wolne', { limitCzasu: 20, timeoutErrorMessage: 'własny' }))).message, 'własny');
+
+    const sterownik = new AbortController();
+    const obietnica = błądZ(api.pobierz('/wolne', { sygnał: sterownik.signal }));
+    sterownik.abort();
+    const anulowany = await obietnica;
+    assert.ok(czyAnulowane(anulowany));
+    assert.equal(anulowany.message, 'Żądanie anulowane');
+
+    assert.match((await błądZ(http.pobierz('http://127.0.0.1:1/'))).message, /^Połączenie odrzucone/);
+    assert.equal((await api.pobierz('/brak', { sprawdźStatus: () => true })).status, 404);
+  });
+});

@@ -1,0 +1,37 @@
+importuj { renderToStaticMarkup } z "react-dom/server";
+importuj {
+  DostawcaFormularza, Kontroler, useFormularz, useKontekstFormularza, useTablicaPól,
+  typ ObsługaWysłania,
+} z "../dist/index.js";
+
+interfejs Dane {
+  imię: ciąg;
+  wiek: liczba;
+  tagi: { nazwa: ciąg }[];
+}
+
+funkcja PoleImienia() {
+  stała { zarejestruj, stanFormularza } = useKontekstFormularza<Dane>();
+  zwróć <label>{stanFormularza.errors.imię?.message}<input {...zarejestruj("imię", { required: "Podaj imię" })} /></label>;
+}
+
+eksportuj funkcja Ankieta({ zapisz }: { zapisz: ObsługaWysłania<Dane> }) {
+  stała formularz = useFormularz<Dane>({ defaultValues: { imię: "Ola", wiek: 30, tagi: [{ nazwa: "ts" }] } });
+  stała { pola, dopisz } = useTablicaPól({ control: formularz.kontrolka, name: "tagi" });
+  stała wiek: liczba = formularz.obserwuj("wiek");
+
+  zwróć (
+    <DostawcaFormularza {...formularz}>
+      <form onSubmit={formularz.obsłużWysłanie(zapisz)}>
+        <PoleImienia />
+        <Kontroler control={formularz.kontrolka} name="wiek" render={({ field }) => <output>{field.value}</output>} />
+        {pola.map((pole, numer) => <input key={pole.id} {...formularz.zarejestruj(`tagi.${numer}.nazwa`)} />)}
+        <button type="button" onClick={() => dopisz({ nazwa: "" })}>Dodaj tag ({wiek})</button>
+      </form>
+    </DostawcaFormularza>
+  );
+}
+
+eksportuj funkcja przykład(): ciąg {
+  zwróć renderToStaticMarkup(<Ankieta zapisz={(dane) => console.log(dane.imię)} />);
+}

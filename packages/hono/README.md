@@ -1,0 +1,35 @@
+# @polishts/hono
+
+Hono 4 z polskimi nazwami. Pod spodem zwykłe Hono: te same typy (w tym RPC przez `hc`), middleware i `fetch`.
+
+```bash
+npm install @polishts/hono hono
+```
+
+```ts
+importuj { utwórzAplikację } z "@polishts/hono";
+
+stała aplikacja = utwórzAplikację()
+  .pobierz("/osoby/:imie", (c) => c.json({ imie: c.żądanie.parametr("imie") }));
+
+domyślny_eksport aplikacja;
+```
+
+Na Cloudflare Workers, Bun i Deno to wystarczy. W Node potrzebny jest `@hono/node-server`: `serve(aplikacja)`.
+
+| PolishTS | Hono |
+|---|---|
+| `utwórzAplikację` | `new Hono()` |
+| `pobierz`, `dodaj`, `zastąp`, `popraw`, `skasuj`, `wszystkie` | `get`, `post`, `put`, `patch`, `delete`, `all` |
+| `użyj`, `obsłuż`, `podłącz`, `ścieżkaBazowa` | `use`, `on`, `route`, `basePath` |
+| `przyBłędzie`, `gdyNieZnaleziono`, `żądanie` | `onError`, `notFound`, `request` |
+| `c.żądanie`, `środowisko`, `zmienne`, `błąd`, `odpowiedź` | `c.req`, `env`, `var`, `error`, `res` |
+| `c.tekst`, `treść`, `przekieruj`, `nieZnaleziono`, `renderuj` | `c.text`, `body`, `redirect`, `notFound`, `render` |
+| `c.ustawKod`, `ustawNagłówek`, `ustaw`, `pobierz` | `c.status`, `header`, `set`, `get` |
+| `parametr`, `zapytanie`, `zapytania`, `nagłówek`, `tekst` | `req.param`, `query`, `queries`, `header`, `text` |
+| `parsujTreść`, `zwalidowane`, `metoda`, `ścieżka`, `adres`, `surowe` | `parseBody`, `valid`, `method`, `path`, `url`, `raw` |
+| `WyjątekHttp` | `HTTPException` |
+
+`c.json`, `c.html`, `req.json` i `fetch` mają te same nazwy. Angielskie metody nadal działają. Polskie nazwy są dodawane do klas Hono przy imporcie paczki, więc ma je też każde `new Hono()`.
+
+Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.

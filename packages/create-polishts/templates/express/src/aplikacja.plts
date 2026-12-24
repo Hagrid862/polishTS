@@ -1,0 +1,20 @@
+importuj { parsujJson, utwórzAplikację } z "@polishts/express";
+
+stała osoby: ciąg[] = ["Ala", "Olek"];
+
+eksportuj stała aplikacja = utwórzAplikację();
+aplikacja.użyj(parsujJson());
+
+aplikacja.pobierz("/osoby", (żądanie, odpowiedź) => {
+  odpowiedź.json(osoby);
+});
+
+aplikacja.dodaj("/osoby", (żądanie, odpowiedź) => {
+  stała imię: nieznany = żądanie.treść pytajnik_kropka imie;
+  jeżeli (rodzaj imię różne "string" lub imię.trim() równa "") {
+    odpowiedź.status(400).json({ błąd: "Podaj pole imie" });
+    zwróć;
+  }
+  osoby.push(imię);
+  odpowiedź.status(201).json({ imie: imię });
+});
