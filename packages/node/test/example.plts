@@ -1,0 +1,27 @@
+importuj { pliki, ścieżki, utwórzSerwer, śpij } z "../dist/index.js";
+importuj { tmpdir } z "node:os";
+
+typ Wynik = { zapisane: ciąg; status: liczba; };
+
+eksportuj asynchroniczna funkcja przykład(): Promise<Wynik> {
+  stała katalog = ścieżki.połącz(tmpdir(), `polishts-node-${process.pid}`);
+  oczekuj pliki.utwórzKatalog(katalog);
+  stała plik = ścieżki.połącz(katalog, "a.txt");
+  oczekuj pliki.zapisz(plik, "cześć");
+  oczekuj śpij(1);
+  stała zapisane = oczekuj pliki.czytaj(plik);
+  oczekuj pliki.usuń(katalog);
+
+  stała serwer = utwórzSerwer(asynchroniczna (żądanie, odpowiedź) => {
+    odpowiedź.status(201).json(oczekuj żądanie.json());
+  });
+  oczekuj nowy Promise<nic>((gotowe) => serwer.listen(0, gotowe));
+  stała { port } = serwer.address() jako { port: liczba };
+  stała wynik = oczekuj fetch(`http://localhost:${port}`, { method: "POST", body: "{}" });
+  serwer.close();
+  zwróć { zapisane, status: wynik.status };
+}
+
+eksportuj funkcja wybuch(): nigdy {
+  rzuć nowy Error("bum");
+}
