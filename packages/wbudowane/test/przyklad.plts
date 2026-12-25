@@ -1,0 +1,45 @@
+importuj { Tablica, Obiekt, Matematyka, Json, Obietnica, Mapa, Zbiór, Data, Błąd, konsola, ustawLimitCzasu } z "../dist/index.js";
+
+klasa BrakTowaru rozszerza Błąd {
+  konstruktor(towar: ciąg) {
+    nadklasa(`brak: ${towar}`, { cause: towar });
+    ten.nazwa przypisz "BrakTowaru";
+  }
+}
+
+asynchroniczna funkcja ceny(): Obietnica<Mapa<ciąg, liczba>> {
+  oczekuj nowy Obietnica<nic>((gotowe) => ustawLimitCzasu(gotowe, 1));
+  zwróć nowy Mapa([["chleb", 4.5], ["mleko", 3.2]]);
+}
+
+eksportuj asynchroniczna funkcja przykład() {
+  stała mapa = oczekuj ceny();
+  stała nazwy: Tablica<ciąg> = Tablica.z(mapa.klucze());
+  stała drogie = nazwy.filtruj((n) => (mapa.pobierz(n) podwójne_pytajnik 0) większe 4).mapuj((n) => n.naWielkie());
+  stała suma = Tablica.z(mapa.wartości()).zredukuj((a, b) => a + b, 0);
+  stała unikalne = nowy Zbiór([1, 2, 2, 3]);
+  unikalne.dodaj(4);
+  stała tylkoTeksty: ciąg[] = [1, "a", "b"].filtruj((x): x jest ciąg => rodzaj x równa "string");
+  zmienna błąd = "";
+  spróbuj {
+    rzuć nowy BrakTowaru("sól");
+  } złap (e) {
+    jeżeli (e instancja BrakTowaru) błąd przypisz `${e.nazwa}/${e.komunikat}`;
+  }
+  stała wyniki = oczekuj Obietnica.wszystkie([Obietnica.spełniona(1), Obietnica.spełniona("dwa")]);
+  stała [pierwszy, drugi] = wyniki;
+  konsola.diagnozuj("");
+  zwróć {
+    drogie,
+    suma: suma.zMiejscami(2),
+    rozmiar: unikalne.rozmiar,
+    tylkoTeksty: tylkoTeksty.połącz("+"),
+    błąd,
+    json: Json.naCiąg(Json.parsuj("[1,2]")),
+    matma: Matematyka.maksimum(1, Matematyka.zaokrąglij(2.6)),
+    pary: Obiekt.pary({ a: 1 }),
+    rok: nowy Data(2024, 0, 31).pobierzRok(),
+    długość: "zażółć".długość,
+    liczby: pierwszy + drugi.długość,
+  };
+}

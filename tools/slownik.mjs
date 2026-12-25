@@ -86,4 +86,10 @@ export const WYJATKI = {
   'supertest type typ': '`type` to tu Content-Type, nie pisanie na klawiaturze',
   'nest get znajdź': '`app.get(klucz)` to wyszukanie w kontenerze DI',
   'node parse czytajJson': '`pliki.czytajJson` czyta plik i parsuje; nazwa mówi o czytaniu',
+  'wbudowane type rodzajZdarzenia': '`Event.type` to rodzaj zdarzenia, nie pisanie na klawiaturze',
+  'wbudowane click kliknięcie': 'nazwa zdarzenia jest rzeczownikiem; czynność to `kliknij`',
+  'wbudowane reset zresetowanie': 'nazwa zdarzenia jest rzeczownikiem',
+  'wbudowane end koniec': 'nazwa zdarzenia jest rzeczownikiem',
+  'wbudowane close zamknięcie': 'nazwa zdarzenia jest rzeczownikiem',
+  'wbudowane exit wyjście': 'nazwa zdarzenia jest rzeczownikiem',
 };

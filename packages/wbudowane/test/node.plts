@@ -1,0 +1,13 @@
+importuj { Emiter, Bufor } z "../dist/node.js";
+
+eksportuj funkcja przykład() {
+  stała emiter = nowy Emiter();
+  stała zebrane: ciąg[] = [];
+  emiter.na("dane", (x: ciąg) => zebrane.dodaj(x));
+  emiter.raz("błąd", (e: Error) => zebrane.dodaj(e.komunikat));
+  emiter.emituj("data", "a");
+  emiter.emit("error", nowy Error("b"));
+  stała liczba = emiter.liczbaNasłuchów("dane");
+  emiter.usuńWszystkieNasłuchy();
+  zwróć { zebrane, liczba, po: emiter.nazwyZdarzeń().długość, bufor: Bufor.z("zażółć").naCiąg("base64"), bajty: Bufor.długośćBajtów("ą") };
+}

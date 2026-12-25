@@ -1,0 +1,31 @@
+importuj { dokument, okno } z "../dist/dom.js";
+
+eksportuj funkcja przykład() {
+  stała przycisk = dokument.utwórzElement("button");
+  przycisk.tekst przypisz "Kliknij";
+  przycisk.klasy.dodaj("duży", "czerwony");
+  przycisk.ustawAtrybut("data-x", "1");
+  dokument.treść.dołącz(przycisk);
+  zmienna kliknięcia = 0;
+  zmienna pozycja = -1;
+  stała licz = (zdarzenie: MouseEvent) => {
+    kliknięcia plus_równa 1;
+    pozycja przypisz zdarzenie.pozycjaX;
+  };
+  przycisk.dodajNasłuch("kliknięcie", licz);
+  przycisk.kliknij();
+  przycisk.usuńNasłuch("kliknięcie", licz);
+  przycisk.kliknij();
+  przycisk.dodajNasłuch("kliknięcie", (z) => z.zapobiegnijDomyślnemu());
+  stała pole = dokument.utwórzElement("input");
+  pole.wartość przypisz "abc";
+  okno.pamięćLokalna.ustaw("k", pole.wartość);
+  zwróć {
+    tekst: dokument.znajdź("button")?.tekst,
+    klasy: przycisk.nazwaKlasy,
+    atrybut: przycisk.pobierzAtrybut("data-x"),
+    kliknięcia,
+    pozycja,
+    zapisane: okno.pamięćLokalna.pobierz("k"),
+  };
+}

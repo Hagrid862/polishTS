@@ -1,0 +1,52 @@
+{
+  "name": "@polishts/wbudowane",
+  "version": "0.1.0",
+  "description": "Polskie nazwy wbudowanych API JavaScriptu, DOM i Node.js",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hagrid862/polishTS.git",
+    "directory": "packages/wbudowane"
+  },
+  "engines": {
+    "node": ">=22.15"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./dom": {
+      "types": "./dist/dom.d.ts",
+      "default": "./dist/dom.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": true,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "generuj": "tsx generuj.ts",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node ../../scripts/typecheck-examples.mjs && tsc -p tsconfig.test.json && tsx --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "tsx": "^4.23.13",
+    "@types/node": "^24.0.0",
+    "jsdom": "^26.1.0",
+    "@types/jsdom": "^21.1.7",
+    "@polishts/node": "workspace:^",
+    "@polishts/core": "workspace:^"
+  }
+}
