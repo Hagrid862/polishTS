@@ -33,8 +33,16 @@ export function activate(context: vscode.ExtensionContext): void {
       return fallback;
     }
   };
-  const range = (location: Location): vscode.Range =>
-    new vscode.Range(location.line - 1, location.column - 1, location.endLine - 1, location.endColumn - 1);
+  const range = (location: Location): vscode.Range => {
+    // VS Code keeps Unicode line separators inside a line. Prefer editor offsets.
+    const document = vscode.workspace.textDocuments.find((doc) => doc.uri.fsPath === location.file);
+    if (document) {
+      const start = document.positionAt(location.start);
+      const end = document.positionAt(location.start + location.length);
+      return new vscode.Range(start.line, start.character, end.line, end.character);
+    }
+    return new vscode.Range(location.line - 1, location.column - 1, location.endLine - 1, location.endColumn - 1);
+  };
   const toDiagnostic = (item: PltsDiagnostic): vscode.Diagnostic => {
     const diagnostic = new vscode.Diagnostic(item.location ? range(item.location) : new vscode.Range(0, 0, 0, 0), item.message, SEVERITY[item.category]);
     diagnostic.source = 'polishts';

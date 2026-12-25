@@ -5,7 +5,7 @@ interface Token {
   text: string;
 }
 
-const TOKEN = /(\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'|[\p{ID_Start}$_#][\p{ID_Continue}$\u200c\u200d]*|\d[\w.]*|===|!==|>>>=|\.\.\.|\*\*=|&&=|\|\|=|\?\?=|<<=|>>=|=>|==|!=|<=|>=|&&|\|\||\?\?|\?\.|\+\+|--|\+=|-=|\*=|\/=|%=|&=|\|=|\^=|\*\*|<<|[\s\S])/gu;
+const TOKEN = /(\s+|\/\/[^\r\n\u2028\u2029]*|\/\*[\s\S]*?\*\/)|("(?:\\(?:\r\n|[\s\S])|[^"\\\n])*"|'(?:\\(?:\r\n|[\s\S])|[^'\\\n])*'|[\p{ID_Start}$_#][\p{ID_Continue}$\u200c\u200d]*|\d[\w.]*|===|!==|>>>=|\.\.\.|\*\*=|&&=|\|\|=|\?\?=|<<=|>>=|=>|==|!=|<=|>=|&&|\|\||\?\?|\?\.|\+\+|--|\+=|-=|\*=|\/=|%=|&=|\|=|\^=|\*\*|<<|[\s\S])/gu;
 
 export function tokenize(text: string): Token[] {
   const tokens: Token[] = [];
@@ -17,7 +17,7 @@ export function tokenize(text: string): Token[] {
 
 export function lineStarts(text: string): number[] {
   const starts = [0];
-  for (let i = 0; i < text.length; i++) if (text[i] === '\n') starts.push(i + 1);
+  for (const match of text.matchAll(/\r\n|[\r\n\u2028\u2029]/g)) starts.push(match.index + match[0].length);
   return starts;
 }
 
@@ -45,7 +45,8 @@ export function offsetToPosition(text: string, offset: number, starts = lineStar
 export function positionToOffset(text: string, line: number, column: number): number {
   const starts = lineStarts(text);
   const index = Math.min(Math.max(line, 1), starts.length) - 1;
-  const end = index + 1 < starts.length ? starts[index + 1]! - 1 : text.length;
+  let end = index + 1 < starts.length ? starts[index + 1]! - 1 : text.length;
+  if (text[end] === '\n' && text[end - 1] === '\r') end--;
   return Math.min(starts[index]! + Math.max(column, 1) - 1, end);
 }
 

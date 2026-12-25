@@ -23,7 +23,6 @@ Rozszerzenie nie jest opublikowane w Marketplace.
 
 ## Ograniczenia
 
-- Nie zostało jeszcze wypróbowane w działającym oknie edytora. Testy sprawdzają zbudowany plik rozszerzenia z atrapą modułu `vscode`, a kolorowanie tokenizerem i gramatyką TypeScript z zainstalowanego VS Code.
 - Błędy są pokazywane tylko dla otwartych plików `.plts`/`.pltsx`; cały projekt sprawdza `pltsc`.
 - W plikach `.ts` wbudowana obsługa TypeScript w VS Code nie widzi typów z `.plts`.
 - Brak zmiany nazw, wyszukiwania referencji, podpowiedzi sygnatur, automatycznych importów i formatowania.
@@ -31,6 +30,8 @@ Rozszerzenie nie jest opublikowane w Marketplace.
 - Komunikaty TypeScript są po angielsku.
 
 ## Testy
+
+W VS Code 1.151.1 na macOS sprawdzono instalację VSIX w osobnym profilu, rozpoznawanie obu rozszerzeń plików, diagnostykę po edycji bez zapisu, podpowiedzi po najechaniu, uzupełnianie i przejście do definicji.
 
 ```sh
 pnpm --filter @polishts/vscode test

@@ -5,7 +5,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { createProject, formatDiagnostic, watch, type PltsDiagnostic, type PltsProject } from '../src/index.js';
+import { createProject, formatDiagnostic, positionToOffset, watch, type PltsDiagnostic, type PltsProject } from '../src/index.js';
 
 function fixture(files: Record<string, string>): string {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'pltsc-')));
@@ -53,6 +53,15 @@ test('reports type errors at the Polish line and column', () => {
   const frame = formatDiagnostic(diagnostics[0]!, { cwd: root });
   assert.match(frame, /^src\/a\.plts:5:7 - error TS2322/);
   assert.match(frame, /5 \| stała wynik: {4}ciąg przypisz x;\n {2}\| {7}\^{5}$/);
+});
+
+test('keeps diagnostic frames aligned after CR, CRLF and Unicode line breaks', () => {
+  const text = '// a\r// b\r\n// c\u2028// d\u2029stała x: liczba = "tekst";';
+  const root = fixture({ 'tsconfig.json': tsconfig(), 'src/a.plts': text });
+  const errors = createProject({ project: root }).diagnostics();
+  assert.deepEqual(at(errors), [[2322, 'a.plts', 5, 7, 1]]);
+  assert.match(formatDiagnostic(errors[0]!, { cwd: root }), /5 \| stała x:/);
+  assert.equal(positionToOffset(text, 2, 99), text.indexOf('\r\n'));
 });
 
 test('follows imports between .plts, .pltsx, .ts and libraries', () => {

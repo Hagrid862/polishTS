@@ -19,7 +19,7 @@ export function formatDiagnostic(diagnostic: PltsDiagnostic, options: { cwd?: st
       return header;
     }
   }
-  const lines = text.split('\n').map((line) => line.replace(/\r$/, ''));
+  const lines = text.split(/\r\n|[\r\n\u2028\u2029]/);
   const first = Math.max(location.line - 1, 1);
   const width = String(location.line).length;
   const frame: string[] = [];
