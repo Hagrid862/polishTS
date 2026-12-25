@@ -1,4 +1,4 @@
-import { DICTIONARY } from './dictionary.js';
+import { TRANSLATIONS } from './dictionary.js';
 import { Classifier } from './parser.js';
 
 export interface TranslatedSource {
@@ -37,7 +37,7 @@ export function translate(source: string, options: TranslateOptions = {}): Trans
   for (const token of classifier.marks.sort((a, b) => a.start - b.start)) {
     if (token.start < copied) continue;
     copy(token.start);
-    const value = DICTIONARY[token.value]!;
+    const value = TRANSLATIONS[token.value]!;
     parts.push(value);
     const length = token.value.length;
     for (let j = 0; j < value.length; j++) {

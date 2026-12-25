@@ -7,10 +7,15 @@
 
 **PolishTS** to translator źródło-do-źródła dla podzbioru TypeScript ze słowami składniowymi po polsku. Czyta pliki `.plts` i emituje `.ts`. W trybie TSX czyta `.pltsx` i emituje `.tsx`. Nie generuje JavaScriptu, nie sprawdza typów i nie zastępuje `tsc`, Reacta ani bundlera.
 
-Bieżący kontrakt języka ma wersję **0.4** (`LANGUAGE_SPEC.pl.md`; angielski dokument: [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md)). Wydanie używa przebiegu metodą rekurencyjnego zejścia, który tłumaczy słowa według ich pozycji gramatycznej, parsera TypeScript z Babel oraz generatora kodu Babel. Błędy parsera są mapowane na pozycje w oryginalnym źródle. Translator nie jest translacją AST TypeScript na AST TypeScript; przed użyciem w dużym projekcie zapoznaj się z ograniczeniami.
+Bieżący kontrakt języka ma wersję **0.5** (`LANGUAGE_SPEC.pl.md`; angielski dokument: [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md)). Wydanie używa przebiegu metodą rekurencyjnego zejścia, który tłumaczy słowa według ich pozycji gramatycznej, parsera TypeScript z Babel oraz generatora kodu Babel. Błędy parsera są mapowane na pozycje w oryginalnym źródle. Translator nie jest translacją AST TypeScript na AST TypeScript; przed użyciem w dużym projekcie zapoznaj się z ograniczeniami.
 
 - Dokumentacja angielska: [`README.md`](README.md)
 - Kontrakt języka i słownika: [`LANGUAGE_SPEC.pl.md`](LANGUAGE_SPEC.pl.md)
+
+## Nowe w 0.5
+
+- Polskie formy pozostałych słów kluczowych: `nadklasa`, `w`, `spośród`, `wydaj`, `pobieracz`, `ustawiacz`, `zadeklaruj`, `przestrzeń_nazw`, `moduł`, `jest`, `wywnioskuj` i inne (tabela niżej).
+- Polskie nazwy wbudowanych typów generycznych: `Częściowy<T>`, `Rekord<K, V>`, `Obietnica<T>`, `Tablica<T>`, …
 
 ## Nowe w 0.4
 
@@ -145,7 +150,7 @@ Starter w [`examples/react-vite/`](examples/react-vite/) zawiera kompletną, dzi
 ```ts
 import { transpile, TranspileError, LANGUAGE_VERSION } from '@polishts/core';
 
-console.log(LANGUAGE_VERSION); // "0.4"
+console.log(LANGUAGE_VERSION); // "0.5"
 const output = transpile('stała wynik: liczba przypisz 42');
 // const wynik: number = 42;
 
@@ -222,8 +227,67 @@ Tabela zawiera wszystkie wpisy obecne w słowniku implementacji. Wpis jest kandy
 | `narzędzie`, `klucze`                       | `keyof`                            | Operator typów                                                |
 | `spełnia`                                   | `satisfies`                        | Operator TypeScript`satisfies`                                 |
 | `spróbuj`, `złap`, `na_koniec`, `rzuć`    | `try`, `catch`, `finally`, `throw` | Obsługa wyjątków                                            |
+| `zmienna_funkcyjna` | `var` | Słowo deklaracji zmiennej |
+| `w` | `in` | W miejscu operatora, w `dla (… w …)`, typach mapowanych i wariancji `<w T>` |
+| `spośród` | `of` | W nagłówku `dla` |
+| `nadklasa` | `super` | Przed `(`, `.` lub `[`, o ile nie jest zadeklarowaną nazwą |
+| `nadpisuje`, `akcesor`, `pobieracz`, `ustawiacz` | `override`, `accessor`, `get`, `set` | Modyfikatory składowych i akcesory |
+| `nowy.cel` | `new.target` | `cel` tylko po `nowy.`; w `importuj.meta` słowo `meta` zostaje |
+| `wydaj` | `yield` | Także samo `wydaj;` i `wydaj*` |
+| `używając` | `using` | Także `oczekuj używając` |
+| `debuguj` | `debugger` | Samodzielna instrukcja; `debuguj()` to wywołanie |
+| `wraz_z`, `z_asercją` | `with`, `assert` | Atrybuty importu; `wraz_z (o)` to instrukcja `with` |
+| `odroczony` | `defer` | `importuj odroczony * jako …` |
+| `wymagaj` | `require` | `wymagaj(…)` / `wymagaj.x`, o ile nie jest zadeklarowaną nazwą |
+| `zadeklaruj` | `declare` | Przed deklaracją |
+| `przestrzeń_nazw`, `moduł`, `globalny` | `namespace`, `module`, `global` | Deklaracje |
+| `jest`, `zapewnia` | `is`, `asserts` | Predykaty typów |
+| `wywnioskuj`, `unikalny` | `infer`, `unique` | Operatory typów |
+| `wyjściowy` | `out` | Wariancja parametru typu |
+| `wbudowany` | `intrinsic` | Pozycja typu |
+| `nowy`, `nowa`, `usuń`, `przełącz`, `pustka` | `new`, `new`, `delete`, `switch`, `null` | Dodane w 0.4 |
 
-Standardowe formy TypeScript takie jak `new`, `null`, `switch`, `as`, `implements`, `from`, `extends` i `=>` można zapisywać po angielsku; nie są polskimi aliasami słownika. Bieżący słownik nie zawiera proponowanych tłumaczeń utility types, np. `wybierz` → `Pick` ani `ogólny` → `generic`.
+`new`, `null`, `switch` i pozostałe słowa można nadal pisać po angielsku; obie pisownie można mieszać.
+
+### Wbudowane typy generyczne
+
+Tłumaczone tylko tam, gdzie oczekiwany jest typ, tylko przed `<` i tylko wtedy, gdy plik sam nie deklaruje ani nie importuje tej nazwy. Globalny `interface Parametry` albo zaimportowany `Rekord` zachowują więc swoje nazwy.
+
+| PolishTS | TypeScript |
+| --- | --- |
+| `Częściowy<…>` | `Partial<…>` |
+| `Wymagany<…>` | `Required<…>` |
+| `TylkoDoOdczytu<…>` | `Readonly<…>` |
+| `Wybrane<…>` | `Pick<…>` |
+| `Pomiń<…>` | `Omit<…>` |
+| `Rekord<…>` | `Record<…>` |
+| `Wyklucz<…>` | `Exclude<…>` |
+| `Wyodrębnij<…>` | `Extract<…>` |
+| `NiePusty<…>` | `NonNullable<…>` |
+| `TypZwracany<…>` | `ReturnType<…>` |
+| `Parametry<…>` | `Parameters<…>` |
+| `ParametryKonstruktora<…>` | `ConstructorParameters<…>` |
+| `TypInstancji<…>` | `InstanceType<…>` |
+| `TypParametruTen<…>` | `ThisParameterType<…>` |
+| `BezParametruTen<…>` | `OmitThisParameter<…>` |
+| `TypTen<…>` | `ThisType<…>` |
+| `WielkimiLiterami<…>` | `Uppercase<…>` |
+| `MałymiLiterami<…>` | `Lowercase<…>` |
+| `ZWielkiejLitery<…>` | `Capitalize<…>` |
+| `ZMałejLitery<…>` | `Uncapitalize<…>` |
+| `Oczekiwany<…>` | `Awaited<…>` |
+| `BezWnioskowania<…>` | `NoInfer<…>` |
+| `Obietnica<…>` | `Promise<…>` |
+| `Tablica<…>` | `Array<…>` |
+| `TablicaTylkoDoOdczytu<…>` | `ReadonlyArray<…>` |
+
+## Co zostaje po angielsku
+
+- `package` — słowo zarezerwowane, za którym nie stoi żadna składnia; nie ma czego tłumaczyć.
+- `arguments`, `eval`, `meta` (w `importuj.meta`) — wbudowane nazwy, nie słowa kluczowe (`meta` to też polskie słowo).
+- Samo `require` (`rodzaj require`): `wymagaj` jest rozpoznawane tylko przed `(` lub `.`.
+- Dyrektywy w rodzaju `"use strict"` i komentarze sterujące `// @ts-ignore` — narzędzia porównują je dosłownie.
+- Nazwy składowych wbudowanych i bibliotecznych API; od nich są paczki z polskimi nazwami, nie sam język.
 
 ## Przykład: `.plts` → `.ts`
 

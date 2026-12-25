@@ -3,7 +3,7 @@ import type { ParserOptions } from '@babel/parser';
 import { TranspileError } from './errors.js';
 import { translate } from './translator.js';
 
-export const LANGUAGE_VERSION = '0.4';
+export const LANGUAGE_VERSION = '0.5';
 
 export interface ParserAdapter {
   /** Informational parser package/version chosen by the caller. */
@@ -16,7 +16,8 @@ const defaultParser: ParserAdapter = { version: 'bundled @babel/parser', parse: 
 export function parseLanguage(source: string, parser: ParserAdapter = defaultParser, jsx = false) {
   const translated = translate(source, { jsx });
   try {
-    const plugins = jsx ? ['typescript', 'jsx', 'decorators-legacy'] : ['typescript', 'decorators-legacy'];
+    const plugins = jsx ? ['typescript', 'jsx', 'decorators-legacy', 'decoratorAutoAccessors', 'deferredImportEvaluation']
+      : ['typescript', 'decorators-legacy', 'decoratorAutoAccessors', 'deferredImportEvaluation'];
     const ast = parser.parse(translated.code, {
       sourceType: 'module',
       plugins: plugins as NonNullable<ParserOptions['plugins']>,

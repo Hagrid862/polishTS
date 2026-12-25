@@ -1,4 +1,4 @@
-import { DICTIONARY, type SourceMap } from '@polishts/core';
+import { TRANSLATIONS, type SourceMap } from '@polishts/core';
 
 interface Token {
   start: number;
@@ -58,7 +58,7 @@ export interface Pair {
 }
 
 function equivalent(source: string, generated: string): boolean {
-  if (source === generated || DICTIONARY[source] === generated) return true;
+  if (source === generated || TRANSLATIONS[source] === generated) return true;
   if (source === 'domyślny_eksport') return generated === 'export';
   const quote = /^['"]/;
   return quote.test(source) && quote.test(generated) && source.slice(1, -1) === generated.slice(1, -1);

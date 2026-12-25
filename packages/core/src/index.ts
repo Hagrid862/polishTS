@@ -8,7 +8,7 @@ export { TranspileError } from './errors.js';
 export { LANGUAGE_VERSION };
 export type { ParserAdapter } from './language-parser.js';
 export type { SourceMap } from './source-map.js';
-export { DICTIONARY } from './dictionary.js';
+export { DICTIONARY, TYPE_NAMES, TRANSLATIONS } from './dictionary.js';
 export { translateProject, watchProject, type ProjectTranslationResult } from './project.js';
 export { isPolishFile, isPolishJsx } from './files.js';
 

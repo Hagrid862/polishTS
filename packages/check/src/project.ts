@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import ts from 'typescript';
-import { DICTIONARY, isPolishFile, isPolishJsx } from '@polishts/core';
+import { TRANSLATIONS, isPolishFile, isPolishJsx } from '@polishts/core';
 import { offsetToPosition, tokenize } from './mapping.js';
 import { MARKER, translateAtCursor, translateText, type Translation } from './translate.js';
 import { POLISH_KEYWORDS } from './keywords.js';
@@ -208,7 +208,7 @@ export class PltsProject {
       position = mapping.toGenerated(offset);
       const pair = mapping.atGenerated(position);
       if (!pair || pair.source !== token.start) return undefined;
-      const typescript = DICTIONARY[token.text];
+      const typescript = TRANSLATIONS[token.text];
       if (typescript && typescript !== token.text && polish.translation.code.startsWith(typescript, pair.generated)) {
         keyword = {
           text: `${token.text} → ${typescript}`,

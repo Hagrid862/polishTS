@@ -6,17 +6,19 @@
  * `take()` consumes a word as a keyword (it gets translated); `skip()` consumes
  * it as anything else (a name, a literal, punctuation).
  */
-import { DICTIONARY } from './dictionary.js';
+import { DICTIONARY, TYPE_NAMES } from './dictionary.js';
 import { scan, scanRegex, scanTemplateChunk, type Token } from './lexer.js';
 
 // A Map, so that `toString` or `constructor` are not found on a prototype.
 const words = new Map(Object.entries(DICTIONARY));
+const typeNames = new Set(Object.keys(TYPE_NAMES));
 
 const set = (list: string): Set<string> => new Set(list.split(' '));
 
 const assignmentOperators = set('= += -= *= /= %= **= <<= >>= >>>= &= |= ^= &&= ||= ??=');
 const binaryOperators = set('|| && ?? | ^ & == != === !== < > <= >= << >> >>> + - * / % ** instanceof in');
-const typeKeywords = set('number string boolean any unknown void never object bigint true false null undefined');
+const typeKeywords = set('number string boolean any unknown void never object bigint true false null undefined intrinsic');
+const declarable = set('const let var function class abstract type interface enum namespace module global async');
 const memberModifiers = set('public private protected static readonly abstract override declare accessor async get set');
 const parameterModifiers = set('public private protected readonly override');
 /** After one of these a statement keyword is just a variable: `zwróć = 1`, `typ.name`. */
@@ -123,6 +125,15 @@ export class Classifier {
     this.skip();
   }
 
+  /** Consume a built-in generic type name, translating it unless the file owns the name. */
+  private typeName(): boolean {
+    const next = this.peek();
+    if (!typeNames.has(this.t.value) || next.nl || !/^<<?$/.test(next.value) || this.bound(this.t, 'type')) return false;
+    this.marks.push(this.t);
+    this.skip();
+    return true;
+  }
+
   private eat(value: string): boolean {
     if (!this.is(value)) return false;
     this.take();
@@ -166,7 +177,7 @@ export class Classifier {
   // ---------------------------------------------------------------- scopes
 
   private bind(token: Token, space: 'value' | 'type' | 'both' = 'value', depth = this.depth): void {
-    if (token.kind !== 'name' || !words.has(token.value)) return;
+    if (token.kind !== 'name' || (!words.has(token.value) && !typeNames.has(token.value))) return;
     for (const one of space === 'both' ? ['value', 'type'] as const : [space]) {
       this.bindings.push({ name: token.value, space: one, depth, from: 0, to: Infinity });
     }
@@ -275,6 +286,9 @@ export class Classifier {
     if (next.kind !== 'name') return false;
     const after = this.peek(next);
     const value = this.norm(after);
+    // A variable called `moduł` can be assigned an object: `moduł przypisz {}`.
+    if (word === 'namespace' || word === 'module') return (value === '{' || value === '.') && !(this.bound(this.t) && assignmentOperators.has(this.norm(next)));
+    if (word === 'using') return value === '=' || value === ':';
     if (word === 'function') return value === '(' || value === '<';
     if (word === 'interface' || word === 'enum') return value === '{' || value === '<' || value === 'extends';
     if (word === 'class') return value === '{' || value === '<' || value === 'extends' || value === 'implements';
@@ -307,7 +321,7 @@ export class Classifier {
         else this.declarators(word === 'var' ? this.varDepth : this.depth);
         break;
       case 'using':
-        if (!named || this.follows(next)) return false;
+        if (!named || (!this.declares(word, next) && this.follows(next))) return false;
         this.take();
         this.declarators();
         break;
@@ -340,18 +354,29 @@ export class Classifier {
         if (!this.declares(word, next)) return false;
         this.enumDeclaration();
         break;
+      case 'await': {
+        const name = this.peek(next);
+        if (nextWord !== 'using' || next.nl || name.kind !== 'name' || name.nl) return false;
+        this.take();
+        this.take();
+        this.declarators();
+        break;
+      }
       case 'namespace': case 'module':
         if (next.nl || (next.kind !== 'name' && !/^["']/.test(next.value))) return false;
+        // `namespace A {` or `namespace A.B {`; otherwise `moduł` is a variable.
+        if (next.kind === 'name' && !this.declares(word, next)) return false;
         this.namespace();
         break;
       case 'global':
         if (nextWord !== '{') return false;
-        this.skip();
+        this.take();
         this.block();
         break;
       case 'declare':
-        if (!named) return false;
-        this.skip();
+        // Only a declaration can follow; anything else makes this a variable.
+        if (!named || !declarable.has(nextWord)) return false;
+        this.take();
         this.statement();
         break;
       case 'import':
@@ -414,7 +439,9 @@ export class Classifier {
         this.eat(';');
         break;
       case 'debugger':
-        this.skip();
+        // A statement of its own: `debuguj()` calls a function of that name.
+        if (this.bound(this.t) || !(next.kind === 'eof' || next.nl || next.value === ';' || next.value === '}')) return false;
+        this.take();
         break;
       default:
         return false;
@@ -468,6 +495,7 @@ export class Classifier {
     this.scoped(() => {
       this.expect('(');
       this.noIn = true;
+      if (this.is('await') && this.norm(this.peek()) === 'using') this.take();
       const word = this.norm(this.t);
       const next = this.peek();
       if ((word === 'const' || word === 'let' || word === 'var' || word === 'using') && (next.kind === 'name' || next.value === '{' || next.value === '[')) {
@@ -562,6 +590,7 @@ export class Classifier {
         || (next.kind === 'name' && (this.norm(next) !== 'from' || !/^["']/.test(this.peek(next).value)));
       if (modifier) this.take();
     }
+    if (this.is('defer') && this.peek().value === '*') this.take();
     if (this.t.kind === 'literal') this.skip();
     else {
       if (this.t.kind === 'name') {
@@ -589,7 +618,7 @@ export class Classifier {
 
   private importAttributes(): void {
     if (!this.t.nl && (this.is('with') || this.is('assert')) && this.peek().value === '{') {
-      this.skip();
+      this.take();
       this.objectLiteral();
     }
     this.eat(';');
@@ -632,7 +661,7 @@ export class Classifier {
       this.eat(';');
     } else if (word === 'as') {
       this.take();
-      this.skip(); // namespace
+      this.take(); // namespace
       this.skip();
       this.eat(';');
     } else if (word === 'import') {
@@ -715,7 +744,7 @@ export class Classifier {
   }
 
   private namespace(): void {
-    this.skip();
+    this.take();
     this.bind(this.t, 'both');
     this.skip();
     while (this.isPunct('.')) {
@@ -1114,6 +1143,13 @@ export class Classifier {
     return /^(?:-|\+|--|\+\+)$/.test(value) && next.start > t.end && !/\s/.test(this.source[next.end] ?? ' ');
   }
 
+  /** `wydaj;` and `wydaj* inne()`, which have no operand for `prefixes` to see. */
+  private bareYield(): boolean {
+    const next = this.peek();
+    if (this.bound(this.t)) return false;
+    return next.kind === 'eof' || next.nl || /^(?:;|\)|\]|\}|,|:|\*)$/.test(next.value);
+  }
+
   private unary(): void {
     for (;;) {
       const t = this.t;
@@ -1124,7 +1160,8 @@ export class Classifier {
         }
       } else if (t.kind === 'name') {
         const word = this.norm(t);
-        if ((word === 'typeof' || word === 'void' || word === 'delete' || word === 'await' || word === '!' || word === 'yield') && this.prefixes()) {
+        if ((word === 'typeof' || word === 'void' || word === 'delete' || word === 'await' || word === '!' || word === 'yield')
+          && (this.prefixes() || (word === 'yield' && this.bareYield()))) {
           this.take();
           if (word === 'yield') {
             if (this.isPunct('*')) this.skip();
@@ -1265,7 +1302,11 @@ export class Classifier {
         }
         break;
       case 'new':
-        if (next.value === '.' && this.peek(next).value === 'target' && !this.bound(t)) return this.take();
+        if (next.value === '.' && this.norm(this.peek(next)) === 'target' && !this.bound(t)) {
+          this.take();
+          this.skip(); // .
+          return this.take();
+        }
         if (this.prefixes()) {
           this.take();
           this.unaryCallee();
@@ -1274,6 +1315,12 @@ export class Classifier {
         break;
       case 'import':
         if ((next.value === '(' || next.value === '.') && !this.bound(t)) return this.take();
+        break;
+      case 'require':
+        if ((next.value === '(' || next.value === '.') && !this.bound(t)) return this.take();
+        break;
+      case 'super':
+        if (/^(?:\(|\.|\[)$/.test(next.value) && !this.bound(t)) return this.take();
         break;
     }
     this.skip();
@@ -1488,7 +1535,7 @@ export class Classifier {
   /** `rozszerza` / `implementuj` take names only, so `klucze {` is a type called `klucze`. */
   private heritageType(): void {
     if (this.t.kind !== 'name') this.fail();
-    this.skip();
+    if (!this.typeName()) this.skip();
     while (this.isPunct('.')) {
       this.skip();
       this.skip();
@@ -1501,7 +1548,8 @@ export class Classifier {
     const word = this.norm(t);
     const next = this.peek();
     // `klucze is T`: a parameter's name, whatever it spells.
-    if (next.value === 'is' && !next.nl && this.bound(t)) {
+    // A type has to follow, or this is `typeof jest>` with a value of that name.
+    if (this.norm(next) === 'is' && !next.nl && this.bound(t) && !/^[>,)\]};|&=?:.<]?$/.test(this.peek(next).value)) {
       this.skip();
       this.take();
       this.type();
@@ -1596,7 +1644,7 @@ export class Classifier {
       this.expect(')');
     } else if ((typeKeywords.has(word) || word === 'this') && next.value !== '.' && !this.bound(t, 'type')) {
       this.take();
-    } else this.skip();
+    } else if (!this.typeName()) this.skip();
     while (this.isPunct('.')) {
       this.skip();
       if (this.isPunct('#')) this.skip();
@@ -1682,7 +1730,7 @@ export class Classifier {
     else if (word === 'new' && (next.value === '(' || next.value === '<')) {
       this.take();
       return this.signature();
-    } else if ((word === 'get' || word === 'set') && !next.nl && !/^[(:?;,}<]?$/.test(next.value)) this.skip();
+    } else if ((this.is('get') || this.is('set')) && !next.nl && !/^[(:?;,}<]?$/.test(next.value)) this.take();
     this.propertyKey();
     if (this.isPunct('?')) this.skip();
     if (this.isPunct('(') || this.isPunct('<')) this.signature();

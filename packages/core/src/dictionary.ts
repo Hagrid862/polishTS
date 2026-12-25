@@ -105,4 +105,74 @@ export const DICTIONARY: Record<string, string> = {
 
   // Generics
   implementuj: 'implements',
+
+  // Classes
+  nadklasa: 'super',
+  nadpisuje: 'override',
+  akcesor: 'accessor',
+  pobieracz: 'get',
+  ustawiacz: 'set',
+  cel: 'target', // only in `nowy.cel`
+
+  // Loops, generators and statements
+  w: 'in',
+  spośród: 'of',
+  wydaj: 'yield',
+  używając: 'using',
+  debuguj: 'debugger',
+  wraz_z: 'with',
+  zmienna_funkcyjna: 'var',
+
+  // Modules and declarations
+  zadeklaruj: 'declare',
+  przestrzeń_nazw: 'namespace',
+  moduł: 'module',
+  globalny: 'global',
+  wymagaj: 'require',
+  z_asercją: 'assert',
+  odroczony: 'defer',
+
+  // Types
+  jest: 'is',
+  wywnioskuj: 'infer',
+  zapewnia: 'asserts',
+  unikalny: 'unique',
+  wyjściowy: 'out',
+  wbudowany: 'intrinsic',
 };
+
+/**
+ * Built-in generic types. They are translated only where a type is expected,
+ * only when type arguments follow (`Rekord<...>`) and only when the file does
+ * not declare or import that name itself.
+ */
+export const TYPE_NAMES: Record<string, string> = {
+  Częściowy: 'Partial',
+  Wymagany: 'Required',
+  TylkoDoOdczytu: 'Readonly',
+  Wybrane: 'Pick',
+  Pomiń: 'Omit',
+  Rekord: 'Record',
+  Wyklucz: 'Exclude',
+  Wyodrębnij: 'Extract',
+  NiePusty: 'NonNullable',
+  TypZwracany: 'ReturnType',
+  Parametry: 'Parameters',
+  ParametryKonstruktora: 'ConstructorParameters',
+  TypInstancji: 'InstanceType',
+  TypParametruTen: 'ThisParameterType',
+  BezParametruTen: 'OmitThisParameter',
+  TypTen: 'ThisType',
+  WielkimiLiterami: 'Uppercase',
+  MałymiLiterami: 'Lowercase',
+  ZWielkiejLitery: 'Capitalize',
+  ZMałejLitery: 'Uncapitalize',
+  Oczekiwany: 'Awaited',
+  BezWnioskowania: 'NoInfer',
+  Obietnica: 'Promise',
+  Tablica: 'Array',
+  TablicaTylkoDoOdczytu: 'ReadonlyArray',
+};
+
+/** Every Polish spelling the translator can replace. */
+export const TRANSLATIONS: Record<string, string> = { ...DICTIONARY, ...TYPE_NAMES };

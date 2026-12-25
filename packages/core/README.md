@@ -7,10 +7,15 @@
 
 **PolishTS** is a source-to-source translator for a Polish-keyword subset of TypeScript. It reads `.plts` files and emits `.ts` files. In TSX mode it reads `.pltsx` and emits `.tsx`. It does not emit JavaScript, type-check programs, or replace `tsc`, React, or a bundler.
 
-The current language contract is **0.4** (`LANGUAGE_SPEC.md`; Polish translation: [`LANGUAGE_SPEC.pl.md`](LANGUAGE_SPEC.pl.md)). This release uses a recursive descent pass that translates words by their grammatical position, Babel's TypeScript parser, and Babel's code generator. Parser errors are mapped back to positions in the original source. The translator is not a TypeScript AST-to-AST translator; see the documented limitations before adopting it for a large codebase.
+The current language contract is **0.5** (`LANGUAGE_SPEC.md`; Polish translation: [`LANGUAGE_SPEC.pl.md`](LANGUAGE_SPEC.pl.md)). This release uses a recursive descent pass that translates words by their grammatical position, Babel's TypeScript parser, and Babel's code generator. Parser errors are mapped back to positions in the original source. The translator is not a TypeScript AST-to-AST translator; see the documented limitations before adopting it for a large codebase.
 
 - Polish documentation: [`README.pl.md`](README.pl.md)
 - Language and dictionary contract: [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md)
+
+## New in 0.5
+
+- Polish forms for the remaining keywords: `nadklasa`, `w`, `spośród`, `wydaj`, `pobieracz`, `ustawiacz`, `zadeklaruj`, `przestrzeń_nazw`, `moduł`, `jest`, `wywnioskuj` and more (table below).
+- Polish built-in generic types: `Częściowy<T>`, `Rekord<K, V>`, `Obietnica<T>`, `Tablica<T>`, …
 
 ## New in 0.4
 
@@ -145,7 +150,7 @@ The starter in [`examples/react-vite/`](examples/react-vite/) contains a complet
 ```ts
 import { transpile, TranspileError, LANGUAGE_VERSION } from '@polishts/core';
 
-console.log(LANGUAGE_VERSION); // "0.4"
+console.log(LANGUAGE_VERSION); // "0.5"
 const output = transpile('stała wynik: liczba przypisz 42');
 // const wynik: number = 42;
 
@@ -222,8 +227,67 @@ The table lists every entry currently present in the implementation dictionary. 
 | `narzędzie`, `klucze`                       | `keyof`                            | Type operator positions                                  |
 | `spełnia`                                   | `satisfies`                        | TypeScript`satisfies` operator                           |
 | `spróbuj`, `złap`, `na_koniec`, `rzuć`    | `try`, `catch`, `finally`, `throw` | Exception handling                                       |
+| `zmienna_funkcyjna` | `var` | Variable declaration keyword |
+| `w` | `in` | Where a binary operator goes, in `for (… w …)`, mapped types and `<w T>` variance |
+| `spośród` | `of` | In a `for` head |
+| `nadklasa` | `super` | Before `(`, `.` or `[`, unless declared as a name |
+| `nadpisuje`, `akcesor`, `pobieracz`, `ustawiacz` | `override`, `accessor`, `get`, `set` | Member modifiers and accessors |
+| `nowy.cel` | `new.target` | `cel` only after `nowy.`; `importuj.meta` keeps `meta` |
+| `wydaj` | `yield` | Including a bare `wydaj;` and `wydaj*` |
+| `używając` | `using` | Also `oczekuj używając` |
+| `debuguj` | `debugger` | A statement of its own; `debuguj()` stays a call |
+| `wraz_z`, `z_asercją` | `with`, `assert` | Import attributes; `wraz_z (o)` is the `with` statement |
+| `odroczony` | `defer` | `importuj odroczony * jako …` |
+| `wymagaj` | `require` | `wymagaj(…)` / `wymagaj.x`, unless declared as a name |
+| `zadeklaruj` | `declare` | In front of a declaration |
+| `przestrzeń_nazw`, `moduł`, `globalny` | `namespace`, `module`, `global` | Declarations |
+| `jest`, `zapewnia` | `is`, `asserts` | Type predicates |
+| `wywnioskuj`, `unikalny` | `infer`, `unique` | Type operators |
+| `wyjściowy` | `out` | Type parameter variance |
+| `wbudowany` | `intrinsic` | Type position |
+| `nowy`, `nowa`, `usuń`, `przełącz`, `pustka` | `new`, `new`, `delete`, `switch`, `null` | Added in 0.4 |
 
-Standard TypeScript forms such as `new`, `null`, `switch`, `as`, `implements`, `from`, `extends`, and `=>` can be written in English and are not Polish dictionary aliases. The current dictionary does **not** include proposed utility-type translations such as `wybierz` → `Pick` or `ogólny` → `generic`.
+`new`, `null`, `switch` and the other words above may still be written in English; both spellings mix freely.
+
+### Built-in generic types
+
+Translated only where a type is expected, only in front of `<`, and only when the file does not declare or import the name itself. So a global `interface Parametry` or an imported `Rekord` keeps its name.
+
+| PolishTS | TypeScript |
+| --- | --- |
+| `Częściowy<…>` | `Partial<…>` |
+| `Wymagany<…>` | `Required<…>` |
+| `TylkoDoOdczytu<…>` | `Readonly<…>` |
+| `Wybrane<…>` | `Pick<…>` |
+| `Pomiń<…>` | `Omit<…>` |
+| `Rekord<…>` | `Record<…>` |
+| `Wyklucz<…>` | `Exclude<…>` |
+| `Wyodrębnij<…>` | `Extract<…>` |
+| `NiePusty<…>` | `NonNullable<…>` |
+| `TypZwracany<…>` | `ReturnType<…>` |
+| `Parametry<…>` | `Parameters<…>` |
+| `ParametryKonstruktora<…>` | `ConstructorParameters<…>` |
+| `TypInstancji<…>` | `InstanceType<…>` |
+| `TypParametruTen<…>` | `ThisParameterType<…>` |
+| `BezParametruTen<…>` | `OmitThisParameter<…>` |
+| `TypTen<…>` | `ThisType<…>` |
+| `WielkimiLiterami<…>` | `Uppercase<…>` |
+| `MałymiLiterami<…>` | `Lowercase<…>` |
+| `ZWielkiejLitery<…>` | `Capitalize<…>` |
+| `ZMałejLitery<…>` | `Uncapitalize<…>` |
+| `Oczekiwany<…>` | `Awaited<…>` |
+| `BezWnioskowania<…>` | `NoInfer<…>` |
+| `Obietnica<…>` | `Promise<…>` |
+| `Tablica<…>` | `Array<…>` |
+| `TablicaTylkoDoOdczytu<…>` | `ReadonlyArray<…>` |
+
+## What stays in English
+
+- `package` — a reserved word with no syntax behind it; there is nothing to translate.
+- `arguments`, `eval`, `meta` (in `importuj.meta`) — built-in names rather than keywords (`meta` is the same word in Polish).
+- A bare `require` (`rodzaj require`): `wymagaj` is only read before `(` or `.`.
+- Directive strings such as `"use strict"` and comment pragmas such as `// @ts-ignore` — the tools match them literally.
+- Member names of built-in and library APIs; translating those is the job of the wrapper packages, not of the language.
 
 ## Example: `.plts` to `.ts`
 

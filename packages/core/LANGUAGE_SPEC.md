@@ -1,4 +1,4 @@
-# PolishTS language contract 0.4
+# PolishTS language contract 0.5
 
 Polish translation: [`LANGUAGE_SPEC.pl.md`](LANGUAGE_SPEC.pl.md). This document describes the vocabulary currently present in `src/dictionary.ts` and the behavior implemented by the lexer, translator, and parser. “Dictionary entry” does not mean “unconditional replacement”: translation depends on the grammatical position of the word.
 
@@ -24,7 +24,7 @@ Words decide positions, not their neighbours. TypeScript spellings keep working 
 | CLI `--tsx` | Enabled | `.tsx` by default for file input |
 | CLI `--project` | Enabled per `.pltsx` extension | Mirrors configured project inputs into `pltsxGenerated/` by default |
 
-The bundled parser is `@babel/parser` resolved by the package lock. It uses Babel's `typescript` plugin and `decorators-legacy`; TSX additionally uses `jsx`. The public `ParserAdapter` lets a caller replace the parser function. Its `version` property is informational; the implementation does not enforce a TypeScript grammar version or configure TypeScript compiler options.
+The bundled parser is `@babel/parser` resolved by the package lock. It uses Babel's `typescript`, `decorators-legacy`, `decoratorAutoAccessors` and `deferredImportEvaluation` plugins; TSX additionally uses `jsx`. The public `ParserAdapter` lets a caller replace the parser function. Its `version` property is informational; the implementation does not enforce a TypeScript grammar version or configure TypeScript compiler options.
 
 The grammar therefore follows the selected Babel parser release. Type checking and target/compiler compatibility are separate checks performed by TypeScript (`tsc`).
 
@@ -85,8 +85,57 @@ This table is generated from the current implementation dictionary. The context 
 | `narzędzie`, `klucze` | `keyof` | Type operator |
 | `spełnia` | `satisfies` | TypeScript `satisfies` token |
 | `spróbuj`, `złap`, `na_koniec`, `rzuć` | `try`, `catch`, `finally`, `throw` | Start of a statement |
+| `zmienna_funkcyjna` | `var` | Variable declaration keyword |
+| `w` | `in` | Where a binary operator goes, in `for (… w …)`, mapped types and `<w T>` variance |
+| `spośród` | `of` | In a `for` head |
+| `nadklasa` | `super` | Before `(`, `.` or `[`, unless declared as a name |
+| `nadpisuje`, `akcesor`, `pobieracz`, `ustawiacz` | `override`, `accessor`, `get`, `set` | Member modifiers and accessors |
+| `nowy.cel` | `new.target` | `cel` only after `nowy.`; `importuj.meta` keeps `meta` |
+| `wydaj` | `yield` | Including a bare `wydaj;` and `wydaj*` |
+| `używając` | `using` | Also `oczekuj używając` |
+| `debuguj` | `debugger` | A statement of its own; `debuguj()` stays a call |
+| `wraz_z`, `z_asercją` | `with`, `assert` | Import attributes; `wraz_z (o)` is the `with` statement |
+| `odroczony` | `defer` | `importuj odroczony * jako …` |
+| `wymagaj` | `require` | `wymagaj(…)` / `wymagaj.x`, unless declared as a name |
+| `zadeklaruj` | `declare` | In front of a declaration |
+| `przestrzeń_nazw`, `moduł`, `globalny` | `namespace`, `module`, `global` | Declarations |
+| `jest`, `zapewnia` | `is`, `asserts` | Type predicates |
+| `wywnioskuj`, `unikalny` | `infer`, `unique` | Type operators |
+| `wyjściowy` | `out` | Type parameter variance |
+| `wbudowany` | `intrinsic` | Type position |
 
-The dictionary does not contain `switch`, `new`, `null`, `implements`, `extends`, `as`, `from`, or `=>` as Polish aliases. Those standard TypeScript tokens can be written directly. `wybierz`, `pomiń`, `częściowy`, `wymagany`, `ogólny`, `duża_liczca`, `arrow`, `błąd`, and `nowy_błąd` are not current dictionary entries.
+### Built-in generic types
+
+Translated only where a type is expected, only in front of `<`, and only when the file does not declare or import the name itself. So a global `interface Parametry` or an imported `Rekord` keeps its name.
+
+| PolishTS | TypeScript |
+| --- | --- |
+| `Częściowy<…>` | `Partial<…>` |
+| `Wymagany<…>` | `Required<…>` |
+| `TylkoDoOdczytu<…>` | `Readonly<…>` |
+| `Wybrane<…>` | `Pick<…>` |
+| `Pomiń<…>` | `Omit<…>` |
+| `Rekord<…>` | `Record<…>` |
+| `Wyklucz<…>` | `Exclude<…>` |
+| `Wyodrębnij<…>` | `Extract<…>` |
+| `NiePusty<…>` | `NonNullable<…>` |
+| `TypZwracany<…>` | `ReturnType<…>` |
+| `Parametry<…>` | `Parameters<…>` |
+| `ParametryKonstruktora<…>` | `ConstructorParameters<…>` |
+| `TypInstancji<…>` | `InstanceType<…>` |
+| `TypParametruTen<…>` | `ThisParameterType<…>` |
+| `BezParametruTen<…>` | `OmitThisParameter<…>` |
+| `TypTen<…>` | `ThisType<…>` |
+| `WielkimiLiterami<…>` | `Uppercase<…>` |
+| `MałymiLiterami<…>` | `Lowercase<…>` |
+| `ZWielkiejLitery<…>` | `Capitalize<…>` |
+| `ZMałejLitery<…>` | `Uncapitalize<…>` |
+| `Oczekiwany<…>` | `Awaited<…>` |
+| `BezWnioskowania<…>` | `NoInfer<…>` |
+| `Obietnica<…>` | `Promise<…>` |
+| `Tablica<…>` | `Array<…>` |
+| `TablicaTylkoDoOdczytu<…>` | `ReadonlyArray<…>` |
+
 
 ## 4. Names, literals, comments, and JSX
 
@@ -133,4 +182,12 @@ Babel generator can normalize whitespace, semicolons, and line wrapping. The out
 
 ## 7. Grammar versioning
 
-`LANGUAGE_VERSION` is exported by the package and currently equals `0.4`. It versions the documented Polish vocabulary/behavior, not the npm package or the Babel/TypeScript parser. Version 0.4 adds `nowy`, `nowa` (`new`), `usuń` (`delete`), `przełącz` (`switch`), `pustka` (`null`) and translation inside template interpolations. Every stable vocabulary change should update this document, its Polish counterpart, tests, and `LANGUAGE_VERSION` when the contract version changes.
+`LANGUAGE_VERSION` is exported by the package and currently equals `0.5`. It versions the documented Polish vocabulary/behavior, not the npm package or the Babel/TypeScript parser. Version 0.5 adds Polish forms for the remaining TypeScript keywords and contextual words (table above) and for the built-in generic types. Version 0.4 adds `nowy`, `nowa` (`new`), `usuń` (`delete`), `przełącz` (`switch`), `pustka` (`null`) and translation inside template interpolations. Every stable vocabulary change should update this document, its Polish counterpart, tests, and `LANGUAGE_VERSION` when the contract version changes.
+
+## What stays in English
+
+- `package` — a reserved word with no syntax behind it; there is nothing to translate.
+- `arguments`, `eval`, `meta` (in `importuj.meta`) — built-in names rather than keywords (`meta` is the same word in Polish).
+- A bare `require` (`rodzaj require`): `wymagaj` is only read before `(` or `.`.
+- Directive strings such as `"use strict"` and comment pragmas such as `// @ts-ignore` — the tools match them literally.
+- Member names of built-in and library APIs; translating those is the job of the wrapper packages, not of the language.

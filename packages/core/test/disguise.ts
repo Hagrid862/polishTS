@@ -12,6 +12,8 @@ import { parseTs } from './reverse.js';
 export const shadowing = new Set([
   'prawda', 'fałsz', 'pustka', 'nieokreślony', 'ten', 'liczba', 'ciąg', 'łańcuch', 'logiczna', 'dowolny', 'nieznany', 'nic', 'nigdy',
   'obiekt', 'duża_liczba', 'jeżeli', 'dopóki', 'przełącz', 'dla', 'zwróć', 'rzuć', 'eksportuj', 'domyślny_eksport', 'konstruktor',
+  // `nadklasa()` and `wymagaj()` call the declared name, not `super` or `require`.
+  'nadklasa', 'wymagaj',
 ]);
 
 export function disguise(code: string, jsx: boolean, seed: number, pick?: (pairs: Array<[string, string]>) => Array<[string, string]>): { code: string; renamed: number; pairs: Array<[string, string]> } {

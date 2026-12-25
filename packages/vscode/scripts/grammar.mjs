@@ -1,7 +1,7 @@
 // TextMate grammars generated from the dictionary in @polishts/core.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { DICTIONARY } from '@polishts/core';
+import { DICTIONARY, TYPE_NAMES } from '@polishts/core';
 
 const NAME = '[\\p{L}_$][\\p{L}\\p{M}\\p{N}_$]*';
 const START = '(?<![\\p{L}\\p{M}\\p{N}_$.#])';
@@ -9,19 +9,52 @@ const END = '(?![\\p{L}\\p{M}\\p{N}_$])';
 
 // TypeScript spelling -> scope. Anything missing here is highlighted as a plain keyword.
 const SCOPES = {
-  'storage.type': ['const', 'let', 'var', 'function', 'class', 'interface', 'type', 'enum', 'constructor'],
-  'storage.modifier': ['async', 'readonly', 'public', 'private', 'protected', 'static', 'abstract', 'extends', 'implements'],
-  'keyword.control.flow': ['switch', 'if', 'else', 'for', 'while', 'do', 'break', 'continue', 'return', 'case', 'default', 'await', 'try', 'catch', 'finally', 'throw'],
-  'keyword.control.import': ['import', 'export', 'export default', 'as', 'from'],
-  'keyword.operator.new': ['new'],
-  'keyword.operator.expression': ['delete', 'typeof', 'instanceof', 'keyof', 'satisfies'],
+  'storage.type': ['const', 'let', 'var', 'function', 'class', 'interface', 'type', 'enum', 'constructor', 'namespace', 'module', 'global', 'using'],
+  'storage.modifier': ['async', 'readonly', 'public', 'private', 'protected', 'static', 'abstract', 'extends', 'implements', 'override', 'accessor', 'get', 'set', 'declare', 'unique', 'out'],
+  'keyword.control.flow': ['switch', 'if', 'else', 'for', 'while', 'do', 'break', 'continue', 'return', 'case', 'default', 'await', 'try', 'catch', 'finally', 'throw', 'yield', 'debugger', 'with'],
+  'keyword.control.import': ['import', 'export', 'export default', 'as', 'from', 'require', 'assert', 'defer'],
+  'keyword.operator.new': ['new', 'target'],
+  'keyword.operator.expression': ['delete', 'typeof', 'instanceof', 'keyof', 'satisfies', 'in', 'of', 'is', 'infer', 'asserts'],
   'keyword.operator.logical': ['&&', '||', '!', '??'],
   'keyword.operator.comparison': ['===', '!==', '<', '>', '<=', '>='],
   'keyword.operator.assignment': ['=', '+=', '-=', '*=', '/=', '%='],
   'punctuation.accessor.optional': ['?.'],
-  'support.type.primitive': ['number', 'string', 'boolean', 'any', 'unknown', 'void', 'never', 'object', 'symbol', 'bigint'],
+  'support.type.primitive': ['number', 'string', 'boolean', 'any', 'unknown', 'void', 'never', 'object', 'symbol', 'bigint', 'intrinsic'],
   'constant.language': ['null', 'true', 'false', 'undefined'],
   'variable.language.this': ['this'],
+  'variable.language.super': ['super'],
+};
+
+// Words that are ordinary names too are highlighted only where they can be keywords.
+const NAMED = '(?=\\s+[\\p{L}_$#\\["\'])';
+const OPERAND_BEFORE = '(?<=[\\p{L}\\p{N}_$)\\]}"\']\\s)';
+const OPERAND_AFTER = '(?=\\s+[\\p{L}\\p{N}_$!~("\'\\[{<`])';
+const CONTEXT = {
+  i: [OPERAND_BEFORE, OPERAND_AFTER],
+  w: [OPERAND_BEFORE, OPERAND_AFTER],
+  spośród: [OPERAND_BEFORE, OPERAND_AFTER],
+  jest: [OPERAND_BEFORE, OPERAND_AFTER],
+  z: [START, '(?=\\s*["\'])'],
+  cel: ['(?<=nowy\\.)', END],
+  nadklasa: [START, '(?=\\s*[(.\\[])'],
+  wymagaj: [START, '(?=\\s*[(.])'],
+  debuguj: [START, '(?=\\s*(?:;|\\}|$))'],
+  globalny: [START, '(?=\\s*\\{)'],
+  pobieracz: [START, NAMED],
+  ustawiacz: [START, NAMED],
+  akcesor: [START, NAMED],
+  nadpisuje: [START, NAMED],
+  zadeklaruj: [START, NAMED],
+  moduł: [START, NAMED],
+  przestrzeń_nazw: [START, NAMED],
+  używając: [START, NAMED],
+  unikalny: [START, NAMED],
+  wyjściowy: [START, NAMED],
+  odroczony: [START, '(?=\\s*\\*)'],
+  wywnioskuj: [START, NAMED],
+  zapewnia: [START, NAMED],
+  wraz_z: [START, '(?=\\s*[({])'],
+  z_asercją: [START, '(?=\\s*\\{)'],
 };
 
 const scopeOf = (typescript) => Object.keys(SCOPES).find((scope) => SCOPES[scope].includes(typescript)) ?? 'keyword.other';
@@ -55,8 +88,12 @@ export function patterns(suffix) {
 
   for (const [scope, list] of Object.entries(groups)) {
     const name = `${scope}.${suffix}`;
-    // `i` and `z` are also very common names, so they need the surrounding context.
-    const plain = list.filter((word) => word !== 'i' && word !== 'z' && word !== 'domyślny');
+    const plain = list.filter((word) => !Object.hasOwn(CONTEXT, word) && word !== 'domyślny');
+    for (const word of list.filter((one) => Object.hasOwn(CONTEXT, one))) {
+      const [before, after] = CONTEXT[word];
+      // The guard keeps a rule with its own context from matching inside another name.
+      result.push({ name, match: `${before}(?<![\\p{L}\\p{M}\\p{N}_$])${word}${after}` });
+    }
     if (plain.length === 0) continue;
     let before = START;
     let after = END;
@@ -66,8 +103,7 @@ export function patterns(suffix) {
     result.push({ name, match: `${before}${alternation(plain)}${after}` });
   }
   result.push({ name: `keyword.control.flow.${suffix}`, match: `${START}domyślny${END}` });
-  result.push({ name: `keyword.operator.logical.${suffix}`, match: `(?<=[\\p{L}\\p{N}_$)\\]}"']\\s)i(?=\\s+[\\p{L}\\p{N}_$!~("'\\[{<])` });
-  result.push({ name: `keyword.control.import.${suffix}`, match: `${START}z(?=\\s*["'])` });
+  result.push({ name: `support.type.builtin.${suffix}`, match: `${START}${alternation(Object.keys(TYPE_NAMES))}(?=<)` });
   return result;
 }
 

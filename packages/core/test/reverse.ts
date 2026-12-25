@@ -3,9 +3,10 @@
  * the keyword positions come from Babel's AST of the original file.
  */
 import { parse, type ParserOptions } from '@babel/parser';
+import { TYPE_NAMES } from '../src/dictionary.js';
 
 export function parseTs(code: string, jsx: boolean): any {
-  const plugins = jsx ? ['typescript', 'jsx', 'decorators-legacy'] : ['typescript', 'decorators-legacy'];
+  const plugins = ['typescript', 'decorators-legacy', 'decoratorAutoAccessors', 'deferredImportEvaluation', ...(jsx ? ['jsx'] : [])];
   return parse(code, { sourceType: 'module', plugins: plugins as NonNullable<ParserOptions['plugins']>, tokens: true });
 }
 
@@ -19,15 +20,18 @@ const typeKeywords: Record<string, string[]> = {
   TSNumberKeyword: ['liczba'], TSStringKeyword: ['ciąg', 'łańcuch'], TSBooleanKeyword: ['logiczna'], TSAnyKeyword: ['dowolny'],
   TSUnknownKeyword: ['nieznany'], TSVoidKeyword: ['nic'], TSNeverKeyword: ['nigdy'], TSObjectKeyword: ['obiekt'],
   TSBigIntKeyword: ['duża_liczba'], TSNullKeyword: ['pustka'], TSUndefinedKeyword: ['nieokreślony'], TSThisType: ['ten'],
+  TSIntrinsicKeyword: ['wbudowany'],
 };
 const operators: Record<string, string> = {
   '&&': 'i', '||': 'lub', '??': 'podwójne_pytajnik', '!': 'nie', '===': 'równa', '!==': 'różne', '<': 'mniejsze', '>': 'większe',
   '<=': 'mniejsze_równe', '>=': 'większe_równe', '=': 'przypisz', '+=': 'plus_równa', '-=': 'minus_równa', '*=': 'razy_równa',
-  '/=': 'podziel_równo', '%=': 'modulo_równa', typeof: 'rodzaj', delete: 'usuń', void: 'nic', instanceof: 'instancja',
+  '/=': 'podziel_równo', '%=': 'modulo_równa', typeof: 'rodzaj', delete: 'usuń', void: 'nic', instanceof: 'instancja', in: 'w',
 };
+const typeNames = new Map(Object.entries(TYPE_NAMES).map(([polish, english]) => [english, polish]));
 const modifiers: Record<string, string[]> = {
   public: ['publiczny', 'publiczne'], private: ['prywatny', 'prywatne'], protected: ['chroniony', 'chronione'], static: ['statyczny'],
   abstract: ['abstrakcyjna'], readonly: ['modyfikator', 'tylko_czytelny'], async: ['asynchroniczna'],
+  declare: ['zadeklaruj'], override: ['nadpisuje'], accessor: ['akcesor'], get: ['pobieracz'], set: ['ustawiacz'],
 };
 
 export function toPolish(code: string, jsx: boolean): { polish: string; replaced: number } {
@@ -35,6 +39,13 @@ export function toPolish(code: string, jsx: boolean): { polish: string; replaced
   const tokens: any[] = ast.tokens.filter((t: any) => typeof t.type === 'object' && !/Comment/.test(t.type.label));
   const replacements = new Map<number, { end: number; text: string }>();
   let counter = 0;
+  // A file that declares one of these names keeps it, so it is left alone here too.
+  const owns = (name: string): boolean => new RegExp(`\\b(?:type|interface|class|enum|namespace|function|const|let|var|infer)\\s+${name}\\b|\\bimport\\b[^;'"]*\\b${name}\\b|[<,]\\s*${name}\\s*(?:extends\\b|[,>=])`).test(code);
+  const builtin = (name: any, typeArguments: unknown): void => {
+    if (typeArguments && name?.type === 'Identifier' && typeNames.has(name.name) && !owns(typeNames.get(name.name)!) && !owns(name.name)) {
+      put(tokens[firstAt(name.start)], typeNames.get(name.name)!);
+    }
+  };
 
   const text = (t: any): string => code.slice(t.start, t.end);
   const firstAt = (position: number): number => {
@@ -79,11 +90,47 @@ export function toPolish(code: string, jsx: boolean): { polish: string; replaced
   function visit(node: any, parent: any, key: string): void {
     const { start, end, type } = node;
     if (Object.hasOwn(typeKeywords, type)) put(tokens[firstAt(start)], ...typeKeywords[type]!);
+    if (node.declare === true && /^(?:VariableDeclaration|TSDeclareFunction|ClassDeclaration|TSTypeAliasDeclaration|TSInterfaceDeclaration|TSEnumDeclaration|TSModuleDeclaration)$/.test(type)) {
+      word('declare', start, end, 'zadeklaruj');
+    }
     switch (type) {
       case 'VariableDeclaration':
         if (node.kind === 'const') word('const', start, end, 'stała');
         if (node.kind === 'let') word('let', start, end, 'zmienna');
+        if (node.kind === 'var') word('var', start, end, 'zmienna_funkcyjna', 'var');
+        if (node.kind === 'using' || node.kind === 'await using') {
+          word('await', start, end, 'oczekuj');
+          word('using', start, end, 'używając');
+        }
         break;
+      case 'TSModuleDeclaration': {
+        const until = node.body?.start ?? end;
+        word('namespace', start, node.id.start, 'przestrzeń_nazw');
+        word('module', start, node.id.start, 'moduł');
+        if (node.kind === 'global') word('global', start, until, 'globalny');
+        break;
+      }
+      case 'Super': put(tokens[firstAt(start)], 'nadklasa'); break;
+      case 'YieldExpression': word('yield', start, end, 'wydaj'); break;
+      case 'DebuggerStatement': word('debugger', start, end, 'debuguj'); break;
+      case 'MetaProperty':
+        if (node.meta.name === 'new') {
+          word('new', start, end, 'nowy');
+          word('target', start, end, 'cel');
+        } else word('import', start, end, 'importuj');
+        break;
+      case 'CallExpression': case 'OptionalCallExpression': case 'MemberExpression': {
+        const target = node.callee ?? node.object;
+        if (target?.type === 'Identifier' && target.name === 'require' && !owns('require')) put(tokens[firstAt(target.start)], 'wymagaj');
+        break;
+      }
+      case 'TSTypeReference': builtin(node.typeName, node.typeParameters); break;
+      case 'TSExpressionWithTypeArguments': builtin(node.expression, node.typeParameters); break;
+      case 'TSTypePredicate':
+        if (node.asserts) word('asserts', start, end, 'zapewnia');
+        if (node.typeAnnotation) word('is', node.parameterName.end, node.typeAnnotation.typeAnnotation.start, 'jest');
+        break;
+      case 'TSInferType': put(tokens[firstAt(start)], 'wywnioskuj'); break;
       case 'VariableDeclarator':
         if (node.init) operator('=', node.id.end, node.init.start);
         break;
@@ -116,6 +163,10 @@ export function toPolish(code: string, jsx: boolean): { polish: string; replaced
         break;
       case 'ObjectMethod':
         if (node.async) word('async', start, node.key.start, 'asynchroniczna');
+        if (node.kind !== 'method') word(node.kind, start, node.key.start, node.kind === 'get' ? 'pobieracz' : 'ustawiacz');
+        break;
+      case 'TSMethodSignature':
+        if (node.kind !== 'method') word(node.kind, start, node.key.start, node.kind === 'get' ? 'pobieracz' : 'ustawiacz');
         break;
       case 'TSParameterProperty':
         modifierWords(node.decorators?.at(-1)?.end ?? start, node.parameter.start);
@@ -127,6 +178,8 @@ export function toPolish(code: string, jsx: boolean): { polish: string; replaced
       case 'ForStatement': case 'ForInStatement': case 'ForOfStatement':
         word('for', start, end, 'dla');
         if (node.await) word('await', start, node.left.start, 'oczekuj');
+        if (type === 'ForInStatement') word('in', node.left.end, node.right.start, 'w');
+        if (type === 'ForOfStatement') word('of', node.left.end, node.right.start, 'spośród');
         break;
       case 'WhileStatement': word('while', start, end, 'dopóki'); break;
       case 'DoWhileStatement':
@@ -174,12 +227,15 @@ export function toPolish(code: string, jsx: boolean): { polish: string; replaced
         word('import', start, end, 'importuj');
         if (node.importKind === 'type') word('type', start, node.specifiers[0]?.start ?? node.source.start, 'typ');
         if (node.specifiers.length) word('from', node.specifiers.at(-1).end, node.source.start, 'z');
+        if (node.phase === 'defer') word('defer', start, node.specifiers[0].start, 'odroczony');
+        if (node.attributes?.length) word('with', node.source.end, end, 'wraz_z');
         break;
       case 'TSImportEqualsDeclaration':
         word('export', start, node.id.start, 'eksportuj');
         word('import', start, node.id.start, 'importuj');
         if (node.importKind === 'type') word('type', start, node.id.start, 'typ');
         operator('=', node.id.end, node.moduleReference.start);
+        if (node.moduleReference.type === 'TSExternalModuleReference') word('require', node.moduleReference.start, end, 'wymagaj');
         break;
       case 'ImportSpecifier':
         if (node.importKind === 'type') word('type', start, node.imported.start, 'typ');
@@ -209,6 +265,7 @@ export function toPolish(code: string, jsx: boolean): { polish: string; replaced
       case 'TSNamespaceExportDeclaration':
         word('export', start, end, 'eksportuj');
         word('as', start, node.id.start, 'jako');
+        word('namespace', start, node.id.start, 'przestrzeń_nazw');
         break;
       case 'TSTypeAliasDeclaration':
         word('type', start, node.id.start, 'typ');
@@ -226,6 +283,8 @@ export function toPolish(code: string, jsx: boolean): { polish: string; replaced
         if (node.initializer) operator('=', node.id.end, node.initializer.start);
         break;
       case 'TSTypeParameter':
+        if (node.in) word('in', start, end, 'w');
+        if (node.out) word('out', start, end, 'wyjściowy');
         if (node.constraint) heritage(node, [node.constraint], 'extends', 'rozszerza');
         if (node.default) operator('=', node.constraint?.end ?? start, node.default.start);
         break;
@@ -238,6 +297,7 @@ export function toPolish(code: string, jsx: boolean): { polish: string; replaced
       case 'TSTypeOperator':
         if (node.operator === 'keyof') put(tokens[firstAt(start)], 'klucze', 'narzędzie');
         if (node.operator === 'readonly') put(tokens[firstAt(start)], 'modyfikator', 'tylko_czytelny');
+        if (node.operator === 'unique') put(tokens[firstAt(start)], 'unikalny');
         break;
       case 'TSTypeQuery': put(tokens[firstAt(start)], 'rodzaj'); break;
       case 'TSPropertySignature': case 'TSIndexSignature':

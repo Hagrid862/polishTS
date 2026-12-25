@@ -1,4 +1,4 @@
-# Kontrakt języka PolishTS 0.4
+# Kontrakt języka PolishTS 0.5
 
 Wersja angielska: [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md). Dokument opisuje słownik obecny w `src/dictionary.ts` i zachowanie zaimplementowane w lexerze, translatorze oraz parserze. „Wpis słownika” nie oznacza bezwarunkowej zamiany — translacja zależy od pozycji gramatycznej słowa.
 
@@ -24,7 +24,7 @@ O tłumaczeniu decyduje pozycja słowa, a nie jego sąsiedzi. Pisownię TypeScri
 | CLI `--tsx` | Włączony | Domyślnie `.tsx` dla pliku |
 | CLI `--project` | Włączany dla plików `.pltsx` | Domyślnie kopiuje skonfigurowane drzewo projektu do `pltsxGenerated/` |
 
-Domyślnym parserem jest `@babel/parser` rozwiązany przez lockfile pakietu. Używane są pluginy Babel `typescript` i `decorators-legacy`; TSX dodatkowo używa `jsx`. Publiczny `ParserAdapter` pozwala podmienić funkcję parsera. Pole `version` jest informacyjne — implementacja nie wymusza wersji gramatyki TypeScript ani nie ustawia opcji kompilatora.
+Domyślnym parserem jest `@babel/parser` rozwiązany przez lockfile pakietu. Używane są pluginy Babel `typescript`, `decorators-legacy`, `decoratorAutoAccessors` i `deferredImportEvaluation`; TSX dodatkowo używa `jsx`. Publiczny `ParserAdapter` pozwala podmienić funkcję parsera. Pole `version` jest informacyjne — implementacja nie wymusza wersji gramatyki TypeScript ani nie ustawia opcji kompilatora.
 
 Gramatyka zależy więc od wybranego wydania parsera Babel. Sprawdzanie typów i zgodności kompilatora/targetu to osobny etap wykonywany przez TypeScript (`tsc`).
 
@@ -85,8 +85,57 @@ Tabela jest wygenerowana na podstawie obecnego słownika implementacji. Kolumna 
 | `narzędzie`, `klucze` | `keyof` | Operator typu |
 | `spełnia` | `satisfies` | Token TypeScript `satisfies` |
 | `spróbuj`, `złap`, `na_koniec`, `rzuć` | `try`, `catch`, `finally`, `throw` | Początek instrukcji |
+| `zmienna_funkcyjna` | `var` | Słowo deklaracji zmiennej |
+| `w` | `in` | W miejscu operatora, w `dla (… w …)`, typach mapowanych i wariancji `<w T>` |
+| `spośród` | `of` | W nagłówku `dla` |
+| `nadklasa` | `super` | Przed `(`, `.` lub `[`, o ile nie jest zadeklarowaną nazwą |
+| `nadpisuje`, `akcesor`, `pobieracz`, `ustawiacz` | `override`, `accessor`, `get`, `set` | Modyfikatory składowych i akcesory |
+| `nowy.cel` | `new.target` | `cel` tylko po `nowy.`; w `importuj.meta` słowo `meta` zostaje |
+| `wydaj` | `yield` | Także samo `wydaj;` i `wydaj*` |
+| `używając` | `using` | Także `oczekuj używając` |
+| `debuguj` | `debugger` | Samodzielna instrukcja; `debuguj()` to wywołanie |
+| `wraz_z`, `z_asercją` | `with`, `assert` | Atrybuty importu; `wraz_z (o)` to instrukcja `with` |
+| `odroczony` | `defer` | `importuj odroczony * jako …` |
+| `wymagaj` | `require` | `wymagaj(…)` / `wymagaj.x`, o ile nie jest zadeklarowaną nazwą |
+| `zadeklaruj` | `declare` | Przed deklaracją |
+| `przestrzeń_nazw`, `moduł`, `globalny` | `namespace`, `module`, `global` | Deklaracje |
+| `jest`, `zapewnia` | `is`, `asserts` | Predykaty typów |
+| `wywnioskuj`, `unikalny` | `infer`, `unique` | Operatory typów |
+| `wyjściowy` | `out` | Wariancja parametru typu |
+| `wbudowany` | `intrinsic` | Pozycja typu |
 
-Słownik nie zawiera `switch`, `new`, `null`, `implements`, `extends`, `as`, `from` ani `=>` jako polskich aliasów. Można zapisywać standardowe tokeny TypeScript po angielsku. Wpisami słownika nie są obecnie `wybierz`, `pomiń`, `częściowy`, `wymagany`, `ogólny`, `duża_liczca`, `arrow`, `błąd` ani `nowy_błąd`.
+### Wbudowane typy generyczne
+
+Tłumaczone tylko tam, gdzie oczekiwany jest typ, tylko przed `<` i tylko wtedy, gdy plik sam nie deklaruje ani nie importuje tej nazwy. Globalny `interface Parametry` albo zaimportowany `Rekord` zachowują więc swoje nazwy.
+
+| PolishTS | TypeScript |
+| --- | --- |
+| `Częściowy<…>` | `Partial<…>` |
+| `Wymagany<…>` | `Required<…>` |
+| `TylkoDoOdczytu<…>` | `Readonly<…>` |
+| `Wybrane<…>` | `Pick<…>` |
+| `Pomiń<…>` | `Omit<…>` |
+| `Rekord<…>` | `Record<…>` |
+| `Wyklucz<…>` | `Exclude<…>` |
+| `Wyodrębnij<…>` | `Extract<…>` |
+| `NiePusty<…>` | `NonNullable<…>` |
+| `TypZwracany<…>` | `ReturnType<…>` |
+| `Parametry<…>` | `Parameters<…>` |
+| `ParametryKonstruktora<…>` | `ConstructorParameters<…>` |
+| `TypInstancji<…>` | `InstanceType<…>` |
+| `TypParametruTen<…>` | `ThisParameterType<…>` |
+| `BezParametruTen<…>` | `OmitThisParameter<…>` |
+| `TypTen<…>` | `ThisType<…>` |
+| `WielkimiLiterami<…>` | `Uppercase<…>` |
+| `MałymiLiterami<…>` | `Lowercase<…>` |
+| `ZWielkiejLitery<…>` | `Capitalize<…>` |
+| `ZMałejLitery<…>` | `Uncapitalize<…>` |
+| `Oczekiwany<…>` | `Awaited<…>` |
+| `BezWnioskowania<…>` | `NoInfer<…>` |
+| `Obietnica<…>` | `Promise<…>` |
+| `Tablica<…>` | `Array<…>` |
+| `TablicaTylkoDoOdczytu<…>` | `ReadonlyArray<…>` |
+
 
 ## 4. Nazwy, literały, komentarze i JSX
 
@@ -133,4 +182,12 @@ Generator Babel może normalizować białe znaki, średniki i łamanie wierszy. 
 
 ## 7. Wersjonowanie gramatyki
 
-Pakiet eksportuje `LANGUAGE_VERSION`, obecnie `0.4`. Wersjonuje ona udokumentowany słownik/zachowanie, a nie numer npm ani wersję parsera Babel/TypeScript. Wersja 0.4 dodaje `nowy`, `nowa` (`new`), `usuń` (`delete`), `przełącz` (`switch`), `pustka` (`null`) i tłumaczenie wewnątrz interpolacji. Każda stabilna zmiana słownika powinna aktualizować ten dokument, wersję polską, testy oraz `LANGUAGE_VERSION`, jeśli zmienia się kontrakt.
+Pakiet eksportuje `LANGUAGE_VERSION`, obecnie `0.5`. Wersjonuje ona udokumentowany słownik/zachowanie, a nie numer npm ani wersję parsera Babel/TypeScript. Wersja 0.5 dodaje polskie formy pozostałych słów kluczowych i kontekstowych TypeScript (tabela wyżej) oraz wbudowanych typów generycznych. Wersja 0.4 dodaje `nowy`, `nowa` (`new`), `usuń` (`delete`), `przełącz` (`switch`), `pustka` (`null`) i tłumaczenie wewnątrz interpolacji. Każda stabilna zmiana słownika powinna aktualizować ten dokument, wersję polską, testy oraz `LANGUAGE_VERSION`, jeśli zmienia się kontrakt.
+
+## Co zostaje po angielsku
+
+- `package` — słowo zarezerwowane, za którym nie stoi żadna składnia; nie ma czego tłumaczyć.
+- `arguments`, `eval`, `meta` (w `importuj.meta`) — wbudowane nazwy, nie słowa kluczowe (`meta` to też polskie słowo).
+- Samo `require` (`rodzaj require`): `wymagaj` jest rozpoznawane tylko przed `(` lub `.`.
+- Dyrektywy w rodzaju `"use strict"` i komentarze sterujące `// @ts-ignore` — narzędzia porównują je dosłownie.
+- Nazwy składowych wbudowanych i bibliotecznych API; od nich są paczki z polskimi nazwami, nie sam język.

@@ -14,7 +14,7 @@ const REPO = 'https://github.com/Hagrid862/polishTS';
 
 const coreDist = path.join(PACZKI, 'core/dist/index.js');
 if (!existsSync(coreDist)) throw new Error('Najpierw zbuduj core: pnpm --filter @polishts/core build');
-const { DICTIONARY, LANGUAGE_VERSION, transpile } = await import(pathToFileURL(coreDist).href);
+const { DICTIONARY, TYPE_NAMES, LANGUAGE_VERSION, transpile } = await import(pathToFileURL(coreDist).href);
 
 const czytaj = (plik) => readFileSync(plik, 'utf8');
 
@@ -147,7 +147,8 @@ npm start</code></pre>
 const GRUPY = {
   Variables: 'Zmienne', Primitives: 'Typy proste', Values: 'Wartości', Operators: 'Operatory',
   'Control flow': 'Sterowanie przepływem', Objects: 'Obiekty', Functions: 'Funkcje', OOP: 'Klasy',
-  Types: 'Typy i moduły', 'Exception handling': 'Wyjątki', Generics: 'Implementowanie interfejsów',
+  Types: 'Typy i moduły', 'Exception handling': 'Wyjątki', Generics: 'Implementowanie interfejsów', Classes: 'Klasy',
+  'Loops, generators and statements': 'Pętle, generatory i instrukcje', 'Modules and declarations': 'Moduły i deklaracje',
 };
 const grupaSłowa = new Map();
 let grupa;
@@ -164,13 +165,19 @@ for (const [polskie, angielskie] of Object.entries(DICTIONARY)) {
   grupy.get(nazwa).push([polskie, angielskie]);
 }
 strona('slowa-kluczowe.html', 'Słowa kluczowe', `<h1>Słowa kluczowe</h1>
-<p>${Object.keys(DICTIONARY).length} słów ze słownika <code>@polishts/core</code> (język w wersji ${escape(LANGUAGE_VERSION)}). Słowo jest tłumaczone tylko tam, gdzie stoi w pozycji słowa kluczowego. Zasady opisuje <a href="specyfikacja.html">specyfikacja</a>.</p>
+<p>${Object.keys(DICTIONARY).length} słów ze słownika i ${Object.keys(TYPE_NAMES).length} nazw typów wbudowanych z <code>@polishts/core</code> (język w wersji ${escape(LANGUAGE_VERSION)}). Słowo jest tłumaczone tylko tam, gdzie stoi w pozycji słowa kluczowego. Zasady opisuje <a href="specyfikacja.html">specyfikacja</a>.</p>
 <p id="filtr" hidden><label for="szukaj">Szukaj po polsku lub po angielsku</label><input type="search" id="szukaj" autocomplete="off"><span id="licznik" class="cichy" role="status"></span></p>
 ${[...grupy].map(([nazwa, wpisy]) => `<section data-grupa>
 <h2 id="${slug(nazwa)}">${escape(nazwa)}</h2>
 <div class="tabela"><table><thead><tr><th style="width:50%">PolishTS</th><th>TypeScript</th></tr></thead>
 <tbody>${wpisy.map(([p, a]) => `<tr><td><code>${escape(p)}</code></td><td><code>${escape(a)}</code></td></tr>`).join('')}</tbody></table></div>
 </section>`).join('\n')}
+<section data-grupa>
+<h2 id="typy-pomocnicze">Typy wbudowane i pomocnicze</h2>
+<p>Tłumaczone tylko tam, gdzie oczekiwany jest typ, przed <code>&lt;</code>, i gdy plik sam nie deklaruje ani nie importuje tej nazwy.</p>
+<div class="tabela"><table><thead><tr><th style="width:50%">PolishTS</th><th>TypeScript</th></tr></thead>
+<tbody>${Object.entries(TYPE_NAMES).map(([p, a]) => `<tr><td><code>${escape(p)}&lt;…&gt;</code></td><td><code>${escape(a)}&lt;…&gt;</code></td></tr>`).join('')}</tbody></table></div>
+</section>
 <script src="szukaj.js"></script>`);
 
 // Paczki

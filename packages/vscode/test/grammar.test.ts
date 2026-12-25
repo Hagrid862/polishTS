@@ -101,3 +101,23 @@ test('tokenizes .pltsx: code in braces is highlighted, JSX text is not', { skip 
   check(tokens, 'tekst i prawda', /meta\.jsx\.children/);
   check(tokens, 'stała', /string\.quoted/);
 });
+
+test('words added in 0.5 are highlighted only where they are keywords', { skip }, () => {
+  const tokens = tokenize(
+    'plts',
+    `dla (stała k w obiekty) {}
+klasa A { pobieracz nazwa() { zwróć nadklasa.nazwa } }
+typ B = Rekord<ciąg, liczba>;
+stała w = 1;
+jest.fn(w, moduł.cel, globalny);
+`,
+  );
+  check(tokens, 'w', /keyword\.operator\.expression/, 0);
+  check(tokens, 'pobieracz', /storage\.modifier/);
+  check(tokens, 'nadklasa', /variable\.language\.super/);
+  check(tokens, 'Rekord', /support\.type\.builtin/);
+  const keyword = /(?:storage\.modifier|keyword|variable\.language)[\w.]*\.plts/;
+  for (const [value, scopes] of tokens.slice(tokens.findIndex(([value]) => value === 'jest') - 4)) {
+    if (/^(?:w|jest|moduł|cel|globalny)$/.test(value)) assert.doesNotMatch(scopes.join(' '), keyword, value);
+  }
+});
