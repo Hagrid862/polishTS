@@ -21,3 +21,9 @@ Eksporty: `pliki`, `ścieżki`, `konsola`, `proces`, `śpij`, `utwórzSerwer`.
 ## Komunikaty po polsku
 
 Nieobsłużone błędy najczęstszych rodzajów (V8 i Node.js: `Nie można odczytać właściwości…`, `EADDRINUSE`, brakujący moduł) wypisywane są po polsku. `przetłumaczBłąd(błąd)` robi to samo dla błędów przechwyconych w `catch`. Nieznane komunikaty zostają bez zmian.
+
+## Co zostaje po angielsku
+
+- `Buffer`, `EventEmitter` i pozostałe wbudowane API Node.js: polskie nazwy daje `@polishts/wbudowane/node`, ta paczka ich nie dubluje.
+- Nazwy narzucone przez Node.js w obiektach i opcjach (`req.url`, `statusCode`, `AbortSignal`) oraz kody błędów (`ENOENT`, `EADDRINUSE`).
+- Polecenie nazywa się `pltsn`, a flagi Node.js przekazujesz po angielsku.

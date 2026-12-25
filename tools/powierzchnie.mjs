@@ -11,8 +11,13 @@ const t = (moduł, typ, dodatkowe = {}) => ({ id: typ, moduł, typ, ...dodatkowe
 /** @type {Record<string, Powierzchnia[]>} */
 export const POWIERZCHNIE = {
   axios: [e('axios'), t('axios', 'AxiosInstance'), t('axios', 'AxiosRequestConfig'), t('axios', 'AxiosResponse'), t('axios', 'AxiosError')],
+  check: [
+    { id: '@polishts/check', moduł: '@polishts/check', własna: true, polskie: 'ustawJęzykDiagnostyki' },
+    { id: 'PltsProject', moduł: '@polishts/check', typ: 'PltsProject', własna: true, polskie: 'katalog plikKonfiguracji' },
+  ],
   commander: [e('commander'), t('commander', 'Command'), t('commander', 'Option'), t('commander', 'Argument')],
   'date-fns': [e('date-fns'), t('date-fns', 'Duration')],
+  core: [{ id: '@polishts/core', moduł: '@polishts/core', własna: true, polskie: 'przetłumaczBłąd przetłumaczKomunikat' }],
   drizzle: [e('drizzle-orm', { tylkoFunkcje: true })],
   express: [e('express'), t('express', 'Application'), t('express', 'Request'), t('express', 'Response'), t('express', 'Router')],
   fastify: [t('fastify', 'FastifyInstance'), t('fastify', 'FastifyRequest'), t('fastify', 'FastifyReply')],
@@ -26,6 +31,12 @@ export const POWIERZCHNIE = {
   lodash: [e('lodash-es')],
   nest: [e('@nestjs/common'), t('@nestjs/common', 'INestApplication')],
   next: [e('next/navigation'), e('next/server')],
+  prisma: [
+    { id: 'Operation', moduł: '@prisma/client/runtime/library', typ: 'Operation', literały: true },
+    // Lista z dokumentacji: typy klienta powstają dopiero po `prisma generate`.
+    { id: 'PrismaClient', lista: '$connect $disconnect $transaction $on $extends $use $queryRawTyped' },
+    { id: 'błędy', lista: 'PrismaClientKnownRequestError PrismaClientUnknownRequestError PrismaClientRustPanicError PrismaClientInitializationError PrismaClientValidationError', tabele: ['adnotacja'] },
+  ],
   react: [e('react'), e('react-dom'), e('react-dom/client')],
   'react-hook-form': [e('react-hook-form'), t('react-hook-form', 'UseFormReturn'), t('react-hook-form', 'UseFieldArrayReturn'), t('react-hook-form', 'FormState')],
   'react-router': [e('react-router')],
@@ -35,6 +46,15 @@ export const POWIERZCHNIE = {
   'tanstack-query': [e('@tanstack/react-query'), t('@tanstack/react-query', 'QueryClient')],
   'testing-library': [e('@testing-library/react')],
   vitest: [t('vitest', 'Assertion'), t('vitest', 'MockInstance'), t('vitest', 'VitestUtils'), e('vitest')],
-  zod: [e('zod'), t('zod', 'ZodType'), t('zod', 'ZodString'), t('zod', 'ZodNumber'), t('zod', 'ZodArray'), t('zod', 'ZodObject'), t('zod', 'ZodDate')],
+  // `schemat.*` to przestrzeń nazw: polska nazwa budowniczego stoi w niej, nie w eksportach.
+  zod: [{ ...e('zod'), tabele: ['schemat'] }, t('zod', 'ZodType'), t('zod', 'ZodString'), t('zod', 'ZodNumber'), t('zod', 'ZodArray'), t('zod', 'ZodObject'), t('zod', 'ZodDate')],
   zustand: [e('zustand'), e('zustand/middleware'), t('zustand', 'StoreApi')],
+};
+
+/** Paczki, w których nie ma czego mierzyć tym narzędziem, z powodem. */
+export const BEZ_POWIERZCHNI = {
+  'create-polishts': 'generator projektów: polecenie z własnymi, polskimi nazwami',
+  node: 'własne API, od początku po polsku',
+  vscode: 'rozszerzenie VS Code bez API dla kodu użytkownika',
+  wbudowane: 'kompletność pilnują testy paczki (`packages/wbudowane/test`)',
 };

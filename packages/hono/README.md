@@ -37,3 +37,18 @@ Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 ## Komunikaty po polsku
 
 Domyślna odpowiedź 404 aplikacji z `utwórzAplikację` to `404 Nie znaleziono`; `gdyNieZnaleziono` ją zastępuje. Domyślne 500 (`Internal Server Error`) zostaje z Hono: zmiana przejęłaby błędy podaplikacji podłączonych przez `podłącz`.
+
+<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
+## Co zostaje po angielsku
+
+Polską nazwę ma 61 z 65 nazw publicznego API (mierzone: `Hono`, `Context`, `HonoRequest`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+
+| Powierzchnia | Po polsku | Zostaje | Razem |
+|---|---|---|---|
+| `Hono` | 21 | 0 | 21 |
+| `Context` | 21 | 2 | 23 |
+| `HonoRequest` | 19 | 2 | 21 |
+
+- nazwy formatów i standardów (email, UUID, IPv4, JSON…): `html`, `json`, `blob`
+- Opcje konstruktora i middleware zostają po angielsku.
+<!-- /po-angielsku -->

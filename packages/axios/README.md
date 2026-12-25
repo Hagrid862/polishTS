@@ -63,3 +63,21 @@ spróbuj {
 `axios` (pole klienta) to instancja pod spodem, np. dla bibliotek do ponawiania lub atrap. Globalny `axios` nie jest zmieniany.
 
 Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
+
+<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
+## Co zostaje po angielsku
+
+Polską nazwę ma 92 z 97 nazw publicznego API (mierzone: `axios`, `AxiosInstance`, `AxiosRequestConfig`, `AxiosResponse`, `AxiosError`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+
+| Powierzchnia | Po polsku | Zostaje | Razem |
+|---|---|---|---|
+| `axios` | 14 | 0 | 14 |
+| `AxiosInstance` | 16 | 0 | 16 |
+| `AxiosRequestConfig` | 49 | 2 | 51 |
+| `AxiosResponse` | 6 | 1 | 7 |
+| `AxiosError` | 7 | 2 | 9 |
+
+- to samo słowo lub skrót po polsku: `adapter`, `transport`, `status`
+- wymaga tego protokół języka (Promise, `toJSON`): `toJSON`
+- Pola odpowiedzi i konfiguracji czytane z obiektów samego axiosa (`axios.create().defaults`, przechwytywacze) zostają takie jak w axiosie.
+<!-- /po-angielsku -->

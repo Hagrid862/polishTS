@@ -43,3 +43,18 @@ Testy pakietu używają atrapy klienta i klas błędów z obu wersji modułu Pri
 Osobno sprawdzono klienta wygenerowanego przez `prisma-client-js` 6.19.3 z PostgreSQL 17.12. Test objął typy i wyniki `select` oraz `include`, oba warianty transakcji, wycofanie zmian, zapytanie surowe, `$extends` i kody błędów P2002, P2003 oraz P2025.
 
 Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
+
+<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
+## Co zostaje po angielsku
+
+Polską nazwę ma 35 z 36 nazw publicznego API (mierzone: `Operation`, `PrismaClient`, `błędy`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+
+| Powierzchnia | Po polsku | Zostaje | Razem |
+|---|---|---|---|
+| `Operation` | 24 | 0 | 24 |
+| `PrismaClient` | 6 | 1 | 7 |
+| `błędy` | 5 | 0 | 5 |
+
+- przestarzały middleware, usunięty w nowszej Prismie; użyj `rozszerz`: `$use`
+- Argumenty zapytań i pola wyników (`where`, `data`, `select`, `include`, `orderBy`) zostają: to typy wygenerowane z Twojego schematu.
+<!-- /po-angielsku -->

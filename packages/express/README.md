@@ -23,3 +23,21 @@ Uruchomienie: `pltsn serwer.plts` z paczki `@polishts/node`.
 ## Komunikaty po polsku
 
 Domyślna strona 404 aplikacji z `utwórzAplikację` mówi `Nie znaleziono: GET /adres`. Domyślna obsługa błędów (500) pozostaje ta z Express.
+
+<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
+## Co zostaje po angielsku
+
+Polską nazwę ma 151 z 156 nazw publicznego API (mierzone: `express`, `Application`, `Request`, `Response`, `Router`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+
+| Powierzchnia | Po polsku | Zostaje | Razem |
+|---|---|---|---|
+| `express` | 9 | 0 | 9 |
+| `Application` | 53 | 0 | 53 |
+| `Request` | 30 | 3 | 33 |
+| `Response` | 25 | 2 | 27 |
+| `Router` | 34 | 0 | 34 |
+
+- to samo słowo lub skrót po polsku: `host`, `ip`, `status`
+- nazwy formatów i standardów (email, UUID, IPv4, JSON…): `jsonp`, `xhr`
+- Nie są przetłumaczone ustawienia `app.set(...)` ani opcje `express.json()`, `urlencoded()` i `static()`.
+<!-- /po-angielsku -->

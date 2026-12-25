@@ -43,3 +43,17 @@ eksportuj funkcja Przycisk() {
 Angielskie metody nadal działają. Opcje middleware'u (`name`, `storage`) zachowują nazwy z biblioteki. `immer` importuj bezpośrednio z `zustand/middleware/immer`.
 
 Uruchomienie: `pltsn plik.pltsx` z paczki `@polishts/node`.
+
+<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
+## Co zostaje po angielsku
+
+Polską nazwę ma 14 z 14 nazw publicznego API (mierzone: `zustand`, `zustand/middleware`, `StoreApi`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+
+| Powierzchnia | Po polsku | Zostaje | Razem |
+|---|---|---|---|
+| `zustand` | 3 | 0 | 3 |
+| `zustand/middleware` | 7 | 0 | 7 |
+| `StoreApi` | 4 | 0 | 4 |
+
+- Opcje middleware (`name`, `storage`, `partialize`) zostają po angielsku.
+<!-- /po-angielsku -->

@@ -13,7 +13,8 @@ Potem:
 
 1. `pnpm install`
 2. Uzupełnij miejsca `TODO`.
-3. `pnpm --filter @polishts/<nazwa>... build && pnpm sprawdz-nazwy && pnpm --filter @polishts/<nazwa> test`
+3. Dopisz paczkę do `powierzchnie.mjs` (co z publicznego API biblioteki ma mieć polskie nazwy).
+4. `pnpm --filter @polishts/<nazwa>... build && pnpm sprawdz-nazwy && node tools/pokrycie.mjs --readme <nazwa> && pnpm --filter @polishts/<nazwa> test`
 
 ## Konwencje paczek
 
@@ -33,6 +34,18 @@ node tools/sprawdz-nazwy.mjs --wyjatki # znane odstępstwa
 ```
 
 Sprawdza eksporty wszystkich paczek (poza `core`, `check`, `vscode`) pod kątem kolizji z `DICTIONARY` oraz nazwy aliasów, tabel tłumaczeń i metod-przelotek względem słownika. Złożenia (`zapiszJson`, `ustawNagłówek`) są dozwolone. To sprawdzanie heurystyczne: nazw nadanych w ciele zwykłej funkcji nie widzi. Istniejącego publicznego API nie zmieniamy; świadome odstępstwo dopisz z powodem do `WYJATKI`.
+
+## Pokrycie polskimi nazwami
+
+```bash
+pnpm build && pnpm pokrycie            # test, część `pnpm test`
+node tools/pokrycie.mjs --braki zod    # czego brakuje w jednej paczce
+node tools/pokrycie.mjs --readme       # odświeża sekcje „Co zostaje po angielsku”
+```
+
+Nazwy odczytuje kompilator z zainstalowanej wersji biblioteki, dla powierzchni wpisanych w `powierzchnie.mjs`. Każda musi mieć polski alias albo wpis z powodem w `zostaje.mjs`. Test nie przechodzi też, gdy paczka nie jest nigdzie wpisana, wpis w `zostaje.mjs` jest zbędny albo sekcja w README jest nieaktualna.
+
+Ograniczenia: powierzchnie to eksporty i wybrane główne typy, nie cała biblioteka; składowe dopasowywane są po nazwie (alias z dowolnego miejsca paczki liczy się dla każdej powierzchni); klucze opcji i pola wyników nie są mierzone.
 
 ## Niespójności, których sprawdzenie nie wyłapuje
 

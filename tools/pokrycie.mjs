@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // Ile publicznego API bibliotek ma polskie nazwy i czego brakuje.
-//   node tools/pokrycie.mjs                 tabela i błąd, gdy coś nie jest ani przetłumaczone, ani opisane
+//   node tools/pokrycie.mjs                 test: błąd, gdy coś nie jest ani przetłumaczone, ani opisane,
+//                                           paczka nie jest mierzona albo README jest nieaktualne
 //   node tools/pokrycie.mjs --braki [pkg]   surowa lista brakujących nazw
 //   node tools/pokrycie.mjs --readme        odświeża sekcję „Co zostaje po angielsku” w README paczek
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-import { pary } from './nazwy.mjs';
-import { POWIERZCHNIE } from './powierzchnie.mjs';
+import { eksporty as eksportyWejść, pary, wejścia } from './nazwy.mjs';
+import { BEZ_POWIERZCHNI, POWIERZCHNIE } from './powierzchnie.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -17,7 +18,7 @@ export function nazwyPowierzchni(paczka) {
   const katalog = path.join(ROOT, 'packages', paczka);
   const powierzchnie = POWIERZCHNIE[paczka];
   const plik = path.join(katalog, 'src', '__pokrycie__.ts');
-  const źródło = powierzchnie.map((p, i) => `import * as m${i} from '${p.moduł}';`).join('\n')
+  const źródło = powierzchnie.map((p, i) => `import * as m${i} from '${p.moduł ?? 'typescript'}';`).join('\n')
     + powierzchnie.map((p, i) => (p.wyrażenie ? `\nexport const w${i} = m${i}.${p.wyrażenie};` : '')).join('');
   const opcje = { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, target: ts.ScriptTarget.ES2022, skipLibCheck: true, noEmit: true, strict: true };
   const host = ts.createCompilerHost(opcje);
@@ -30,6 +31,7 @@ export function nazwyPowierzchni(paczka) {
   const importy = program.getSourceFile(plik).statements;
 
   return new Map(powierzchnie.map((p, i) => {
+    if (p.lista) return [p.id, p.lista.split(' ').sort()];
     const moduł = checker.getSymbolAtLocation(importy[i].moduleSpecifier);
     if (!moduł) throw new Error(`${paczka}: nie znaleziono modułu ${p.moduł}`);
     const eksporty = checker.getExportsOfModule(moduł);
@@ -39,7 +41,11 @@ export function nazwyPowierzchni(paczka) {
       .filter((s) => !(s.declarations ?? []).every((d) => ts.getCombinedModifierFlags(d) & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected)))
       .map((s) => s.name);
     let nazwy;
-    if (p.wyrażenie) {
+    if (p.literały) {
+      const symbol = eksporty.find((s) => s.name === p.typ);
+      if (!symbol) throw new Error(`${paczka}: ${p.moduł} nie ma typu ${p.typ}`);
+      nazwy = checker.getDeclaredTypeOfSymbol(rozwiń(symbol)).types.map((t) => t.value);
+    } else if (p.wyrażenie) {
       const deklaracja = program.getSourceFile(plik).statements
         .filter(ts.isVariableStatement).map((s) => s.declarationList.declarations[0]).find((d) => d.name.text === `w${i}`);
       nazwy = własne(checker.getPropertiesOfType(checker.getTypeAtLocation(deklaracja.name)));
@@ -58,7 +64,9 @@ export function nazwyPowierzchni(paczka) {
         })
         .map((s) => s.name);
     }
-    return [p.id, [...new Set(nazwy)].filter((n) => n !== 'default' && !/^(?:_|\$|__@|~|#)/.test(n)).sort()];
+    // `$connect` to nazwa publiczna Prismy, nie pole wewnętrzne.
+    const ukryte = p.literały ? /^(?:_|__@|~|#)/ : /^(?:_|\$|__@|~|#)/;
+    return [p.id, [...new Set(nazwy)].filter((n) => n !== 'default' && !ukryte.test(n)).sort()];
   }));
 }
 
@@ -73,7 +81,8 @@ export function paryPaczki(paczka) {
  * eksport (albo z tabeli wskazanej w `tabele`), a składowa typu tylko z tabel tej powierzchni.
  */
 function pokryte(powierzchnia, wszystkie) {
-  const dozwolone = powierzchnia.typ || powierzchnia.wyrażenie ? powierzchnia.tabele : ['eksport', ...(powierzchnia.tabele ?? [])];
+  const tylkoEksporty = !powierzchnia.typ && !powierzchnia.wyrażenie && !powierzchnia.lista;
+  const dozwolone = tylkoEksporty ? ['eksport', ...(powierzchnia.tabele ?? [])] : powierzchnia.tabele;
   return new Set(wszystkie
     .filter(([, , tabela]) => !dozwolone || tabela === 'adnotacja' || dozwolone.includes(tabela))
     .map(([angielskie]) => angielskie));
@@ -81,13 +90,20 @@ function pokryte(powierzchnia, wszystkie) {
 
 export async function pokrycie(paczka) {
   const { ZOSTAJE } = await import('./zostaje.mjs');
-  const wszystkiePary = paryPaczki(paczka);
+  // Alias eksportu liczy się tylko wtedy, gdy paczka naprawdę go wystawia w którymś wejściu.
+  const wystawione = new Set(eksportyWejść(wejścia(path.join(ROOT, 'packages', paczka))));
+  const wszystkiePary = paryPaczki(paczka).filter(([, polskie, tabela]) => tabela !== 'eksport' || wystawione.has(polskie));
   const nazwy = nazwyPowierzchni(paczka);
   const zostaje = ZOSTAJE[paczka] ?? [];
   const opisane = new Set(zostaje.flatMap((z) => z.nazwy));
   const zbędne = new Set(opisane);
   const powierzchnie = POWIERZCHNIE[paczka].map((p) => {
-    const lista = nazwy.get(p.id);
+    let lista = nazwy.get(p.id);
+    // We własnym API obok angielskich nazw stoją już ich polskie aliasy.
+    if (p.własna) {
+      const aliasy = new Set([...wszystkiePary.map(([, polskie]) => polskie), ...(p.polskie?.split(' ') ?? [])]);
+      lista = lista.filter((n) => !aliasy.has(n));
+    }
     const polskie = pokryte(p, wszystkiePary);
     for (const n of lista) if (!polskie.has(n)) zbędne.delete(n);
     return {
@@ -101,6 +117,13 @@ export async function pokrycie(paczka) {
   return { paczka, powierzchnie, zbędne: [...zbędne], zostaje };
 }
 
+/** Paczka, która nie ma ani powierzchni, ani powodu, żeby jej nie mierzyć. */
+export function niezmierzone() {
+  return readdirSync(path.join(ROOT, 'packages'), { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !(d.name in POWIERZCHNIE) && !(d.name in BEZ_POWIERZCHNI))
+    .map((d) => d.name);
+}
+
 const POCZĄTEK = '<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->';
 const KONIEC = '<!-- /po-angielsku -->';
 
@@ -112,7 +135,7 @@ export function sekcja({ paczka, powierzchnie, zostaje }) {
     POCZĄTEK,
     '## Co zostaje po angielsku',
     '',
-    `Polską nazwę ma ${suma('przetłumaczone')} z ${suma('wszystkie')} nazw publicznego API (${paczka === 'lodash' ? 'eksporty' : 'eksporty i składowe głównych typów'}).`,
+    `Polską nazwę ma ${suma('przetłumaczone')} z ${suma('wszystkie')} nazw publicznego API (mierzone: ${powierzchnie.map((p) => `\`${p.id}\``).join(', ')}). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.`,
     '',
     '| Powierzchnia | Po polsku | Zostaje | Razem |',
     '|---|---|---|---|',
@@ -143,18 +166,24 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [tryb, tylko] = process.argv.slice(2);
   const paczki = tylko ? [tylko] : Object.keys(POWIERZCHNIE);
   let błędy = 0;
+  for (const paczka of niezmierzone()) {
+    console.log(`${paczka}: brak w tools/powierzchnie.mjs (POWIERZCHNIE albo BEZ_POWIERZCHNI)`);
+    błędy++;
+  }
   for (const paczka of paczki) {
     const wynik = await pokrycie(paczka);
     const suma = (klucz) => wynik.powierzchnie.reduce((s, p) => s + p[klucz], 0);
     const braki = wynik.powierzchnie.filter((p) => p.braki.length);
     console.log(`${paczka}: ${suma('przetłumaczone')}/${suma('wszystkie')} po polsku, ${suma('opisane')} zostaje, ${suma('wszystkie') - suma('przetłumaczone') - suma('opisane')} braków`);
-    if (tryb === '--braki') for (const p of braki) console.log(`  [${p.id}] ${p.braki.join(' ')}`);
-    else for (const p of braki) console.log(`  BRAK [${p.id}] ${p.braki.join(' ')}`);
+    for (const p of braki) console.log(`  BRAK [${p.id}] ${p.braki.join(' ')}`);
     if (wynik.zbędne.length) console.log(`  ZBĘDNE w tools/zostaje.mjs: ${wynik.zbędne.join(' ')}`);
     błędy += braki.length + wynik.zbędne.length;
     if (tryb === '--readme') {
       const { plik, nowy } = zReadme(paczka, sekcja(wynik));
       writeFileSync(plik, nowy);
+    } else if (!aktualneReadme(wynik)) {
+      console.log('  README ma nieaktualną sekcję: uruchom `node tools/pokrycie.mjs --readme`');
+      błędy++;
     }
   }
   if (błędy && tryb !== '--braki') process.exitCode = 1;

@@ -6,8 +6,9 @@
   "engines": { "node": ">=20.19" },
   "scripts": {
     "build": "pnpm -r build",
-    "test": "pnpm -r build && pnpm sprawdz-nazwy && pnpm -r test",
+    "test": "pnpm -r build && pnpm sprawdz-nazwy && pnpm pokrycie && pnpm -r test",
     "sprawdz-nazwy": "node tools/sprawdz-nazwy.mjs",
+    "pokrycie": "node tools/pokrycie.mjs",
     "nowa-paczka": "node tools/nowa-paczka.mjs",
     "typecheck": "pnpm -r --if-present typecheck"
   },

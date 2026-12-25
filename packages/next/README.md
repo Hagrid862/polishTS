@@ -67,3 +67,16 @@ Drugie wyjście to `next build --webpack` i `next dev --webpack`, gdzie granica 
 - `next build` nie sprawdza typów w plikach `.plts(x)`.
 - Plik `.ts(x)`, który importuje `.plts(x)`, potrzebuje deklaracji, np. `declare module '*.pltsx';`.
 - Nie testowano: Pages Router, `proxy`/`middleware` w `.plts` ani `runtime = 'edge'`. W webpacku Next odczytuje część tej konfiguracji z surowego źródła, którego nie rozumie.
+
+<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
+## Co zostaje po angielsku
+
+Polską nazwę ma 26 z 26 nazw publicznego API (mierzone: `next/navigation`, `next/server`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+
+| Powierzchnia | Po polsku | Zostaje | Razem |
+|---|---|---|---|
+| `next/navigation` | 17 | 0 | 17 |
+| `next/server` | 9 | 0 | 9 |
+
+- Eksporty, których nazw szuka Next (`GET`, `metadata`, `dynamic`, `generateStaticParams`), muszą zostać po angielsku.
+<!-- /po-angielsku -->

@@ -31,6 +31,22 @@ serwer.na("connection", (gniazdo) => {
 | `pobierzGniazda`, `dołączGniazda`, `opuśćGniazda`, `rozłączGniazda` | `fetchSockets`, `socketsJoin`, `socketsLeave`, `disconnectSockets` |
 | `emitujMiędzySerwerami` | `serverSideEmit` |
 
-Nazwy zdarzeń (`connection`, `disconnect`) zostają po angielsku. Angielskie metody nadal działają.
+Zdarzenia `połączenie`, `rozłączenie`, `rozłączanie` i `błąd` działają w `na`, `raz` i `wyłącz`. Angielskie nazwy też, a Twoje własne zdarzenia zostają takie, jakie im nadasz. Angielskie metody nadal działają.
 
 Uruchomienie: `pltsn serwer.plts` z paczki `@polishts/node`.
+
+<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
+## Co zostaje po angielsku
+
+Polską nazwę ma 109 z 112 nazw publicznego API (mierzone: `Server`, `Namespace`, `Socket`, `BroadcastOperator`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+
+| Powierzchnia | Po polsku | Zostaje | Razem |
+|---|---|---|---|
+| `Server` | 34 | 1 | 35 |
+| `Namespace` | 24 | 1 | 25 |
+| `Socket` | 37 | 1 | 38 |
+| `BroadcastOperator` | 14 | 0 | 14 |
+
+- to samo słowo lub skrót po polsku: `adapter`, `id`
+- Dane zdarzeń i opcje klienta `socket.io-client` zostają po angielsku.
+<!-- /po-angielsku -->

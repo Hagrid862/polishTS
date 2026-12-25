@@ -27,7 +27,7 @@ Rozszerzenie nie jest opublikowane w Marketplace.
 - W plikach `.ts` wbudowana obsługa TypeScript w VS Code nie widzi typów z `.plts`.
 - Brak zmiany nazw, wyszukiwania referencji, podpowiedzi sygnatur, automatycznych importów i formatowania.
 - Kolorowanie opiera się na wyrażeniach regularnych, więc w nietypowych miejscach może różnić się od tłumaczenia.
-- Komunikaty TypeScript są po angielsku.
+- Komunikaty TypeScript są po polsku (oficjalne tłumaczenie z paczki `typescript`); nazwy typów i kod w komunikatach zostają takie jak w TypeScripcie.
 
 ## Testy
 
@@ -38,3 +38,9 @@ pnpm --filter @polishts/vscode test
 ```
 
 Test kolorowania jest pomijany, gdy VS Code nie jest zainstalowany (ścieżkę można wskazać zmienną `VSCODE_APP`, np. `.../Visual Studio Code.app/Contents`; obsługiwany jest układ katalogów macOS).
+
+## Co zostaje po angielsku
+
+- Identyfikatory języków (`plts`, `pltsx`) i klucze manifestu VS Code.
+- Interfejs samego VS Code; po polsku jest z oficjalnym pakietem językowym edytora.
+- Ślady stosu wypisywane do kanału „PolishTS” przy błędzie wewnętrznym rozszerzenia.

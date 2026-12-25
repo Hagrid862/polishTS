@@ -51,3 +51,18 @@ Tablica pól:
 Angielskie nazwy nadal działają. Opcje (`defaultValues`, `required`) i pola stanu (`errors`, `isSubmitting`) zachowują nazwy z biblioteki. Walidacja schematem: `resolver` z `@hookform/resolvers`, jak w oryginale.
 
 Uruchomienie: `pltsn plik.pltsx` z paczki `@polishts/node`.
+
+<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
+## Co zostaje po angielsku
+
+Polską nazwę ma 61 z 61 nazw publicznego API (mierzone: `react-hook-form`, `UseFormReturn`, `UseFieldArrayReturn`, `FormState`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+
+| Powierzchnia | Po polsku | Zostaje | Razem |
+|---|---|---|---|
+| `react-hook-form` | 18 | 0 | 18 |
+| `UseFormReturn` | 19 | 0 | 19 |
+| `UseFieldArrayReturn` | 9 | 0 | 9 |
+| `FormState` | 15 | 0 | 15 |
+
+- Właściwości `Kontroler` i `useKontroler` (`control`, `name`, `rules`) oraz reguły walidacji (`required`, `pattern`) zostają po angielsku.
+<!-- /po-angielsku -->

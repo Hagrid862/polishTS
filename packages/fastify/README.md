@@ -31,7 +31,7 @@ oczekuj serwer.nasłuchuj({ port: 3000 });
 | `ustawNagłówek`, `ustawNagłówki`, `pobierzNagłówek`, `maNagłówek`, `skasujNagłówek` | `header`, `headers`, `getHeader`, `hasHeader`, `removeHeader` |
 | `dziennik` | `log` |
 
-Opcje, klucze schematów (`method`, `url`, `schema`, `handler`) i nazwy haków zostają po angielsku. Angielskie metody nadal działają.
+Haki (`dodajHak('przyŻądaniu', …)`) i opcje `utwórzSerwer` (`limitTreści`, `dziennik`, …) mają polskie nazwy. Klucze tras i schematów (`method`, `url`, `schema`, `handler`) zostają po angielsku. Angielskie nazwy nadal działają.
 
 Polskie nazwy dodaje `utwórzSerwer` (instancje wtyczek je dziedziczą). Instancję z `fastify()` można spolszczyć przez `spolszczSerwer(serwer)`, przed rejestracją wtyczek. Typy są rozszerzeniem modułu `fastify`, więc obowiązują każdą instancję.
 
@@ -40,3 +40,19 @@ Uruchomienie: `pltsn serwer.plts` z paczki `@polishts/node`.
 ## Komunikaty po polsku
 
 W serwerze z `utwórzSerwer` domyślna odpowiedź 404 i najczęstsze błędy walidacji schematu są po polsku. Własne `ustawObsługęNieznalezionych` i `schemaErrorFormatter` mają pierwszeństwo. Kody (`FST_ERR_VALIDATION`), nazwy statusów HTTP i rzadsze reguły Ajv zostają po angielsku.
+
+<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
+## Co zostaje po angielsku
+
+Polską nazwę ma 132 z 137 nazw publicznego API (mierzone: `FastifyInstance`, `FastifyRequest`, `FastifyReply`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+
+| Powierzchnia | Po polsku | Zostaje | Razem |
+|---|---|---|---|
+| `FastifyInstance` | 76 | 0 | 76 |
+| `FastifyRequest` | 25 | 4 | 29 |
+| `FastifyReply` | 31 | 1 | 32 |
+
+- to samo słowo lub skrót po polsku: `host`, `id`, `ip`, `port`
+- wymaga tego protokół języka (Promise, `toJSON`): `then`
+- Klucze definicji trasy i schematu JSON (`method`, `url`, `schema`, `handler`) zostają.
+<!-- /po-angielsku -->

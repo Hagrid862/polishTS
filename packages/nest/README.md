@@ -81,3 +81,16 @@ Nazwy metod narzucane przez Nest (`canActivate`, `transform`, `onModuleInit` itd
 - `buduj` kompiluje tylko `.plts` i nie kopiuje innych plików. Projekt potrzebuje `"type": "module"` w `package.json`.
 - `PotokWalidacji` wymaga dodatkowo `class-validator` i `class-transformer`.
 - Aby sprawdzić typy w `tsc`, włącz `experimentalDecorators` i `emitDecoratorMetadata`.
+
+<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
+## Co zostaje po angielsku
+
+Polską nazwę ma 137 z 137 nazw publicznego API (mierzone: `@nestjs/common`, `INestApplication`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+
+| Powierzchnia | Po polsku | Zostaje | Razem |
+|---|---|---|---|
+| `@nestjs/common` | 112 | 0 | 112 |
+| `INestApplication` | 25 | 0 | 25 |
+
+- Metody wymagane przez Nest (`canActivate`, `transform`, `onModuleInit`) i pola dostawców (`provide`, `useClass`) zostają.
+<!-- /po-angielsku -->

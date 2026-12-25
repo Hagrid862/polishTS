@@ -48,3 +48,16 @@ Brak dopasowań z `jest-dom`.
 ## Komunikaty po polsku
 
 Po zaimportowaniu paczki pierwszy wiersz błędu zapytania jest po polsku (`Nie znaleziono elementu o roli: "link"`), także dla angielskich nazw zapytań w tym samym procesie. Lista ról i drzewo DOM pod spodem zostają w oryginale.
+
+<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
+## Co zostaje po angielsku
+
+Polską nazwę ma 76 z 77 nazw publicznego API (mierzone: `@testing-library/react`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+
+| Powierzchnia | Po polsku | Zostaje | Razem |
+|---|---|---|---|
+| `@testing-library/react` | 76 | 1 | 77 |
+
+- typ z deklaracji, którego nie ma w czasie działania: `computeHeadingLevel`
+- Role i opcje zapytań (`"button"`, `name`, `exact`) zostają: pochodzą z ARIA i DOM.
+<!-- /po-angielsku -->

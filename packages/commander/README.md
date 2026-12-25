@@ -45,3 +45,18 @@ Uruchomienie: `pltsn cli.plts argumenty...` z paczki `@polishts/node`.
 ## Komunikaty po polsku
 
 Błędy parsowania (`błąd: brak wymaganego argumentu 'co'`), nagłówki pomocy (`Użycie:`, `Opcje:`, `Polecenia:`) i wbudowane opisy są po polsku w poleceniach tworzonych przez tę paczkę. Kody błędów (`commander.missingArgument`) i Twoje własne komunikaty się nie zmieniają. `przetłumaczBłądPolecenia(tekst)` tłumaczy sam komunikat.
+
+<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
+## Co zostaje po angielsku
+
+Polską nazwę ma 117 z 118 nazw publicznego API (mierzone: `commander`, `Command`, `Option`, `Argument`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+
+| Powierzchnia | Po polsku | Zostaje | Razem |
+|---|---|---|---|
+| `commander` | 11 | 0 | 11 |
+| `Command` | 65 | 1 | 66 |
+| `Option` | 29 | 0 | 29 |
+| `Argument` | 12 | 0 | 12 |
+
+- to samo słowo lub skrót po polsku: `argument`
+<!-- /po-angielsku -->

@@ -32,3 +32,18 @@ Działa z `@polishts/jest`, `@polishts/vitest` i `node:test`.
 ## Komunikaty po polsku
 
 Nieudane sprawdzenia (`sprawdźStatus`, `sprawdźNagłówek`, `sprawdźTreść`) zgłaszane są po polsku, np. `oczekiwano statusu 404 "Not Found", otrzymano 200 "OK"`. Nazwy statusów HTTP i błędy sieci zostają po angielsku.
+
+<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
+## Co zostaje po angielsku
+
+Polską nazwę ma 39 z 49 nazw publicznego API (mierzone: `Test`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+
+| Powierzchnia | Po polsku | Zostaje | Razem |
+|---|---|---|---|
+| `Test` | 39 | 10 | 49 |
+
+- wewnętrzne elementy biblioteki, nie do użytku w aplikacji: `agent`, `app`, `req`, `res`
+- wymaga tego protokół języka (Promise, `toJSON`): `then`, `catch`, `finally`, `toJSON`
+- to samo słowo lub skrót po polsku: `http2`, `pfx`
+- Teksty statusów HTTP i błędy sieci zostają po angielsku.
+<!-- /po-angielsku -->

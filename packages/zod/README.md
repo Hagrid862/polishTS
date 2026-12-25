@@ -42,3 +42,23 @@ Pełna lista metod jest w `src/metody.ts`, a klas i funkcji w `src/reszta.ts`. A
 - Polskie metody są dodawane do klas zoda. Schematy utworzone **przed** pierwszym importem `@polishts/zod` ich nie mają.
 
 Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
+
+<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
+## Co zostaje po angielsku
+
+Polską nazwę ma 536 z 612 nazw publicznego API (mierzone: `zod`, `ZodType`, `ZodString`, `ZodNumber`, `ZodArray`, `ZodObject`, `ZodDate`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+
+| Powierzchnia | Po polsku | Zostaje | Razem |
+|---|---|---|---|
+| `zod` | 226 | 27 | 253 |
+| `ZodType` | 42 | 3 | 45 |
+| `ZodString` | 64 | 25 | 89 |
+| `ZodNumber` | 57 | 8 | 65 |
+| `ZodArray` | 47 | 4 | 51 |
+| `ZodObject` | 56 | 4 | 60 |
+| `ZodDate` | 44 | 5 | 49 |
+
+- nazwy formatów i standardów (email, UUID, IPv4, JSON…): `base64`, `base64url`, `cidrv4`, `cidrv6`, `cuid`, `cuid2`, `e164`, `email`, `emoji`, `guid`, `hex`, `iban`, `ipv4`, `ipv6`, `iso`, `json`, `jwt`, `ksuid`, `mac`, `nanoid`, `symbol`, `ulid`, `uuid`, `uuidv4`, `uuidv6`, `uuidv7`, `xid`
+- właściwości, które zod ustawia na każdej instancji (metody aliasów ich nie obejmują): `def`, `description`, `type`, `format`, `isFinite`, `isInt`, `maxValue`, `minValue`, `element`, `shape`, `maxDate`, `minDate`
+- Parametry schematów (`message`, `error`) i pola `ZodError.issues` zostają po angielsku; same komunikaty są polskie.
+<!-- /po-angielsku -->

@@ -437,6 +437,21 @@ export class PltsProject {
         }),
     };
   }
+
+  // Polskie nazwy metod i pól.
+  // @tłumaczy directory configFile
+  get katalog(): string { return this.directory; }
+  get plikKonfiguracji(): string | undefined { return this.configFile; }
+  odśwież(): void { this.refresh(); }
+  ustawPlik(plik: string, tekst: string): void { this.setFile(plik, tekst); }
+  zamknijPlik(plik: string): void { this.closeFile(plik); }
+  pliki(): string[] { return this.files(); }
+  wygenerowanyKod(plik: string): string { return this.generatedCode(plik); }
+  diagnostyki(plik?: string): PltsDiagnostic[] { return this.diagnostics(plik); }
+  dymek(plik: string, przesunięcie: number): Hover | undefined { return this.hover(plik, przesunięcie); }
+  podpowiedzi(plik: string, przesunięcie: number): CompletionResult { return this.completions(plik, przesunięcie); }
+  definicja(plik: string, przesunięcie: number): Location[] { return this.definition(plik, przesunięcie); }
+  zwolnij(): void { this.dispose(); }
 }
 
 /** The unterminated string or comment the text ends in, if any. */

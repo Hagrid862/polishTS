@@ -9,7 +9,7 @@ export function wejścia(katalog) {
   return Object.values(manifest.exports ?? {}).flatMap((cel) => {
     const plik = typeof cel === 'string' ? cel : (cel.types ?? cel.default);
     const źródło = plik?.match(/^\.\/dist\/(.+?)(?:\.d)?\.[cm]?[jt]s$/)?.[1];
-    return źródło ? [path.join(katalog, 'src', `${źródło}.ts`)].filter(existsSync) : [];
+    return źródło ? ['ts', 'tsx', 'cts', 'mts'].map((r) => path.join(katalog, 'src', `${źródło}.${r}`)).filter(existsSync).slice(0, 1) : [];
   });
 }
 
@@ -56,15 +56,20 @@ export function pary(plik) {
     const eksportowany = (n) => (ts.getCombinedModifierFlags(n) & ts.ModifierFlags.Export) !== 0;
     if ((ts.isVariableDeclaration(węzeł) || ts.isInterfaceDeclaration(węzeł) || ts.isClassDeclaration(węzeł) || ts.isFunctionDeclaration(węzeł)) && węzeł.name && ts.isIdentifier(węzeł.name)) tabela = węzeł.name.text;
     // `export const formatuj = d.format` i `export const formatuj: typeof d.format = ...`
+    // Sama para eksportu trafia do tabeli 'eksport'; to, co siedzi w środku, zostaje przy nazwie stałej czy funkcji.
+    const jakoEksport = (angielskie, polskie) => {
+      const nazwa = tabela;
+      tabela = 'eksport';
+      dodaj(angielskie, polskie);
+      tabela = nazwa;
+    };
     if (ts.isVariableDeclaration(węzeł) && ts.isIdentifier(węzeł.name) && eksportowany(węzeł)) {
-      tabela = 'eksport';
       const typ = węzeł.type;
-      if (typ && ts.isTypeQueryNode(typ)) dodaj(ts.isQualifiedName(typ.exprName) ? typ.exprName.right.text : typ.exprName.text, węzeł.name.text);
-      else if (węzeł.initializer && ts.isPropertyAccessExpression(węzeł.initializer)) dodaj(węzeł.initializer.name.text, węzeł.name.text);
-      else if (węzeł.initializer && ts.isArrowFunction(węzeł.initializer)) dodaj(wołana(węzeł.initializer.body), węzeł.name.text);
+      if (typ && ts.isTypeQueryNode(typ)) jakoEksport(ts.isQualifiedName(typ.exprName) ? typ.exprName.right.text : typ.exprName.text, węzeł.name.text);
+      else if (węzeł.initializer && ts.isPropertyAccessExpression(węzeł.initializer)) jakoEksport(węzeł.initializer.name.text, węzeł.name.text);
+      else if (węzeł.initializer && ts.isArrowFunction(węzeł.initializer)) jakoEksport(wołana(węzeł.initializer.body), węzeł.name.text);
     } else if (ts.isFunctionDeclaration(węzeł) && węzeł.name && eksportowany(węzeł)) {
-      tabela = 'eksport';
-      dodaj(wołana(węzeł.body), węzeł.name.text);
+      jakoEksport(wołana(węzeł.body), węzeł.name.text);
     } else if (ts.isPropertySignature(węzeł) && węzeł.type && ts.isIdentifier(węzeł.name)) {
       // `pobierz: this['get']` albo `gdzie: Pole<this, 'where'>`
       const t = węzeł.type;

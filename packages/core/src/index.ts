@@ -56,3 +56,13 @@ export function transpileWithMap(source: string, options: TranspileOptions & { f
   return { code, map: remapSourceMap(source, translated, rawMappings, options.filename ?? 'input.plts') };
 }
 export { przetłumaczBłąd, przetłumaczKomunikat } from './bledy.js';
+
+// Polskie nazwy publicznego API. Angielskie zostają, bo używają ich inne narzędzia.
+export { transpile as transpiluj, transpileWithMap as transpilujZMapą, LANGUAGE_VERSION as WERSJA_JĘZYKA };
+export type { TranspileOptions as OpcjeTranspilacji };
+export { TranspileError as BłądTranspilacji } from './errors.js';
+export type { ParserAdapter as AdapterParsera } from './language-parser.js';
+export type { SourceMap as MapaŹródeł } from './source-map.js';
+export { DICTIONARY as SŁOWNIK, TYPE_NAMES as NAZWY_TYPÓW, TRANSLATIONS as TŁUMACZENIA } from './dictionary.js';
+export { translateProject as przetłumaczProjekt, watchProject as obserwujProjekt, type ProjectTranslationResult as WynikTłumaczeniaProjektu } from './project.js';
+export { isPolishFile as czyPlikPolski, isPolishJsx as czyPolskiJsx } from './files.js';

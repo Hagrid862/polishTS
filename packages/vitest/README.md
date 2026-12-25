@@ -70,3 +70,22 @@ atrapa.moduł("node:os", () => ({ hostname: atrapa.funkcja().zwraca("atrapa") })
 
 - Testy `.plts` nie są sprawdzane typami; do tego użyj `plts --project` i `tsc`.
 - Brak polskich odpowiedników migawek w linii (`toMatchInlineSnapshot`).
+
+<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
+## Co zostaje po angielsku
+
+Polską nazwę ma 133 z 239 nazw publicznego API (mierzone: `Assertion`, `MockInstance`, `VitestUtils`, `vitest`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+
+| Powierzchnia | Po polsku | Zostaje | Razem |
+|---|---|---|---|
+| `Assertion` | 53 | 103 | 156 |
+| `MockInstance` | 17 | 0 | 17 |
+| `VitestUtils` | 43 | 0 | 43 |
+| `vitest` | 20 | 3 | 23 |
+
+- styl asercji Chai (łańcuchy `to.be.a…`); w PolishTS używaj dopasowań `będzie`, `równy`, `zawiera`…: `Arguments`, `NaN`, `Throw`, `a`, `above`, `all`, `an`, `and`, `approximately`, `arguments`, `at`, `be`, `been`, `below`, `but`, `change`, `changes`, `closeTo`, `contain`, `containSubset`, `contains`, `decrease`, `decreases`, `deep`, `does`, `empty`, `eq`, `eql`, `eqls`, `equal`, `equals`, `exist`, `extensible`, `false`, `finite`, `frozen`, `greaterThan`, `greaterThanOrEqual`, `gt`, `gte`, `has`, `have`, `haveOwnProperty`, `haveOwnPropertyDescriptor`, `include`, `includes`, `increase`, `increases`, `instanceOf`, `instanceof`, `is`, `itself`, `key`, `keys`, `least`, `length`, `lengthOf`, `lessThan`, `lessThanOrEqual`, `lt`, `lte`, `match`, `matches`, `members`, `most`, `nested`, `null`, `of`, `ok`, `oneOf`, `ordered`, `own`, `ownProperty`, `ownPropertyDescriptor`, `property`, `respondTo`, `respondsTo`, `same`, `satisfies`, `satisfy`, `sealed`, `string`, `that`, `throw`, `throws`, `to`, `true`, `undefined`, `which`, `with`, `within`
+- przestarzałe lub zdublowane nazwy z czasów Jest; mają polski odpowiednik pod nazwą podstawową: `lastCalledWith`, `lastReturnedWith`, `matchSnapshot`, `nthCalledWith`, `nthReturnedWith`, `toBeCalled`, `toBeCalledTimes`, `toBeCalledWith`, `toReturn`, `toReturnTimes`, `toReturnWith`, `toThrowError`
+- cała biblioteka Chai, przekazywana dalej: `chai`
+- klasy z deklaracji benchmarków, nieobecne w czasie działania: `BenchFactory`, `BenchTask`
+- Opcje testów i plik `vitest.config` zostają po angielsku.
+<!-- /po-angielsku -->

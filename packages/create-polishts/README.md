@@ -41,3 +41,9 @@ Po zmianach w monorepo utwórz projekt od nowa.
 pnpm test          # generator, bez sieci
 pnpm test:e2e      # dodatkowo: instalacja, pltsc i uruchomienie każdego szablonu (sieć, npm, pnpm)
 ```
+
+## Co zostaje po angielsku
+
+- Nazwy szablonów (`node`, `express`, `react`) i nazwa paczki `create-polishts`: tego wymagają `npm create` i nazwy bibliotek.
+- Flaga `--local` i pliki, których nazw oczekują narzędzia (`package.json`, `tsconfig.json`, `pnpm-workspace.yaml`).
+- Wyjście zewnętrznych poleceń (npm, pnpm) jest takie, jakie wypisują.

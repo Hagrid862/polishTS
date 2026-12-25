@@ -4,7 +4,13 @@
  * to typy wygenerowane przez Prismę, razem z zawężaniem przez `select` i `include`.
  */
 import { createRequire } from 'node:module';
-import { PrismaClientInitializationError, PrismaClientKnownRequestError, PrismaClientValidationError } from '@prisma/client/runtime/library';
+import {
+  PrismaClientInitializationError,
+  PrismaClientKnownRequestError,
+  PrismaClientRustPanicError,
+  PrismaClientUnknownRequestError,
+  PrismaClientValidationError,
+} from '@prisma/client/runtime/library';
 
 /** Polska nazwa → operacja na modelu. */
 const OPERACJE = {
@@ -25,6 +31,10 @@ const OPERACJE = {
   zlicz: 'count',
   agreguj: 'aggregate',
   grupuj: 'groupBy',
+  // Tylko MongoDB:
+  znajdźSurowo: 'findRaw',
+  agregujSurowo: 'aggregateRaw',
+  pola: 'fields',
 } as const;
 
 /** Polska nazwa → metoda klienta. */
@@ -37,6 +47,9 @@ const KLIENT = {
   zapytanieSuroweNiebezpieczne: '$queryRawUnsafe',
   wykonajSuroweNiebezpieczne: '$executeRawUnsafe',
   gdy: '$on',
+  rozszerz: '$extends',
+  zapytanieTypowane: '$queryRawTyped',
+  wykonajPolecenieSurowe: '$runCommandRaw',
 } as const;
 
 /** Polskie nazwy zdarzeń dziennika dla `gdy`. */
@@ -132,6 +145,12 @@ function obaFormaty<T extends new (...args: any[]) => Error>(esm: T, cjs: T): T 
   return proxy;
 }
 
+// Klasy błędów pod polskimi nazwami.
+// @tłumaczy PrismaClientKnownRequestError PrismaClientUnknownRequestError PrismaClientRustPanicError PrismaClientInitializationError PrismaClientValidationError
+export type BłądNieznanyPrismy = PrismaClientUnknownRequestError;
+export const BłądNieznanyPrismy = obaFormaty(PrismaClientUnknownRequestError, commonjs.PrismaClientUnknownRequestError);
+export type BłądKrytycznyPrismy = PrismaClientRustPanicError;
+export const BłądKrytycznyPrismy = obaFormaty(PrismaClientRustPanicError, commonjs.PrismaClientRustPanicError);
 export type BłądZapytaniaPrismy = PrismaClientKnownRequestError;
 export const BłądZapytaniaPrismy = obaFormaty(PrismaClientKnownRequestError, commonjs.PrismaClientKnownRequestError);
 export type BłądWalidacjiPrismy = PrismaClientValidationError;

@@ -49,3 +49,17 @@ Klucze konfiguracji (`with`, `where`, `target`, `set`, `autoIncrement`) zostają
 - `utwórzBazęNodeSqlite` używa `drizzle-orm/sqlite-proxy` i wymaga Node 22.16 lub nowszego. Transakcja to `begin`/`commit` na jednym połączeniu, więc nie puszczaj równolegle innych zapytań w jej trakcie.
 
 Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
+
+<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
+## Co zostaje po angielsku
+
+Polską nazwę ma 59 z 79 nazw publicznego API (mierzone: `drizzle-orm`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+
+| Powierzchnia | Po polsku | Zostaje | Razem |
+|---|---|---|---|
+| `drizzle-orm` | 59 | 20 | 79 |
+
+- to samo słowo lub skrót po polsku: `sql`
+- wewnętrzne elementy biblioteki, nie do użytku w aplikacji: `ViewBaseConfig`, `aliasedRelation`, `bindIfParam`, `createTableRelationsHelpers`, `entityKind`, `extractTablesRelationalConfig`, `getOperators`, `getOrderByOperators`, `hasOwnEntityKind`, `haveSameKeys`, `isDriverValueEncoder`, `mapColumnsInAliasedSQLToAlias`, `mapColumnsInSQLToAlias`, `mapRelationalRow`, `noopDecoder`, `noopEncoder`, `noopMapper`, `normalizeRelation`, `textDecoder`
+- Metody budowniczych (`src/metody.ts`) nie są mierzone; MySQL nie ma polskich tabel. Klucze konfiguracji (`with`, `target`, `set`) zostają.
+<!-- /po-angielsku -->
