@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { describe, it } from 'node:test';
-import { BłądZapytaniaPrismy, czyBrakRekordu, czyNaruszaUnikalność, spolszcz } from '../src/index.js';
+import { BłądPołączeniaPrismy, BłądWalidacjiPrismy, BłądZapytaniaPrismy, czyBrakRekordu, czyNaruszaKluczObcy, czyNaruszaUnikalność, spolszcz } from '../src/index.js';
 import { AtrapaKlienta, type User } from './atrapa.js';
 
 /** Fails to type-check unless the two types are identical. */
@@ -33,6 +34,18 @@ describe('@polishts/prisma', () => {
     // Atrapa nie ma `$connect` ani `update`, więc ich polskich nazw też nie ma w typie.
     potwierdź<Równe<Extract<keyof typeof baza, 'połącz'>, never>>();
     potwierdź<Równe<Extract<keyof typeof baza.user, 'popraw'>, never>>();
+  });
+
+  it('recognises errors from the CommonJS runtime used by generated clients', () => {
+    const runtime: typeof import('@prisma/client/runtime/library') = createRequire(import.meta.url)('@prisma/client/runtime/library');
+    for (const [code, check] of [['P2002', czyNaruszaUnikalność], ['P2003', czyNaruszaKluczObcy], ['P2025', czyBrakRekordu]] as const) {
+      const error = new runtime.PrismaClientKnownRequestError('test', { code, clientVersion: '6' });
+      assert.ok(error instanceof BłądZapytaniaPrismy);
+      assert.ok(check(error));
+      assert.equal(check({ code }), false);
+    }
+    assert.ok(new runtime.PrismaClientInitializationError('test', '6') instanceof BłądPołączeniaPrismy);
+    assert.ok(new runtime.PrismaClientValidationError('test', { clientVersion: '6' }) instanceof BłądWalidacjiPrismy);
   });
 
   it('rolls back through the wrapped transaction and recognises error codes', async () => {

@@ -3,6 +3,7 @@
  * tworzy, tylko nakłada nazwy na gotowy: `spolszcz(nowy PrismaClient())`. Typy argumentów i wyników
  * to typy wygenerowane przez Prismę, razem z zawężaniem przez `select` i `include`.
  */
+import { createRequire } from 'node:module';
 import { PrismaClientInitializationError, PrismaClientKnownRequestError, PrismaClientValidationError } from '@prisma/client/runtime/library';
 
 /** Polska nazwa → operacja na modelu. */
@@ -104,14 +105,31 @@ export function spolszcz<K extends object>(klient: K): Spolszczony<K> {
   }) as Spolszczony<K>;
 }
 
-export {
-  PrismaClientKnownRequestError as BłądZapytaniaPrismy,
-  PrismaClientValidationError as BłądWalidacjiPrismy,
-  PrismaClientInitializationError as BłądPołączeniaPrismy,
-};
+// The generated prisma-client-js uses CommonJS even in an ESM application.
+// Each entry point defines its own classes. Keep instanceof valid for both.
+const commonjs: typeof import('@prisma/client/runtime/library') = createRequire(import.meta.url)('@prisma/client/runtime/library');
+
+function obaFormaty<T extends new (...args: any[]) => Error>(esm: T, cjs: T): T {
+  const proxy = new Proxy(esm, {
+    get(target, key, receiver) {
+      if (key === Symbol.hasInstance && receiver === proxy) {
+        return (value: unknown) => value instanceof target || value instanceof cjs;
+      }
+      return Reflect.get(target, key, receiver);
+    },
+  });
+  return proxy;
+}
+
+export type BłądZapytaniaPrismy = PrismaClientKnownRequestError;
+export const BłądZapytaniaPrismy = obaFormaty(PrismaClientKnownRequestError, commonjs.PrismaClientKnownRequestError);
+export type BłądWalidacjiPrismy = PrismaClientValidationError;
+export const BłądWalidacjiPrismy = obaFormaty(PrismaClientValidationError, commonjs.PrismaClientValidationError);
+export type BłądPołączeniaPrismy = PrismaClientInitializationError;
+export const BłądPołączeniaPrismy = obaFormaty(PrismaClientInitializationError, commonjs.PrismaClientInitializationError);
 
 const maKod = (błąd: unknown, kod: string): błąd is PrismaClientKnownRequestError =>
-  błąd instanceof PrismaClientKnownRequestError && błąd.code === kod;
+  błąd instanceof BłądZapytaniaPrismy && błąd.code === kod;
 
 /** P2002: złamane ograniczenie unikalności. */
 export const czyNaruszaUnikalność = (błąd: unknown): błąd is PrismaClientKnownRequestError => maKod(błąd, 'P2002');

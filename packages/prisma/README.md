@@ -3,8 +3,8 @@
 Prisma Client z polskimi nazwami operacji. Klienta nadal generuje Prisma z Twojego schematu; ta paczka nakłada nazwy na gotowy obiekt. Typy argumentów i wyników (z `select`/`include`) są te same, a angielskie nazwy działają dalej.
 
 ```bash
-npm install @polishts/prisma @prisma/client
-npm install -D prisma
+npm install @polishts/prisma @prisma/client@6
+npm install -D prisma@6
 npx prisma generate
 ```
 
@@ -38,6 +38,8 @@ Nazwy modeli i argumenty (`where`, `data`, `select`, `include`, `orderBy`) zosta
 
 ## Ograniczenia i testy
 
-**Nie testowano z wygenerowanym klientem ani z prawdziwą bazą.** Testy używają atrapy z klientem w pamięci o podobnych, uproszczonych typach generycznych. Niesprawdzone są więc typy z `prisma generate`, `$extends`, zapytania surowe i zachowanie transakcji w bazie.
+Testy pakietu używają atrapy klienta i klas błędów z obu wersji modułu Prismy, ESM i CommonJS.
+
+Osobno sprawdzono klienta wygenerowanego przez `prisma-client-js` 6.19.3 z PostgreSQL 17.12. Test objął typy i wyniki `select` oraz `include`, oba warianty transakcji, wycofanie zmian, zapytanie surowe, `$extends` i kody błędów P2002, P2003 oraz P2025.
 
 Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
