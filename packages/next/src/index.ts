@@ -38,7 +38,39 @@ function rozszerzReguły(reguły: any[]): void {
   }
 }
 
-function skonfiguruj(konfiguracja: NextConfig): NextConfig {
+/** Polskie nazwy najczęstszych kluczy `next.config`. */
+const KLUCZE = {
+  trybŚcisłyReacta: 'reactStrictMode',
+  obrazy: 'images',
+  zmienneŚrodowiskowe: 'env',
+  przekierowania: 'redirects',
+  przepisania: 'rewrites',
+  nagłówki: 'headers',
+  ścieżkaBazowa: 'basePath',
+  wynik: 'output',
+  ukośnikNaKońcu: 'trailingSlash',
+  katalogWyjściowy: 'distDir',
+  rozszerzeniaStron: 'pageExtensions',
+  przedrostekZasobów: 'assetPrefix',
+  kompresja: 'compress',
+  eksperymentalne: 'experimental',
+  typowaneTrasy: 'typedRoutes',
+} as const;
+
+export type KonfiguracjaNext = NextConfig & { [N in keyof typeof KLUCZE]?: NextConfig[(typeof KLUCZE)[N]] };
+
+function przełóż(konfiguracja: KonfiguracjaNext): NextConfig {
+  const kopia = { ...konfiguracja } as Record<string, unknown>;
+  for (const [polska, angielska] of Object.entries(KLUCZE)) {
+    if (!(polska in kopia)) continue;
+    kopia[angielska] ??= kopia[polska];
+    delete kopia[polska];
+  }
+  return kopia as NextConfig;
+}
+
+function skonfiguruj(podana: KonfiguracjaNext): NextConfig {
+  const konfiguracja = przełóż(podana);
   const { webpack, turbopack } = konfiguracja;
   return {
     ...konfiguracja,
@@ -65,12 +97,12 @@ function skonfiguruj(konfiguracja: NextConfig): NextConfig {
   };
 }
 
-type FunkcjaKonfiguracji = (faza: string, kontekst: { defaultConfig: NextConfig }) => NextConfig | Promise<NextConfig>;
+type FunkcjaKonfiguracji = (faza: string, kontekst: { defaultConfig: NextConfig }) => KonfiguracjaNext | Promise<KonfiguracjaNext>;
 
 /** Wrap `next.config`: `export default zPolishTS({ ... })`. Accepts an object or a config function. */
-export function zPolishTS(konfiguracja?: NextConfig): NextConfig;
+export function zPolishTS(konfiguracja?: KonfiguracjaNext): NextConfig;
 export function zPolishTS(konfiguracja: FunkcjaKonfiguracji): (faza: string, kontekst: { defaultConfig: NextConfig }) => Promise<NextConfig>;
-export function zPolishTS(konfiguracja: NextConfig | FunkcjaKonfiguracji = {}) {
+export function zPolishTS(konfiguracja: KonfiguracjaNext | FunkcjaKonfiguracji = {}) {
   if (typeof konfiguracja !== 'function') return skonfiguruj(konfiguracja);
   return async (faza: string, kontekst: { defaultConfig: NextConfig }) => skonfiguruj(await konfiguracja(faza, kontekst));
 }

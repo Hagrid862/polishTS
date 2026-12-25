@@ -4,6 +4,19 @@ import { createRoot, hydrateRoot, type HydrationOptions, type Root, type RootOpt
 
 export { createPortal as utwórzPortal, flushSync as wykonajNatychmiast } from 'react-dom';
 export { useFormStatus as useStatusFormularza } from 'react-dom';
+export {
+  preconnect as połączZWyprzedzeniem,
+  prefetchDNS as rozwiążDnsZWyprzedzeniem,
+  preinit as zainicjujZWyprzedzeniem,
+  preinitModule as zainicjujModułZWyprzedzeniem,
+  preload as załadujZWyprzedzeniem,
+  preloadModule as załadujModułZWyprzedzeniem,
+  requestFormReset as poprośOResetFormularza,
+  unstable_batchedUpdates as niestabilneŁączoneAktualizacje,
+  useFormState as useStanFormularzaReacta,
+  browser as przeglądarka,
+  version as wersjaReactDom,
+} from 'react-dom';
 export { createRoot as utwórzKorzeń, type Root as Korzeń } from 'react-dom/client';
 
 const korzenie = new WeakMap<Element, Root>();
@@ -24,6 +37,7 @@ export function renderuj(węzeł: ReactNode, kontener: Element | string = '#root
   return korzeń;
 }
 
+/** @tłumaczy hydrateRoot */
 /** `hydrateRoot` for markup rendered on the server. */
 export function nawodnij(węzeł: ReactNode, kontener: Element | string = '#root', opcje?: HydrationOptions): Root {
   const element = znajdź(kontener);

@@ -33,12 +33,12 @@ inaczej console.log(wynik.błąd.issues);
 | `rozszerz`, `wybierz`, `pomiń`, `częściowy` | `extend`, `pick`, `omit`, `partial` |
 | `Wywnioskuj`, `BłądWalidacji`, `czytelnyBłąd` | `z.infer`, `ZodError`, `prettifyError` |
 
-Pełna lista metod jest w `src/metody.ts`. Angielskie metody zoda nadal działają.
+Pełna lista metod jest w `src/metody.ts`, a klas i funkcji w `src/reszta.ts`. Angielskie metody zoda nadal działają.
 
 ## Zachowanie przy imporcie
 
-- Import nie zmienia języka błędów Zoda. Metody `parsuj`, `parsujBezpiecznie` i ich warianty asynchroniczne zwracają polskie komunikaty. Własne komunikaty ze schematu, opcji wywołania lub `customError` mają pierwszeństwo.
-- Aby włączyć polskie komunikaty także dla `parse` i `safeParse` w całej aplikacji, wywołaj `ustawPolskieBłędy()`.
+- Sam import `@polishts/zod` ustawia polski jako domyślny język **wszystkich** błędów zoda w procesie, także z `parse` i `safeParse` oraz schematów tworzonych przez inne biblioteki. Komunikaty ze schematu, z opcji wywołania i z `customError` mają pierwszeństwo.
+- Wyłączenie: `wyłączPolskieBłędy()` przywraca poprzedni język; `ustawPolskieBłędy()` włącza polski z powrotem.
 - Polskie metody są dodawane do klas zoda. Schematy utworzone **przed** pierwszym importem `@polishts/zod` ich nie mają.
 
 Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.

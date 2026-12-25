@@ -39,6 +39,9 @@ const KLIENT = {
   gdy: '$on',
 } as const;
 
+/** Polskie nazwy zdarzeń dziennika dla `gdy`. */
+const ZDARZENIA = { zapytanie: 'query', informacja: 'info', ostrzeżenie: 'warn', błąd: 'error' } as const;
+
 type Operacje = typeof OPERACJE;
 type Klient = typeof KLIENT;
 
@@ -69,7 +72,11 @@ export interface Transakcja<K> {
 
 export type Spolszczony<K> = K &
   Modele<K> & {
-    [N in keyof Klient as Klient[N] extends keyof K ? N : never]: N extends 'transakcja' ? Transakcja<K> : K[Klient[N] & keyof K];
+    [N in keyof Klient as Klient[N] extends keyof K ? N : never]: N extends 'transakcja'
+      ? Transakcja<K>
+      : N extends 'gdy'
+        ? K[Klient[N] & keyof K] & ((zdarzenie: keyof typeof ZDARZENIA, obsługa: (zdarzenie: any) => void) => void)
+        : K[Klient[N] & keyof K];
   };
 
 type Obiekt = Record<PropertyKey, any>;
@@ -96,6 +103,10 @@ export function spolszcz<K extends object>(klient: K): Spolszczony<K> {
           typeof argument === 'function' ? (transakcja: object) => argument(spolszcz(transakcja)) : argument,
           opcje,
         );
+    }
+    if (nazwa === '$on' && typeof wartość === 'function') {
+      return (zdarzenie: string, obsługa: unknown) =>
+        wartość.call(cel, Object.hasOwn(ZDARZENIA, zdarzenie) ? ZDARZENIA[zdarzenie as keyof typeof ZDARZENIA] : zdarzenie, obsługa);
     }
     if (typeof wartość === 'function') return wartość.bind(cel);
     if (typeof nazwa === 'string' && !/^[$_]/.test(nazwa) && czyModel(wartość)) {

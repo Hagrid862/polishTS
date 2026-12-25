@@ -8,6 +8,19 @@ export type { Atrapa, Atrapy, Dopasowania, Hak, Opisz, Sprawdź, Test } from './
 
 const api = zbuduj({ describe, it, expect, beforeAll, beforeEach, afterAll, afterEach, narzędzia: vi, własnyPlik: fileURLToPath(new URL('.', import.meta.url)) });
 
+export {
+  assert as asercja,
+  assertType as sprawdźTyp,
+  bench as zmierz,
+  createExpect as utwórzSprawdź,
+  expectTypeOf as sprawdźTypy,
+  inject as wstrzyknij,
+  onTestFailed as przyPorażceTestu,
+  onTestFinished as poZakończeniuTestu,
+  should as powinien,
+  suite as zestaw,
+} from 'vitest';
+
 export const opisz = api.opisz;
 export const to = api.to;
 export const test = api.test;

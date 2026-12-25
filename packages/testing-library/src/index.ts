@@ -42,6 +42,8 @@ export function przetłumaczBłądZapytania(komunikat: string): string {
 const domyślnyBłąd = getConfig().getElementError;
 configure({ getElementError: (komunikat, kontener) => domyślnyBłąd(komunikat && przetłumaczBłądZapytania(komunikat), kontener) });
 
+/** @tłumaczy getByRole getByLabelText getByPlaceholderText getByText getByDisplayValue getByAltText getByTitle getByTestId getAllByRole getAllByLabelText getAllByPlaceholderText getAllByText getAllByDisplayValue getAllByAltText getAllByTitle getAllByTestId queryByRole queryByLabelText queryByPlaceholderText queryByText queryByDisplayValue queryByAltText queryByTitle queryByTestId queryAllByRole queryAllByLabelText queryAllByPlaceholderText queryAllByText queryAllByDisplayValue queryAllByAltText queryAllByTitle queryAllByTestId findByRole findByLabelText findByPlaceholderText findByText findByDisplayValue findByAltText findByTitle findByTestId findAllByRole findAllByLabelText findAllByPlaceholderText findAllByText findAllByDisplayValue findAllByAltText findAllByTitle findAllByTestId */
+/** @tłumaczy screen within render renderHook userEvent fireEvent waitFor waitForElementToBeRemoved act cleanup */
 const RODZAJE = {
   pobierz: 'getBy',
   pobierzWszystkie: 'getAllBy',
@@ -164,3 +166,4 @@ export const działaj: typeof act = act;
 export const renderujHook: typeof renderHook = renderHook;
 /** Unmounts everything; automatic in Jest and Vitest with globals, manual elsewhere. */
 export const posprzątaj: typeof cleanup = cleanup;
+export * from './reszta.js';

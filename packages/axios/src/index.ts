@@ -19,12 +19,18 @@ export type Odpowiedź<T = any, D = any> = AxiosResponse<T, D> & {
   readonly tekstStatusu: string;
   readonly nagłówki: AxiosResponse['headers'];
   readonly konfiguracja: InternalAxiosRequestConfig<D>;
+  readonly żądanie: any;
+  readonly czasTrwania: number | undefined;
 };
 
 /** `AxiosError` with a Polish `message`, `kod` and `odpowiedź`. */
 export type BłądHttp<T = any, D = any> = AxiosError<T, D> & {
   readonly kod: string | undefined;
   readonly odpowiedź: Odpowiedź<T, D> | undefined;
+  readonly konfiguracja: InternalAxiosRequestConfig<D> | undefined;
+  readonly żądanie: any;
+  readonly przyczyna: unknown;
+  readonly zdarzenie: unknown;
 };
 
 export interface Przechwytywacz<V> {
@@ -36,6 +42,7 @@ export interface Przechwytywacz<V> {
 type BezTreści = <T = any, D = any>(adres: string, konfiguracja?: Konfiguracja<D>) => Promise<Odpowiedź<T, D>>;
 type ZTreścią = <T = any, D = any>(adres: string, dane?: D, konfiguracja?: Konfiguracja<D>) => Promise<Odpowiedź<T, D>>;
 
+/** @tłumaczy create request get delete head options post put patch postForm putForm patchForm query getUri interceptors defaults */
 export interface Klient {
   żądanie<T = any, D = any>(konfiguracja: Konfiguracja<D>): Promise<Odpowiedź<T, D>>;
   pobierz: BezTreści;
@@ -43,6 +50,8 @@ export interface Klient {
   pobierzNagłówki: BezTreści;
   opcje: BezTreści;
   dodaj: ZTreścią;
+  /** QUERY */
+  zapytaj: ZTreścią;
   zastąp: ZTreścią;
   popraw: ZTreścią;
   dodajFormularz: ZTreścią;
@@ -59,6 +68,7 @@ export interface Klient {
   axios: AxiosInstance;
 }
 
+/** @tłumaczy data headers config request duration statusText code response cause event */
 function polskaOdpowiedź(odpowiedź: AxiosResponse): void {
   if (!odpowiedź || typeof odpowiedź !== 'object' || !('config' in odpowiedź) || 'dane' in odpowiedź) return;
   Object.defineProperties(odpowiedź, {
@@ -66,6 +76,8 @@ function polskaOdpowiedź(odpowiedź: AxiosResponse): void {
     tekstStatusu: { get: () => odpowiedź.statusText, configurable: true },
     nagłówki: { get: () => odpowiedź.headers, configurable: true },
     konfiguracja: { get: () => odpowiedź.config, configurable: true },
+    żądanie: { get: () => odpowiedź.request, configurable: true },
+    czasTrwania: { get: () => (odpowiedź as { duration?: number }).duration, configurable: true },
   });
 }
 
@@ -78,6 +90,10 @@ function polskiBłąd(błąd: unknown): unknown {
     Object.defineProperties(cel, {
       kod: { get: () => cel.code, configurable: true },
       odpowiedź: { get: () => cel.response, configurable: true },
+      konfiguracja: { get: () => cel.config, configurable: true },
+      żądanie: { get: () => cel.request, configurable: true },
+      przyczyna: { get: () => cel.cause, configurable: true },
+      zdarzenie: { get: () => (cel as { event?: unknown }).event, configurable: true },
     });
   }
   return cel;
@@ -115,7 +131,7 @@ export function naKlienta(instancja: AxiosInstance): Klient {
   const żądanie = (konfiguracja: Konfiguracja): Promise<any> => instancja.request(naKonfiguracjęAxios(konfiguracja));
   const bezTreści = (metoda: 'get' | 'delete' | 'head' | 'options') =>
     ((adres: string, konfiguracja?: Konfiguracja): Promise<any> => instancja[metoda](adres, naKonfiguracjęAxios(konfiguracja))) as BezTreści;
-  const zTreścią = (metoda: 'post' | 'put' | 'patch' | 'postForm' | 'putForm' | 'patchForm') =>
+  const zTreścią = (metoda: 'post' | 'put' | 'patch' | 'query' | 'postForm' | 'putForm' | 'patchForm') =>
     ((adres: string, dane?: unknown, konfiguracja?: Konfiguracja): Promise<any> => {
       const { data, ...reszta } = naKonfiguracjęAxios(konfiguracja);
       return instancja[metoda](adres, dane === undefined ? data : dane, reszta);
@@ -128,6 +144,7 @@ export function naKlienta(instancja: AxiosInstance): Klient {
     pobierzNagłówki: bezTreści('head'),
     opcje: bezTreści('options'),
     dodaj: zTreścią('post'),
+    zapytaj: zTreścią('query'),
     zastąp: zTreścią('put'),
     popraw: zTreścią('patch'),
     dodajFormularz: zTreścią('postForm'),
@@ -167,3 +184,4 @@ export {
   formToJSON as formularzNaJson,
   mergeConfig as połączKonfiguracje,
 } from 'axios';
+export * from './reszta.js';

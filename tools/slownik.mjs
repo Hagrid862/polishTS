@@ -81,6 +81,14 @@ export const PRZEDROSTKI = ['create', 'parse'];
  * bez powodu. Klucz: "paczka angielskie polskie".
  */
 export const WYJATKI = {
+  'express unlink odwiąż': 'HTTP UNLINK odwiązuje zasoby, niczego nie usuwa z dysku',
+  'express type typ': '`res.type` to Content-Type, nie pisanie na klawiaturze',
+  'express request prototypŻądania': '`express.request` to prototyp, z którego dziedziczą żądania',
+  'express response prototypOdpowiedzi': '`express.response` to prototyp, z którego dziedziczą odpowiedzi',
+  'fastify type ustawTyp': '`reply.type` to Content-Type, nie pisanie na klawiaturze',
+  'tanstack-query query zapytaj': '`QueryClient.query` wykonuje zapytanie, to czasownik',
+  'react-router lazy leniwie': 'klucz trasy `lazy` mówi, że moduł ładuje się leniwie',
+  'redis end koniec': 'nazwa zdarzenia jest rzeczownikiem; metoda to `zakończ`',
   'express get nagłówek': 'w Express `req.get(nazwa)` czyta nagłówek, to nie HTTP GET',
   'react use useZasób': 'hooki muszą zachować przedrostek `use`',
   'supertest type typ': '`type` to tu Content-Type, nie pisanie na klawiaturze',
@@ -92,4 +100,5 @@ export const WYJATKI = {
   'wbudowane end koniec': 'nazwa zdarzenia jest rzeczownikiem',
   'wbudowane close zamknięcie': 'nazwa zdarzenia jest rzeczownikiem',
   'wbudowane exit wyjście': 'nazwa zdarzenia jest rzeczownikiem',
+  'wbudowane select zaznaczTekst': '`HTMLInputElement.select()` zaznacza tekst pola, niczego nie wybiera',
 };

@@ -82,7 +82,31 @@ export function Moduł(opis: OpisModułu): ClassDecorator {
   return Module(metadane as ModuleMetadata);
 }
 
-export type Aplikacja = INestApplication & {
+/** Pozostałe metody INestApplication: polska nazwa → angielska. */
+const APLIKACJA = {
+  podłączMikrousługę: 'connectMicroservice',
+  włączHakiZamknięcia: 'enableShutdownHooks',
+  włączWersjonowanie: 'enableVersioning',
+  opróżnijDzienniki: 'flushLogs',
+  pobierzAdapterHttp: 'getHttpAdapter',
+  pobierzSerwerHttp: 'getHttpServer',
+  pobierzMikrousługi: 'getMicroservices',
+  zainicjuj: 'init',
+  zarejestrujŻądanieWgKontekstu: 'registerRequestByContextId',
+  rozwiąż: 'resolve',
+  wybierz: 'select',
+  uruchomWszystkieMikrousługi: 'startAllMicroservices',
+  użyj: 'use',
+  użyjGlobalnychFiltrów: 'useGlobalFilters',
+  użyjGlobalnychStrażników: 'useGlobalGuards',
+  użyjGlobalnychPrzechwytywaczy: 'useGlobalInterceptors',
+  użyjDziennika: 'useLogger',
+  użyjAdapteraWebSocket: 'useWebSocketAdapter',
+} as const;
+
+type Pozostałe = { [N in keyof typeof APLIKACJA]: INestApplication[(typeof APLIKACJA)[N]] };
+
+export type Aplikacja = INestApplication & Pozostałe & {
   nasłuchuj(port: number | string, host?: string): Promise<unknown>;
   zamknij(): Promise<void>;
   znajdź<T = unknown>(klucz: Type<T> | string | symbol): T;
@@ -92,9 +116,10 @@ export type Aplikacja = INestApplication & {
   włączCors(...opcje: Parameters<INestApplication['enableCors']>): void;
 };
 
+/** @tłumaczy listen */
 export async function utwórzAplikację(moduł: Type<unknown>, opcje: NestApplicationOptions = {}): Promise<Aplikacja> {
   const aplikacja = (await NestFactory.create(moduł, opcje)) as Aplikacja;
-  const metody: Omit<Aplikacja, keyof INestApplication> = {
+  const metody: Omit<Aplikacja, keyof INestApplication | keyof Pozostałe> = {
     nasłuchuj: (port: number | string, host?: string) => (host ? aplikacja.listen(port, host) : aplikacja.listen(port)),
     zamknij: () => aplikacja.close(),
     znajdź: <T>(klucz: Type<T> | string | symbol): T => aplikacja.get(klucz) as T,
@@ -105,6 +130,10 @@ export async function utwórzAplikację(moduł: Type<unknown>, opcje: NestApplic
   };
   // Nest returns a proxy that rejects plain assignment of new properties, so define them instead.
   for (const [nazwa, value] of Object.entries(metody)) Object.defineProperty(aplikacja, nazwa, { value, configurable: true, writable: true });
+  for (const [polska, angielska] of Object.entries(APLIKACJA)) {
+    const value = (...argumenty: unknown[]) => (aplikacja as any)[angielska](...argumenty);
+    Object.defineProperty(aplikacja, polska, { value, configurable: true, writable: true });
+  }
   return aplikacja;
 }
 
@@ -114,3 +143,4 @@ export async function uruchom(moduł: Type<unknown>, port: number | string = 300
   await aplikacja.nasłuchuj(port);
   return aplikacja;
 }
+export * from './reszta.js';

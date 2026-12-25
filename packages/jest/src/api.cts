@@ -36,6 +36,25 @@ export const DOPASOWANIA = {
   zwróciła: 'toHaveReturned',
   zwróciłaRazy: 'toHaveReturnedTimes',
   zwróciłaWartość: 'toHaveReturnedWith',
+  ostatnioZwróciła: 'toHaveLastReturnedWith',
+  zaKtórymśRazemZwróciła: 'toHaveNthReturnedWith',
+  pasujeDoMigawkiWKodzie: 'toMatchInlineSnapshot',
+  rzucaZgodnieZMigawką: 'toThrowErrorMatchingSnapshot',
+  rzucaZgodnieZMigawkąWKodzie: 'toThrowErrorMatchingInlineSnapshot',
+  // Tylko Vitest:
+  jednymZ: 'toBeOneOf',
+  typu: 'toBeTypeOf',
+  wywołanaRaz: 'toHaveBeenCalledOnce',
+  wywołanaDokładnieRazZ: 'toHaveBeenCalledExactlyOnceWith',
+  wywołanaPrzed: 'toHaveBeenCalledBefore',
+  wywołanaPo: 'toHaveBeenCalledAfter',
+  zakończonaWartością: 'toHaveResolved',
+  zakończonaWartościąRazy: 'toHaveResolvedTimes',
+  rozwiązałaDo: 'toHaveResolvedWith',
+  ostatnioRozwiązałaDo: 'toHaveLastResolvedWith',
+  zaKtórymśRazemRozwiązałaDo: 'toHaveNthResolvedWith',
+  spełnia: 'toSatisfy',
+  pasujeDoMigawkiZPliku: 'toMatchFileSnapshot',
 } as const;
 
 export interface Dopasowania<R = void> {
@@ -76,6 +95,37 @@ export interface Dopasowania<R = void> {
   zwróciła(): R;
   zwróciłaRazy(razy: number): R;
   zwróciłaWartość(wartość: unknown): R;
+  ostatnioZwróciła(wartość: unknown): R;
+  zaKtórymśRazemZwróciła(który: number, wartość: unknown): R;
+  pasujeDoMigawkiWKodzie(migawka?: string): R;
+  rzucaZgodnieZMigawką(nazwa?: string): R;
+  rzucaZgodnieZMigawkąWKodzie(migawka?: string): R;
+  /** Tylko Vitest. */
+  jednymZ(wartości: readonly unknown[]): R;
+  /** Tylko Vitest. */
+  typu(typ: string): R;
+  /** Tylko Vitest. */
+  wywołanaRaz(): R;
+  /** Tylko Vitest. */
+  wywołanaDokładnieRazZ(...argumenty: unknown[]): R;
+  /** Tylko Vitest. */
+  wywołanaPrzed(atrapa: unknown): R;
+  /** Tylko Vitest. */
+  wywołanaPo(atrapa: unknown): R;
+  /** Tylko Vitest. */
+  zakończonaWartością(): R;
+  /** Tylko Vitest. */
+  zakończonaWartościąRazy(razy: number): R;
+  /** Tylko Vitest. */
+  rozwiązałaDo(wartość: unknown): R;
+  /** Tylko Vitest. */
+  ostatnioRozwiązałaDo(wartość: unknown): R;
+  /** Tylko Vitest. */
+  zaKtórymśRazemRozwiązałaDo(który: number, wartość: unknown): R;
+  /** Tylko Vitest. */
+  spełnia(warunek: (wartość: any) => boolean): R;
+  /** Tylko Vitest. */
+  pasujeDoMigawkiZPliku(ścieżka: string): R;
 }
 
 export interface Sprawdź {
@@ -130,10 +180,16 @@ export type Atrapa<F extends Funkcja = Funkcja> = F & {
   zresetuj(): Atrapa<F>;
   przywróć(): void;
   readonly wywołania: Parameters<F>[];
+  pobierzImplementację(): F | undefined;
+  pobierzNazwę(): string;
+  nazwij(nazwa: string): Atrapa<F>;
+  zwracaSiebie(): Atrapa<F>;
+  zImplementacją<W>(funkcja: F, wywołanie: () => W): W;
+  gdyWywołanaZ(...argumenty: unknown[]): any;
   readonly mock: { calls: Parameters<F>[]; results: { type: string; value: any }[] };
 };
 
-export interface Atrapy {
+export interface Atrapy extends Narzędzia {
   funkcja<F extends Funkcja = Funkcja>(implementacja?: F): Atrapa<F>;
   szpieguj<T extends object, K extends keyof T>(obiekt: T, metoda: K): Atrapa<Extract<T[K], Funkcja>>;
   /** Mocks a module. The transformer hoists it above the imports, like jest.mock/vi.mock. */
@@ -161,6 +217,78 @@ const METODY_ATRAPY = {
   przywróć: 'mockRestore',
 } as const;
 
+/** Metody atrapy, które zwracają wartość zamiast samej atrapy. */
+const ODCZYTY_ATRAPY = {
+  pobierzImplementację: 'getMockImplementation',
+  pobierzNazwę: 'getMockName',
+  nazwij: 'mockName',
+  zwracaSiebie: 'mockReturnThis',
+  zImplementacją: 'withImplementation',
+  gdyWywołanaZ: 'whenCalledWith',
+} as const;
+
+/** Pozostałe funkcje `jest` i `vi`. Część istnieje tylko w jednym z narzędzi. */
+const NARZĘDZIA = {
+  przesuńCzasAsynchronicznie: 'advanceTimersByTimeAsync',
+  przesuńDoNastępnejKlatki: 'advanceTimersToNextFrame',
+  przesuńDoNastępnegoTimera: 'advanceTimersToNextTimer',
+  przesuńDoNastępnegoTimeraAsynchronicznie: 'advanceTimersToNextTimerAsync',
+  wyczyśćTimery: 'clearAllTimers',
+  podmieńModuł: 'doMock',
+  cofnijPodmianęModułu: 'doUnmock',
+  importyZakończone: 'dynamicImportSettled',
+  pobierzFikcyjnyCzas: 'getMockedSystemTime',
+  pobierzPrawdziwyCzas: 'getRealSystemTime',
+  liczbaTimerów: 'getTimerCount',
+  wyniesione: 'hoisted',
+  importujPrawdziwy: 'importActual',
+  importujAtrapę: 'importMock',
+  czyFikcyjnyCzas: 'isFakeTimers',
+  czyAtrapa: 'isMockFunction',
+  atrapaObiektu: 'mockObject',
+  jakoAtrapę: 'mocked',
+  zresetujKonfigurację: 'resetConfig',
+  zresetujModuły: 'resetModules',
+  uruchomWszystkieTakty: 'runAllTicks',
+  uruchomWszystkieTimeryAsynchronicznie: 'runAllTimersAsync',
+  uruchomOczekująceTimery: 'runOnlyPendingTimers',
+  uruchomOczekująceTimeryAsynchronicznie: 'runOnlyPendingTimersAsync',
+  ustawKonfigurację: 'setConfig',
+  ustawCzasSystemowy: 'setSystemTime',
+  podmieńZmiennąŚrodowiskową: 'stubEnv',
+  podmieńGlobalną: 'stubGlobal',
+  cofnijAtrapęModułu: 'unmock',
+  przywróćZmienneŚrodowiskowe: 'unstubAllEnvs',
+  przywróćGlobalne: 'unstubAllGlobals',
+  poczekajNa: 'waitFor',
+  poczekajAż: 'waitUntil',
+  wyłączAutoAtrapy: 'autoMockOff',
+  włączAutoAtrapy: 'autoMockOn',
+  utwórzAtrapęZModułu: 'createMockFromModule',
+  cofnijAtrapyGłęboko: 'deepUnmock',
+  wyłączAutomatyczneAtrapy: 'disableAutomock',
+  włączAutomatyczneAtrapy: 'enableAutomock',
+  nieAtrapuj: 'dontMock',
+  pobierzZiarno: 'getSeed',
+  czyŚrodowiskoZamknięte: 'isEnvironmentTornDown',
+  izolujModuły: 'isolateModules',
+  izolujModułyAsynchronicznie: 'isolateModulesAsync',
+  teraz: 'now',
+  przyGenerowaniuAtrapy: 'onGenerateMock',
+  podmieńWłaściwość: 'replaceProperty',
+  wymagajPrawdziwy: 'requireActual',
+  wymagajAtrapę: 'requireMock',
+  ponawiajRazy: 'retryTimes',
+  uruchomNatychmiastowe: 'runAllImmediates',
+  ustawAtrapę: 'setMock',
+  ustawLimitCzasu: 'setTimeout',
+  ustawTrybTaktów: 'setTimerTickMode',
+  niestabilnaAtrapaModułu: 'unstable_mockModule',
+  niestabilneCofnięcieAtrapy: 'unstable_unmockModule',
+} as const;
+
+export type Narzędzia = Record<keyof typeof NARZĘDZIA, (...argumenty: any[]) => any>;
+
 export interface Silnik {
   describe: any;
   it: any;
@@ -175,6 +303,8 @@ export interface Silnik {
   własnyPlik: string;
 }
 
+/** Polskie nazwy funkcji i pól, które opakowania poniżej wołają wprost.
+ * @tłumaczy not rejects resolves describe it test expect beforeAll beforeEach afterAll afterEach jest vi vitest fn spyOn mock */
 export function zbuduj(silnik: Silnik) {
   const { describe, it, expect, narzędzia, własnyPlik } = silnik;
 
@@ -240,10 +370,21 @@ export function zbuduj(silnik: Silnik) {
       };
     }
     Object.defineProperty(atrapa, 'wywołania', { get: () => atrapa.mock.calls, configurable: true });
+    for (const [polska, angielska] of Object.entries(ODCZYTY_ATRAPY)) {
+      // `zImplementacją` i `zwracaSiebie` oddają to, co biblioteka.
+      atrapa[polska] = (...argumenty: unknown[]) => atrapa[angielska](...argumenty);
+    }
     return atrapa;
   };
 
+  const pozostałe = Object.fromEntries(Object.entries(NARZĘDZIA).map(([polska, angielska]) => [polska, (...argumenty: unknown[]) => {
+    const wynik = narzędzia[angielska](...argumenty);
+    // `jest.*` i `vi.*` oddają siebie, żeby łączyć wywołania.
+    return wynik === narzędzia ? atrapa : wynik;
+  }])) as Narzędzia;
+
   const atrapa: Atrapy = {
+    ...pozostałe,
     funkcja: (implementacja) => spolszcz(narzędzia.fn(implementacja)),
     szpieguj: (obiekt, metoda) => spolszcz(narzędzia.spyOn(obiekt, metoda)),
     moduł: () => {

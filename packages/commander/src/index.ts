@@ -2,6 +2,9 @@
 import { Argument, Command, Option, type ErrorOptions, type Help } from 'commander';
 import { PomocPolecenia, przetłumaczBłądPolecenia } from './komunikaty.js';
 
+/** Polskie nazwy zdarzeń dla `dodajHak`. */
+export const ZDARZENIA_HAKÓW = { przedAkcją: 'preAction', poAkcji: 'postAction', przedPodpoleceniem: 'preSubcommand' } as const;
+
 export class Opcja extends Option {}
 export interface Opcja {
   domyślnie: this['default'];
@@ -14,6 +17,24 @@ export interface Opcja {
   ukryj: this['hideHelp'];
   dozwolone: this['choices'];
   grupaPomocy: this['helpGroup'];
+  dozwoloneWartości: this['argChoices'];
+  wartośćDomyślna: this['defaultValue'];
+  opisWartościDomyślnej: this['defaultValueDescription'];
+  parsujWartość: this['parseArg'];
+  nazwaAtrybutu: this['attributeName'];
+  zmiennaŚrodowiskowa: this['envVar'];
+  flagi: this['flags'];
+  nagłówekGrupyPomocy: this['helpGroupHeading'];
+  ukryta: this['hidden'];
+  czyLogiczna: this['isBoolean'];
+  długa: this['long'];
+  czyObowiązkowa: this['mandatory'];
+  czyNegacja: this['negate'];
+  opcjonalny: this['optional'];
+  wartośćWstępna: this['presetArg'];
+  wartośćWymagana: this['required'];
+  krótka: this['short'];
+  zmiennaLiczbaWartości: this['variadic'];
 }
 
 export class ArgumentPolecenia extends Argument {}
@@ -23,6 +44,12 @@ export interface ArgumentPolecenia {
   dozwolone: this['choices'];
   wymagany: this['argRequired'];
   opcjonalny: this['argOptional'];
+  dozwoloneWartości: this['argChoices'];
+  wartośćDomyślna: this['defaultValue'];
+  opisWartościDomyślnej: this['defaultValueDescription'];
+  parsujWartość: this['parseArg'];
+  czyWymagany: this['required'];
+  zmiennaLiczbaWartości: this['variadic'];
 }
 
 export class Polecenie extends Command {
@@ -36,6 +63,11 @@ export class Polecenie extends Command {
 
   override createArgument(nazwa: string, opis?: string): ArgumentPolecenia {
     return new ArgumentPolecenia(nazwa, opis);
+  }
+
+  override hook(zdarzenie: string, obsługa: (polecenie: Command, akcja: Command) => void | Promise<void>): this {
+    const angielskie = Object.hasOwn(ZDARZENIA_HAKÓW, zdarzenie) ? ZDARZENIA_HAKÓW[zdarzenie as keyof typeof ZDARZENIA_HAKÓW] : zdarzenie;
+    return super.hook(angielskie as 'preAction', obsługa);
   }
 
   override createHelp(): Help {
@@ -61,7 +93,7 @@ export interface Polecenie {
   dodajOpcję: this['addOption'];
   dodajArgument: this['addArgument'];
   akcja: this['action'];
-  dodajHak: this['hook'];
+  dodajHak: ((zdarzenie: keyof typeof ZDARZENIA_HAKÓW, obsługa: (polecenie: Command, akcja: Command) => void | Promise<void>) => this) & this['hook'];
   parsuj: this['parse'];
   parsujAsynchronicznie: this['parseAsync'];
   opcje: this['opts'];
@@ -80,6 +112,37 @@ export interface Polecenie {
   skonfigurujPomoc: this['configureHelp'];
   zezwólNaNieznaneOpcje: this['allowUnknownOption'];
   zezwólNaNadmiarowe: this['allowExcessArguments'];
+  dodajPolecenieHelp: this['addHelpCommand'];
+  dodajOpcjęPomocy: this['addHelpOption'];
+  podaneArgumenty: this['args'];
+  argumenty: this['arguments'];
+  łączFlagęZWartością: this['combineFlagAndOptionalValue'];
+  polecenia: this['commands'];
+  grupaPoleceń: this['commandsGroup'];
+  kopiujDziedziczoneUstawienia: this['copyInheritedSettings'];
+  utwórzPomoc: this['createHelp'];
+  włączOpcjePozycyjne: this['enablePositionalOptions'];
+  katalogWykonywalnych: this['executableDir'];
+  pobierzŹródłoWartościOpcji: this['getOptionValueSource'];
+  pobierzŹródłoWartościZGlobalnymi: this['getOptionValueSourceWithGlobals'];
+  poleceniePomocy: this['helpCommand'];
+  nazwaZPliku: this['nameFromFilename'];
+  na: this['on'];
+  grupaOpcji: this['optionsGroup'];
+  listaOpcji: this['options'];
+  nadrzędne: this['parent'];
+  parsujOpcje: this['parseOptions'];
+  przekazujOpcje: this['passThroughOptions'];
+  przetworzoneArgumenty: this['processedArgs'];
+  zarejestrowaneArgumenty: this['registeredArguments'];
+  przywróćStanSprzedParsowania: this['restoreStateBeforeParse'];
+  zapiszStanPrzedParsowaniem: this['saveStateBeforeParse'];
+  ustawWartośćOpcjiZeŹródłem: this['setOptionValueWithSource'];
+  pokazujPodpowiedziPoBłędzie: this['showSuggestionAfterError'];
+  zapisujOpcjeJakoWłaściwości: this['storeOptionsAsProperties'];
+  utwórzPodpolecenie: this['createCommand'];
+  utwórzOpcjęPolecenia: this['createOption'];
+  utwórzArgumentPolecenia: this['createArgument'];
 }
 
 const POLECENIE = {
@@ -116,6 +179,37 @@ const POLECENIE = {
   skonfigurujPomoc: 'configureHelp',
   zezwólNaNieznaneOpcje: 'allowUnknownOption',
   zezwólNaNadmiarowe: 'allowExcessArguments',
+  dodajPolecenieHelp: 'addHelpCommand',
+  dodajOpcjęPomocy: 'addHelpOption',
+  podaneArgumenty: 'args',
+  argumenty: 'arguments',
+  łączFlagęZWartością: 'combineFlagAndOptionalValue',
+  polecenia: 'commands',
+  grupaPoleceń: 'commandsGroup',
+  kopiujDziedziczoneUstawienia: 'copyInheritedSettings',
+  utwórzPomoc: 'createHelp',
+  włączOpcjePozycyjne: 'enablePositionalOptions',
+  katalogWykonywalnych: 'executableDir',
+  pobierzŹródłoWartościOpcji: 'getOptionValueSource',
+  pobierzŹródłoWartościZGlobalnymi: 'getOptionValueSourceWithGlobals',
+  poleceniePomocy: 'helpCommand',
+  nazwaZPliku: 'nameFromFilename',
+  na: 'on',
+  grupaOpcji: 'optionsGroup',
+  listaOpcji: 'options',
+  nadrzędne: 'parent',
+  parsujOpcje: 'parseOptions',
+  przekazujOpcje: 'passThroughOptions',
+  przetworzoneArgumenty: 'processedArgs',
+  zarejestrowaneArgumenty: 'registeredArguments',
+  przywróćStanSprzedParsowania: 'restoreStateBeforeParse',
+  zapiszStanPrzedParsowaniem: 'saveStateBeforeParse',
+  ustawWartośćOpcjiZeŹródłem: 'setOptionValueWithSource',
+  pokazujPodpowiedziPoBłędzie: 'showSuggestionAfterError',
+  zapisujOpcjeJakoWłaściwości: 'storeOptionsAsProperties',
+  utwórzPodpolecenie: 'createCommand',
+  utwórzOpcjęPolecenia: 'createOption',
+  utwórzArgumentPolecenia: 'createArgument',
 } as const;
 
 const OPCJA = {
@@ -129,6 +223,24 @@ const OPCJA = {
   ukryj: 'hideHelp',
   dozwolone: 'choices',
   grupaPomocy: 'helpGroup',
+  dozwoloneWartości: 'argChoices',
+  wartośćDomyślna: 'defaultValue',
+  opisWartościDomyślnej: 'defaultValueDescription',
+  parsujWartość: 'parseArg',
+  nazwaAtrybutu: 'attributeName',
+  zmiennaŚrodowiskowa: 'envVar',
+  flagi: 'flags',
+  nagłówekGrupyPomocy: 'helpGroupHeading',
+  ukryta: 'hidden',
+  czyLogiczna: 'isBoolean',
+  długa: 'long',
+  czyObowiązkowa: 'mandatory',
+  czyNegacja: 'negate',
+  opcjonalny: 'optional',
+  wartośćWstępna: 'presetArg',
+  wartośćWymagana: 'required',
+  krótka: 'short',
+  zmiennaLiczbaWartości: 'variadic',
 } as const;
 
 const ARGUMENT = {
@@ -137,11 +249,27 @@ const ARGUMENT = {
   dozwolone: 'choices',
   wymagany: 'argRequired',
   opcjonalny: 'argOptional',
+  dozwoloneWartości: 'argChoices',
+  wartośćDomyślna: 'defaultValue',
+  opisWartościDomyślnej: 'defaultValueDescription',
+  parsujWartość: 'parseArg',
+  czyWymagany: 'required',
+  zmiennaLiczbaWartości: 'variadic',
 } as const;
 
+/** Gettery, bo część nazw to pola ustawiane w konstruktorze (`commands`, `flags`). */
 function aliasy(klasa: { prototype: object }, tabela: Record<string, string>): void {
-  const prototyp = klasa.prototype as Record<string, unknown>;
-  for (const [polska, angielska] of Object.entries(tabela)) prototyp[polska] = prototyp[angielska];
+  for (const [polska, angielska] of Object.entries(tabela)) {
+    Object.defineProperty(klasa.prototype, polska, {
+      configurable: true,
+      get(this: any) {
+        return this[angielska];
+      },
+      set(this: any, wartość: unknown) {
+        this[angielska] = wartość;
+      },
+    });
+  }
 }
 
 aliasy(Polecenie, POLECENIE);
@@ -161,8 +289,10 @@ export function utwórzArgument(nazwa: string, opis?: string): ArgumentPolecenia
   return new ArgumentPolecenia(nazwa, opis);
 }
 
+/** @tłumaczy program */
 /** Domyślne polecenie główne, jak `program` z commandera. */
 export const program: Polecenie = new Polecenie();
 
 export { przetłumaczBłądPolecenia } from './komunikaty.js';
 export { CommanderError as BłądCommandera, InvalidArgumentError as NieprawidłowyArgument } from 'commander';
+export * from './reszta.js';

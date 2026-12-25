@@ -16,11 +16,17 @@ console.log(opiszOdstęp(dodajDni(wigilia, 7), wigilia, { addSuffix: prawda }));
 
 ## Lokalizacja
 
-Import nie zmienia ustawień `date-fns`. Polskie funkcje domyślnie używają polskich nazw i zaczynają tydzień od poniedziałku. Opcje wywołania i ustawienia aplikacji mają pierwszeństwo. Aby ustawić polską lokalizację dla całej aplikacji, wywołaj `ustawPolskąLokalizację()`.
+Sam import `@polishts/date-fns` ustawia polską lokalizację dla całego `date-fns` w procesie (także dla bezpośrednich wywołań `format` czy `startOfWeek`): polskie nazwy, tydzień od poniedziałku. Jeśli aplikacja ustawiła wcześniej własną lokalizację, zostaje.
+
+Wyłączenie: wywołaj `wyłączPolskąLokalizację()`. Przywraca domyślne zachowanie `date-fns`, także w polskich funkcjach. `ustawPolskąLokalizację()` włącza polski z powrotem. Opcje wywołania (`{ lokalizacja }`) zawsze mają pierwszeństwo.
 
 `formatujIntl` (`intlFormat`) korzysta z `Intl`, nie z tej lokalizacji: podaj `{ locale: "pl-PL" }`.
 
-Pola opcji i obiektów (`addSuffix`, `weekStartsOn`, `{ days: 1 }`, `{ start, end }`) są takie jak w date-fns. Typy: `CzasTrwania`, `Przedział`, `Lokalizacja`, `ArgumentDaty`. Funkcje spoza tabeli importuj wprost z `date-fns`.
+## Klucze po polsku
+
+Czas trwania: `lata`, `miesiące`, `tygodnie`, `dni`, `godziny`, `minuty`, `sekundy` w `dodaj`, `odejmij`, `formatujCzasTrwania`, `wMilisekundach` i w wyniku `przedziałNaCzasTrwania`.
+
+Opcje: `zPrzyrostkiem` (`addSuffix`), `pierwszyDzieńTygodnia` (`weekStartsOn`), `dataWPierwszymTygodniu` (`firstWeekContainsDate`), `lokalizacja` (`locale`), `jednostka` (`unit`), `sposóbZaokrąglania` (`roundingMethod`), `zSekundami` (`includeSeconds`), `zZerami` (`zero`), `separator` (`delimiter`), `postać` (`representation`), `dodatkoweCyfry` (`additionalDigits`), `doNajbliższych` (`nearestTo`), `strefa` (`in`) w funkcjach zależnych od języka (`formatuj`, `parsuj`, `opiszOdstęp…`, funkcje tygodni), `dodaj`, `odejmij`, `formatujIso`, `parsujIso`. Funkcje będące zwykłymi aliasami (np. `początekDnia`) przyjmują klucze angielskie.
 
 ## Formatowanie i parsowanie
 

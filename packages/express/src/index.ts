@@ -2,7 +2,152 @@
 import { createRequire } from 'node:module';
 import express, { type Express, type NextFunction, type Request, type Response, type Router } from 'express';
 
-export interface Żądanie extends Request {
+/** Pozostałe składowe aplikacji: polska nazwa → angielska. */
+const APLIKACJA = {
+  pobierzWersję: 'checkout',
+  połączHttp: 'connect',
+  kopiuj: 'copy',
+  pobierzNagłówki: 'head',
+  powiąż: 'link',
+  zablokuj: 'lock',
+  wyszukajUsługi: 'm-search',
+  scal: 'merge',
+  utwórzAktywność: 'mkactivity',
+  utwórzKolekcję: 'mkcol',
+  przenieśZasób: 'move',
+  powiadom: 'notify',
+  opcje: 'options',
+  pobierzWłaściwości: 'propfind',
+  poprawWłaściwości: 'proppatch',
+  wyczyśćPamięć: 'purge',
+  raportuj: 'report',
+  wyszukaj: 'search',
+  subskrybuj: 'subscribe',
+  śledź: 'trace',
+  odwiąż: 'unlink',
+  odblokuj: 'unlock',
+  odsubskrybuj: 'unsubscribe',
+  domyślnaKonfiguracja: 'defaultConfiguration',
+  wyłącz: 'disable',
+  czyWyłączone: 'disabled',
+  włącz: 'enable',
+  czyWłączone: 'enabled',
+  silnikSzablonów: 'engine',
+  zainicjuj: 'init',
+  zmienneLokalne: 'locals',
+  mapaŚcieżek: 'map',
+  ścieżkaMontowania: 'mountpath',
+  na: 'on',
+  parametr: 'param',
+  ścieżkaAplikacji: 'path',
+  renderuj: 'render',
+  zasób: 'resource',
+  trasa: 'route',
+  trasownik: 'router',
+  trasy: 'routes',
+  ustaw: 'set',
+  ustawienia: 'settings',
+  stosWarstw: 'stack',
+} as const;
+
+const TRASOWNIK = {
+  pobierzWersję: 'checkout',
+  połączHttp: 'connect',
+  kopiuj: 'copy',
+  pobierzNagłówki: 'head',
+  powiąż: 'link',
+  zablokuj: 'lock',
+  wyszukajUsługi: 'm-search',
+  scal: 'merge',
+  utwórzAktywność: 'mkactivity',
+  utwórzKolekcję: 'mkcol',
+  przenieśZasób: 'move',
+  powiadom: 'notify',
+  opcje: 'options',
+  pobierzWłaściwości: 'propfind',
+  poprawWłaściwości: 'proppatch',
+  wyczyśćPamięć: 'purge',
+  raportuj: 'report',
+  wyszukaj: 'search',
+  subskrybuj: 'subscribe',
+  śledź: 'trace',
+  odwiąż: 'unlink',
+  odblokuj: 'unlock',
+  odsubskrybuj: 'unsubscribe',
+  parametr: 'param',
+  trasa: 'route',
+  stosWarstw: 'stack',
+} as const;
+
+const ŻĄDANIE_RESZTA = {
+  zaakceptowane: 'accepted',
+  akceptuje: 'accepts',
+  akceptujeZestawyZnaków: 'acceptsCharsets',
+  akceptujeKodowania: 'acceptsEncodings',
+  akceptujeJęzyki: 'acceptsLanguages',
+  aplikacja: 'app',
+  adresBazowy: 'baseUrl',
+  ciasteczka: 'cookies',
+  świeże: 'fresh',
+  pobierzNagłówek: 'header',
+  nazwaHosta: 'hostname',
+  adresyIp: 'ips',
+  czyTypu: 'is',
+  dalej: 'next',
+  pierwotnyAdres: 'originalUrl',
+  protokół: 'protocol',
+  zakres: 'range',
+  odpowiedź: 'res',
+  trasa: 'route',
+  bezpieczne: 'secure',
+  podpisaneCiasteczka: 'signedCookies',
+  nieświeże: 'stale',
+  subdomeny: 'subdomains',
+  adres: 'url',
+} as const;
+
+const ODPOWIEDŹ_RESZTA = {
+  aplikacja: 'app',
+  dopisz: 'append',
+  załącznik: 'attachment',
+  zestawZnaków: 'charset',
+  skasujCiasteczko: 'clearCookie',
+  typTreści: 'contentType',
+  ciasteczko: 'cookie',
+  pobierzPlik: 'download',
+  formatuj: 'format',
+  nagłówek: 'header',
+  nagłówkiWysłane: 'headersSent',
+  odnośniki: 'links',
+  zmienneLokalne: 'locals',
+  lokalizacja: 'location',
+  renderuj: 'render',
+  żądanie: 'req',
+  wyślijPlik: 'sendFile',
+  wyślijStatus: 'sendStatus',
+  typ: 'type',
+  różnicujWg: 'vary',
+} as const;
+
+type Aliasy<T, Tabela extends Record<string, string>> = {
+  [N in keyof Tabela]: Tabela[N] extends keyof T ? T[Tabela[N]] : never;
+};
+
+/** Klucze opcji ciasteczka. */
+const OPCJE_CIASTECZKA = {
+  maksWiek: 'maxAge',
+  tylkoHttp: 'httpOnly',
+  bezpieczne: 'secure',
+  taSamaWitryna: 'sameSite',
+  ścieżka: 'path',
+  wygasa: 'expires',
+  domena: 'domain',
+  podpisane: 'signed',
+} as const;
+
+type OpcjeCiasteczkaPl = express.CookieOptions & { [N in keyof typeof OPCJE_CIASTECZKA]?: express.CookieOptions[(typeof OPCJE_CIASTECZKA)[N]] };
+
+export interface Żądanie extends Request, Aliasy<Request, typeof ŻĄDANIE_RESZTA> {
   readonly parametry: Record<string, string>;
   readonly zapytanie: Request['query'];
   readonly treść: any;
@@ -11,7 +156,8 @@ export interface Żądanie extends Request {
   nagłówek(nazwa: string): string | undefined;
 }
 
-export interface Odpowiedź extends Response {
+export interface Odpowiedź extends Response, Omit<Aliasy<Response, typeof ODPOWIEDŹ_RESZTA>, 'ciasteczko'> {
+  ciasteczko(nazwa: string, wartość: unknown, opcje?: OpcjeCiasteczkaPl): this;
   wyślij(treść?: unknown): this;
   przekieruj(adres: string, kod?: number): void;
   zakończ(): this;
@@ -39,8 +185,8 @@ export interface MetodyPolskie {
   użyj(...obsługi: (Ścieżka | Obsługa | ObsługaBłędu | Router | express.RequestHandler)[]): this;
 }
 
-export type Aplikacja = Express & MetodyPolskie & { nasłuchuj: Express['listen'] };
-export type Trasownik = Router & MetodyPolskie;
+export type Aplikacja = Express & MetodyPolskie & Aliasy<Express, typeof APLIKACJA> & { nasłuchuj: Express['listen'] };
+export type Trasownik = Router & MetodyPolskie & Aliasy<Router, typeof TRASOWNIK>;
 
 const METODY = {
   pobierz: 'get',
@@ -61,6 +207,22 @@ function spolszcz<T extends object>(cel: T): T & MetodyPolskie {
     };
   }
   return dowolny;
+}
+
+/** Gettery i settery pod polskimi nazwami; funkcje są wiązane z obiektem, na którym je czytamy. */
+function aliasy(cel: object, tabela: Record<string, string>): void {
+  for (const [polska, angielska] of Object.entries(tabela)) {
+    Object.defineProperty(cel, polska, {
+      configurable: true,
+      get(this: any) {
+        const wartość = this[angielska];
+        return typeof wartość === 'function' ? wartość.bind(this) : wartość;
+      },
+      set(this: any, wartość: unknown) {
+        this[angielska] = wartość;
+      },
+    });
+  }
 }
 
 function pola(cel: object, gettery: Record<string, (this: any) => unknown>): void {
@@ -101,6 +263,7 @@ function polskie404(aplikacja: any): void {
   };
 }
 
+/** @tłumaczy application request response body params method query path */
 export function utwórzAplikację(): Aplikacja {
   const aplikacja = express();
   polskie404(aplikacja);
@@ -120,15 +283,40 @@ export function utwórzAplikację(): Aplikacja {
     zakończ(this: Response) { return this.end(); },
     ustawNagłówek(this: Response, nazwa: string, wartość: string) { return this.set(nazwa, wartość); },
   });
+  aliasy(aplikacja, APLIKACJA);
+  aliasy(aplikacja.request, ŻĄDANIE_RESZTA);
+  aliasy(aplikacja.response, ODPOWIEDŹ_RESZTA);
+  Object.defineProperty(aplikacja.response, 'ciasteczko', {
+    configurable: true,
+    writable: true,
+    value(this: any, nazwa: string, wartość: unknown, opcje?: Record<string, unknown>) {
+      if (!opcje) return this.cookie(nazwa, wartość);
+      const angielskie = { ...opcje };
+      for (const [polska, angielska] of Object.entries(OPCJE_CIASTECZKA)) {
+        if (!(polska in angielskie)) continue;
+        angielskie[angielska] ??= angielskie[polska];
+        delete angielskie[polska];
+      }
+      return this.cookie(nazwa, wartość, angielskie);
+    },
+  });
   const polska = spolszcz(aplikacja) as unknown as Aplikacja;
   polska.nasłuchuj = aplikacja.listen.bind(aplikacja);
   return polska;
 }
 
 export function utwórzTrasownik(opcje?: express.RouterOptions): Trasownik {
-  return spolszcz(express.Router(opcje));
+  const trasownik = express.Router(opcje);
+  aliasy(trasownik, TRASOWNIK);
+  return spolszcz(trasownik) as unknown as Trasownik;
 }
 
 export const parsujJson: (opcje?: Parameters<typeof express.json>[0]) => express.RequestHandler = express.json;
 export const parsujFormularz: (opcje?: Parameters<typeof express.urlencoded>[0]) => express.RequestHandler = express.urlencoded;
 export const statyczne: (katalog: string, opcje?: Parameters<typeof express.static>[1]) => express.RequestHandler = express.static;
+export * from './reszta.js';
+export {
+  application as prototypAplikacji,
+  request as prototypŻądania,
+  response as prototypOdpowiedzi,
+} from 'express';

@@ -1,6 +1,6 @@
 /** Polish error messages: zod's own `pl` locale, with the parts it leaves in English filled in. */
 import * as z from 'zod';
-import { util, type $ZodErrorMap, type $ZodIssue, type ParseContext } from 'zod/v4/core';
+import { util, type $ZodErrorMap } from 'zod/v4/core';
 
 const TYPY: Record<string, string> = {
   string: 'ciąg znaków',
@@ -43,15 +43,21 @@ const błądPoPolsku: $ZodErrorMap = (problem) => {
   return lokalizacja(problem);
 };
 
-/** Preserve schema, per-call and application error overrides before the Polish fallback. */
-export function polskieOpcje(opcje?: ParseContext<$ZodIssue>): ParseContext<$ZodIssue> {
-  return {
-    ...opcje,
-    error: (problem) => opcje?.error?.(problem) ?? z.config().customError?.(problem) ?? błądPoPolsku(problem),
-  };
+let poprzednie: $ZodErrorMap | undefined;
+
+/**
+ * Polski jako domyślny język wszystkich błędów zoda (także `parse` i `safeParse`).
+ * Robi to sam import paczki. Komunikat ze schematu, wywołania i `customError` nadal wygrywają.
+ */
+export function ustawPolskieBłędy(): void {
+  const obecne = z.config().localeError;
+  if (obecne === błądPoPolsku) return;
+  poprzednie = obecne;
+  z.config({ localeError: błądPoPolsku });
 }
 
-/** Makes Polish the default language of every zod error. A message passed to a schema still wins. */
-export function ustawPolskieBłędy(): void {
-  z.config({ localeError: błądPoPolsku });
+/** Przywraca język błędów sprzed włączenia polskiego. */
+export function wyłączPolskieBłędy(): void {
+  if (z.config().localeError !== błądPoPolsku) return;
+  z.config({ localeError: poprzednie ?? z.locales.en().localeError });
 }

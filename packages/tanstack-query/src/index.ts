@@ -24,11 +24,9 @@ export {
   useInfiniteQuery as useZapytanieNieskończone,
   useIsFetching as useLiczbaPobierań,
   useIsMutating as useLiczbaMutacji,
-  useMutation as useMutacja,
   useMutationState as useStanMutacji,
   usePrefetchQuery as usePobranieZWyprzedzeniem,
   useQueries as useZapytania,
-  useQuery as useZapytanie,
   useQueryClient as useKlientZapytań,
   useQueryErrorResetBoundary as useResetBłędów,
   useSuspenseInfiniteQuery as useZapytanieNieskończoneZawieszające,
@@ -43,3 +41,5 @@ export type {
   UseQueryOptions as OpcjeUżyciaZapytania,
   UseQueryResult as WynikZapytania,
 } from '@tanstack/react-query';
+export * from './reszta.js';
+export * from './klucze.js';

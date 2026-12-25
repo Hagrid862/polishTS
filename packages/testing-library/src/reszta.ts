@@ -1,0 +1,22 @@
+/** Pozostałe narzędzia Testing Library pod polskimi nazwami. */
+export {
+  buildQueries as budujZapytania,
+  configure as skonfiguruj,
+  createEvent as utwórzZdarzenie,
+  getConfig as pobierzKonfigurację,
+  getElementError as utwórzBłądElementu,
+  getDefaultNormalizer as pobierzDomyślnyNormalizator,
+  getNodeText as pobierzTekstWęzła,
+  getQueriesForElement as pobierzZapytaniaElementu,
+  getRoles as pobierzRole,
+  getSuggestedQuery as pobierzSugerowaneZapytanie,
+  isInaccessible as czyNiedostępny,
+  logDOM as wypiszDom,
+  logRoles as wypiszRole,
+  prettyDOM as sformatujDom,
+  prettyFormat as sformatuj,
+  queries as zapytania,
+  queryAllByAttribute as poszukajWszystkichPoAtrybucie,
+  queryByAttribute as poszukajPoAtrybucie,
+  queryHelpers as pomocnicyZapytań,
+} from '@testing-library/react';

@@ -5,8 +5,8 @@ type Zdarzenia = Record<string, any>;
 
 declare module 'socket.io' {
   interface Server<ListenEvents extends Zdarzenia, EmitEvents extends Zdarzenia, ServerSideEvents extends Zdarzenia, SocketData> {
-    na: this['on'];
-    raz: this['once'];
+    na: ((zdarzenie: 'połączenie', obsługa: (gniazdo: Socket<ListenEvents, EmitEvents, ServerSideEvents, SocketData>) => void) => this) & this['on'];
+    raz: ((zdarzenie: 'połączenie', obsługa: (gniazdo: Socket<ListenEvents, EmitEvents, ServerSideEvents, SocketData>) => void) => this) & this['once'];
     wyłącz: this['off'];
     emituj: this['emit'];
     wyślij: this['send'];
@@ -25,11 +25,26 @@ declare module 'socket.io' {
     rozłączGniazda: this['disconnectSockets'];
     readonly lokalnie: this['local'];
     readonly ulotnie: this['volatile'];
+    wszystkieGniazda: this['allSockets'];
+    podłącz: this['attach'];
+    podłączAplikację: this['attachApp'];
+    powiąż: this['bind'];
+    kompresuj: this['compress'];
+    limitCzasuPołączenia: this['connectTimeout'];
+    koder: this['encoder'];
+    silnik: this['engine'];
+    serwerHttp: this['httpServer'];
+    nasłuchujący: this['listeners'];
+    ścieżka: this['path'];
+    udostępniajKlienta: this['serveClient'];
+    emitujMiędzySerweramiZPotwierdzeniem: this['serverSideEmitWithAck'];
+    gniazda: this['sockets'];
+    zapisz: this['write'];
   }
 
   interface Namespace<ListenEvents extends Zdarzenia, EmitEvents extends Zdarzenia, ServerSideEvents extends Zdarzenia, SocketData> {
-    na: this['on'];
-    raz: this['once'];
+    na: ((zdarzenie: 'połączenie', obsługa: (gniazdo: Socket<ListenEvents, EmitEvents, ServerSideEvents, SocketData>) => void) => this) & this['on'];
+    raz: ((zdarzenie: 'połączenie', obsługa: (gniazdo: Socket<ListenEvents, EmitEvents, ServerSideEvents, SocketData>) => void) => this) & this['once'];
     wyłącz: this['off'];
     emituj: this['emit'];
     wyślij: this['send'];
@@ -45,11 +60,19 @@ declare module 'socket.io' {
     rozłączGniazda: this['disconnectSockets'];
     readonly lokalnie: this['local'];
     readonly ulotnie: this['volatile'];
+    wszystkieGniazda: this['allSockets'];
+    kompresuj: this['compress'];
+    nasłuchujący: this['listeners'];
+    nazwa: this['name'];
+    serwer: this['server'];
+    emitujMiędzySerweramiZPotwierdzeniem: this['serverSideEmitWithAck'];
+    gniazda: this['sockets'];
+    zapisz: this['write'];
   }
 
   interface Socket<ListenEvents extends Zdarzenia, EmitEvents extends Zdarzenia, ServerSideEvents extends Zdarzenia, SocketData> {
-    na: this['on'];
-    raz: this['once'];
+    na: ((zdarzenie: 'rozłączenie' | 'rozłączanie', obsługa: (powód: string, opis?: unknown) => void) => this) & ((zdarzenie: 'błąd', obsługa: (błąd: Error) => void) => this) & this['on'];
+    raz: ((zdarzenie: 'rozłączenie' | 'rozłączanie', obsługa: (powód: string, opis?: unknown) => void) => this) & this['once'];
     wyłącz: this['off'];
     naKażde: this['onAny'];
     emituj: this['emit'];
@@ -70,6 +93,22 @@ declare module 'socket.io' {
     readonly połączone: this['connected'];
     readonly uścisk: this['handshake'];
     dane: this['data'];
+    klient: this['client'];
+    kompresuj: this['compress'];
+    połączenieSilnika: this['conn'];
+    rozłączone: this['disconnected'];
+    nasłuchujący: this['listeners'];
+    nasłuchującyKażdego: this['listenersAny'];
+    nasłuchującyWychodzących: this['listenersAnyOutgoing'];
+    przestrzeńNazw: this['nsp'];
+    wyłączKażde: this['offAny'];
+    wyłączKażdeWychodzące: this['offAnyOutgoing'];
+    naKażdeWychodzące: this['onAnyOutgoing'];
+    dodajNaPoczątekKażdego: this['prependAny'];
+    dodajNaPoczątekWychodzącego: this['prependAnyOutgoing'];
+    odzyskane: this['recovered'];
+    żądanie: this['request'];
+    zapisz: this['write'];
   }
 
   interface BroadcastOperator<EmitEvents extends Zdarzenia, SocketData> {
@@ -85,6 +124,8 @@ declare module 'socket.io' {
     rozłączGniazda: this['disconnectSockets'];
     readonly lokalnie: this['local'];
     readonly ulotnie: this['volatile'];
+    wszystkieGniazda: this['allSockets'];
+    kompresuj: this['compress'];
   }
 }
 
@@ -131,6 +172,76 @@ const GNIAZDO = {
   dane: 'data',
 } as const;
 
+const SERWER_RESZTA = {
+  wszystkieGniazda: 'allSockets',
+  podłącz: 'attach',
+  podłączAplikację: 'attachApp',
+  powiąż: 'bind',
+  kompresuj: 'compress',
+  limitCzasuPołączenia: 'connectTimeout',
+  koder: 'encoder',
+  silnik: 'engine',
+  serwerHttp: 'httpServer',
+  nasłuchujący: 'listeners',
+  ścieżka: 'path',
+  udostępniajKlienta: 'serveClient',
+  emitujMiędzySerweramiZPotwierdzeniem: 'serverSideEmitWithAck',
+  gniazda: 'sockets',
+  zapisz: 'write',
+} as const;
+
+const PRZESTRZEŃ_RESZTA = {
+  wszystkieGniazda: 'allSockets',
+  kompresuj: 'compress',
+  nasłuchujący: 'listeners',
+  nazwa: 'name',
+  serwer: 'server',
+  emitujMiędzySerweramiZPotwierdzeniem: 'serverSideEmitWithAck',
+  gniazda: 'sockets',
+  zapisz: 'write',
+} as const;
+
+const GNIAZDO_RESZTA = {
+  klient: 'client',
+  kompresuj: 'compress',
+  połączenieSilnika: 'conn',
+  rozłączone: 'disconnected',
+  nasłuchujący: 'listeners',
+  nasłuchującyKażdego: 'listenersAny',
+  nasłuchującyWychodzących: 'listenersAnyOutgoing',
+  przestrzeńNazw: 'nsp',
+  wyłączKażde: 'offAny',
+  wyłączKażdeWychodzące: 'offAnyOutgoing',
+  naKażdeWychodzące: 'onAnyOutgoing',
+  dodajNaPoczątekKażdego: 'prependAny',
+  dodajNaPoczątekWychodzącego: 'prependAnyOutgoing',
+  odzyskane: 'recovered',
+  żądanie: 'request',
+  zapisz: 'write',
+} as const;
+
+const NADAWANIE_RESZTA = {
+  wszystkieGniazda: 'allSockets',
+  kompresuj: 'compress',
+} as const;
+
+/** Polskie nazwy zdarzeń wbudowanych; inne nazwy zdarzeń zostają bez zmian. */
+export const ZDARZENIA_GNIAZD = { połączenie: 'connection', rozłączenie: 'disconnect', rozłączanie: 'disconnecting', błąd: 'error' } as const;
+
+/** Klucze opcji serwera. */
+const OPCJE_SERWERA = {
+  ścieżka: 'path',
+  limitCzasuPing: 'pingTimeout',
+  odstępPing: 'pingInterval',
+  maksRozmiarWiadomości: 'maxHttpBufferSize',
+  transporty: 'transports',
+  udostępniajKlienta: 'serveClient',
+  limitCzasuPołączenia: 'connectTimeout',
+  odzyskiwanieStanu: 'connectionStateRecovery',
+} as const;
+
+type OpcjeZPolskimiKluczami = Partial<ServerOptions> & { [N in keyof typeof OPCJE_SERWERA]?: ServerOptions[(typeof OPCJE_SERWERA)[N]] };
+
 /** Polskie gettery na prototypie; funkcje są wiązane z obiektem. */
 function aliasy(prototyp: object, ...tabele: Record<string, string>[]): void {
   for (const [polska, angielska] of tabele.flatMap((t) => Object.entries(t))) {
@@ -138,7 +249,10 @@ function aliasy(prototyp: object, ...tabele: Record<string, string>[]): void {
       configurable: true,
       get(this: any) {
         const wartość = this[angielska];
-        return typeof wartość === 'function' ? wartość.bind(this) : wartość;
+        if (typeof wartość !== 'function') return wartość;
+        if (!['on', 'once', 'off'].includes(angielska)) return wartość.bind(this);
+        return (zdarzenie: string, ...reszta: unknown[]) =>
+          wartość.call(this, Object.hasOwn(ZDARZENIA_GNIAZD, zdarzenie) ? ZDARZENIA_GNIAZD[zdarzenie as keyof typeof ZDARZENIA_GNIAZD] : zdarzenie, ...reszta);
       },
       set(this: any, wartość: unknown) {
         this[angielska] = wartość;
@@ -147,11 +261,11 @@ function aliasy(prototyp: object, ...tabele: Record<string, string>[]): void {
   }
 }
 
-aliasy(Server.prototype, NADAWANIE, GNIAZDA, ZDARZENIA, SERWER);
-aliasy(Namespace.prototype, NADAWANIE, GNIAZDA, ZDARZENIA, PRZESTRZEŃ);
-aliasy(Socket.prototype, NADAWANIE, ZDARZENIA, GNIAZDO);
+aliasy(Server.prototype, NADAWANIE, GNIAZDA, ZDARZENIA, SERWER, SERWER_RESZTA);
+aliasy(Namespace.prototype, NADAWANIE, GNIAZDA, ZDARZENIA, PRZESTRZEŃ, PRZESTRZEŃ_RESZTA);
+aliasy(Socket.prototype, NADAWANIE, ZDARZENIA, GNIAZDO, GNIAZDO_RESZTA);
 // BroadcastOperator nie jest eksportowany przez wejście ESM, więc bierzemy jego prototyp z instancji.
-aliasy(Object.getPrototypeOf(new Server().local), NADAWANIE, GNIAZDA, ZBIOROWE);
+aliasy(Object.getPrototypeOf(new Server().local), NADAWANIE, GNIAZDA, ZBIOROWE, NADAWANIE_RESZTA);
 
 /** `new Server(...)` z polskimi nazwami. */
 export function utwórzSerwer<
@@ -161,9 +275,15 @@ export function utwórzSerwer<
   DaneGniazda = any,
 >(
   serwerLubPort?: ConstructorParameters<typeof Server>[0],
-  opcje?: Partial<ServerOptions>,
+  opcje?: OpcjeZPolskimiKluczami,
 ): Server<Odbierane, Wysyłane, MiędzySerwerami, DaneGniazda> {
-  return new Server<Odbierane, Wysyłane, MiędzySerwerami, DaneGniazda>(serwerLubPort as never, opcje);
+  const angielskie = { ...opcje } as Record<string, unknown>;
+  for (const [polska, angielska] of Object.entries(OPCJE_SERWERA)) {
+    if (!(polska in angielskie)) continue;
+    angielskie[angielska] ??= angielskie[polska];
+    delete angielskie[polska];
+  }
+  return new Server<Odbierane, Wysyłane, MiędzySerwerami, DaneGniazda>(serwerLubPort as never, angielskie);
 }
 
 export type { Server as Serwer, Socket as Gniazdo, Namespace as PrzestrzeńNazw, ServerOptions as OpcjeSerwera } from 'socket.io';

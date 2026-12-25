@@ -1,10 +1,13 @@
 /** Zod 4 with Polish names. Every schema is an ordinary zod schema, so types and libraries keep working. */
 import * as z from 'zod';
 import { zainstalujMetody } from './metody.js';
+import { ustawPolskieBłędy } from './bledy.js';
 
 zainstalujMetody();
+// Sam import włącza polskie komunikaty; `wyłączPolskieBłędy()` przywraca poprzednie.
+ustawPolskieBłędy();
 
-export { ustawPolskieBłędy } from './bledy.js';
+export { ustawPolskieBłędy, wyłączPolskieBłędy } from './bledy.js';
 export type { Wynik } from './metody.js';
 
 /** Schema builders: `schemat.obiekt({ imie: schemat.ciąg() })`. */
@@ -42,6 +45,33 @@ export const schemat = {
   instancja: z.instanceof,
   własny: z.custom,
 
+  funkcja: z.function,
+  plik: z.file,
+  nieLiczba: z.nan,
+  wyliczenieNatywne: z.nativeEnum,
+  obietnica: z.promise,
+  szablonCiągu: z.templateLiteral,
+  logicznaZCiągu: z.stringbool,
+  unikalnaUnia: z.xor,
+  słownikCzęściowy: z.partialRecord,
+  słownikLuźny: z.looseRecord,
+  klucze: z.keyof,
+  przekształć: z.transform,
+  wstępniePrzetwórz: z.preprocess,
+  całkowita32: z.int32,
+  całkowitaBezZnaku32: z.uint32,
+  całkowita64: z.int64,
+  całkowitaBezZnaku64: z.uint64,
+  zmiennoprzecinkowa32: z.float32,
+  zmiennoprzecinkowa64: z.float64,
+  kartaPłatnicza: z.creditCard,
+  kodWaluty: z.currencyCode,
+  skrótKryptograficzny: z.hash,
+  nazwaHosta: z.hostname,
+  adresHttp: z.httpUrl,
+  czasIso: z.iso.time,
+  czasTrwaniaIso: z.iso.duration,
+
   email: z.email,
   adresUrl: z.url,
   uuid: z.uuid,
@@ -71,3 +101,4 @@ export {
   treeifyError as drzewoBłędów,
   toJSONSchema as doSchematuJson,
 } from 'zod';
+export * from './reszta.js';

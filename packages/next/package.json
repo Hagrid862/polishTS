@@ -20,6 +20,10 @@
       "default": "./dist/index.js"
     },
     "./loader": "./dist/loader.cjs",
+    "./nawigacja": {
+      "types": "./dist/nawigacja.d.ts",
+      "default": "./dist/nawigacja.js"
+    },
     "./serwer": {
       "types": "./dist/serwer.d.ts",
       "default": "./dist/serwer.js"

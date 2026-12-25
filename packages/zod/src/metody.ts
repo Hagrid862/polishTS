@@ -3,7 +3,6 @@
  * schema it creates, so schemas built with `z.*` and after chaining get them too.
  */
 import * as z from 'zod';
-import { polskieOpcje } from './bledy.js';
 import type * as core from 'zod/v4/core';
 
 export type Wynik<T> = { sukces: true; dane: T; błąd?: never } | { sukces: false; dane?: never; błąd: z.ZodError<T> };
@@ -33,6 +32,36 @@ declare module 'zod' {
     opisz(opis: string): this;
     sprawdź<W extends (wartość: core.output<this>) => unknown>(warunek: W, params?: Parametry<core.$ZodCustomParams>): W extends (wartość: any) => wartość is infer R ? this & z.ZodType<R, core.input<this>> : this;
     sprawdźSzczegółowo(funkcja: (wartość: core.output<this>, kontekst: core.$RefinementCtx<core.output<this>>) => void | Promise<void>): this;
+    zastosuj<Wynik>(funkcja: (schemat: this) => Wynik): Wynik;
+    oznacz<Znak extends PropertyKey = PropertyKey, Kierunek extends 'in' | 'out' | 'inout' = 'out'>(wartość?: Znak): PropertyKey extends Znak ? this : core.$ZodBranded<this, Znak, Kierunek>;
+    dołączSprawdzenia(...sprawdzenia: (core.CheckFn<core.output<this>> | core.$ZodCheck<core.output<this>>)[]): this;
+    zeSprawdzeniami(...sprawdzenia: (core.CheckFn<core.output<this>> | core.$ZodCheck<core.output<this>>)[]): this;
+    klonuj(definicja?: Internals['def'], params?: { parent: boolean }): this;
+    zarejestruj<R extends core.$ZodRegistry>(rejestr: R, ...meta: this extends R['_schema'] ? undefined extends R['_meta'] ? [core.$replace<R['_meta'], this>?] : [core.$replace<R['_meta'], this>] : ['Incompatible schema']): this;
+    zakoduj(dane: core.output<this>, opcje?: core.ParseContext<core.$ZodIssue>): core.input<this>;
+    odkoduj(dane: core.input<this>, opcje?: core.ParseContext<core.$ZodIssue>): core.output<this>;
+    zakodujAsynchronicznie(dane: core.output<this>, opcje?: core.ParseContext<core.$ZodIssue>): Promise<core.input<this>>;
+    odkodujAsynchronicznie(dane: core.input<this>, opcje?: core.ParseContext<core.$ZodIssue>): Promise<core.output<this>>;
+    zakodujBezpiecznie(dane: core.output<this>, opcje?: core.ParseContext<core.$ZodIssue>): z.ZodSafeParseResult<core.input<this>>;
+    odkodujBezpiecznie(dane: core.input<this>, opcje?: core.ParseContext<core.$ZodIssue>): z.ZodSafeParseResult<core.output<this>>;
+    zakodujBezpiecznieAsynchronicznie(dane: core.output<this>, opcje?: core.ParseContext<core.$ZodIssue>): Promise<z.ZodSafeParseResult<core.input<this>>>;
+    odkodujBezpiecznieAsynchronicznie(dane: core.input<this>, opcje?: core.ParseContext<core.$ZodIssue>): Promise<z.ZodSafeParseResult<core.output<this>>>;
+    waliduj(dane: unknown, opcje?: core.ParseContext<core.$ZodIssue>): dane is core.input<this>;
+    walidujAsynchronicznie(dane: unknown, opcje?: core.ParseContext<core.$ZodIssue>): Promise<boolean>;
+    ściśleOpcjonalny(): z.ZodExactOptional<this>;
+    czyDopuszczaPustkę(): boolean;
+    czyOpcjonalny(): boolean;
+    metadane(): core.$replace<core.GlobalMeta, this> | undefined;
+    metadane(dane: core.$replace<core.GlobalMeta, this>): this;
+    nadpisz(funkcja: (wartość: core.output<this>) => core.output<this>): this;
+    wstępnie(wartość: core.input<this> | (() => core.input<this>)): z.ZodPrefault<this>;
+  }
+
+  interface ZodString {
+    dataCzasIso: this['datetime'];
+    dataIso: this['date'];
+    czasIso: this['time'];
+    czasTrwaniaIso: this['duration'];
   }
 
   interface _ZodString<T extends core.$ZodStringInternals<unknown>> {
@@ -47,6 +76,12 @@ declare module 'zod' {
     przytnij(): this;
     małymiLiterami(): this;
     wielkimiLiterami(): this;
+    tylkoMałe: this['lowercase'];
+    tylkoWielkie: this['uppercase'];
+    normalizuj: this['normalize'];
+    naSlug: this['slugify'];
+    minimalnaDługość: this['minLength'];
+    maksymalnaDługość: this['maxLength'];
   }
 
   interface _ZodNumber<Internals extends core.$ZodNumberInternals> {
@@ -60,6 +95,11 @@ declare module 'zod' {
     nieujemna(params?: Parametry<core.$ZodCheckGreaterThanParams>): this;
     niedodatnia(params?: Parametry<core.$ZodCheckLessThanParams>): this;
     wielokrotność(liczba: number, params?: Parametry<core.$ZodCheckMultipleOfParams>): this;
+    większyLubRówny: this['gte'];
+    mniejszyLubRówny: this['lte'];
+    skończona: this['finite'];
+    bezpieczna: this['safe'];
+    krok: this['step'];
   }
 
   interface _ZodDate<T extends core.$ZodDateInternals> {
@@ -72,6 +112,7 @@ declare module 'zod' {
     maksimum(ile: number, params?: Parametry<core.$ZodCheckMaxLengthParams>): this;
     długość(ile: number, params?: Parametry<core.$ZodCheckLengthEqualsParams>): this;
     niepusty(params?: Parametry<core.$ZodCheckMinLengthParams>): this;
+    rozpakuj: this['unwrap'];
   }
 
   interface ZodObject<
@@ -88,10 +129,78 @@ declare module 'zod' {
     ścisły(): z.ZodObject<Shape, core.$strict>;
     luźny(): z.ZodObject<Shape, core.$loose>;
     klucze(): z.ZodEnum<core.util.ToEnum<keyof Shape & string>>;
+    pozostałe: this['catchall'];
+    ściśleCzęściowy: this['exactPartial'];
+    scal: this['merge'];
+    przepuszczajNieznane: this['passthrough'];
+    rozszerzBezpiecznie: this['safeExtend'];
+    obcinajNieznane: this['strip'];
   }
 }
 
 type Cel = any;
+
+/** Pozostałe metody schematów: polska nazwa → angielska. */
+const WSPÓLNE = {
+  zastosuj: 'apply',
+  oznacz: 'brand',
+  dołączSprawdzenia: 'check',
+  klonuj: 'clone',
+  odkoduj: 'decode',
+  odkodujAsynchronicznie: 'decodeAsync',
+  zakoduj: 'encode',
+  zakodujAsynchronicznie: 'encodeAsync',
+  ściśleOpcjonalny: 'exactOptional',
+  czyDopuszczaPustkę: 'isNullable',
+  czyOpcjonalny: 'isOptional',
+  metadane: 'meta',
+  nadpisz: 'overwrite',
+  wstępnie: 'prefault',
+  zarejestruj: 'register',
+  odkodujBezpiecznie: 'safeDecode',
+  odkodujBezpiecznieAsynchronicznie: 'safeDecodeAsync',
+  zakodujBezpiecznie: 'safeEncode',
+  zakodujBezpiecznieAsynchronicznie: 'safeEncodeAsync',
+  waliduj: 'validate',
+  walidujAsynchronicznie: 'validateAsync',
+  zeSprawdzeniami: 'with',
+} as const;
+
+const WŁASNE = {
+  _ZodString: {
+    tylkoMałe: 'lowercase',
+    tylkoWielkie: 'uppercase',
+    normalizuj: 'normalize',
+    naSlug: 'slugify',
+    minimalnaDługość: 'minLength',
+    maksymalnaDługość: 'maxLength',
+  },
+  ZodString: {
+    dataCzasIso: 'datetime',
+    dataIso: 'date',
+    czasIso: 'time',
+    czasTrwaniaIso: 'duration',
+  },
+  ZodNumber: {
+    większyLubRówny: 'gte',
+    mniejszyLubRówny: 'lte',
+    skończona: 'finite',
+    bezpieczna: 'safe',
+    krok: 'step',
+  },
+  ZodArray: {
+    rozpakuj: 'unwrap',
+  },
+  ZodObject: {
+    pozostałe: 'catchall',
+    ściśleCzęściowy: 'exactPartial',
+    scal: 'merge',
+    przepuszczajNieznane: 'passthrough',
+    rozszerzBezpiecznie: 'safeExtend',
+    obcinajNieznane: 'strip',
+  },
+} as const;
+
 
 const wynik = (w: z.ZodSafeParseResult<unknown>): Wynik<unknown> =>
   w.success ? { sukces: true, dane: w.data } : { sukces: false, błąd: w.error };
@@ -99,6 +208,10 @@ const wynik = (w: z.ZodSafeParseResult<unknown>): Wynik<unknown> =>
 /** Adds methods to a zod class; each one calls the English method on the schema itself. */
 function dodajMetody(klasa: unknown, metody: Record<string, (this: Cel, ...argumenty: any[]) => unknown>): void {
   Object.assign((klasa as { prototype: object }).prototype, metody);
+}
+
+function przelotki(klasa: unknown, tabela: Record<string, string>): void {
+  dodajMetody(klasa, Object.fromEntries(Object.entries(tabela).map(([polska, angielska]) => [polska, function (this: Cel, ...argumenty: unknown[]) { return this[angielska](...argumenty); }])));
 }
 
 let zainstalowane = false;
@@ -109,10 +222,11 @@ export function zainstalujMetody(): void {
   const klasy = z as unknown as Record<string, unknown>;
 
   dodajMetody(z.ZodType, {
-    parsuj(dane, opcje) { return this.parse(dane, polskieOpcje(opcje)); },
-    parsujBezpiecznie(dane, opcje) { return wynik(this.safeParse(dane, polskieOpcje(opcje))); },
-    parsujAsynchronicznie(dane, opcje) { return this.parseAsync(dane, polskieOpcje(opcje)); },
-    parsujBezpiecznieAsynchronicznie(dane, opcje) { return this.safeParseAsync(dane, polskieOpcje(opcje)).then(wynik); },
+    /** @tłumaczy parse safeParse parseAsync safeParseAsync spa */
+    parsuj(dane, opcje) { return this.parse(dane, opcje); },
+    parsujBezpiecznie(dane, opcje) { return wynik(this.safeParse(dane, opcje)); },
+    parsujAsynchronicznie(dane, opcje) { return this.parseAsync(dane, opcje); },
+    parsujBezpiecznieAsynchronicznie(dane, opcje) { return this.safeParseAsync(dane, opcje).then(wynik); },
     opcjonalny() { return this.optional(); },
     dopuszczaPustkę() { return this.nullable(); },
     pustyLubBrak() { return this.nullish(); },
@@ -174,4 +288,10 @@ export function zainstalujMetody(): void {
     luźny() { return this.loose(); },
     klucze() { return this.keyof(); },
   });
+  przelotki(z.ZodType, WSPÓLNE);
+  przelotki(klasy['_ZodString'], WŁASNE._ZodString);
+  przelotki(z.ZodString, WŁASNE.ZodString);
+  przelotki(z.ZodNumber, WŁASNE.ZodNumber);
+  przelotki(z.ZodArray, WŁASNE.ZodArray);
+  przelotki(z.ZodObject, WŁASNE.ZodObject);
 }

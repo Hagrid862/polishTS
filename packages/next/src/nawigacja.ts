@@ -1,0 +1,20 @@
+/** Hooki i pomocniki `next/navigation` pod polskimi nazwami; działa po stronie klienta i serwera. */
+export {
+  ReadonlyURLSearchParams as ParametryAdresuTylkoDoOdczytu,
+  RedirectType as RodzajPrzekierowania,
+  ServerInsertedHTMLContext as KontekstHtmlSerwera,
+  forbidden as zabronione,
+  notFound as nieZnaleziono,
+  permanentRedirect as przekierujNaStałe,
+  redirect as przekieruj,
+  unauthorized as nieuwierzytelnione,
+  unstable_isUnrecognizedActionError as niestabilnyCzyNierozpoznanaAkcja,
+  unstable_rethrow as niestabilniePonów,
+  useParams as useParametry,
+  usePathname as useŚcieżka,
+  useRouter as useTrasownik,
+  useSearchParams as useParametryZapytania,
+  useSelectedLayoutSegment as useWybranySegmentUkładu,
+  useSelectedLayoutSegments as useWybraneSegmentyUkładu,
+  useServerInsertedHTML as useHtmlZSerwera,
+} from 'next/navigation';

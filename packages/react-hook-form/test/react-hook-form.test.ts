@@ -29,7 +29,7 @@ describe('@polishts/react-hook-form', () => {
     const wysłane: Dane[] = [];
     let wyślij!: () => Promise<void>;
     function Widok() {
-      formularz = useFormularz<Dane>({ defaultValues: { imię: '', tagi: [] } });
+      formularz = useFormularz<Dane>({ wartościDomyślne: { imię: '', tagi: [] }, tryb: 'onSubmit' });
       tablica = useTablicaPól({ control: formularz.kontrolka, name: 'tagi' });
       wyślij = formularz.obsłużWysłanie((dane) => {
         wysłane.push(dane);
@@ -38,7 +38,8 @@ describe('@polishts/react-hook-form', () => {
         'form',
         null,
         createElement('input', formularz.zarejestruj('imię', { required: 'Podaj imię' })),
-        createElement('p', null, formularz.stanFormularza.errors.imię?.message),
+        createElement('p', null, formularz.stanFormularza.błędy.imię?.message),
+        createElement('em', null, `${formularz.formState.liczbaWysłań}:${formularz.stanFormularza.czyWysłanoPomyślnie}`),
         createElement('span', null, tablica.pola.map((p) => p.nazwa).join(',')),
       );
     }
@@ -59,6 +60,7 @@ describe('@polishts/react-hook-form', () => {
 
     await act(() => wyślij());
     assert.deepEqual(wysłane, [{ imię: 'Jan', tagi: [{ nazwa: 'c' }, { nazwa: 'b' }] }]);
+    assert.equal(element.querySelector('em')!.textContent, '2:true');
 
     await act(async () => formularz.zresetuj());
     assert.equal(formularz.pobierzWartości('imię'), '');

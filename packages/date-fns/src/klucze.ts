@@ -1,0 +1,58 @@
+/** Polskie nazwy kluczy w opcjach i w obiekcie czasu trwania. Angielskie też działają. */
+import type { Duration } from 'date-fns';
+
+export const KLUCZE_CZASU = {
+  lata: 'years',
+  miesiące: 'months',
+  tygodnie: 'weeks',
+  dni: 'days',
+  godziny: 'hours',
+  minuty: 'minutes',
+  sekundy: 'seconds',
+} as const;
+
+export const KLUCZE_OPCJI = {
+  zPrzyrostkiem: 'addSuffix',
+  pierwszyDzieńTygodnia: 'weekStartsOn',
+  dataWPierwszymTygodniu: 'firstWeekContainsDate',
+  lokalizacja: 'locale',
+  jednostka: 'unit',
+  sposóbZaokrąglania: 'roundingMethod',
+  zSekundami: 'includeSeconds',
+  zZerami: 'zero',
+  separator: 'delimiter',
+  postać: 'representation',
+  dodatkoweCyfry: 'additionalDigits',
+  doNajbliższych: 'nearestTo',
+  strefa: 'in',
+} as const;
+
+type PoPolsku<T, Tabela extends Record<string, string>> = {
+  [N in keyof Tabela as Tabela[N] extends keyof T ? N : never]?: T[Tabela[N] & keyof T];
+};
+
+/** Opcje funkcji date-fns z kluczami po angielsku lub po polsku. */
+export type Opcje<O> = O & PoPolsku<O, typeof KLUCZE_OPCJI>;
+/** `{ dni: 2, godziny: 5 }` albo `{ days: 2, hours: 5 }`. */
+export type CzasTrwania = Duration & PoPolsku<Duration, typeof KLUCZE_CZASU>;
+
+/** Kopia z angielskimi kluczami; obiekt bez polskich kluczy wraca ten sam. */
+export function przełóż<T>(obiekt: T, tabela: Record<string, string> = KLUCZE_OPCJI): T {
+  if (!obiekt || typeof obiekt !== 'object') return obiekt;
+  let kopia: Record<string, unknown> | undefined;
+  for (const [polski, angielski] of Object.entries(tabela)) {
+    if (!Object.hasOwn(obiekt, polski)) continue;
+    kopia ??= { ...(obiekt as Record<string, unknown>) };
+    if (kopia[angielski] === undefined) kopia[angielski] = kopia[polski];
+    delete kopia[polski];
+  }
+  return (kopia ?? obiekt) as T;
+}
+
+/** Dodaje do wyniku odczyt polskimi nazwami; nie pojawiają się przy wypisywaniu i porównywaniu. */
+export function zPolskimiPolami<T extends Duration>(czas: T): T & CzasTrwania {
+  for (const [polski, angielski] of Object.entries(KLUCZE_CZASU)) {
+    Object.defineProperty(czas, polski, { configurable: true, get: () => czas[angielski] });
+  }
+  return czas as T & CzasTrwania;
+}

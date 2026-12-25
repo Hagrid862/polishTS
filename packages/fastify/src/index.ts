@@ -18,6 +18,7 @@ import type {
   ResolveFastifyReplyType,
   ResolveFastifyRequestType,
 } from 'fastify/types/type-provider.js';
+import type { FastifyServerOptions } from 'fastify';
 
 declare module 'fastify' {
   interface FastifyInstance<
@@ -44,7 +45,7 @@ declare module 'fastify' {
     zamknij: this['close'];
     gotowy: this['ready'];
     wstrzyknij: this['inject'];
-    dodajHak: this['addHook'];
+    dodajHak: ((nazwa: keyof typeof HAKI, hak: (...argumenty: any[]) => any) => this) & this['addHook'];
     dodajSchemat: this['addSchema'];
     ozdób: this['decorate'];
     ozdóbŻądanie: this['decorateRequest'];
@@ -52,6 +53,61 @@ declare module 'fastify' {
     ustawObsługęBłędów: this['setErrorHandler'];
     ustawObsługęNieznalezionych: this['setNotFoundHandler'];
     readonly dziennik: this['log'];
+    dodajStrategięOgraniczeń: this['addConstraintStrategy'];
+    dodajParserTypuTreści: this['addContentTypeParser'];
+    dodajMetodęHttp: this['addHttpMethod'];
+    adresy: this['addresses'];
+    po: this['after'];
+    fabrykaDziennikówPotomnych: this['childLoggerFactory'];
+    kopiuj: this['copy'];
+    domyślnyParserTekstu: this['defaultTextParser'];
+    obsługaBłędów: this['errorHandler'];
+    znajdźTrasę: this['findRoute'];
+    pobierzDekorator: this['getDecorator'];
+    pobierzDomyślnyParserJson: this['getDefaultJsonParser'];
+    pobierzSchemat: this['getSchema'];
+    pobierzSchematy: this['getSchemas'];
+    maStrategięOgraniczeń: this['hasConstraintStrategy'];
+    maParserTypuTreści: this['hasContentTypeParser'];
+    maDekorator: this['hasDecorator'];
+    maWtyczkę: this['hasPlugin'];
+    maDekoratorOdpowiedzi: this['hasReplyDecorator'];
+    maDekoratorŻądania: this['hasRequestDecorator'];
+    maTrasę: this['hasRoute'];
+    pobierzNagłówki: this['head'];
+    konfiguracjaPoczątkowa: this['initialConfig'];
+    adresNasłuchiwania: this['listeningOrigin'];
+    zablokuj: this['lock'];
+    utwórzKalendarz: this['mkcalendar'];
+    utwórzKolekcję: this['mkcol'];
+    przenieśZasób: this['move'];
+    opcje: this['options'];
+    nazwaWtyczki: this['pluginName'];
+    przedrostek: this['prefix'];
+    wypiszWtyczki: this['printPlugins'];
+    wypiszTrasy: this['printRoutes'];
+    pobierzWłaściwości: this['propfind'];
+    poprawWłaściwości: this['proppatch'];
+    skasujWszystkieParsery: this['removeAllContentTypeParsers'];
+    skasujParserTypuTreści: this['removeContentTypeParser'];
+    raportuj: this['report'];
+    trasowanie: this['routing'];
+    wyszukaj: this['search'];
+    kompilatorSerializacji: this['serializerCompiler'];
+    serwerHttp: this['server'];
+    ustawFabrykęDziennikówPotomnych: this['setChildLoggerFactory'];
+    ustawGeneratorIdentyfikatorów: this['setGenReqId'];
+    ustawSerializacjęOdpowiedzi: this['setReplySerializer'];
+    ustawKontrolerSchematów: this['setSchemaController'];
+    ustawFormatowanieBłędówSchematu: this['setSchemaErrorFormatter'];
+    ustawKompilatorSerializacji: this['setSerializerCompiler'];
+    ustawKompilatorWalidacji: this['setValidatorCompiler'];
+    obsługiwaneMetody: this['supportedMethods'];
+    śledź: this['trace'];
+    odblokuj: this['unlock'];
+    kompilatorWalidacji: this['validatorCompiler'];
+    wersja: this['version'];
+    zDostawcąTypów: this['withTypeProvider'];
   }
 
   interface FastifyRequest<
@@ -72,6 +128,24 @@ declare module 'fastify' {
     /** Ścieżka razem z zapytaniem, jak `request.url`. */
     readonly adres: this['url'];
     readonly dziennik: this['log'];
+    skompilujSchematWalidacji: this['compileValidationSchema'];
+    pobierzDekorator: this['getDecorator'];
+    pobierzFunkcjęWalidacji: this['getValidationFunction'];
+    nazwaHosta: this['hostname'];
+    adresyIp: this['ips'];
+    czy404: this['is404'];
+    typNośnika: this['mediaType'];
+    pierwotnyAdres: this['originalUrl'];
+    protokół: this['protocol'];
+    surowe: this['raw'];
+    żądanieNode: this['req'];
+    opcjeTrasy: this['routeOptions'];
+    serwerHttp: this['server'];
+    ustawDekorator: this['setDecorator'];
+    sygnał: this['signal'];
+    gniazdo: this['socket'];
+    walidujWejście: this['validateInput'];
+    błądWalidacji: this['validationError'];
   }
 
   interface FastifyReply<
@@ -95,8 +169,58 @@ declare module 'fastify' {
     serializuj: this['serialize'];
     nieZnaleziono: this['callNotFound'];
     readonly wysłano: this['sent'];
+    skompilujSchematSerializacji: this['compileSerializationSchema'];
+    pobierzDekorator: this['getDecorator'];
+    pobierzNagłówki: this['getHeaders'];
+    pobierzFunkcjęSerializacji: this['getSerializationFunction'];
+    maNagłówekKońcowy: this['hasTrailer'];
+    przejmij: this['hijack'];
+    skasujNagłówekKońcowy: this['removeTrailer'];
+    serializujWejście: this['serializeInput'];
+    ustawSerializator: this['serializer'];
+    ustawStatus: this['status'];
+    ustawNagłówekKońcowy: this['trailer'];
+    ustawTyp: this['type'];
+    wyślijWczesneWskazówki: this['writeEarlyHints'];
+    czasTrwania: this['elapsedTime'];
+    surowe: this['raw'];
+    żądanie: this['request'];
+    opcjeTrasy: this['routeOptions'];
+    serwerHttp: this['server'];
+    kodStatusu: this['statusCode'];
   }
 }
+
+/** Polskie nazwy haków cyklu życia dla `dodajHak`. */
+const HAKI = {
+  przyŻądaniu: 'onRequest',
+  przedParsowaniem: 'preParsing',
+  przedWalidacją: 'preValidation',
+  przedObsługą: 'preHandler',
+  przedSerializacją: 'preSerialization',
+  przyBłędzie: 'onError',
+  przyWysyłaniu: 'onSend',
+  poOdpowiedzi: 'onResponse',
+  poLimicieCzasu: 'onTimeout',
+  poPrzerwaniuŻądania: 'onRequestAbort',
+  przyGotowości: 'onReady',
+  przyNasłuchiwaniu: 'onListen',
+  przedZamknięciem: 'preClose',
+  przyZamknięciu: 'onClose',
+  przyTrasie: 'onRoute',
+  przyRejestracji: 'onRegister',
+} as const;
+
+/** Klucze opcji `utwórzSerwer`. */
+const OPCJE = {
+  dziennik: 'logger',
+  ufajPośrednikom: 'trustProxy',
+  limitTreści: 'bodyLimit',
+  limitCzasuPołączenia: 'connectionTimeout',
+  limitCzasuŻądania: 'requestTimeout',
+  ignorujUkośnikNaKońcu: 'ignoreTrailingSlash',
+  rozróżniajWielkośćLiter: 'caseSensitive',
+} as const;
 
 const SERWER = {
   pobierz: 'get',
@@ -119,6 +243,61 @@ const SERWER = {
   ustawObsługęBłędów: 'setErrorHandler',
   ustawObsługęNieznalezionych: 'setNotFoundHandler',
   dziennik: 'log',
+  dodajStrategięOgraniczeń: 'addConstraintStrategy',
+  dodajParserTypuTreści: 'addContentTypeParser',
+  dodajMetodęHttp: 'addHttpMethod',
+  adresy: 'addresses',
+  po: 'after',
+  fabrykaDziennikówPotomnych: 'childLoggerFactory',
+  kopiuj: 'copy',
+  domyślnyParserTekstu: 'defaultTextParser',
+  obsługaBłędów: 'errorHandler',
+  znajdźTrasę: 'findRoute',
+  pobierzDekorator: 'getDecorator',
+  pobierzDomyślnyParserJson: 'getDefaultJsonParser',
+  pobierzSchemat: 'getSchema',
+  pobierzSchematy: 'getSchemas',
+  maStrategięOgraniczeń: 'hasConstraintStrategy',
+  maParserTypuTreści: 'hasContentTypeParser',
+  maDekorator: 'hasDecorator',
+  maWtyczkę: 'hasPlugin',
+  maDekoratorOdpowiedzi: 'hasReplyDecorator',
+  maDekoratorŻądania: 'hasRequestDecorator',
+  maTrasę: 'hasRoute',
+  pobierzNagłówki: 'head',
+  konfiguracjaPoczątkowa: 'initialConfig',
+  adresNasłuchiwania: 'listeningOrigin',
+  zablokuj: 'lock',
+  utwórzKalendarz: 'mkcalendar',
+  utwórzKolekcję: 'mkcol',
+  przenieśZasób: 'move',
+  opcje: 'options',
+  nazwaWtyczki: 'pluginName',
+  przedrostek: 'prefix',
+  wypiszWtyczki: 'printPlugins',
+  wypiszTrasy: 'printRoutes',
+  pobierzWłaściwości: 'propfind',
+  poprawWłaściwości: 'proppatch',
+  skasujWszystkieParsery: 'removeAllContentTypeParsers',
+  skasujParserTypuTreści: 'removeContentTypeParser',
+  raportuj: 'report',
+  trasowanie: 'routing',
+  wyszukaj: 'search',
+  kompilatorSerializacji: 'serializerCompiler',
+  serwerHttp: 'server',
+  ustawFabrykęDziennikówPotomnych: 'setChildLoggerFactory',
+  ustawGeneratorIdentyfikatorów: 'setGenReqId',
+  ustawSerializacjęOdpowiedzi: 'setReplySerializer',
+  ustawKontrolerSchematów: 'setSchemaController',
+  ustawFormatowanieBłędówSchematu: 'setSchemaErrorFormatter',
+  ustawKompilatorSerializacji: 'setSerializerCompiler',
+  ustawKompilatorWalidacji: 'setValidatorCompiler',
+  obsługiwaneMetody: 'supportedMethods',
+  śledź: 'trace',
+  odblokuj: 'unlock',
+  kompilatorWalidacji: 'validatorCompiler',
+  wersja: 'version',
+  zDostawcąTypów: 'withTypeProvider',
 } as const;
 
 const ŻĄDANIE = {
@@ -129,6 +308,24 @@ const ŻĄDANIE = {
   metoda: 'method',
   adres: 'url',
   dziennik: 'log',
+  skompilujSchematWalidacji: 'compileValidationSchema',
+  pobierzDekorator: 'getDecorator',
+  pobierzFunkcjęWalidacji: 'getValidationFunction',
+  nazwaHosta: 'hostname',
+  adresyIp: 'ips',
+  czy404: 'is404',
+  typNośnika: 'mediaType',
+  pierwotnyAdres: 'originalUrl',
+  protokół: 'protocol',
+  surowe: 'raw',
+  żądanieNode: 'req',
+  opcjeTrasy: 'routeOptions',
+  serwerHttp: 'server',
+  ustawDekorator: 'setDecorator',
+  sygnał: 'signal',
+  gniazdo: 'socket',
+  walidujWejście: 'validateInput',
+  błądWalidacji: 'validationError',
 } as const;
 
 const ODPOWIEDŹ_METODY = {
@@ -142,9 +339,30 @@ const ODPOWIEDŹ_METODY = {
   przekieruj: 'redirect',
   serializuj: 'serialize',
   nieZnaleziono: 'callNotFound',
+  skompilujSchematSerializacji: 'compileSerializationSchema',
+  pobierzDekorator: 'getDecorator',
+  pobierzNagłówki: 'getHeaders',
+  pobierzFunkcjęSerializacji: 'getSerializationFunction',
+  maNagłówekKońcowy: 'hasTrailer',
+  przejmij: 'hijack',
+  skasujNagłówekKońcowy: 'removeTrailer',
+  serializujWejście: 'serializeInput',
+  ustawSerializator: 'serializer',
+  ustawStatus: 'status',
+  ustawNagłówekKońcowy: 'trailer',
+  ustawTyp: 'type',
+  wyślijWczesneWskazówki: 'writeEarlyHints',
 } as const;
 
-const ODPOWIEDŹ_POLA = { wysłano: 'sent' } as const;
+const ODPOWIEDŹ_POLA = {
+  wysłano: 'sent',
+  czasTrwania: 'elapsedTime',
+  surowe: 'raw',
+  żądanie: 'request',
+  opcjeTrasy: 'routeOptions',
+  serwerHttp: 'server',
+  kodStatusu: 'statusCode',
+} as const;
 
 /**
  * Dodaje polskie nazwy do instancji. Instancje potomne (wtyczki) dziedziczą po niej, więc też je mają.
@@ -153,6 +371,7 @@ const ODPOWIEDŹ_POLA = { wysłano: 'sent' } as const;
 export function spolszczSerwer<T>(serwer: T): T {
   const s = serwer as any;
   for (const [polska, angielska] of Object.entries(SERWER)) {
+    if (polska === 'dodajHak') continue;
     Object.defineProperty(s, polska, {
       // `this` to instancja, na której czytamy (np. potomna we wtyczce).
       get() {
@@ -161,6 +380,10 @@ export function spolszczSerwer<T>(serwer: T): T {
       configurable: true,
     });
   }
+  // Na prototypie `this` to instancja, na której dodajemy hak (np. potomna we wtyczce).
+  s.decorate('dodajHak', function (this: any, nazwa: string, ...reszta: unknown[]) {
+    return this.addHook(Object.hasOwn(HAKI, nazwa) ? HAKI[nazwa as keyof typeof HAKI] : nazwa, ...reszta);
+  });
   for (const [polska, angielska] of Object.entries(ŻĄDANIE)) {
     s.decorateRequest(polska, {
       getter(this: any) {
@@ -225,12 +448,22 @@ function polskie404(serwer: FastifyInstance): void {
   });
 }
 
+type OpcjeZPolskimiKluczami = FastifyServerOptions & {
+  [N in keyof typeof OPCJE]?: (typeof OPCJE)[N] extends keyof FastifyServerOptions ? FastifyServerOptions[(typeof OPCJE)[N]] : unknown;
+};
+
 /** `fastify(opcje)` z polskimi nazwami i komunikatami; przyjmuje te same opcje i typy. */
-export const utwórzSerwer: typeof fastify = ((opcje?: any) => {
-  const serwer = fastify({ schemaErrorFormatter: formatujBłądSchematu, ...opcje });
+export const utwórzSerwer = ((opcje?: any) => {
+  const angielskie: Record<string, unknown> = { schemaErrorFormatter: formatujBłądSchematu, ...opcje };
+  for (const [polska, angielska] of Object.entries(OPCJE)) {
+    if (!(polska in angielskie)) continue;
+    angielskie[angielska] ??= angielskie[polska];
+    delete angielskie[polska];
+  }
+  const serwer = fastify(angielskie);
   polskie404(serwer as unknown as FastifyInstance);
   return spolszczSerwer(serwer);
-}) as typeof fastify;
+}) as typeof fastify & ((opcje: OpcjeZPolskimiKluczami) => FastifyInstance);
 
 export type Serwer = FastifyInstance;
 export type {

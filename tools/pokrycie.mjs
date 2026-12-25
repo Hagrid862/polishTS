@@ -1,0 +1,161 @@
+#!/usr/bin/env node
+// Ile publicznego API bibliotek ma polskie nazwy i czego brakuje.
+//   node tools/pokrycie.mjs                 tabela i błąd, gdy coś nie jest ani przetłumaczone, ani opisane
+//   node tools/pokrycie.mjs --braki [pkg]   surowa lista brakujących nazw
+//   node tools/pokrycie.mjs --readme        odświeża sekcję „Co zostaje po angielsku” w README paczek
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
+import { pary } from './nazwy.mjs';
+import { POWIERZCHNIE } from './powierzchnie.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+/** Nazwy każdej powierzchni, odczytane kompilatorem z zainstalowanej wersji biblioteki. */
+export function nazwyPowierzchni(paczka) {
+  const katalog = path.join(ROOT, 'packages', paczka);
+  const powierzchnie = POWIERZCHNIE[paczka];
+  const plik = path.join(katalog, 'src', '__pokrycie__.ts');
+  const źródło = powierzchnie.map((p, i) => `import * as m${i} from '${p.moduł}';`).join('\n')
+    + powierzchnie.map((p, i) => (p.wyrażenie ? `\nexport const w${i} = m${i}.${p.wyrażenie};` : '')).join('');
+  const opcje = { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, target: ts.ScriptTarget.ES2022, skipLibCheck: true, noEmit: true, strict: true };
+  const host = ts.createCompilerHost(opcje);
+  const { getSourceFile, fileExists, readFile } = host;
+  host.getSourceFile = (nazwa, wersja) => (nazwa === plik ? ts.createSourceFile(nazwa, źródło, wersja) : getSourceFile.call(host, nazwa, wersja));
+  host.fileExists = (nazwa) => nazwa === plik || fileExists.call(host, nazwa);
+  host.readFile = (nazwa) => (nazwa === plik ? źródło : readFile.call(host, nazwa));
+  const program = ts.createProgram([plik], opcje, host);
+  const checker = program.getTypeChecker();
+  const importy = program.getSourceFile(plik).statements;
+
+  return new Map(powierzchnie.map((p, i) => {
+    const moduł = checker.getSymbolAtLocation(importy[i].moduleSpecifier);
+    if (!moduł) throw new Error(`${paczka}: nie znaleziono modułu ${p.moduł}`);
+    const eksporty = checker.getExportsOfModule(moduł);
+    const rozwiń = (s) => (s.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(s) : s);
+    const własne = (składowe) => składowe
+      .filter((s) => (s.declarations ?? []).some((d) => !/\/node_modules\/(?:typescript\/lib|@types\/node)\//.test(d.getSourceFile().fileName)))
+      .filter((s) => !(s.declarations ?? []).every((d) => ts.getCombinedModifierFlags(d) & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected)))
+      .map((s) => s.name);
+    let nazwy;
+    if (p.wyrażenie) {
+      const deklaracja = program.getSourceFile(plik).statements
+        .filter(ts.isVariableStatement).map((s) => s.declarationList.declarations[0]).find((d) => d.name.text === `w${i}`);
+      nazwy = własne(checker.getPropertiesOfType(checker.getTypeAtLocation(deklaracja.name)));
+    } else if (p.typ) {
+      const symbol = eksporty.find((s) => s.name === p.typ) ?? moduł.exports?.get(p.typ);
+      if (!symbol) throw new Error(`${paczka}: ${p.moduł} nie ma typu ${p.typ}`);
+      const typ = checker.getDeclaredTypeOfSymbol(rozwiń(symbol));
+      // Bez składowych odziedziczonych po Node.js i bibliotece standardowej.
+      nazwy = własne(checker.getPropertiesOfType(typ));
+    } else {
+      nazwy = eksporty
+        .filter((s) => {
+          const cel = rozwiń(s);
+          if (!(cel.flags & ts.SymbolFlags.Value)) return false;
+          return !p.tylkoFunkcje || (cel.flags & ts.SymbolFlags.Class) === 0;
+        })
+        .map((s) => s.name);
+    }
+    return [p.id, [...new Set(nazwy)].filter((n) => n !== 'default' && !/^(?:_|\$|__@|~|#)/.test(n)).sort()];
+  }));
+}
+
+/** Pary z kodu paczki: [angielskie, polskie, tabela]. */
+export function paryPaczki(paczka) {
+  const src = path.join(ROOT, 'packages', paczka, 'src');
+  return readdirSync(src, { recursive: true }).filter((p) => /\.[cm]?tsx?$/.test(p)).flatMap((p) => pary(path.join(src, p)));
+}
+
+/**
+ * Angielskie nazwy z polskim odpowiednikiem w danej powierzchni. Eksport liczy się tylko jako
+ * eksport (albo z tabeli wskazanej w `tabele`), a składowa typu tylko z tabel tej powierzchni.
+ */
+function pokryte(powierzchnia, wszystkie) {
+  const dozwolone = powierzchnia.typ || powierzchnia.wyrażenie ? powierzchnia.tabele : ['eksport', ...(powierzchnia.tabele ?? [])];
+  return new Set(wszystkie
+    .filter(([, , tabela]) => !dozwolone || tabela === 'adnotacja' || dozwolone.includes(tabela))
+    .map(([angielskie]) => angielskie));
+}
+
+export async function pokrycie(paczka) {
+  const { ZOSTAJE } = await import('./zostaje.mjs');
+  const wszystkiePary = paryPaczki(paczka);
+  const nazwy = nazwyPowierzchni(paczka);
+  const zostaje = ZOSTAJE[paczka] ?? [];
+  const opisane = new Set(zostaje.flatMap((z) => z.nazwy));
+  const zbędne = new Set(opisane);
+  const powierzchnie = POWIERZCHNIE[paczka].map((p) => {
+    const lista = nazwy.get(p.id);
+    const polskie = pokryte(p, wszystkiePary);
+    for (const n of lista) if (!polskie.has(n)) zbędne.delete(n);
+    return {
+      id: p.id,
+      wszystkie: lista.length,
+      przetłumaczone: lista.filter((n) => polskie.has(n)).length,
+      opisane: lista.filter((n) => !polskie.has(n) && opisane.has(n)).length,
+      braki: lista.filter((n) => !polskie.has(n) && !opisane.has(n)),
+    };
+  });
+  return { paczka, powierzchnie, zbędne: [...zbędne], zostaje };
+}
+
+const POCZĄTEK = '<!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->';
+const KONIEC = '<!-- /po-angielsku -->';
+
+export function sekcja({ paczka, powierzchnie, zostaje }) {
+  const suma = (klucz) => powierzchnie.reduce((s, p) => s + p[klucz], 0);
+  const wiersze = powierzchnie.map((p) => `| \`${p.id}\` | ${p.przetłumaczone} | ${p.opisane} | ${p.wszystkie} |`);
+  const listy = zostaje.map((z) => `- ${z.powód}: ${z.nazwy.map((n) => `\`${n}\``).join(', ')}`);
+  return [
+    POCZĄTEK,
+    '## Co zostaje po angielsku',
+    '',
+    `Polską nazwę ma ${suma('przetłumaczone')} z ${suma('wszystkie')} nazw publicznego API (${paczka === 'lodash' ? 'eksporty' : 'eksporty i składowe głównych typów'}).`,
+    '',
+    '| Powierzchnia | Po polsku | Zostaje | Razem |',
+    '|---|---|---|---|',
+    ...wiersze,
+    '',
+    ...listy,
+    ...(UWAGI[paczka] ?? []).map((u) => `- ${u}`),
+    KONIEC,
+  ].join('\n');
+}
+
+const UWAGI = (await import('./zostaje.mjs')).UWAGI;
+
+function zReadme(paczka, tekst) {
+  const plik = path.join(ROOT, 'packages', paczka, 'README.md');
+  const obecny = readFileSync(plik, 'utf8');
+  const od = obecny.indexOf(POCZĄTEK);
+  const nowy = od < 0 ? `${obecny.trimEnd()}\n\n${tekst}\n` : obecny.slice(0, od) + tekst + obecny.slice(obecny.indexOf(KONIEC) + KONIEC.length);
+  return { plik, obecny, nowy };
+}
+
+export const aktualneReadme = (wynik) => {
+  const { obecny, nowy } = zReadme(wynik.paczka, sekcja(wynik));
+  return obecny === nowy;
+};
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [tryb, tylko] = process.argv.slice(2);
+  const paczki = tylko ? [tylko] : Object.keys(POWIERZCHNIE);
+  let błędy = 0;
+  for (const paczka of paczki) {
+    const wynik = await pokrycie(paczka);
+    const suma = (klucz) => wynik.powierzchnie.reduce((s, p) => s + p[klucz], 0);
+    const braki = wynik.powierzchnie.filter((p) => p.braki.length);
+    console.log(`${paczka}: ${suma('przetłumaczone')}/${suma('wszystkie')} po polsku, ${suma('opisane')} zostaje, ${suma('wszystkie') - suma('przetłumaczone') - suma('opisane')} braków`);
+    if (tryb === '--braki') for (const p of braki) console.log(`  [${p.id}] ${p.braki.join(' ')}`);
+    else for (const p of braki) console.log(`  BRAK [${p.id}] ${p.braki.join(' ')}`);
+    if (wynik.zbędne.length) console.log(`  ZBĘDNE w tools/zostaje.mjs: ${wynik.zbędne.join(' ')}`);
+    błędy += braki.length + wynik.zbędne.length;
+    if (tryb === '--readme') {
+      const { plik, nowy } = zReadme(paczka, sekcja(wynik));
+      writeFileSync(plik, nowy);
+    }
+  }
+  if (błędy && tryb !== '--braki') process.exitCode = 1;
+}

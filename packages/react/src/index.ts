@@ -52,3 +52,5 @@ export type {
   RefObject as Referencja,
   SetStateAction as ZmianaStanu,
 } from 'react';
+export * from './reszta.js';
+export { version as wersjaReacta } from 'react';

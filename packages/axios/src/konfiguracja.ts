@@ -17,6 +17,40 @@ export interface PolskieOpcje<D = any> {
   zPoświadczeniami?: AxiosRequestConfig['withCredentials'];
   przyPostępieWysyłania?: AxiosRequestConfig['onUploadProgress'];
   przyPostępiePobierania?: AxiosRequestConfig['onDownloadProgress'];
+  zezwólNaAdresyBezwzględne?: AxiosRequestConfig['allowAbsoluteUrls'];
+  dozwoloneŚcieżkiGniazd?: AxiosRequestConfig['allowedSocketPaths'];
+  przedPrzekierowaniem?: AxiosRequestConfig['beforeRedirect'];
+  tokenAnulowania?: AxiosRequestConfig['cancelToken'];
+  dekompresja?: AxiosRequestConfig['decompress'];
+  środowisko?: AxiosRequestConfig['env'];
+  rodzinaAdresów?: AxiosRequestConfig['family'];
+  opcjeFetch?: AxiosRequestConfig['fetchOptions'];
+  politykaNagłówkówFormularza?: AxiosRequestConfig['formDataHeaderPolicy'];
+  serializatorFormularza?: AxiosRequestConfig['formSerializer'];
+  opcjeHttp2?: AxiosRequestConfig['http2Options'];
+  agentHttp?: AxiosRequestConfig['httpAgent'];
+  wersjaHttp?: AxiosRequestConfig['httpVersion'];
+  agentHttps?: AxiosRequestConfig['httpsAgent'];
+  niebezpiecznyParserHttp?: AxiosRequestConfig['insecureHTTPParser'];
+  rozwiązywanieNazw?: AxiosRequestConfig['lookup'];
+  maksDługośćTreści?: AxiosRequestConfig['maxBodyLength'];
+  maksDługośćZawartości?: AxiosRequestConfig['maxContentLength'];
+  maksPrędkość?: AxiosRequestConfig['maxRate'];
+  serializatorParametrów?: AxiosRequestConfig['paramsSerializer'];
+  parsujZFunkcjąOdtwarzającą?: AxiosRequestConfig['parseReviver'];
+  pośrednikSieciowy?: AxiosRequestConfig['proxy'];
+  ukrywane?: AxiosRequestConfig['redact'];
+  kodowanieOdpowiedzi?: AxiosRequestConfig['responseEncoding'];
+  wrażliweNagłówki?: AxiosRequestConfig['sensitiveHeaders'];
+  serializujOdpowiedźBłędu?: AxiosRequestConfig['serializeErrorResponse'];
+  ścieżkaGniazda?: AxiosRequestConfig['socketPath'];
+  komunikatLimituCzasu?: AxiosRequestConfig['timeoutErrorMessage'];
+  przekształćŻądanie?: AxiosRequestConfig['transformRequest'];
+  przekształćOdpowiedź?: AxiosRequestConfig['transformResponse'];
+  ustawieniaPrzejściowe?: AxiosRequestConfig['transitional'];
+  zTokenemXsrf?: AxiosRequestConfig['withXSRFToken'];
+  nazwaCiasteczkaXsrf?: AxiosRequestConfig['xsrfCookieName'];
+  nazwaNagłówkaXsrf?: AxiosRequestConfig['xsrfHeaderName'];
 }
 
 export type Konfiguracja<D = any> = AxiosRequestConfig<D> & PolskieOpcje<D>;
@@ -37,6 +71,40 @@ const OPCJE = {
   zPoświadczeniami: 'withCredentials',
   przyPostępieWysyłania: 'onUploadProgress',
   przyPostępiePobierania: 'onDownloadProgress',
+  zezwólNaAdresyBezwzględne: 'allowAbsoluteUrls',
+  dozwoloneŚcieżkiGniazd: 'allowedSocketPaths',
+  przedPrzekierowaniem: 'beforeRedirect',
+  tokenAnulowania: 'cancelToken',
+  dekompresja: 'decompress',
+  środowisko: 'env',
+  rodzinaAdresów: 'family',
+  opcjeFetch: 'fetchOptions',
+  politykaNagłówkówFormularza: 'formDataHeaderPolicy',
+  serializatorFormularza: 'formSerializer',
+  opcjeHttp2: 'http2Options',
+  agentHttp: 'httpAgent',
+  wersjaHttp: 'httpVersion',
+  agentHttps: 'httpsAgent',
+  niebezpiecznyParserHttp: 'insecureHTTPParser',
+  rozwiązywanieNazw: 'lookup',
+  maksDługośćTreści: 'maxBodyLength',
+  maksDługośćZawartości: 'maxContentLength',
+  maksPrędkość: 'maxRate',
+  serializatorParametrów: 'paramsSerializer',
+  parsujZFunkcjąOdtwarzającą: 'parseReviver',
+  pośrednikSieciowy: 'proxy',
+  ukrywane: 'redact',
+  kodowanieOdpowiedzi: 'responseEncoding',
+  wrażliweNagłówki: 'sensitiveHeaders',
+  serializujOdpowiedźBłędu: 'serializeErrorResponse',
+  ścieżkaGniazda: 'socketPath',
+  komunikatLimituCzasu: 'timeoutErrorMessage',
+  przekształćŻądanie: 'transformRequest',
+  przekształćOdpowiedź: 'transformResponse',
+  ustawieniaPrzejściowe: 'transitional',
+  zTokenemXsrf: 'withXSRFToken',
+  nazwaCiasteczkaXsrf: 'xsrfCookieName',
+  nazwaNagłówkaXsrf: 'xsrfHeaderName',
 } as const;
 
 /** Turns a config with Polish keys into a plain axios config. */

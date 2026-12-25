@@ -25,35 +25,50 @@ describe('@polishts/date-fns', () => {
     });
   });
 
-  it('uses Polish locally without changing direct date-fns calls', () => {
-    assert.equal(D.pobierzOpcjeDomyślne().locale, undefined);
-    assert.equal(format(data, 'LLLL'), 'December');
-    assert.equal(startOfWeek(data).getDay(), 0);
+  it('switches date-fns to Polish on import and can switch it back', () => {
+    assert.equal(D.pobierzOpcjeDomyślne().locale, D.polskaLokalizacja);
+    assert.equal(format(data, 'LLLL'), 'grudzień');
+    assert.equal(startOfWeek(data).getDay(), 1);
+    try {
+      D.wyłączPolskąLokalizację();
+      assert.equal(format(data, 'LLLL'), 'December');
+      assert.equal(D.formatuj(data, 'LLLL'), 'December');
+      assert.equal(D.początekTygodnia(data).getDay(), 0);
+    } finally {
+      D.ustawPolskąLokalizację();
+    }
     assert.equal(D.formatuj(data, 'LLLL'), 'grudzień');
-    assert.equal(D.początekTygodnia(data).getDay(), 1);
-    assert.equal(D.koniecTygodnia(data).getDay(), 0);
-    assert.equal(D.początekTygodnia(data, { weekStartsOn: 2 }).getDay(), 2);
     assert.equal(D.czyPasujeDoWzorca('24 grudnia 2026', 'd MMMM yyyy'), true);
-    assert.equal(D.każdyTydzieńPrzedziału({ start: data, end: data })[0]!.getDay(), 1);
     assert.equal(D.formatuj(data, 'd MMMM', { locale: enUS }), '24 December');
-    assert.equal(D.opiszOdstępŚciśle(D.dodajGodziny(data, 2), data), '2 godziny');
     assert.match(D.formatujWzględnie(D.odejmijDni(data, 1), data), /^wczoraj/);
   });
 
-  it('respects application options and only sets a global locale on request', () => {
+  it('respects application options', () => {
     try {
       D.ustawOpcjeDomyślne({ weekStartsOn: 3 });
       assert.equal(D.początekTygodnia(data).getDay(), 3);
       assert.equal(D.początekTygodnia(data, { weekStartsOn: undefined }).getDay(), 3);
       D.ustawOpcjeDomyślne({ locale: enUS });
       assert.equal(D.formatuj(data, 'LLLL'), 'December');
-      assert.equal(D.formatuj(data, 'LLLL', { locale: D.polskaLokalizacja }), 'grudzień');
-      D.ustawPolskąLokalizację();
-      assert.equal(format(data, 'LLLL'), 'grudzień');
-      assert.equal(startOfWeek(data).getDay(), 3);
+      assert.equal(D.formatuj(data, 'LLLL', { lokalizacja: D.polskaLokalizacja }), 'grudzień');
     } finally {
-      D.ustawOpcjeDomyślne({ locale: undefined, weekStartsOn: undefined });
+      D.ustawOpcjeDomyślne({ weekStartsOn: undefined });
+      D.ustawPolskąLokalizację();
     }
+  });
+
+  it('accepts Polish keys in options and durations', () => {
+    const później = D.dodaj(data, { dni: 1, godziny: 2 });
+    assert.equal(D.formatuj(później, 'd HH:mm'), '25 17:30');
+    assert.equal(D.formatuj(D.odejmij(później, { dni: 1, hours: 2 }), 'd HH:mm'), '24 15:30');
+    assert.equal(D.wMilisekundach({ minuty: 1 }), 60_000);
+    assert.equal(D.formatujCzasTrwania({ dni: 2, godziny: 5 }), '2 dni 5 godzin');
+    assert.equal(D.opiszOdstęp(później, data, { zPrzyrostkiem: true }), 'za 1 dzień');
+    assert.equal(D.formatujIso(data, { postać: 'date' }), '2026-12-24');
+    assert.equal(D.początekTygodnia(data, { pierwszyDzieńTygodnia: 4 }).getDay(), 4);
+    const odstęp = D.przedziałNaCzasTrwania({ start: data, end: później });
+    assert.equal(odstęp.dni, 1);
+    assert.deepEqual({ ...odstęp }, { days: 1, hours: 2 });
   });
 
   it('does date arithmetic and comparisons', () => {

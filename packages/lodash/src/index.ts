@@ -214,3 +214,4 @@ export {
 } from 'lodash-es';
 
 export type { DebouncedFunc as FunkcjaOdroczona, DebounceSettings as OpcjeOdbicia, ThrottleSettings as OpcjeDławienia } from 'lodash-es';
+export * from './reszta.js';

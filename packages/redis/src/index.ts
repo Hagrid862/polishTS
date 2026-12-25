@@ -69,6 +69,24 @@ const KLIENT = {
   gdy: 'on',
 } as const;
 
+/** Polskie nazwy zdarzeń klienta. */
+const ZDARZENIA = {
+  gotowy: 'ready',
+  błąd: 'error',
+  koniec: 'end',
+  ponawianie: 'reconnecting',
+  połączenie: 'connect',
+} as const;
+
+/** Klucze opcji `utwórzKlienta`. */
+const OPCJE = {
+  adres: 'url',
+  hasło: 'password',
+  użytkownik: 'username',
+  bazaDanych: 'database',
+  nazwa: 'name',
+} as const;
+
 type Nazwy = typeof POLECENIA & typeof KLIENT;
 type Metoda = (...argumenty: any[]) => any;
 type Argumenty<F> = F extends (...argumenty: infer A) => unknown ? A : never;
@@ -85,8 +103,9 @@ export type Transakcja<K, Odpowiedzi extends unknown[] = []> = {
 
 /** Klient node-redis z polskimi nazwami. */
 export type ZPolskimiNazwami<K> = K & {
-  [N in keyof Nazwy as Nazwy[N] extends keyof K ? N : never]: K[Nazwy[N] & keyof K];
+  [N in Exclude<keyof Nazwy, 'gdy'> as Nazwy[N] extends keyof K ? N : never]: K[Nazwy[N] & keyof K];
 } & {
+  gdy: ((zdarzenie: keyof typeof ZDARZENIA, obsługa: (...argumenty: any[]) => void) => unknown) & ('on' extends keyof K ? K['on'] : never);
   połączSię(): Promise<ZPolskimiNazwami<K>>;
   powiel(): ZPolskimiNazwami<K>;
   transakcja(): Transakcja<K>;
@@ -108,6 +127,10 @@ function przelotki(cel: object, tabela: Record<string, string>): void {
 export function spolszcz<K extends object>(klient: K): ZPolskimiNazwami<K> {
   const k = klient as Record<string, any>;
   przelotki(klient, { ...POLECENIA, ...KLIENT });
+  if (typeof k['on'] === 'function') {
+    nazwij(klient, 'gdy', (zdarzenie: string, obsługa: unknown) =>
+      k['on'](Object.hasOwn(ZDARZENIA, zdarzenie) ? ZDARZENIA[zdarzenie as keyof typeof ZDARZENIA] : zdarzenie, obsługa));
+  }
   nazwij(klient, 'połączSię', async () => {
     await k['connect']();
     return klient;
@@ -129,6 +152,13 @@ export function utwórzKlienta<
   S extends RedisScripts = Record<never, never>,
   RESP extends RespVersions = 2,
   T extends TypeMapping = Record<never, never>,
->(opcje?: RedisClientOptions<M, F, S, RESP, T>): ZPolskimiNazwami<RedisClientType<M, F, S, RESP, T>> {
-  return spolszcz(createClient(opcje)) as unknown as ZPolskimiNazwami<RedisClientType<M, F, S, RESP, T>>;
+>(opcje?: RedisClientOptions<M, F, S, RESP, T> & { [N in keyof typeof OPCJE]?: N extends 'bazaDanych' ? number : string }): ZPolskimiNazwami<RedisClientType<M, F, S, RESP, T>> {
+  const angielskie = opcje && ({ ...opcje } as Record<string, unknown>);
+  for (const [polska, angielska] of Object.entries(OPCJE)) {
+    if (!angielskie || !(polska in angielskie)) continue;
+    angielskie[angielska] ??= angielskie[polska];
+    delete angielskie[polska];
+  }
+  return spolszcz(createClient(angielskie as typeof opcje)) as unknown as ZPolskimiNazwami<RedisClientType<M, F, S, RESP, T>>;
 }
+export * from './reszta.js';

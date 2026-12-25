@@ -42,3 +42,4 @@ export {
   relations as relacje,
   sql,
 } from 'drizzle-orm';
+export * from './reszta.js';

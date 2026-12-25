@@ -24,6 +24,13 @@ declare module 'hono/hono-base' {
     gdyNieZnaleziono: this['notFound'];
     /** Wykonuje żądanie bez serwera, np. w testach. */
     żądanie: this['request'];
+    obsłużFetch: this['fetch'];
+    odpal: this['fire'];
+    pobierzŚcieżkę: this['getPath'];
+    zamontuj: this['mount'];
+    opcjeHttp: this['options'];
+    trasownik: this['router'];
+    trasy: this['routes'];
   }
 }
 
@@ -43,6 +50,13 @@ declare module 'hono' {
     ustaw: this['set'];
     pobierz: this['get'];
     renderuj: this['render'];
+    zdarzenie: this['event'];
+    kontekstWykonania: this['executionCtx'];
+    zakończone: this['finalized'];
+    pobierzUkład: this['getLayout'];
+    nowaOdpowiedź: this['newResponse'];
+    ustawUkład: this['setLayout'];
+    ustawRenderowanie: this['setRenderer'];
   }
 }
 
@@ -59,6 +73,14 @@ declare module 'hono/request' {
     readonly ścieżka: this['path'];
     readonly adres: this['url'];
     readonly surowe: this['raw'];
+    dodajZwalidowaneDane: this['addValidatedData'];
+    buforTablicy: this['arrayBuffer'];
+    pamięćTreści: this['bodyCache'];
+    bajty: this['bytes'];
+    daneFormularza: this['formData'];
+    dopasowaneTrasy: this['matchedRoutes'];
+    indeksTrasy: this['routeIndex'];
+    ścieżkaTrasy: this['routePath'];
   }
 }
 
@@ -76,6 +98,13 @@ const APLIKACJA = {
   przyBłędzie: 'onError',
   gdyNieZnaleziono: 'notFound',
   żądanie: 'request',
+  obsłużFetch: 'fetch',
+  odpal: 'fire',
+  pobierzŚcieżkę: 'getPath',
+  zamontuj: 'mount',
+  opcjeHttp: 'options',
+  trasownik: 'router',
+  trasy: 'routes',
 } as const;
 
 const KONTEKST = {
@@ -93,6 +122,13 @@ const KONTEKST = {
   ustaw: 'set',
   pobierz: 'get',
   renderuj: 'render',
+  zdarzenie: 'event',
+  kontekstWykonania: 'executionCtx',
+  zakończone: 'finalized',
+  pobierzUkład: 'getLayout',
+  nowaOdpowiedź: 'newResponse',
+  ustawUkład: 'setLayout',
+  ustawRenderowanie: 'setRenderer',
 } as const;
 
 const ŻĄDANIE = {
@@ -107,6 +143,14 @@ const ŻĄDANIE = {
   ścieżka: 'path',
   adres: 'url',
   surowe: 'raw',
+  dodajZwalidowaneDane: 'addValidatedData',
+  buforTablicy: 'arrayBuffer',
+  pamięćTreści: 'bodyCache',
+  bajty: 'bytes',
+  daneFormularza: 'formData',
+  dopasowaneTrasy: 'matchedRoutes',
+  indeksTrasy: 'routeIndex',
+  ścieżkaTrasy: 'routePath',
 } as const;
 
 /** Dodaje polskie gettery do prototypu; funkcje są wiązane z obiektem (Hono ma pola prywatne). */

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import * as z from 'zod';
-import { schemat, ustawPolskieBłędy, type Wywnioskuj } from '../src/index.js';
+import { schemat, wyłączPolskieBłędy, ustawPolskieBłędy, type Wywnioskuj } from '../src/index.js';
 
 /** Fails to type-check unless the two types are identical. */
 type Równe<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
@@ -46,31 +46,44 @@ describe('@polishts/zod', () => {
     assert.equal((await schemat.liczba().parsujBezpiecznieAsynchronicznie(5)).dane, 5);
   });
 
-  it('localises only Polish parsing methods, including async errors', async () => {
+  it('switches every zod error to Polish on import and can switch it back', async () => {
     const tekst = schemat.ciąg();
-    assert.match(tekst.safeParse(1).error!.issues[0]!.message, /expected string/i);
-    assert.throws(() => tekst.parsuj(1), /Nieprawidłowe dane/);
+    const angielski = () => z.string().safeParse(1).error!.issues[0]!.message;
+    assert.match(angielski(), /Nieprawidłowe dane/);
     await assert.rejects(tekst.parsujAsynchronicznie(1), /Nieprawidłowe dane/);
+    try {
+      wyłączPolskieBłędy();
+      assert.match(angielski(), /expected string/i);
+      assert.throws(() => tekst.parsuj(1), /expected string/i);
+    } finally {
+      ustawPolskieBłędy();
+    }
     assert.match(komunikaty(await tekst.parsujBezpiecznieAsynchronicznie(1))[0]!, /Nieprawidłowe dane/);
-    assert.match(z.string().safeParse(1).error!.issues[0]!.message, /expected string/i);
+  });
+
+  it('keeps schema, per-call and application messages above the Polish default', () => {
+    const tekst = schemat.ciąg();
     const opcje = { error: () => 'własny komunikat', reportInput: true };
     const wynik = tekst.parsujBezpiecznie(1, opcje);
     assert.deepEqual(komunikaty(wynik), ['własny komunikat']);
     assert.equal(wynik.błąd!.issues[0]!.input, 1);
-    assert.match(komunikaty(tekst.parsujBezpiecznie(1, { error: () => undefined }))[0]!, /Nieprawidłowe dane/);
-  });
-
-  it('keeps global overrides and supports global Polish errors on request', () => {
-    const { customError, localeError } = z.config();
+    const { customError } = z.config();
     try {
       z.config({ customError: () => 'komunikat aplikacji' });
-      assert.deepEqual(komunikaty(schemat.ciąg().parsujBezpiecznie(1)), ['komunikat aplikacji']);
-      z.config({ customError });
-      ustawPolskieBłędy();
-      assert.match(z.string().safeParse(1).error!.issues[0]!.message, /Nieprawidłowe dane/);
+      assert.deepEqual(komunikaty(tekst.parsujBezpiecznie(1)), ['komunikat aplikacji']);
     } finally {
-      z.config({ customError, localeError });
+      z.config({ customError });
     }
+  });
+
+  it('offers Polish names for the remaining schema methods', () => {
+    const liczba = schemat.liczba().większyLubRówny(2).krok(2);
+    assert.equal(liczba.klonuj().parsuj(4), 4);
+    assert.equal(liczba.czyOpcjonalny(), false);
+    assert.equal(schemat.ciąg().naSlug().odkoduj('Ala ma kota'), 'ala-ma-kota');
+    assert.equal(schemat.obiekt({ a: schemat.liczba() }).pozostałe(schemat.ciąg()).waliduj({ a: 1, b: 'x' }), true);
+    assert.equal(schemat.tablica(schemat.liczba()).rozpakuj().parsuj(1), 1);
+    assert.equal(schemat.całkowita32().parsuj(5), 5);
   });
 
   it('reports errors in Polish', () => {

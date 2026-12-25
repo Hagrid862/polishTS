@@ -1,4 +1,4 @@
-/** date-fns z polskimi nazwami. Import nie zmienia ustawień aplikacji. */
+/** date-fns z polskimi nazwami. Import włącza polską lokalizację (`wyłączPolskąLokalizację` ją cofa). */
 export {
   formatuj,
   opiszOdstęp,
@@ -16,20 +16,24 @@ export {
   pobierzTydzień,
   ustawDzieńTygodnia,
   każdyTydzieńPrzedziału,
+  formatujIso,
+  parsujIso,
+  dodaj,
+  odejmij,
+  przedziałNaCzasTrwania,
 } from './lokalizacja.js';
-export { ustawPolskąLokalizację } from './lokalizacja.js';
+export { ustawPolskąLokalizację, wyłączPolskąLokalizację, wMilisekundach } from './lokalizacja.js';
+export { KLUCZE_CZASU, KLUCZE_OPCJI, type Opcje } from './klucze.js';
 export { pl as polskaLokalizacja } from 'date-fns/locale/pl';
 
 // Formatowanie i parsowanie
 export {
   lightFormat as formatujProsto,
-  formatISO as formatujIso,
   formatISO9075 as formatujIso9075,
   formatRFC3339 as formatujRfc3339,
   formatRFC7231 as formatujRfc7231,
   formatISODuration as formatujCzasTrwaniaIso,
   intlFormat as formatujIntl,
-  parseISO as parsujIso,
   parseJSON as parsujJson,
   toDate as naDatę,
   fromUnixTime as zCzasuUniksa,
@@ -39,7 +43,6 @@ export {
 
 // Dodawanie i odejmowanie
 export {
-  add as dodaj,
   addMilliseconds as dodajMilisekundy,
   addSeconds as dodajSekundy,
   addMinutes as dodajMinuty,
@@ -50,7 +53,6 @@ export {
   addMonths as dodajMiesiące,
   addQuarters as dodajKwartały,
   addYears as dodajLata,
-  sub as odejmij,
   subMilliseconds as odejmijMilisekundy,
   subSeconds as odejmijSekundy,
   subMinutes as odejmijMinuty,
@@ -77,7 +79,6 @@ export {
   differenceInCalendarMonths as różnicaWMiesiącachKalendarzowych,
   differenceInQuarters as różnicaWKwartałach,
   differenceInYears as różnicaWLatach,
-  intervalToDuration as przedziałNaCzasTrwania,
 } from 'date-fns';
 
 // Początki i końce
@@ -207,7 +208,8 @@ export {
 
 export type {
   DateArg as ArgumentDaty,
-  Duration as CzasTrwania,
   Interval as Przedział,
   Locale as Lokalizacja,
 } from 'date-fns';
+export * from './reszta.js';
+export type { CzasTrwania } from './klucze.js';

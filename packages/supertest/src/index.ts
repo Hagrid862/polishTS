@@ -56,6 +56,8 @@ function spolszczBłąd(błąd: any): void {
   }
 }
 
+/** @tłumaczy end getHeader method url cookies serverAddress */
+/** @tłumaczy abort buffer ca cert key clearTimeout connect disableTLSCerts maxResponseSize ok parse responseType retry serialize sortQuery trustLocalhost unset use withCredentials write lookup */
 /** One request. Await it (`oczekuj`) to send it and get an {@link Odpowiedź}. */
 export class Zapytanie implements PromiseLike<Odpowiedź> {
   constructor(readonly oryginał: Test) {}
@@ -113,6 +115,112 @@ export class Zapytanie implements PromiseLike<Odpowiedź> {
   przekierowania(ile: number): this {
     this.oryginał.redirects(ile);
     return this;
+  }
+
+  // Pozostałe ustawienia superagenta, z tymi samymi argumentami.
+  przerwij(...argumenty: Parameters<Test['abort']>): this {
+    (this.oryginał as any).abort(...argumenty);
+    return this;
+  }
+  buforuj(...argumenty: Parameters<Test['buffer']>): this {
+    (this.oryginał as any).buffer(...argumenty);
+    return this;
+  }
+  certyfikatUrzędu(...argumenty: Parameters<Test['ca']>): this {
+    (this.oryginał as any).ca(...argumenty);
+    return this;
+  }
+  certyfikat(...argumenty: Parameters<Test['cert']>): this {
+    (this.oryginał as any).cert(...argumenty);
+    return this;
+  }
+  kluczPrywatny(...argumenty: Parameters<Test['key']>): this {
+    (this.oryginał as any).key(...argumenty);
+    return this;
+  }
+  wyczyśćLimitCzasu(...argumenty: Parameters<Test['clearTimeout']>): this {
+    (this.oryginał as any).clearTimeout(...argumenty);
+    return this;
+  }
+  połączZ(...argumenty: Parameters<Test['connect']>): this {
+    (this.oryginał as any).connect(...argumenty);
+    return this;
+  }
+  bezWeryfikacjiTls(...argumenty: Parameters<Test['disableTLSCerts']>): this {
+    (this.oryginał as any).disableTLSCerts(...argumenty);
+    return this;
+  }
+  maksymalnyRozmiarOdpowiedzi(...argumenty: Parameters<Test['maxResponseSize']>): this {
+    (this.oryginał as any).maxResponseSize(...argumenty);
+    return this;
+  }
+  uznajZaPoprawne(...argumenty: Parameters<Test['ok']>): this {
+    (this.oryginał as any).ok(...argumenty);
+    return this;
+  }
+  parser(...argumenty: Parameters<Test['parse']>): this {
+    (this.oryginał as any).parse(...argumenty);
+    return this;
+  }
+  typOdpowiedzi(...argumenty: Parameters<Test['responseType']>): this {
+    (this.oryginał as any).responseType(...argumenty);
+    return this;
+  }
+  ponawiaj(...argumenty: Parameters<Test['retry']>): this {
+    (this.oryginał as any).retry(...argumenty);
+    return this;
+  }
+  serializator(...argumenty: Parameters<Test['serialize']>): this {
+    (this.oryginał as any).serialize(...argumenty);
+    return this;
+  }
+  sortujZapytanie(...argumenty: Parameters<Test['sortQuery']>): this {
+    (this.oryginał as any).sortQuery(...argumenty);
+    return this;
+  }
+  ufajLocalhost(...argumenty: Parameters<Test['trustLocalhost']>): this {
+    (this.oryginał as any).trustLocalhost(...argumenty);
+    return this;
+  }
+  pomińNagłówek(...argumenty: Parameters<Test['unset']>): this {
+    (this.oryginał as any).unset(...argumenty);
+    return this;
+  }
+  użyj(...argumenty: Parameters<Test['use']>): this {
+    (this.oryginał as any).use(...argumenty);
+    return this;
+  }
+  zDanymiUwierzytelniającymi(...argumenty: Parameters<Test['withCredentials']>): this {
+    (this.oryginał as any).withCredentials(...argumenty);
+    return this;
+  }
+  zapisz(...argumenty: Parameters<Test['write']>): this {
+    (this.oryginał as any).write(...argumenty);
+    return this;
+  }
+  rozwiązywanieNazw(...argumenty: Parameters<Test['lookup']>): this {
+    (this.oryginał as any).lookup(...argumenty);
+    return this;
+  }
+
+  pobierzNagłówek(nazwa: string): string | undefined {
+    return (this.oryginał as any).getHeader(nazwa);
+  }
+  /** Wysyła i oddaje surową odpowiedź przez wywołanie zwrotne. */
+  zakończ(wywołanie?: (błąd: any, odpowiedź: Response) => void): void {
+    this.oryginał.end(wywołanie);
+  }
+  get metoda(): string {
+    return (this.oryginał as any).method;
+  }
+  get adres(): string {
+    return (this.oryginał as any).url;
+  }
+  get ciasteczka(): string {
+    return (this.oryginał as any).cookies;
+  }
+  adresSerwera(...argumenty: Parameters<Test['serverAddress']>): string {
+    return this.oryginał.serverAddress(...argumenty);
   }
 
   sprawdźStatus(status: number): this {

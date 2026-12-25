@@ -40,6 +40,7 @@ function spolszcz(fabryka: (inicjalizator: any) => any): any {
   return (inicjalizator?: unknown) => (inicjalizator ? utwórz(inicjalizator) : utwórz);
 }
 
+/** @tłumaczy create createStore */
 /** `create` z zustand. */
 export const utwórzMagazyn: UtwórzMagazyn = spolszcz(create as any);
 /** `createStore` z zustand: magazyn niezależny od Reacta, czytany przez `useMagazyn`. */
@@ -58,3 +59,4 @@ export {
 } from 'zustand/middleware';
 export type { StateCreator as TwórcaStanu, StoreApi as ApiMagazynu } from 'zustand';
 export type { StateStorage as SchowekStanu, PersistOptions as OpcjeUtrwalania } from 'zustand/middleware';
+export * from './reszta.js';

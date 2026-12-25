@@ -47,3 +47,15 @@ export function przekierujNaStałe(adres: string): never {
 export function nieZnaleziono(): never {
   notFound();
 }
+
+export {
+  ImageResponse as OdpowiedźObrazem,
+  NextRequest as ŻądanieNext,
+  NextResponse as OdpowiedźNext,
+  URLPattern as WzorzecAdresu,
+  after as poOdpowiedzi,
+  connection as połączenie,
+  userAgent as agentUżytkownika,
+  userAgentFromString as agentUżytkownikaZCiągu,
+} from 'next/server';
+export type { NextFetchEvent as ZdarzeniePobieraniaNext } from 'next/server';

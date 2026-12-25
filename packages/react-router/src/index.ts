@@ -16,9 +16,6 @@ export {
   Routes as Trasy,
   ScrollRestoration as PrzywracaniePrzewijania,
   StaticRouter as TrasownikStatyczny,
-  createBrowserRouter as utwórzTrasownikPrzeglądarki,
-  createHashRouter as utwórzTrasownikHaszowy,
-  createMemoryRouter as utwórzTrasownikWPamięci,
   createRoutesFromElements as utwórzTrasyZElementów,
 } from 'react-router';
 
@@ -42,7 +39,6 @@ export {
   useRevalidator as useOdświeżanie,
   useRouteError as useBłądTrasy,
   useRouteLoaderData as useDaneŁadowarkiTrasy,
-  useRoutes as useTrasy,
   useSearchParams as useParametryZapytania,
   useSubmit as useWysyłanie,
 } from 'react-router';
@@ -69,3 +65,5 @@ export type {
   NavigateFunction as FunkcjaNawigacji,
   RouteObject as ObiektTrasy,
 } from 'react-router';
+export * from './reszta.js';
+export * from './trasy.js';
