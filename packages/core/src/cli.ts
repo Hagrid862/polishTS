@@ -185,6 +185,14 @@ function main(): void {
       return;
     }
     const outputPath = path.resolve(outputOption ?? legacyOutput ?? defaultOutputName);
+    if (fs.existsSync(outputPath)) {
+      const [from, to] = [fs.statSync(inputPath), fs.statSync(outputPath)];
+      if (from.dev === to.dev && from.ino === to.ino) {
+        console.error('Error: the output would overwrite the input file; choose another path with --out');
+        process.exitCode = 1;
+        return;
+      }
+    }
     fs.writeFileSync(outputPath, output, 'utf8');
     console.log(`Transpiled: ${inputFile} -> ${outputPath}`);
   } catch (error) {

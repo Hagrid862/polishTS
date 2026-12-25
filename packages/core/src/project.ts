@@ -233,10 +233,16 @@ export function watchProject(
   };
   translate();
   const config = resolveProjectConfig(projectRoot);
-  const watchers = config.include.map((input) => fs.watch(path.resolve(projectRoot, input), { recursive: true }, () => {
-    clearTimeout(timer);
-    timer = setTimeout(translate, 80);
-  }));
+  const outputDirectory = path.resolve(projectRoot, config.outDir);
+  const watchers = config.include.map((input) => {
+    const watched = path.resolve(projectRoot, input);
+    return fs.watch(watched, { recursive: true }, (_event, filename) => {
+      // With `include: ["."]` our own output is watched too, and would retrigger forever.
+      if (filename && isInside(outputDirectory, path.resolve(watched, filename.toString()))) return;
+      clearTimeout(timer);
+      timer = setTimeout(translate, 80);
+    });
+  });
   return () => {
     clearTimeout(timer);
     for (const watcher of watchers) watcher.close();

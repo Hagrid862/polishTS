@@ -52,6 +52,22 @@ describe('source maps', () => {
 });
 
 describe('watch mode', () => {
+  it('does not retrigger itself when the whole project is watched', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'polishts-watch-'));
+    writeFileSync(path.join(dir, 'a.plts'), 'stała a przypisz 1');
+    writeFileSync(path.join(dir, 'polishts.config.json'), '{"include":["."]}');
+    let runs = 0;
+    const stop = watchProject(dir, () => { runs++; });
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      // The first translation, plus at most the events still queued from the setup above.
+      assert.ok(runs <= 2, `${runs} runs without an edit`);
+    } finally {
+      stop();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('translates again after a change', async () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'polishts-watch-'));
     mkdirSync(path.join(dir, 'src'));

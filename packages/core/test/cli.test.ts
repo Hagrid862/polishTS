@@ -43,6 +43,17 @@ describe('CLI', () => {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
+  it('refuses to overwrite its own input', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'polishts-'));
+    try {
+      writeFileSync(path.join(dir, 'x.ts'), 'stała a = 1;');
+      const result = run(['x.ts'], dir);
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /overwrite the input/);
+      assert.equal(readFileSync(path.join(dir, 'x.ts'), 'utf8'), 'stała a = 1;');
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
   it('reads a file and writes generated output', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'polishts-'));
     try {
