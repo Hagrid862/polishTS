@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { compile, withInlineMap } from './compile.js';
+import { przetłumaczKomunikat } from '@polishts/core';
 
 const HELP = `Użycie:
   pltsnest [opcje node] <plik.plts> [argumenty]   uruchom aplikację
@@ -43,7 +44,7 @@ if (args[0] === 'buduj') {
   try {
     build(input, output);
   } catch (error) {
-    console.error((error as Error).message);
+    console.error(przetłumaczKomunikat((error as Error).message));
     process.exit(1);
   }
 } else {

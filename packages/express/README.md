@@ -19,3 +19,7 @@ aplikacja.nasłuchuj(3000);
 | `wyślij`, `przekieruj`, `zakończ` | `send`, `redirect`, `end` |
 
 Uruchomienie: `pltsn serwer.plts` z paczki `@polishts/node`.
+
+## Komunikaty po polsku
+
+Domyślna strona 404 aplikacji z `utwórzAplikację` mówi `Nie znaleziono: GET /adres`. Domyślna obsługa błędów (500) pozostaje ta z Express.

@@ -44,3 +44,7 @@ Role i opcje (`"button"`, `name`) pozostają angielskie, bo pochodzą z ARIA.
 
 Sprzątanie po teście jest automatyczne tylko przy globalnym `afterEach` (Jest, Vitest z `globals: true`); inaczej wywołaj `posprzątaj()`.
 Brak dopasowań z `jest-dom`.
+
+## Komunikaty po polsku
+
+Po zaimportowaniu paczki pierwszy wiersz błędu zapytania jest po polsku (`Nie znaleziono elementu o roli: "link"`), także dla angielskich nazw zapytań w tym samym procesie. Lista ról i drzewo DOM pod spodem zostają w oryginale.

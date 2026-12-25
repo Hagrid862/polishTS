@@ -19,7 +19,7 @@ describe('CLI', () => {
       assert.notEqual(statSync(cli).mode & 0o111, 0);
       const result = spawnSync(cli, ['--help'], { encoding: 'utf8' });
       assert.equal(result.status, 0, result.stderr);
-      assert.match(result.stdout, /Usage:/);
+      assert.match(result.stdout, /Użycie:/);
     }
   });
 
@@ -28,7 +28,7 @@ describe('CLI', () => {
     try {
       const result = run(['--help'], dir);
       assert.equal(result.status, 0);
-      assert.match(result.stdout, /Usage:/);
+      assert.match(result.stdout, /Użycie:/);
       assert.equal(result.stderr, '');
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
@@ -39,7 +39,7 @@ describe('CLI', () => {
       const result = run([], dir);
       assert.notEqual(result.status, 0);
       assert.equal(result.stdout, '');
-      assert.match(result.stderr, /missing input file/);
+      assert.match(result.stderr, /brak pliku wejściowego/);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
@@ -49,7 +49,7 @@ describe('CLI', () => {
       writeFileSync(path.join(dir, 'x.ts'), 'stała a = 1;');
       const result = run(['x.ts'], dir);
       assert.notEqual(result.status, 0);
-      assert.match(result.stderr, /overwrite the input/);
+      assert.match(result.stderr, /nadpisałby plik wejściowy/);
       assert.equal(readFileSync(path.join(dir, 'x.ts'), 'utf8'), 'stała a = 1;');
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
@@ -61,7 +61,7 @@ describe('CLI', () => {
       const result = run(['input.plts', 'out.ts'], dir);
       assert.equal(result.status, 0);
       assert.equal(result.stderr, '');
-      assert.match(result.stdout, /Transpiled:/);
+      assert.match(result.stdout, /Przetłumaczono:/);
       assert.equal(readFileSync(path.join(dir, 'out.ts'), 'utf8'), 'const wynik = 42;');
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
@@ -129,7 +129,7 @@ describe('CLI', () => {
       const result = run(['--stdin'], dir, 'stała =');
       assert.notEqual(result.status, 0);
       assert.equal(result.stdout, '');
-      assert.match(result.stderr, /line 1, column/);
+      assert.match(result.stderr, /wiersz 1, kolumna/);
       assert.doesNotMatch(result.stderr, /SyntaxError:/);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
@@ -139,12 +139,12 @@ describe('CLI', () => {
     try {
       const missing = run(['missing.plts'], dir);
       assert.notEqual(missing.status, 0);
-      assert.match(missing.stderr, /file not found/);
+      assert.match(missing.stderr, /nie znaleziono pliku/);
 
       writeFileSync(path.join(dir, 'input.plts'), 'stała wynik przypisz 42');
       const writeFailure = run(['input.plts', 'absent/out.ts'], dir);
       assert.notEqual(writeFailure.status, 0);
-      assert.match(writeFailure.stderr, /file not found|cannot access/);
+      assert.match(writeFailure.stderr, /nie znaleziono pliku|brak dostępu/);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 });

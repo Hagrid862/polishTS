@@ -1,4 +1,5 @@
 /** Express with Polish method names. Everything underneath stays ordinary Express. */
+import { createRequire } from 'node:module';
 import express, { type Express, type NextFunction, type Request, type Response, type Router } from 'express';
 
 export interface Żądanie extends Request {
@@ -66,8 +67,43 @@ function pola(cel: object, gettery: Record<string, (this: any) => unknown>): voi
   for (const [nazwa, get] of Object.entries(gettery)) Object.defineProperty(cel, nazwa, { get, configurable: true });
 }
 
+type KońcowaObsługa = (
+  żądanie: unknown,
+  odpowiedź: unknown,
+  opcje: { env: string; onerror: (błąd: Error) => void },
+) => (błąd?: unknown) => void;
+
+// Ten sam `finalhandler`, którego używa zainstalowany Express.
+const końcowa = createRequire(createRequire(import.meta.url).resolve('express'))('finalhandler') as KońcowaObsługa;
+
+const znaki: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+/** Domyślna strona 404 po polsku. Błędy (500) nadal obsługuje `finalhandler`. */
+function polskie404(aplikacja: any): void {
+  const obsłuż = aplikacja.handle;
+  aplikacja.handle = function (this: any, req: any, res: any, dalej?: NextFunction) {
+    // Zamontowana aplikacja dostaje `dalej` od rodzica i nie odpowiada sama.
+    if (dalej) return obsłuż.call(this, req, res, dalej);
+    return obsłuż.call(this, req, res, (błąd?: unknown) => {
+      if (błąd || res.headersSent) {
+        const env: string = this.get('env');
+        return końcowa(req, res, { env, onerror: (e) => void (env !== 'test' && console.error(e.stack || String(e))) })(błąd);
+      }
+      const ścieżka = String(req.originalUrl ?? req.url).split('?')[0]!.replace(/[&<>"']/g, (znak) => znaki[znak]!);
+      const strona = `<!DOCTYPE html>\n<html lang="pl">\n<head>\n<meta charset="utf-8">\n<title>Błąd</title>\n</head>\n<body>\n<pre>Nie znaleziono: ${req.method} ${ścieżka}</pre>\n</body>\n</html>\n`;
+      res.statusCode = 404;
+      res.setHeader('Content-Security-Policy', "default-src 'none'");
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Content-Length', Buffer.byteLength(strona));
+      res.end(req.method === 'HEAD' ? undefined : strona);
+    });
+  };
+}
+
 export function utwórzAplikację(): Aplikacja {
   const aplikacja = express();
+  polskie404(aplikacja);
   pola(aplikacja.request, {
     parametry() { return this.params; },
     zapytanie() { return this.query; },

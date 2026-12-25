@@ -1,10 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { isPolishFile } from '@polishts/core';
+import { isPolishFile, przetłumaczBłąd } from '@polishts/core';
 import { compile } from './compile.js';
 
 process.setSourceMapsEnabled(true);
+
+// Runs before Node prints an uncaught error, without changing whether the process survives it.
+process.on('uncaughtExceptionMonitor', (błąd) => {
+  przetłumaczBłąd(błąd);
+});
 
 registerHooks({
   load(url, context, nextLoad) {

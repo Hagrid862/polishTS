@@ -2,10 +2,12 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { PltsDiagnostic } from './project.js';
 
-/** `file:line:column - error TS2322: ...` followed by the offending lines. */
+const CATEGORY = { error: 'błąd', warning: 'ostrzeżenie', suggestion: 'sugestia', message: 'informacja' } as const;
+
+/** `plik:wiersz:kolumna - błąd TS2322: ...` z pokazanymi wierszami kodu. */
 export function formatDiagnostic(diagnostic: PltsDiagnostic, options: { cwd?: string; text?: string; color?: boolean } = {}): string {
   const paint = (code: number, value: string) => (options.color ? `\x1b[${code}m${value}\x1b[0m` : value);
-  const label = paint(diagnostic.category === 'error' ? 31 : 33, diagnostic.category);
+  const label = paint(diagnostic.category === 'error' ? 31 : 33, CATEGORY[diagnostic.category]);
   const code = diagnostic.code === undefined ? 'PolishTS' : `TS${diagnostic.code}`;
   const { location } = diagnostic;
   if (!location) return `${label} ${code}: ${diagnostic.message}`;

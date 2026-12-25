@@ -8,7 +8,7 @@ Sprawdzanie typów plików `.plts` i `.pltsx` kompilatorem TypeScript. Pliki są
 pltsc                      # projekt w bieżącym katalogu
 pltsc -p ścieżka           # katalog lub plik tsconfig
 pltsc --watch              # ponowne sprawdzanie po zmianach
-pltsc --locale pl          # komunikaty TypeScript po polsku
+pltsc --locale en          # komunikaty TypeScript po angielsku (domyślnie polskie)
 pltsc src/a.plts           # tylko wybrane pliki (i to, co importują)
 ```
 
@@ -17,6 +17,10 @@ Kod wyjścia: `0` bez błędów, `1` z błędami, `2` przy błędnym wywołaniu.
 `pltsc` czyta `tsconfig.json` (`include`, `files`, `extends`, `paths` itd.) i sprawdza też pliki `.ts` z projektu. Wzorce takie jak `"src"` obejmują pliki polskie. Jeżeli `include` wskazuje tylko pliki `.ts`, dołączane są wszystkie pliki `.plts`/`.pltsx` z katalogu projektu. Zawartość `pltsxGenerated/` jest pomijana.
 
 Importy między plikami: `"./a.plts"`, `"./a"` i `"./a.js"` mogą wskazywać `a.plts`.
+
+## Język komunikatów
+
+Diagnostyka TypeScriptu jest domyślnie po polsku (oficjalna lokalizacja `pl` z paczki `typescript`), także w rozszerzeniu VS Code. `pltsc --locale en` albo `createProject({ locale: 'en' })` przywraca angielski. Ustawienie jest globalne dla modułu `typescript` w danym procesie. Nazwy typów w komunikatach (`string`, `number`) zostają angielskie, bo tak nazywa je kompilator.
 
 ## API dla edytorów
 

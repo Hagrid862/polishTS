@@ -1,4 +1,5 @@
 import { LANGUAGE_VERSION, parseLanguage } from './language-parser.js';
+import { popolsku } from './komunikaty.js';
 import { generate } from './generator.js';
 import { remapSourceMap, type SourceMap } from './source-map.js';
 import { TranspileError } from './errors.js';
@@ -20,13 +21,13 @@ export interface TranspileOptions {
 }
 
 function wrapFailure(cause: unknown, kind: 'parse' | 'transform'): TranspileError {
-  const candidate = cause as { message?: string; loc?: { line?: number; column?: number } };
+  const candidate = cause as { reasonCode?: string; message?: string; loc?: { line?: number; column?: number } };
   const loc = candidate?.loc;
   const location = typeof loc?.line === 'number' && typeof loc.column === 'number'
     ? { line: loc.line, column: loc.column + 1 }
     : undefined;
-  const raw = candidate?.message ?? `Unknown ${kind} failure`;
-  const message = raw.replace(/ \(\d+:\d+\)$/, '');
+  const raw = (candidate?.message ?? `Nieznany błąd (${kind === 'parse' ? 'parsowanie' : 'generowanie'})`).replace(/ \(\d+:\d+\)$/, '');
+  const message = candidate?.reasonCode ? popolsku(candidate.reasonCode, raw) : raw;
   return new TranspileError(message, { kind, ...(location ? { location } : {}), cause });
 }
 
@@ -54,3 +55,4 @@ export function transpileWithMap(source: string, options: TranspileOptions & { f
   const { code, rawMappings, translated } = run(source, options, true);
   return { code, map: remapSourceMap(source, translated, rawMappings, options.filename ?? 'input.plts') };
 }
+export { przetłumaczBłąd, przetłumaczKomunikat } from './bledy.js';

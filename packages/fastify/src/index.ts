@@ -183,8 +183,54 @@ export function spolszczSerwer<T>(serwer: T): T {
   return serwer;
 }
 
-/** `fastify(opcje)` z polskimi nazwami; przyjmuje te same opcje i typy. */
-export const utwórzSerwer: typeof fastify = ((opcje?: any) => spolszczSerwer(fastify(opcje))) as typeof fastify;
+interface BłądSchematu {
+  instancePath?: string;
+  keyword: string;
+  params: Record<string, any>;
+  message?: string;
+}
+
+const MIEJSCA: Record<string, string> = { body: 'treść', querystring: 'zapytanie', params: 'parametry', headers: 'nagłówki' };
+
+/** Najczęstsze słowa kluczowe JSON Schema; reszta zachowuje tekst z Ajv. */
+const REGUŁY: Record<string, (p: Record<string, any>) => string> = {
+  required: (p) => `brakuje wymaganej właściwości '${p['missingProperty']}'`,
+  type: (p) => `musi być typu ${p['type']}`,
+  enum: (p) => `musi być jedną z wartości: ${(p['allowedValues'] as unknown[]).join(', ')}`,
+  const: (p) => `musi być równe ${JSON.stringify(p['allowedValue'])}`,
+  additionalProperties: (p) => `ma niedozwoloną właściwość '${p['additionalProperty']}'`,
+  minLength: (p) => `nie może być krótsze niż ${p['limit']} znaków`,
+  maxLength: (p) => `nie może być dłuższe niż ${p['limit']} znaków`,
+  minItems: (p) => `musi mieć co najmniej ${p['limit']} elementów`,
+  maxItems: (p) => `może mieć najwyżej ${p['limit']} elementów`,
+  minimum: (p) => `musi być ${p['comparison']} ${p['limit']}`,
+  maximum: (p) => `musi być ${p['comparison']} ${p['limit']}`,
+  exclusiveMinimum: (p) => `musi być ${p['comparison']} ${p['limit']}`,
+  exclusiveMaximum: (p) => `musi być ${p['comparison']} ${p['limit']}`,
+  pattern: (p) => `musi pasować do wzorca "${p['pattern']}"`,
+  format: (p) => `musi mieć format "${p['format']}"`,
+};
+
+/** Komunikat błędu walidacji schematu po polsku (opcja `schemaErrorFormatter`). */
+export function formatujBłądSchematu(błędy: BłądSchematu[], miejsce: string): Error {
+  const opisy = błędy.map((b) => `${MIEJSCA[miejsce] ?? miejsce}${b.instancePath ?? ''} ${REGUŁY[b.keyword]?.(b.params) ?? b.message ?? b.keyword}`);
+  return new Error(opisy.join(', '));
+}
+
+/** Tłumaczy domyślną odpowiedź 404; własna obsługa (`ustawObsługęNieznalezionych`) ją zastępuje. */
+function polskie404(serwer: FastifyInstance): void {
+  serwer.addHook('preSerialization', async (_żądanie, odpowiedź, treść) => {
+    const trasa = odpowiedź.statusCode === 404 && /^Route (\S+?):(.*) not found$/.exec(String((treść as any)?.message));
+    return trasa ? { ...(treść as object), message: `Nie znaleziono trasy ${trasa[1]}:${trasa[2]}`, error: 'Nie znaleziono' } : treść;
+  });
+}
+
+/** `fastify(opcje)` z polskimi nazwami i komunikatami; przyjmuje te same opcje i typy. */
+export const utwórzSerwer: typeof fastify = ((opcje?: any) => {
+  const serwer = fastify({ schemaErrorFormatter: formatujBłądSchematu, ...opcje });
+  polskie404(serwer as unknown as FastifyInstance);
+  return spolszczSerwer(serwer);
+}) as typeof fastify;
 
 export type Serwer = FastifyInstance;
 export type {

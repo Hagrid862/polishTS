@@ -4,6 +4,7 @@ import ts from 'typescript';
 import { TRANSLATIONS, isPolishFile, isPolishJsx } from '@polishts/core';
 import { offsetToPosition, tokenize } from './mapping.js';
 import { MARKER, translateAtCursor, translateText, type Translation } from './translate.js';
+import { ustawJęzykDiagnostyki } from './language.js';
 import { POLISH_KEYWORDS } from './keywords.js';
 
 export interface Location {
@@ -51,6 +52,8 @@ export interface CompletionResult {
 }
 
 export interface ProjectOptions {
+  /** Język komunikatów TypeScript; domyślnie `pl`. */
+  locale?: string | undefined;
   /** Project directory, or a path to a tsconfig file. Defaults to the current directory. */
   project?: string;
   /** Check just these files (and what they import) with the tsconfig options. */
@@ -111,6 +114,7 @@ export class PltsProject {
       this.configFile = target;
     }
     this.onlyFiles = options.files?.map((file) => path.resolve(file));
+    ustawJęzykDiagnostyki(options.locale);
     this.refresh();
     this.service = ts.createLanguageService(this.createHost());
   }

@@ -36,3 +36,7 @@ Opcje, klucze schematów (`method`, `url`, `schema`, `handler`) i nazwy haków z
 Polskie nazwy dodaje `utwórzSerwer` (instancje wtyczek je dziedziczą). Instancję z `fastify()` można spolszczyć przez `spolszczSerwer(serwer)`, przed rejestracją wtyczek. Typy są rozszerzeniem modułu `fastify`, więc obowiązują każdą instancję.
 
 Uruchomienie: `pltsn serwer.plts` z paczki `@polishts/node`.
+
+## Komunikaty po polsku
+
+W serwerze z `utwórzSerwer` domyślna odpowiedź 404 i najczęstsze błędy walidacji schematu są po polsku. Własne `ustawObsługęNieznalezionych` i `schemaErrorFormatter` mają pierwszeństwo. Kody (`FST_ERR_VALIDATION`), nazwy statusów HTTP i rzadsze reguły Ajv zostają po angielsku.

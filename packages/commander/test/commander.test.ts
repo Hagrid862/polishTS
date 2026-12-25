@@ -42,3 +42,38 @@ describe('@polishts/commander', () => {
     assert.match(główne.treśćPomocy(), /pod \[kto\]/);
   });
 });
+
+describe('@polishts/commander po polsku', () => {
+  const zbierz = () => {
+    let wyjście = '';
+    const polecenie = utwórzPolecenie('sklep').przechwyćWyjście().skonfigurujWyjście({
+      writeOut: (tekst) => { wyjście += tekst; },
+      writeErr: (tekst) => { wyjście += tekst; },
+    });
+    return { polecenie, wyjście: () => wyjście };
+  };
+
+  it('translates help headings and built-in descriptions', () => {
+    const { polecenie } = zbierz();
+    polecenie.wersja('1.0.0').opcja('-i, --ile <n>', 'liczba sztuk', '1');
+    polecenie.polecenie('kup').argument('<co>', 'towar').akcja(() => {});
+    const pomoc = polecenie.treśćPomocy();
+    for (const fragment of ['Użycie: sklep [opcje] [polecenie]', 'Opcje:', 'Polecenia:', 'wypisz numer wersji', 'wyświetl pomoc dla polecenia', 'liczba sztuk (domyślnie: "1")', 'kup <co>', 'help [polecenie]']) {
+      assert.ok(pomoc.includes(fragment), `${fragment}\n${pomoc}`);
+    }
+    assert.doesNotMatch(pomoc, /Usage|Options|Commands|display help|output the version|default:/);
+  });
+
+  it('translates parsing errors and keeps their codes', () => {
+    const błąd = (argumenty: string[]) => {
+      const { polecenie, wyjście } = zbierz();
+      polecenie.argument('<co>').opcja('--ile <n>').akcja(() => {});
+      assert.throws(() => polecenie.parsuj(argumenty, { from: 'user' }), (e: any) => e.code.startsWith('commander.'));
+      return wyjście().trim();
+    };
+    assert.equal(błąd([]), "błąd: brak wymaganego argumentu 'co'");
+    assert.equal(błąd(['a', '--ile']), "błąd: opcji '--ile <n>' brakuje wartości");
+    assert.equal(błąd(['a', '--ilee']), "błąd: nieznana opcja '--ilee'\n(Czy chodziło o --ile?)");
+    assert.equal(błąd(['a', 'b']), 'błąd: za dużo argumentów. Oczekiwano: 1, otrzymano: 2 (a, b).');
+  });
+});

@@ -5,3 +5,4 @@ export { watch } from './watch.js';
 export { POLISH_KEYWORDS } from './keywords.js';
 export { Mapping, offsetToPosition, positionToOffset } from './mapping.js';
 export { translateText, type Translation, type TranslationFailure } from './translate.js';
+export { ustawJęzykDiagnostyki } from './language.js';

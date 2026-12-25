@@ -33,3 +33,7 @@ Na Cloudflare Workers, Bun i Deno to wystarczy. W Node potrzebny jest `@hono/nod
 `c.json`, `c.html`, `req.json` i `fetch` mają te same nazwy. Angielskie metody nadal działają. Polskie nazwy są dodawane do klas Hono przy imporcie paczki, więc ma je też każde `new Hono()`.
 
 Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
+
+## Komunikaty po polsku
+
+Domyślna odpowiedź 404 aplikacji z `utwórzAplikację` to `404 Nie znaleziono`; `gdyNieZnaleziono` ją zastępuje. Domyślne 500 (`Internal Server Error`) zostaje z Hono: zmiana przejęłaby błędy podaplikacji podłączonych przez `podłącz`.

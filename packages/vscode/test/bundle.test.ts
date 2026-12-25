@@ -70,7 +70,7 @@ test('the bundled extension provides diagnostics, hover, completion and definiti
     execFileSync(process.execPath, [path.join(directory, 'stub.cjs'), path.join(directory, 'extension/lib/extension.cjs'), path.join(directory, 'a.plts'), text], { encoding: 'utf8' }),
   );
   assert.deepEqual(result.errors, []);
-  assert.deepEqual(result.diagnostics, [["Type 'string' is not assignable to type 'number'.", [1, 6, 1, 7]]]);
+  assert.deepEqual(result.diagnostics, [['Typu „string” nie można przypisać do typu „number”.', [1, 6, 1, 7]]]);
   assert.match(result.hover, /function powitaj\(a: string\): string/);
   assert.ok(result.completions.includes('powitaj'));
   assert.deepEqual(result.definition, [[0, 8, 0, 15]]);

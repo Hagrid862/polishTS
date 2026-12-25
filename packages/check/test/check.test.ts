@@ -51,8 +51,16 @@ test('reports type errors at the Polish line and column', () => {
     [2304, 'a.plts', 7, 7, 7],
   ]);
   const frame = formatDiagnostic(diagnostics[0]!, { cwd: root });
-  assert.match(frame, /^src\/a\.plts:5:7 - error TS2322/);
+  assert.match(frame, /^src\/a\.plts:5:7 - błąd TS2322/);
   assert.match(frame, /5 \| stała wynik: {4}ciąg przypisz x;\n {2}\| {7}\^{5}$/);
+});
+
+test('reports TypeScript diagnostics in Polish, in English only on request', () => {
+  const root = fixture({ 'tsconfig.json': tsconfig(), 'src/a.plts': 'stała a: liczba = "a";\n' });
+  const messages = (locale?: string) => createProject({ project: root, locale }).diagnostics().map((d) => d.message);
+  assert.deepEqual(messages(), ['Typu „string” nie można przypisać do typu „number”.']);
+  assert.deepEqual(messages('en'), ["Type 'string' is not assignable to type 'number'."]);
+  assert.deepEqual(messages('pl'), ['Typu „string” nie można przypisać do typu „number”.']);
 });
 
 test('keeps diagnostic frames aligned after CR, CRLF and Unicode line breaks', () => {
@@ -207,8 +215,9 @@ test('the pltsc command exits with 1 on errors and 0 without', () => {
   const root = fixture({ 'tsconfig.json': tsconfig(), 'src/a.plts': 'stała a: liczba = "a";\n' });
   const bad = spawnSync(process.execPath, [cli, '-p', root], { encoding: 'utf8', cwd: root });
   assert.equal(bad.status, 1);
-  assert.match(bad.stdout, /src\/a\.plts:1:7 - error TS2322/);
+  assert.match(bad.stdout, /src\/a\.plts:1:7 - błąd TS2322/);
   assert.match(bad.stdout, /Błędy: 1\. Sprawdzone pliki PolishTS: 1\./);
+  assert.match(spawnSync(process.execPath, [cli, '--nieznane'], { encoding: 'utf8', cwd: root }).stderr, /pltsc: Nieznana opcja '--nieznane'/);
   fs.writeFileSync(path.join(root, 'src/a.plts'), 'stała a: liczba = 1;\n');
   assert.equal(spawnSync(process.execPath, [cli], { cwd: root }).status, 0);
 });

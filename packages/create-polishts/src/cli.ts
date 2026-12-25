@@ -75,7 +75,16 @@ async function main(): Promise<void> {
   console.log(`Dalej:\n  cd ${/\s/.test(względny) ? JSON.stringify(względny) : względny}\n  ${menedżer} install\n  ${menedżer} run ${wynik.szablon === 'react' ? 'dev' : 'start'}`);
 }
 
+/** Komunikaty `parseArgs` z Node.js po polsku; własne błędy generatora już są po polsku. */
+function popolsku(komunikat: string): string {
+  return komunikat
+    .replace(/^Unknown option '(.*?)'[\s\S]*$/, "Nieznana opcja '$1'. Zobacz --help.")
+    .replace(/^Option '(.*?)' argument missing$/, "Opcja '$1' wymaga wartości")
+    .replace(/^Option '(.*?)' does not take an argument$/, "Opcja '$1' nie przyjmuje wartości")
+    .replace(/^Option '(.*?)' argument is ambiguous[\s\S]*$/, "Niejednoznaczna wartość opcji '$1'; użyj znaku '='");
+}
+
 main().catch((błąd: Error) => {
-  console.error(`create-polishts: ${błąd.message}`);
+  console.error(`create-polishts: ${popolsku(błąd.message)}`);
   process.exitCode = 1;
 });

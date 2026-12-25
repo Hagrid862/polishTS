@@ -17,3 +17,7 @@ utwórzSerwer((żądanie, odpowiedź) => odpowiedź.json({ cześć: żądanie.ad
 
 Eksporty: `pliki`, `ścieżki`, `konsola`, `proces`, `śpij`, `utwórzSerwer`.
 Ładowarka nie sprawdza typów; do tego użyj `plts --project` i `tsc`.
+
+## Komunikaty po polsku
+
+Nieobsłużone błędy najczęstszych rodzajów (V8 i Node.js: `Nie można odczytać właściwości…`, `EADDRINUSE`, brakujący moduł) wypisywane są po polsku. `przetłumaczBłąd(błąd)` robi to samo dla błędów przechwyconych w `catch`. Nieznane komunikaty zostają bez zmian.

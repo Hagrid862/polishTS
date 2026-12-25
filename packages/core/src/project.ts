@@ -44,7 +44,7 @@ function normalizeRelativePath(value: string): string {
 function validateStringArray(value: unknown, field: string): string[] | undefined {
   if (value === undefined) return undefined;
   if (!Array.isArray(value) || value.some((item) => typeof item !== 'string' || item.length === 0)) {
-    throw new Error(`invalid ${CONFIG_NAME}: "${field}" must be an array of non-empty paths`);
+    throw new Error(`błędny ${CONFIG_NAME}: "${field}" musi być tablicą niepustych ścieżek`);
   }
   return value;
 }
@@ -57,11 +57,11 @@ function resolveProjectConfig(projectRoot: string): ResolvedProjectConfig {
     try {
       const parsed: unknown = JSON.parse(fs.readFileSync(configPath, 'utf8'));
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        throw new Error('the config root must be an object');
+        throw new Error('konfiguracja musi być obiektem');
       }
       config = parsed as ProjectConfig;
     } catch (error) {
-      throw new Error(`cannot read ${CONFIG_NAME}: ${(error as Error).message}`);
+      throw new Error(`nie można odczytać ${CONFIG_NAME}: ${(error as Error).message}`);
     }
   }
 
@@ -69,12 +69,12 @@ function resolveProjectConfig(projectRoot: string): ResolvedProjectConfig {
   const exclude = validateStringArray(config.exclude, 'exclude') ?? [];
   const outDir = config.outDir ?? 'pltsxGenerated';
   if (typeof outDir !== 'string' || outDir.length === 0) {
-    throw new Error(`invalid ${CONFIG_NAME}: "outDir" must be a non-empty path`);
+    throw new Error(`błędny ${CONFIG_NAME}: "outDir" musi być niepustą ścieżką`);
   }
 
   for (const item of [...include, ...exclude, outDir]) {
-    if (path.isAbsolute(item)) throw new Error(`${CONFIG_NAME} paths must be relative to the project directory: ${item}`);
-    if (item.split(/[\\/]/).includes('..')) throw new Error(`${CONFIG_NAME} paths cannot use "..": ${item}`);
+    if (path.isAbsolute(item)) throw new Error(`ścieżki w ${CONFIG_NAME} muszą być względne wobec katalogu projektu: ${item}`);
+    if (item.split(/[\\/]/).includes('..')) throw new Error(`ścieżki w ${CONFIG_NAME} nie mogą używać "..": ${item}`);
   }
 
   return { include, exclude, outDir };
@@ -116,8 +116,8 @@ function collectProjectFiles(projectRoot: string, config: ResolvedProjectConfig,
 
   for (const includePath of config.include) {
     const absolutePath = path.resolve(projectRoot, includePath);
-    if (!isInside(projectRoot, absolutePath)) throw new Error(`input path must stay inside the project: ${includePath}`);
-    if (!fs.existsSync(absolutePath)) throw new Error(`project input path not found: ${includePath}`);
+    if (!isInside(projectRoot, absolutePath)) throw new Error(`ścieżka wejściowa musi być wewnątrz projektu: ${includePath}`);
+    if (!fs.existsSync(absolutePath)) throw new Error(`nie znaleziono ścieżki wejściowej projektu: ${includePath}`);
     const stat = fs.lstatSync(absolutePath);
     if (stat.isSymbolicLink()) continue;
     if (stat.isDirectory()) walk(absolutePath);
@@ -131,12 +131,12 @@ function prepareOutputDirectory(outputDirectory: string): void {
   if (fs.existsSync(outputDirectory)) {
     const stat = fs.lstatSync(outputDirectory);
     if (stat.isSymbolicLink() || !stat.isDirectory()) {
-      throw new Error(`project output path must be a regular directory: ${outputDirectory}`);
+      throw new Error(`wyjście projektu musi być zwykłym katalogiem: ${outputDirectory}`);
     }
     const entries = fs.readdirSync(outputDirectory);
     const markerPath = path.join(outputDirectory, OUTPUT_MARKER);
     if (entries.length > 0 && (!fs.existsSync(markerPath) || fs.readFileSync(markerPath, 'utf8') !== OUTPUT_MARKER_CONTENT)) {
-      throw new Error(`refusing to replace non-empty output directory without a PolishTS marker: ${outputDirectory}`);
+      throw new Error(`nie zastąpię niepustego katalogu wyjściowego bez znacznika PolishTS: ${outputDirectory}`);
     }
     fs.rmSync(outputDirectory, { recursive: true, force: true });
   }
@@ -151,7 +151,7 @@ function rejectSymlinkedOutputPath(projectRoot: string, outputDirectory: string)
   for (const part of relativePath.split(path.sep).filter(Boolean)) {
     currentPath = path.join(currentPath, part);
     if (fs.existsSync(currentPath) && fs.lstatSync(currentPath).isSymbolicLink()) {
-      throw new Error(`project output path cannot pass through a symbolic link: ${currentPath}`);
+      throw new Error(`ścieżka wyjściowa nie może prowadzić przez dowiązanie symboliczne: ${currentPath}`);
     }
   }
 }
@@ -161,20 +161,20 @@ export function translateProject(projectPath = process.cwd()): ProjectTranslatio
   const config = resolveProjectConfig(projectRoot);
   const outputDirectory = path.resolve(projectRoot, config.outDir);
   if (!isInside(projectRoot, outputDirectory) || outputDirectory === projectRoot) {
-    throw new Error('project "outDir" must be a directory inside the project');
+    throw new Error('"outDir" musi być katalogiem wewnątrz projektu');
   }
   rejectSymlinkedOutputPath(projectRoot, outputDirectory);
 
   for (const includePath of config.include) {
     const inputPath = path.resolve(projectRoot, includePath);
     if (isInside(outputDirectory, inputPath)) {
-      throw new Error(`project output directory cannot contain an input path: ${includePath}`);
+      throw new Error(`katalog wyjściowy nie może zawierać ścieżki wejściowej: ${includePath}`);
     }
   }
 
   const files = collectProjectFiles(projectRoot, config, outputDirectory);
   const polishFiles = files.filter((file) => file.kind === 'polish');
-  if (polishFiles.length === 0) throw new Error('no .plts or .pltsx source files found in the project inputs');
+  if (polishFiles.length === 0) throw new Error('na wejściach projektu nie ma plików .plts ani .pltsx');
 
   const generated = new Map<string, string>();
   for (const file of polishFiles) {
@@ -188,7 +188,7 @@ export function translateProject(projectPath = process.cwd()): ProjectTranslatio
       const location = error && typeof error === 'object' && 'location' in error
         ? (error.location as { line?: number; column?: number } | undefined)
         : undefined;
-      const suffix = location ? ` (line ${location.line}, column ${location.column})` : '';
+      const suffix = location ? ` (wiersz ${location.line}, kolumna ${location.column})` : '';
       throw new Error(`${file.projectRelativePath}: ${(error as Error).message}${suffix}`);
     }
   }

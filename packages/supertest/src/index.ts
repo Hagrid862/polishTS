@@ -28,6 +28,34 @@ function odpowiedź(res: Response): Odpowiedź {
   };
 }
 
+const WZORCE: Array<[RegExp, string]> = [
+  [/^expected (\d+) "(.*?)", got (\d+) "(.*?)"$/, 'oczekiwano statusu $1 "$2", otrzymano $3 "$4"'],
+  [/^expected one of "(.*?)", got (\d+) "(.*?)"$/, 'oczekiwano jednego ze statusów "$1", otrzymano $2 "$3"'],
+  [/^expected "(.*?)" header field$/, 'oczekiwano nagłówka "$1"'],
+  [/^expected "(.*?)" matching ([\s\S]*?), got "([\s\S]*)"$/, 'oczekiwano nagłówka "$1" pasującego do $2, otrzymano "$3"'],
+  [/^expected "(.*?)" of "([\s\S]*?)", got "([\s\S]*)"$/, 'oczekiwano nagłówka "$1" o wartości "$2", otrzymano "$3"'],
+  [/^expected body ([\s\S]*?) to match ([\s\S]*)$/, 'treść $1 nie pasuje do $2'],
+  [/^expected ([\s\S]*?) response body, got ([\s\S]*)$/, 'oczekiwano treści $1, otrzymano $2'],
+];
+
+/** Komunikat asercji supertest po polsku; inne komunikaty wracają bez zmian. */
+export function przetłumaczAsercję(komunikat: string): string {
+  const wzorzec = WZORCE.find(([w]) => w.test(komunikat));
+  return wzorzec ? komunikat.replace(wzorzec[0], wzorzec[1]) : komunikat;
+}
+
+function spolszczBłąd(błąd: any): void {
+  if (typeof błąd?.message !== 'string') return;
+  const angielski: string = błąd.message;
+  const polski = przetłumaczAsercję(angielski);
+  // Drop this file's frames so the failure points at the test.
+  const stos: unknown = błąd.stack;
+  błąd.message = polski;
+  if (typeof stos === 'string') {
+    błąd.stack = stos.replace(angielski, () => polski).split('\n').filter((linia) => !linia.includes(SAM)).join('\n');
+  }
+}
+
 /** One request. Await it (`oczekuj`) to send it and get an {@link Odpowiedź}. */
 export class Zapytanie implements PromiseLike<Odpowiedź> {
   constructor(readonly oryginał: Test) {}
@@ -114,8 +142,7 @@ export class Zapytanie implements PromiseLike<Odpowiedź> {
       this.oryginał.then(
         (res) => resolve(odpowiedź(res)),
         (błąd) => {
-          // Drop this file's frames so the failure points at the test.
-          if (typeof błąd?.stack === 'string') błąd.stack = błąd.stack.split('\n').filter((linia: string) => !linia.includes(SAM)).join('\n');
+          spolszczBłąd(błąd);
           reject(błąd);
         },
       );

@@ -28,3 +28,7 @@ odpowiedź.treść; // { imie: "Jan" }
 
 Odpowiedź ma pola `status`, `treść`, `tekst`, `nagłówki`, `nagłówek()` i `oryginał`.
 Działa z `@polishts/jest`, `@polishts/vitest` i `node:test`.
+
+## Komunikaty po polsku
+
+Nieudane sprawdzenia (`sprawdźStatus`, `sprawdźNagłówek`, `sprawdźTreść`) zgłaszane są po polsku, np. `oczekiwano statusu 404 "Not Found", otrzymano 200 "OK"`. Nazwy statusów HTTP i błędy sieci zostają po angielsku.

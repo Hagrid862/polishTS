@@ -96,7 +96,7 @@ importuj { useState jako stan } z "react";`);
     assert.throws(() => transpile('stała ='), (error: unknown) => {
       assert.ok(error instanceof TranspileError);
       assert.equal(error.kind, 'parse');
-      assert.match(error.message, /Unexpected token|Unexpected/i);
+      assert.match(error.message, /Nieoczekiwany symbol/);
       assert.equal(error.location?.line, 1);
       assert.ok((error.location?.column ?? 0) > 0);
       assert.ok(error.cause);

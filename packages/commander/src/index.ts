@@ -1,5 +1,6 @@
 /** Commander z polskimi nazwami. Klasy dziedziczą po oryginalnych, więc angielskie metody też działają. */
-import { Argument, Command, Option } from 'commander';
+import { Argument, Command, Option, type ErrorOptions, type Help } from 'commander';
+import { PomocPolecenia, przetłumaczBłądPolecenia } from './komunikaty.js';
 
 export class Opcja extends Option {}
 export interface Opcja {
@@ -35,6 +36,14 @@ export class Polecenie extends Command {
 
   override createArgument(nazwa: string, opis?: string): ArgumentPolecenia {
     return new ArgumentPolecenia(nazwa, opis);
+  }
+
+  override createHelp(): Help {
+    return Object.assign(new PomocPolecenia(), this.configureHelp());
+  }
+
+  override error(komunikat: string, opcje?: ErrorOptions): never {
+    return super.error(przetłumaczBłądPolecenia(komunikat), opcje);
   }
 }
 export interface Polecenie {
@@ -155,4 +164,5 @@ export function utwórzArgument(nazwa: string, opis?: string): ArgumentPolecenia
 /** Domyślne polecenie główne, jak `program` z commandera. */
 export const program: Polecenie = new Polecenie();
 
+export { przetłumaczBłądPolecenia } from './komunikaty.js';
 export { CommanderError as BłądCommandera, InvalidArgumentError as NieprawidłowyArgument } from 'commander';

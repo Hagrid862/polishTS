@@ -14,7 +14,7 @@ describe('@polishts/supertest', () => {
   it('points a failed expectation at the Polish line', () => {
     const result = run("await (await import('./test/przyklad.plts')).porażka()");
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /expected 404 "Not Found", got 200 "OK"/);
+    assert.match(result.stderr, /oczekiwano statusu 404 "Not Found", otrzymano 200 "OK"/);
     assert.match(result.stderr, /przyklad\.plts:47:/);
     assert.doesNotMatch(result.stderr, /supertest[/\\]dist/);
   });

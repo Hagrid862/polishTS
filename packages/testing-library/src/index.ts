@@ -2,7 +2,9 @@
 import {
   act,
   cleanup,
+  configure,
   fireEvent,
+  getConfig,
   render,
   renderHook,
   screen,
@@ -14,6 +16,31 @@ import {
 } from '@testing-library/react';
 import { userEvent, type Options as OpcjeUżytkownika } from '@testing-library/user-event';
 import type { ReactNode } from 'react';
+
+const CECHY_BŁĘDÓW: Record<string, string> = {
+  'the role': 'o roli',
+  'the text': 'z tekstem',
+  'the label text of': 'z etykietą',
+  'the placeholder text of': 'z podpowiedzią',
+  'the display value': 'z wartością',
+  'the alt text': 'z tekstem zastępczym',
+  'the title': 'z tytułem',
+};
+
+/** Pierwszy wiersz komunikatu Testing Library po polsku; drzewo DOM i lista ról zostają. */
+export function przetłumaczBłądZapytania(komunikat: string): string {
+  return komunikat
+    .replace(/^Unable to find a label with the text of: (.*)/, 'Nie znaleziono etykiety z tekstem: $1')
+    .replace(/^Unable to find an (?:accessible )?element with (the role|the text|the placeholder text of|the display value|the alt text|the title):? ([^\n]*?)(?=\. This could be|$)/m, (_, cecha: string, co: string) => `Nie znaleziono elementu ${CECHY_BŁĘDÓW[cecha]}: ${co}`)
+    .replace(/^Unable to find an element by: (.*)/, 'Nie znaleziono elementu: $1')
+    .replace(/^Found multiple elements with (the role|the text|the label text of|the placeholder text of|the display value|the alt text|the title):? ([^\n]*)/, (_, cecha: string, co: string) => `Znaleziono kilka elementów ${CECHY_BŁĘDÓW[cecha]}: ${co}`)
+    .replace(/^Found multiple elements by: (.*)/, 'Znaleziono kilka elementów: $1')
+    .replace(/\. This could be because the text is broken up by multiple elements\. In this case, you can provide a function for your text matcher to make your matcher more flexible\./, '. Tekst może być podzielony między kilka elementów; wtedy podaj funkcję dopasowującą.')
+    .replace('(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).', '(Jeśli tak ma być, użyj zapytania `...Wszystkie...`, np. `pobierzWszystkiePoTekście`).');
+}
+
+const domyślnyBłąd = getConfig().getElementError;
+configure({ getElementError: (komunikat, kontener) => domyślnyBłąd(komunikat && przetłumaczBłądZapytania(komunikat), kontener) });
 
 const RODZAJE = {
   pobierz: 'getBy',

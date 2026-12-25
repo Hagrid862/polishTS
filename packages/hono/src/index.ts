@@ -149,7 +149,10 @@ aliasy(HonoRequest, ŻĄDANIE);
 export function utwórzAplikację<E extends Env = Env, S extends Schema = {}, BasePath extends string = '/'>(
   opcje?: ConstructorParameters<typeof Hono<E, S, BasePath>>[0],
 ): Hono<E, S, BasePath> {
-  return new Hono<E, S, BasePath>(opcje);
+  const aplikacja = new Hono<E, S, BasePath>(opcje);
+  // Domyślne 404 po polsku; `gdyNieZnaleziono` je zastępuje.
+  aplikacja.notFound((c) => c.text('404 Nie znaleziono', 404));
+  return aplikacja;
 }
 
 export type Aplikacja<E extends Env = Env, S extends Schema = {}, BasePath extends string = '/'> = Hono<E, S, BasePath>;

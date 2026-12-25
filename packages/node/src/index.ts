@@ -1,8 +1,11 @@
 /** Polish names for the everyday parts of Node.js. */
 import * as fs from 'node:fs/promises';
+import { przetłumaczBłąd, przetłumaczKomunikat } from '@polishts/core';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import * as path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+
+export { przetłumaczBłąd, przetłumaczKomunikat };
 
 export const pliki = {
   czytaj: (plik: string): Promise<string> => fs.readFile(plik, 'utf8'),
@@ -120,7 +123,7 @@ export function utwórzSerwer(obsługa: Obsługa, opcje: { limitTreści?: number
     Promise.resolve()
       .then(() => obsługa(żądanie(przychodzące, opcje.limitTreści ?? 1_000_000), odpowiedź(wychodzące)))
       .catch((błąd: { status?: number }) => {
-        console.error(błąd);
+        console.error(przetłumaczBłąd(błąd));
         if (wychodzące.headersSent) return wychodzące.destroy();
         wychodzące.statusCode = błąd.status ?? 500;
         wychodzące.end();

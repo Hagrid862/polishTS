@@ -3,38 +3,39 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { transpile, TranspileError } from './index.js';
 import { translateProject, watchProject } from './project.js';
+import { przetłumaczKomunikat } from './bledy.js';
 
 function showHelp(): void {
   console.log(`
-Polish TypeScript Transpiler (plts)
+PolishTS — translator (plts)
 
-Usage:
-  plts <input> [output]
-  plts <input> --out <output>
-  plts <input> --print
-  plts <input.pltsx> [output.tsx]
-  plts <input> --tsx [--out output.tsx]
+Użycie:
+  plts <wejście> [wyjście]
+  plts <wejście> --out <wyjście>
+  plts <wejście> --print
+  plts <wejście.pltsx> [wyjście.tsx]
+  plts <wejście> --tsx [--out wyjście.tsx]
   plts --project [--watch]
   plts --stdin
 
-Options:
-  --stdin   Read from standard input
-  --out     Write to the given output path (defaults to the input basename in the current directory)
-  --print   Write generated code to stdout instead of a file
-  --tsx     Parse as TSX and preserve JSX in the output
-  --project Translate all .plts/.pltsx files in the configured project to ./pltsxGenerated
-  --watch   With --project, translate again after every change
-  --help    Show this help message
+Opcje:
+  --stdin    czytaj ze standardowego wejścia
+  --out      zapisz pod podaną ścieżką (domyślnie nazwa wejścia w bieżącym katalogu)
+  --print    wypisz kod na standardowe wyjście zamiast do pliku
+  --tsx      parsuj jako TSX i zachowaj JSX
+  --project  przetłumacz wszystkie pliki .plts/.pltsx projektu do ./pltsxGenerated
+  --watch    z --project: tłumacz ponownie po każdej zmianie
+  --help     ta pomoc
 
-Examples:
-  plts program.plts          Write program.ts in the current directory
-  plts program.plts out.ts   Write to out.ts in the current directory
+Przykłady:
+  plts program.plts          zapisuje program.ts w bieżącym katalogu
+  plts program.plts out.ts   zapisuje out.ts w bieżącym katalogu
   plts program.plts --out out.ts
   plts program.plts --print
   plts App.pltsx --out App.tsx
   plts App.plts --tsx --out App.tsx
-  plts --project              Translate the project into ./pltsxGenerated
-  plts program.plts dist/out.ts  Write to dist/out.ts
+  plts --project              tłumaczy projekt do ./pltsxGenerated
+  plts program.plts dist/out.ts  zapisuje dist/out.ts
   plts --stdin < program.plts
 `);
 }
@@ -42,17 +43,17 @@ Examples:
 function formatError(error: unknown): string {
   if (error instanceof TranspileError) {
     return error.location
-      ? `${error.message} (line ${error.location.line}, column ${error.location.column})`
+      ? `${error.message} (wiersz ${error.location.line}, kolumna ${error.location.column})`
       : error.message;
   }
   const e = error as NodeJS.ErrnoException;
-  if (e?.code === 'ENOENT') return `file not found: ${e.path ?? 'requested path'}`;
-  if (e?.code === 'EACCES' || e?.code === 'EPERM' || e?.code === 'EISDIR') return `cannot access file: ${e.path ?? 'requested path'}`;
-  return e?.message ?? 'operation failed';
+  if (e?.code === 'ENOENT') return `nie znaleziono pliku: ${e.path ?? 'podana ścieżka'}`;
+  if (e?.code === 'EACCES' || e?.code === 'EPERM' || e?.code === 'EISDIR') return `brak dostępu do pliku: ${e.path ?? 'podana ścieżka'}`;
+  return e?.message ? przetłumaczKomunikat(e.message) : 'operacja się nie powiodła';
 }
 
 function fail(error: unknown): void {
-  console.error(`Error: ${formatError(error)}`);
+  console.error(`Błąd: ${formatError(error)}`);
   process.exitCode = 1;
 }
 
@@ -60,7 +61,7 @@ function main(): void {
   const args = process.argv.slice(2);
   const watchMode = args.includes('--watch');
   if (watchMode && !args.includes('--project')) {
-    console.error('Error: --watch can only be used with --project');
+    console.error('Błąd: --watch działa tylko z --project');
     process.exitCode = 1;
     return;
   }
@@ -81,12 +82,12 @@ function main(): void {
     if (arg === '--out') {
       const value = args[++i];
       if (!value || value.startsWith('--')) {
-        console.error('Error: --out requires an output path');
+        console.error('Błąd: --out wymaga ścieżki wyjściowej');
         process.exitCode = 1;
         return;
       }
       if (outputOption !== undefined) {
-        console.error('Error: --out may be specified only once');
+        console.error('Błąd: --out można podać tylko raz');
         process.exitCode = 1;
         return;
       }
@@ -94,7 +95,7 @@ function main(): void {
       continue;
     }
     if (arg.startsWith('-')) {
-      console.error(`Error: unknown option: ${arg}`);
+      console.error(`Błąd: nieznana opcja: ${arg}`);
       process.exitCode = 1;
       return;
     }
@@ -102,7 +103,7 @@ function main(): void {
   }
 
   if (projectMode && (stdinMode || printMode || tsxMode || outputOption || positional.length > 0)) {
-    console.error('Error: --project cannot be combined with file, stdin, print, TSX, or output options');
+    console.error('Błąd: --project nie łączy się z plikiem, --stdin, --print, --tsx ani --out');
     process.exitCode = 1;
     return;
   }
@@ -110,8 +111,8 @@ function main(): void {
   if (projectMode && watchMode) {
     try {
       watchProject(process.cwd(), (outcome) => {
-        if (outcome instanceof Error) console.error(`Error: ${formatError(outcome)}`);
-        else console.log(`Project translated: ${outcome.sourceFiles} Polish source file(s)`);
+        if (outcome instanceof Error) console.error(`Błąd: ${formatError(outcome)}`);
+        else console.log(`Przetłumaczono projekt: pliki PolishTS: ${outcome.sourceFiles}`);
       });
     } catch (error) {
       fail(error);
@@ -123,7 +124,7 @@ function main(): void {
     try {
       const result = translateProject();
       const outputPath = path.relative(process.cwd(), result.outputDirectory) || '.';
-      console.log(`Project translated: ${result.sourceFiles} Polish source file(s), ${result.copiedFiles} copied file(s) -> ${outputPath}`);
+      console.log(`Przetłumaczono projekt: pliki PolishTS: ${result.sourceFiles}, skopiowane: ${result.copiedFiles} -> ${outputPath}`);
     } catch (error) {
       fail(error);
     }
@@ -131,12 +132,12 @@ function main(): void {
   }
 
   if (stdinMode && (positional.length || outputOption || printMode)) {
-    console.error('Error: --stdin cannot be combined with an input file, --out, or --print');
+    console.error('Błąd: --stdin nie łączy się z plikiem wejściowym, --out ani --print');
     process.exitCode = 1;
     return;
   }
   if (printMode && (outputOption || positional.length > 1)) {
-    console.error('Error: --print cannot be combined with an output path');
+    console.error('Błąd: --print nie łączy się ze ścieżką wyjściową');
     process.exitCode = 1;
     return;
   }
@@ -158,7 +159,7 @@ function main(): void {
 
   const inputFile = positional[0];
   if (!inputFile) {
-    console.error('Error: missing input file (use --stdin to read standard input)');
+    console.error('Błąd: brak pliku wejściowego (--stdin czyta standardowe wejście)');
     process.exitCode = 1;
     return;
   }
@@ -171,12 +172,12 @@ function main(): void {
     const defaultOutputName = `${path.basename(inputFile, path.extname(inputFile))}.${useTsx ? 'tsx' : 'ts'}`;
     const legacyOutput = positional[1];
     if (legacyOutput && outputOption) {
-      console.error('Error: specify the output path either positionally or with --out, not both');
+      console.error('Błąd: ścieżkę wyjściową podaj pozycyjnie albo przez --out, nie dwa razy');
       process.exitCode = 1;
       return;
     }
     if (positional.length > 2) {
-      console.error('Error: too many arguments');
+      console.error('Błąd: za dużo argumentów');
       process.exitCode = 1;
       return;
     }
@@ -188,13 +189,13 @@ function main(): void {
     if (fs.existsSync(outputPath)) {
       const [from, to] = [fs.statSync(inputPath), fs.statSync(outputPath)];
       if (from.dev === to.dev && from.ino === to.ino) {
-        console.error('Error: the output would overwrite the input file; choose another path with --out');
+        console.error('Błąd: wynik nadpisałby plik wejściowy; wybierz inną ścieżkę przez --out');
         process.exitCode = 1;
         return;
       }
     }
     fs.writeFileSync(outputPath, output, 'utf8');
-    console.log(`Transpiled: ${inputFile} -> ${outputPath}`);
+    console.log(`Przetłumaczono: ${inputFile} -> ${outputPath}`);
   } catch (error) {
     fail(error);
   }

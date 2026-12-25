@@ -41,3 +41,7 @@ program.parsuj();
 `new Command()` z samego `commander` nie ma polskich nazw.
 
 Uruchomienie: `pltsn cli.plts argumenty...` z paczki `@polishts/node`.
+
+## Komunikaty po polsku
+
+Błędy parsowania (`błąd: brak wymaganego argumentu 'co'`), nagłówki pomocy (`Użycie:`, `Opcje:`, `Polecenia:`) i wbudowane opisy są po polsku w poleceniach tworzonych przez tę paczkę. Kody błędów (`commander.missingArgument`) i Twoje własne komunikaty się nie zmieniają. `przetłumaczBłądPolecenia(tekst)` tłumaczy sam komunikat.
