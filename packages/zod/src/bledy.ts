@@ -1,6 +1,6 @@
 /** Polish error messages: zod's own `pl` locale, with the parts it leaves in English filled in. */
 import * as z from 'zod';
-import { util, type $ZodErrorMap } from 'zod/v4/core';
+import { util, type $ZodErrorMap, type $ZodIssue, type ParseContext } from 'zod/v4/core';
 
 const TYPY: Record<string, string> = {
   string: 'ciąg znaków',
@@ -42,6 +42,14 @@ const błądPoPolsku: $ZodErrorMap = (problem) => {
   if (problem.code === 'unrecognized_keys') return `Nierozpoznane klucze: ${problem.keys.join(', ')}`;
   return lokalizacja(problem);
 };
+
+/** Preserve schema, per-call and application error overrides before the Polish fallback. */
+export function polskieOpcje(opcje?: ParseContext<$ZodIssue>): ParseContext<$ZodIssue> {
+  return {
+    ...opcje,
+    error: (problem) => opcje?.error?.(problem) ?? z.config().customError?.(problem) ?? błądPoPolsku(problem),
+  };
+}
 
 /** Makes Polish the default language of every zod error. A message passed to a schema still wins. */
 export function ustawPolskieBłędy(): void {

@@ -37,7 +37,8 @@ Pełna lista metod jest w `src/metody.ts`. Angielskie metody zoda nadal działaj
 
 ## Zachowanie przy imporcie
 
-- Komunikaty błędów są ustawiane po polsku globalnie (`z.config`). Własny komunikat przekazany do schematu ma pierwszeństwo.
+- Import nie zmienia języka błędów Zoda. Metody `parsuj`, `parsujBezpiecznie` i ich warianty asynchroniczne zwracają polskie komunikaty. Własne komunikaty ze schematu, opcji wywołania lub `customError` mają pierwszeństwo.
+- Aby włączyć polskie komunikaty także dla `parse` i `safeParse` w całej aplikacji, wywołaj `ustawPolskieBłędy()`.
 - Polskie metody są dodawane do klas zoda. Schematy utworzone **przed** pierwszym importem `@polishts/zod` ich nie mają.
 
 Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.

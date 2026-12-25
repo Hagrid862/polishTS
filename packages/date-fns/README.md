@@ -16,7 +16,7 @@ console.log(opiszOdstęp(dodajDni(wigilia, 7), wigilia, { addSuffix: prawda }));
 
 ## Lokalizacja
 
-Import paczki ustawia polską lokalizację globalnie (`setDefaultOptions`), także dla bezpośrednich importów z `date-fns`: polskie nazwy, tydzień od poniedziałku. Jeśli lokalizacja została ustawiona przed importem, zostaje. Pojedyncze wywołanie może podać własne `{ locale }`. `ustawPolskąLokalizację()` przywraca polską.
+Import nie zmienia ustawień `date-fns`. Polskie funkcje domyślnie używają polskich nazw i zaczynają tydzień od poniedziałku. Opcje wywołania i ustawienia aplikacji mają pierwszeństwo. Aby ustawić polską lokalizację dla całej aplikacji, wywołaj `ustawPolskąLokalizację()`.
 
 `formatujIntl` (`intlFormat`) korzysta z `Intl`, nie z tej lokalizacji: podaj `{ locale: "pl-PL" }`.
 

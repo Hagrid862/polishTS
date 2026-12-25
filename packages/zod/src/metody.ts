@@ -3,6 +3,7 @@
  * schema it creates, so schemas built with `z.*` and after chaining get them too.
  */
 import * as z from 'zod';
+import { polskieOpcje } from './bledy.js';
 import type * as core from 'zod/v4/core';
 
 export type Wynik<T> = { sukces: true; dane: T; błąd?: never } | { sukces: false; dane?: never; błąd: z.ZodError<T> };
@@ -108,10 +109,10 @@ export function zainstalujMetody(): void {
   const klasy = z as unknown as Record<string, unknown>;
 
   dodajMetody(z.ZodType, {
-    parsuj(...a) { return this.parse(...a); },
-    parsujBezpiecznie(...a) { return wynik(this.safeParse(...a)); },
-    parsujAsynchronicznie(...a) { return this.parseAsync(...a); },
-    parsujBezpiecznieAsynchronicznie(...a) { return this.safeParseAsync(...a).then(wynik); },
+    parsuj(dane, opcje) { return this.parse(dane, polskieOpcje(opcje)); },
+    parsujBezpiecznie(dane, opcje) { return wynik(this.safeParse(dane, polskieOpcje(opcje))); },
+    parsujAsynchronicznie(dane, opcje) { return this.parseAsync(dane, polskieOpcje(opcje)); },
+    parsujBezpiecznieAsynchronicznie(dane, opcje) { return this.safeParseAsync(dane, polskieOpcje(opcje)).then(wynik); },
     opcjonalny() { return this.optional(); },
     dopuszczaPustkę() { return this.nullable(); },
     pustyLubBrak() { return this.nullish(); },

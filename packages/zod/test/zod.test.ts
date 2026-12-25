@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import * as z from 'zod';
-import { schemat, type Wywnioskuj } from '../src/index.js';
+import { schemat, ustawPolskieBłędy, type Wywnioskuj } from '../src/index.js';
 
 /** Fails to type-check unless the two types are identical. */
 type Równe<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
@@ -44,6 +44,33 @@ describe('@polishts/zod', () => {
     assert.equal(schemat.wymuś.liczba().większyNiż(1).parsuj('2'), 2);
     assert.equal(schemat.ciąg().sprawdź((s) => s === 'tak').opcjonalny().parsuj(undefined), undefined);
     assert.equal((await schemat.liczba().parsujBezpiecznieAsynchronicznie(5)).dane, 5);
+  });
+
+  it('localises only Polish parsing methods, including async errors', async () => {
+    const tekst = schemat.ciąg();
+    assert.match(tekst.safeParse(1).error!.issues[0]!.message, /expected string/i);
+    assert.throws(() => tekst.parsuj(1), /Nieprawidłowe dane/);
+    await assert.rejects(tekst.parsujAsynchronicznie(1), /Nieprawidłowe dane/);
+    assert.match(komunikaty(await tekst.parsujBezpiecznieAsynchronicznie(1))[0]!, /Nieprawidłowe dane/);
+    assert.match(z.string().safeParse(1).error!.issues[0]!.message, /expected string/i);
+    const opcje = { error: () => 'własny komunikat', reportInput: true };
+    const wynik = tekst.parsujBezpiecznie(1, opcje);
+    assert.deepEqual(komunikaty(wynik), ['własny komunikat']);
+    assert.equal(wynik.błąd!.issues[0]!.input, 1);
+    assert.match(komunikaty(tekst.parsujBezpiecznie(1, { error: () => undefined }))[0]!, /Nieprawidłowe dane/);
+  });
+
+  it('keeps global overrides and supports global Polish errors on request', () => {
+    const { customError, localeError } = z.config();
+    try {
+      z.config({ customError: () => 'komunikat aplikacji' });
+      assert.deepEqual(komunikaty(schemat.ciąg().parsujBezpiecznie(1)), ['komunikat aplikacji']);
+      z.config({ customError });
+      ustawPolskieBłędy();
+      assert.match(z.string().safeParse(1).error!.issues[0]!.message, /Nieprawidłowe dane/);
+    } finally {
+      z.config({ customError, localeError });
+    }
   });
 
   it('reports errors in Polish', () => {

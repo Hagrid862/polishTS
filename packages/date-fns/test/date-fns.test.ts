@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
-import { format } from 'date-fns';
+import { format, startOfWeek } from 'date-fns';
 import { enUS } from 'date-fns/locale/en-US';
 import * as D from '../src/index.js';
 
@@ -25,11 +25,35 @@ describe('@polishts/date-fns', () => {
     });
   });
 
-  it('uses Polish by default, also for direct date-fns calls', () => {
-    assert.equal(format(data, 'LLLL'), 'grudzień');
+  it('uses Polish locally without changing direct date-fns calls', () => {
+    assert.equal(D.pobierzOpcjeDomyślne().locale, undefined);
+    assert.equal(format(data, 'LLLL'), 'December');
+    assert.equal(startOfWeek(data).getDay(), 0);
+    assert.equal(D.formatuj(data, 'LLLL'), 'grudzień');
+    assert.equal(D.początekTygodnia(data).getDay(), 1);
+    assert.equal(D.koniecTygodnia(data).getDay(), 0);
+    assert.equal(D.początekTygodnia(data, { weekStartsOn: 2 }).getDay(), 2);
+    assert.equal(D.czyPasujeDoWzorca('24 grudnia 2026', 'd MMMM yyyy'), true);
+    assert.equal(D.każdyTydzieńPrzedziału({ start: data, end: data })[0]!.getDay(), 1);
     assert.equal(D.formatuj(data, 'd MMMM', { locale: enUS }), '24 December');
     assert.equal(D.opiszOdstępŚciśle(D.dodajGodziny(data, 2), data), '2 godziny');
     assert.match(D.formatujWzględnie(D.odejmijDni(data, 1), data), /^wczoraj/);
+  });
+
+  it('respects application options and only sets a global locale on request', () => {
+    try {
+      D.ustawOpcjeDomyślne({ weekStartsOn: 3 });
+      assert.equal(D.początekTygodnia(data).getDay(), 3);
+      assert.equal(D.początekTygodnia(data, { weekStartsOn: undefined }).getDay(), 3);
+      D.ustawOpcjeDomyślne({ locale: enUS });
+      assert.equal(D.formatuj(data, 'LLLL'), 'December');
+      assert.equal(D.formatuj(data, 'LLLL', { locale: D.polskaLokalizacja }), 'grudzień');
+      D.ustawPolskąLokalizację();
+      assert.equal(format(data, 'LLLL'), 'grudzień');
+      assert.equal(startOfWeek(data).getDay(), 3);
+    } finally {
+      D.ustawOpcjeDomyślne({ locale: undefined, weekStartsOn: undefined });
+    }
   });
 
   it('does date arithmetic and comparisons', () => {

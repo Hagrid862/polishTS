@@ -1,10 +1,8 @@
 /** Zod 4 with Polish names. Every schema is an ordinary zod schema, so types and libraries keep working. */
 import * as z from 'zod';
-import { ustawPolskieBłędy } from './bledy.js';
 import { zainstalujMetody } from './metody.js';
 
 zainstalujMetody();
-ustawPolskieBłędy();
 
 export { ustawPolskieBłędy } from './bledy.js';
 export type { Wynik } from './metody.js';

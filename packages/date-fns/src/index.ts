@@ -1,33 +1,36 @@
-/** date-fns z polskimi nazwami i polską lokalizacją jako domyślną. Funkcje to aliasy, więc typy są te z date-fns. */
-import { getDefaultOptions } from 'date-fns';
-import { ustawPolskąLokalizację } from './lokalizacja.js';
-
-// A locale chosen before this import wins.
-if (!getDefaultOptions().locale) ustawPolskąLokalizację();
-
+/** date-fns z polskimi nazwami. Import nie zmienia ustawień aplikacji. */
+export {
+  formatuj,
+  opiszOdstęp,
+  opiszOdstępŚciśle,
+  opiszOdstępOdTeraz,
+  opiszOdstępOdTerazŚciśle,
+  formatujWzględnie,
+  formatujCzasTrwania,
+  parsuj,
+  czyPasujeDoWzorca,
+  początekTygodnia,
+  koniecTygodnia,
+  czyTenSamTydzień,
+  czyWTymTygodniu,
+  pobierzTydzień,
+  ustawDzieńTygodnia,
+  każdyTydzieńPrzedziału,
+} from './lokalizacja.js';
 export { ustawPolskąLokalizację } from './lokalizacja.js';
 export { pl as polskaLokalizacja } from 'date-fns/locale/pl';
 
 // Formatowanie i parsowanie
 export {
-  format as formatuj,
   lightFormat as formatujProsto,
-  formatDistance as opiszOdstęp,
-  formatDistanceStrict as opiszOdstępŚciśle,
-  formatDistanceToNow as opiszOdstępOdTeraz,
-  formatDistanceToNowStrict as opiszOdstępOdTerazŚciśle,
-  formatRelative as formatujWzględnie,
-  formatDuration as formatujCzasTrwania,
   formatISO as formatujIso,
   formatISO9075 as formatujIso9075,
   formatRFC3339 as formatujRfc3339,
   formatRFC7231 as formatujRfc7231,
   formatISODuration as formatujCzasTrwaniaIso,
   intlFormat as formatujIntl,
-  parse as parsuj,
   parseISO as parsujIso,
   parseJSON as parsujJson,
-  isMatch as czyPasujeDoWzorca,
   toDate as naDatę,
   fromUnixTime as zCzasuUniksa,
   getUnixTime as pobierzCzasUniksa,
@@ -83,7 +86,6 @@ export {
   startOfMinute as początekMinuty,
   startOfHour as początekGodziny,
   startOfDay as początekDnia,
-  startOfWeek as początekTygodnia,
   startOfMonth as początekMiesiąca,
   startOfQuarter as początekKwartału,
   startOfYear as początekRoku,
@@ -92,7 +94,6 @@ export {
   endOfMinute as koniecMinuty,
   endOfHour as koniecGodziny,
   endOfDay as koniecDnia,
-  endOfWeek as koniecTygodnia,
   endOfMonth as koniecMiesiąca,
   endOfQuarter as koniecKwartału,
   endOfYear as koniecRoku,
@@ -116,7 +117,6 @@ export {
   isSameMinute as czyTaSamaMinuta,
   isSameHour as czyTaSamaGodzina,
   isSameDay as czyTenSamDzień,
-  isSameWeek as czyTenSamTydzień,
   isSameMonth as czyTenSamMiesiąc,
   isSameQuarter as czyTenSamKwartał,
   isSameYear as czyTenSamRok,
@@ -132,7 +132,6 @@ export {
   isToday as czyDzisiaj,
   isTomorrow as czyJutro,
   isYesterday as czyWczoraj,
-  isThisWeek as czyWTymTygodniu,
   isThisMonth as czyWTymMiesiącu,
   isThisYear as czyWTymRoku,
   isWeekend as czyWeekend,
@@ -158,7 +157,6 @@ export {
   getDay as pobierzDzieńTygodnia,
   getISODay as pobierzDzieńTygodniaIso,
   getDayOfYear as pobierzDzieńRoku,
-  getWeek as pobierzTydzień,
   getISOWeek as pobierzTydzieńIso,
   getMonth as pobierzMiesiąc,
   getQuarter as pobierzKwartał,
@@ -171,7 +169,6 @@ export {
   setMinutes as ustawMinuty,
   setHours as ustawGodzinę,
   setDate as ustawDzieńMiesiąca,
-  setDay as ustawDzieńTygodnia,
   setMonth as ustawMiesiąc,
   setQuarter as ustawKwartał,
   setYear as ustawRok,
@@ -197,7 +194,6 @@ export {
   getOverlappingDaysInIntervals as pobierzWspólneDniPrzedziałów,
   eachHourOfInterval as każdaGodzinaPrzedziału,
   eachDayOfInterval as każdyDzieńPrzedziału,
-  eachWeekOfInterval as każdyTydzieńPrzedziału,
   eachMonthOfInterval as każdyMiesiącPrzedziału,
   eachYearOfInterval as każdyRokPrzedziału,
   eachWeekendOfInterval as każdyWeekendPrzedziału,
