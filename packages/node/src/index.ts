@@ -65,6 +65,11 @@ export interface Odpowiedź {
 
 export type Obsługa = (żądanie: Żądanie, odpowiedź: Odpowiedź) => void | Promise<void>;
 
+/** A path starting with `//` would otherwise be read as a host name. */
+function adresŻądania(url: string): URL {
+  return url.startsWith('/') ? new URL(`http://localhost${url}`) : new URL(url, 'http://localhost');
+}
+
 function żądanie(oryginał: IncomingMessage, limit: number): Żądanie {
   let treść: Promise<string> | undefined;
   const tekst = (): Promise<string> => treść ??= (async () => {
@@ -79,7 +84,7 @@ function żądanie(oryginał: IncomingMessage, limit: number): Żądanie {
   })();
   return {
     metoda: oryginał.method ?? 'GET',
-    adres: new URL(oryginał.url ?? '/', 'http://localhost'),
+    adres: adresŻądania(oryginał.url ?? '/'),
     nagłówki: oryginał.headers,
     tekst,
     json: async <T>() => {
