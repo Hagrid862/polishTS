@@ -223,7 +223,8 @@ export class Classifier {
     if (value === '[' && next.start > this.t.end) return true;
     if (this.bound(this.t)) {
       if (next.kind === 'name' && this.follows(next)) return false;
-      if (value === '<' && this.norm(this.t) === 'function') return false;
+      // Only these can be followed by `<` (JSX, `<T>x`); `kontynuuj<A>()` calls a function.
+      if (value === '<' && !/^(?:return|throw|await)$/.test(this.norm(this.t))) return false;
       // A namespace import, re-export or generator may also use a star.
       if (value === '*') {
         const after = this.peek(next);
@@ -655,7 +656,10 @@ export class Classifier {
 
   private exportDefaultValue(): void {
     const word = this.norm(this.t);
-    if (word === 'function' || word === 'class' || word === 'abstract' || word === 'interface' || word === 'enum' || word === 'async' || this.isPunct('@')) {
+    const next = this.peek();
+    // `eksportuj domyślny funkcja;` exports something called `funkcja`.
+    const name = this.bound(this.t) && (next.value === ';' || next.kind === 'eof');
+    if (!name && (word === 'function' || word === 'class' || word === 'abstract' || word === 'interface' || word === 'enum' || word === 'async' || this.isPunct('@'))) {
       this.statement();
     } else {
       this.assignment();
@@ -950,7 +954,8 @@ export class Classifier {
       return;
     }
     const operator = this.operator();
-    if (assignmentOperators.has(operator.value)) {
+    // `przypisz.on()` on its own line is the next statement, not an assignment.
+    if (assignmentOperators.has(operator.value) && (this.t.kind !== 'name' || !this.bound(this.t) || this.wordOperator())) {
       this.consumeOperator(operator.end);
       this.assignment();
     }
@@ -1320,10 +1325,28 @@ export class Classifier {
       const chunk = scanTemplateChunk(this.source, from);
       this.jump(chunk.end);
       if (!chunk.interpolation) return;
-      if (isType) this.type();
-      else this.expression();
-      if (!this.isPunct('}')) this.fail();
+      // A substitution that cannot be parsed must not derail the scan: losing the
+      // closing backtick would swallow later, hoisted declarations.
+      const parsed = this.attempt(() => {
+        if (isType) this.type();
+        else this.expression();
+        if (!this.isPunct('}')) this.fail();
+      });
+      if (!parsed) this.skipSubstitution();
       from = this.t.end;
+    }
+  }
+
+  /** Move to the `}` that closes the current `${`. */
+  private skipSubstitution(): void {
+    for (let open = 0; !(open === 0 && this.isPunct('}'));) {
+      if (this.t.kind === 'eof') this.fail();
+      if (this.isPunct('`')) this.template(false);
+      else {
+        if (this.isPunct('{')) open++;
+        else if (this.isPunct('}')) open--;
+        this.skip();
+      }
     }
   }
 
@@ -1477,12 +1500,21 @@ export class Classifier {
     const t = this.t;
     const word = this.norm(t);
     const next = this.peek();
+    // `klucze is T`: a parameter's name, whatever it spells.
+    if (next.value === 'is' && !next.nl && this.bound(t)) {
+      this.skip();
+      this.take();
+      this.type();
+      return;
+    }
     const assigned = next.kind === 'name' && assignmentOperators.has(this.norm(next)) && this.operatorWord(next);
     // `readonly` only takes arrays and tuples, so `): modyfikator {` names a type.
     // A declared name can start an array or indexed access: klucze[], klucze['id'].
     const array = next.value === '[' && this.bound(t, 'type') && (next.start === t.end || this.peek(next).value === ']');
     const opener = next.value === '{' ? !this.bound(t, 'type') : /^[([`]$/.test(next.value);
-    const operand = !next.nl && !assigned && !array && (next.kind === 'name' || next.kind === 'literal' || opener);
+    // A declared type before `extends` opens a conditional type.
+    const tested = this.bound(t, 'type') && this.norm(next) === 'extends';
+    const operand = !next.nl && !assigned && !array && !tested && (next.kind === 'name' || next.kind === 'literal' || opener);
     if ((word === 'keyof' || word === 'unique' || word === 'readonly') && operand) {
       this.take();
       return this.typeOperand(conditional);
@@ -1501,7 +1533,8 @@ export class Classifier {
       }
     } else if (word === 'asserts' && next.kind === 'name' && !next.nl) {
       this.take();
-      this.typePrimary();
+      if (this.bound(this.t)) this.skip();
+      else this.typePrimary();
       if (this.is('is') && !this.t.nl) {
         this.take();
         this.type();
@@ -1549,7 +1582,7 @@ export class Classifier {
     if (word === 'typeof' && next.kind === 'name' && !(assignmentOperators.has(this.norm(next)) && this.operatorWord(next))) {
       this.take();
       if (this.is('import')) return this.typePrimary();
-      if (this.is('this')) this.take();
+      if (this.is('this') || (this.is('undefined') && !this.bound(this.t))) this.take();
       else this.skip();
     } else if (word === 'import' && next.value === '(') {
       this.take();
