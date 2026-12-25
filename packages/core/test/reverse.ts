@@ -161,7 +161,8 @@ export function toPolish(code: string, jsx: boolean): { polish: string; replaced
         break;
       case 'ThisExpression': put(tokens[firstAt(start)], 'ten'); break;
       case 'Identifier':
-        if (node.name === 'this' && parent.params?.includes(node)) put(tokens[firstAt(start)], 'ten');
+        // Only typed `this:` has a Polish spelling. Bare `ten` binds a normal parameter.
+        if (node.name === 'this' && node.typeAnnotation && parent.params?.includes(node)) put(tokens[firstAt(start)], 'ten');
         // A reference to `undefined`, as opposed to a property or binding of that name.
         if (node.name === 'undefined' && !['key', 'property', 'id', 'params', 'local', 'imported', 'exported', 'left', 'right'].includes(key)
           && !(parent.type === 'ObjectProperty' && parent.shorthand)) put(tokens[firstAt(start)], 'nieokreślony');

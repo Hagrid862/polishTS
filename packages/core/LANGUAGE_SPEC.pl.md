@@ -105,7 +105,7 @@ Niektóre programy można odczytać dwojako. Rozstrzygają to reguły:
 - Słowo instrukcji, po którym stoi `=`, `.`, `,`, `)` itp., jest zmienną (`zwróć = 1`). Przed `(` jest nazwą tylko wtedy, gdy ją zadeklarowano.
 - Operator słowny na początku wiersza jest operatorem tylko wtedy, gdy w tym samym wierszu następuje operand (`i b`); `i++` i `i = 0` to instrukcje dotyczące `i`.
 - Jak w TypeScript, `new()` w literale typu lub interfejsie to sygnatura konstruktora, więc `nowy()` również. W klasie lub obiekcie `nowy()` jest nazwą metody.
-- Pierwszy parametr `ten:` funkcji (nie strzałkowej) to parametr `this` z TypeScript. W klasie `konstruktor(` to konstruktor.
+- Pierwszy parametr `ten:` funkcji (nie strzałkowej) to parametr `this` z TypeScript. Samo `ten` oznacza zwykły parametr. Dla `this` bez adnotacji typu zachowaj pisownię angielską. W klasie `konstruktor(` to konstruktor.
 
 ### Komentarze i literały
 

@@ -31,6 +31,16 @@ describe('new words', () => {
 });
 
 describe('source maps', () => {
+  it('counts all JavaScript line terminators in diagnostics and mappings', () => {
+    for (const eol of ['\n', '\r\n', '\r', '\u2028', '\u2029']) {
+      const first = 'stała x = 1;' + eol;
+      assert.throws(() => transpile(first + 'stała a = ;'), { location: { line: 2, column: 11 } });
+      const { map } = transpileWithMap(first + 'rzuć nowy Error("x")');
+      const pos = originalPositionFor(new TraceMap(map as never), { line: 2, column: 0 });
+      assert.deepEqual([pos.line, pos.column], [2, 0]);
+    }
+  });
+
   it('points generated code at the Polish source', () => {
     const source = 'stała a przypisz 1\n\n\n  rzuć nowy Error("x")';
     const { code, map } = transpileWithMap(source, { filename: 'a.plts' });

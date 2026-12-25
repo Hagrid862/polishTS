@@ -105,7 +105,7 @@ Some programs can be read both ways. These rules settle them:
 - A statement keyword followed by `=`, `.`, `,`, `)` and similar is a variable (`zwróć = 1`). Followed by `(` it is a name only if declared.
 - A binary word at the start of a line is an operator only if an operand follows on the same line (`i b`); `i++` and `i = 0` are statements about `i`.
 - As in TypeScript, `new()` inside a type literal or interface is a construct signature, so `nowy()` there is too. In a class or object, `nowy()` is a method name.
-- A first parameter `ten:` of a function (not an arrow function) is TypeScript's `this` parameter. In a class, `konstruktor(` is the constructor.
+- A first parameter `ten:` of a function (not an arrow function) is TypeScript's `this` parameter. Bare `ten` names a regular parameter. Use `this` for an untyped receiver. In a class, `konstruktor(` is the constructor.
 
 ### Comments and literals
 

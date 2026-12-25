@@ -28,10 +28,9 @@ export function parseLanguage(source: string, parser: ParserAdapter = defaultPar
     const originalPos = generatedPos === undefined
       ? undefined
       : translated.sourceOffsets[Math.min(generatedPos, translated.sourceOffsets.length - 1)];
-    const prefix = originalPos === undefined ? source.slice(0, 0) : source.slice(0, originalPos);
-    const line = (prefix.match(/\n/g)?.length ?? 0) + 1;
-    const lastNewline = prefix.lastIndexOf('\n');
-    const column = originalPos === undefined ? undefined : originalPos - lastNewline;
+    const lines = source.slice(0, originalPos ?? 0).split(/\r\n|[\r\n\u2028\u2029]/);
+    const line = lines.length;
+    const column = originalPos === undefined ? undefined : lines[line - 1]!.length + 1;
     const message = (error.message ?? 'Invalid source').replace(/ \(\d+:\d+\)$/, '');
     throw new TranspileError(message, {
       kind: 'parse',

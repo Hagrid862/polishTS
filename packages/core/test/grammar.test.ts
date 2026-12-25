@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { translate } from '../src/translator.js';
-import { transpile } from '../src/index.js';
+import { DICTIONARY, transpile } from '../src/index.js';
 
 /** Each pair is Polish input and the exact translation; layout is never touched. */
 function cases(pairs: Array<[string, string]>): void {
@@ -34,8 +34,57 @@ describe('words are translated by grammatical position', () => {
     ]);
   });
 
+  it('preserves dictionary names across independently written TypeScript patterns', () => {
+    for (const name of Object.keys(DICTIONARY)) {
+      if (name === 'var') continue; // reserved in TypeScript
+      for (const source of [
+        `function f(${name}) { return ${name}; }`,
+        `let ${name} = 0; ${name}++; ${name} && f(); ${name} || g(); ${name} ?? h();`,
+        `function f(){ if (ok) { var { x: ${name} } = o; } return ${name}; }`,
+        `function f(){ for (var ${name} of xs) {} return ${name}; }`,
+        `const C = class ${name} { static get x(){ return ${name} } };`,
+        `const f = function ${name}(){ return ${name} };`,
+      ]) assert.equal(translate(source).code, source);
+    }
+  });
+
+  it('limits bindings to the applicable value or type scope', () => {
+    cases([
+      ['stała funkcja = f; funkcja<liczba>()', 'const funkcja = f; funkcja<number>()'],
+      ['stała nie = tag; nie`tekst`', 'const nie = tag; nie`tekst`'],
+      ['stała f = (przerwij) => { przerwij(); }', 'const f = (przerwij) => { przerwij(); }'],
+      ['stała f = (oczekuj) => oczekuj!.id', 'const f = (oczekuj) => oczekuj!.id'],
+      ['zmienna przypisz!: liczba', 'let przypisz!: number'],
+      ['stała eksportuj = 1; eksportuj * 2', 'const eksportuj = 1; eksportuj * 2'],
+      ['funkcja f(przypisz){ zwróć przypisz != pustka }', 'function f(przypisz){ return przypisz != null }'],
+      ['stała razy_równa = {}; stała a = x\n i razy_równa.b', 'const razy_równa = {}; const a = x\n && razy_równa.b'],
+      ['typ klucze = {x: liczba}; typ K = klucze["x"]', 'type klucze = {x: number}; type K = klucze["x"]'],
+      ['importuj * jako importuj z "x"', 'import * as importuj from "x"'],
+      ['stała przerwij = x; przerwij\n  .f()', 'const przerwij = x; przerwij\n  .f()'],
+      ['klasa klasa {} klasa C rozszerza klasa implementuj T {}', 'class klasa {} class C extends klasa implements T {}'],
+      ['funkcja f(ten) { zwróć ten; }', 'function f(ten) { return ten; }'],
+      ['funkcja f(ten, x) { zwróć ten; }', 'function f(ten, x) { return ten; }'],
+      ['funkcja f(this, x) { zwróć ten; }', 'function f(this, x) { return this; }'],
+      ['funkcja f(ten: T) { zwróć ten; }', 'function f(this: T) { return this; }'],
+      ['funkcja f(prawda) {} prawda && f()', 'function f(prawda) {} true && f()'],
+      ['funkcja f() { { var [prawda] = xs; } zwróć prawda; } f(prawda)', 'function f() { { var [prawda] = xs; } return prawda; } f(true)'],
+      ['stała C = klasa prawda { x = prawda }; f(prawda)', 'const C = class prawda { x = prawda }; f(true)'],
+      ['typ A<T> = T rozszerza infer liczba ? liczba : liczba', 'type A<T> = T extends infer liczba ? liczba : number'],
+      ['typ B<T> = T rozszerza (x: infer ciąg) => nic ? ciąg : ciąg', 'type B<T> = T extends (x: infer ciąg) => void ? ciąg : string'],
+    ]);
+  });
+
+  it('keeps escaped CRLF and the rest of a quoted string intact', () => {
+    for (const quote of ["'", '"']) {
+      const literal = `${quote}a\\\r\n prawda zwróć${quote}`;
+      assert.equal(translate(`stała s = ${literal}; f(prawda)`).code, `const s = ${literal}; f(true)`);
+    }
+  });
+
   it('understands types', () => {
     cases([
+      ['typ F = Box<<T>() => T rozszerza X ? prawda : fałsz>', 'type F = Box<<T>() => T extends X ? true : false>'],
+      ['f<<T>(x: liczba) => T>(); a << b; a <<= 1', 'f<<T>(x: number) => T>(); a << b; a <<= 1'],
       ['typ A = ciąg | liczba[]', 'type A = string | number[]'],
       ['typ F = <T rozszerza obiekt>(a: T) => T', 'type F = <T extends object>(a: T) => T'],
       ['a = [1] jako stała spełnia R', 'a = [1] as const satisfies R'],
