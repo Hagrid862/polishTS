@@ -6,9 +6,11 @@
   "engines": { "node": ">=20.19" },
   "scripts": {
     "build": "pnpm -r build",
-    "test": "pnpm -r build && pnpm sprawdz-nazwy && pnpm pokrycie && pnpm -r test",
+    "test": "pnpm -r build && pnpm sprawdz-nazwy && pnpm pokrycie && pnpm angielski && pnpm -r test",
     "sprawdz-nazwy": "node tools/sprawdz-nazwy.mjs",
     "pokrycie": "node tools/pokrycie.mjs",
+    "angielski": "node tools/angielski.mjs",
+    "generuj": "node tools/generuj-typy.mjs && node --import tsx tools/generuj-wbudowane.mjs && pnpm --filter @polishts/wbudowane generuj",
     "nowa-paczka": "node tools/nowa-paczka.mjs",
     "typecheck": "pnpm -r --if-present typecheck"
   },

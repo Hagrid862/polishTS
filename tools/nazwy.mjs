@@ -57,16 +57,26 @@ export function pary(plik) {
     if ((ts.isVariableDeclaration(węzeł) || ts.isInterfaceDeclaration(węzeł) || ts.isClassDeclaration(węzeł) || ts.isFunctionDeclaration(węzeł)) && węzeł.name && ts.isIdentifier(węzeł.name)) tabela = węzeł.name.text;
     // `export const formatuj = d.format` i `export const formatuj: typeof d.format = ...`
     // Sama para eksportu trafia do tabeli 'eksport'; to, co siedzi w środku, zostaje przy nazwie stałej czy funkcji.
-    const jakoEksport = (angielskie, polskie) => {
+    const jakoEksport = (angielskie, polskie, gdzie = 'eksport') => {
       const nazwa = tabela;
-      tabela = 'eksport';
+      tabela = gdzie;
       dodaj(angielskie, polskie);
       tabela = nazwa;
     };
+    // `type ElementHTML = HTMLElement` i `var kryptografia: typeof crypto` w `declare global`.
+    if (ts.isTypeAliasDeclaration(węzeł) && ts.isTypeReferenceNode(węzeł.type)) {
+      const cel = węzeł.type.typeName;
+      jakoEksport(ts.isQualifiedName(cel) ? cel.right.text : cel.text, węzeł.name.text, eksportowany(węzeł) ? 'eksport' : 'globalne');
+    }
+    if (ts.isVariableDeclaration(węzeł) && ts.isIdentifier(węzeł.name) && !eksportowany(węzeł) && węzeł.type && ts.isTypeQueryNode(węzeł.type)) {
+      const cel = węzeł.type.exprName;
+      jakoEksport(ts.isQualifiedName(cel) ? cel.right.text : cel.text, węzeł.name.text, 'globalne');
+    }
     if (ts.isVariableDeclaration(węzeł) && ts.isIdentifier(węzeł.name) && eksportowany(węzeł)) {
       const typ = węzeł.type;
       if (typ && ts.isTypeQueryNode(typ)) jakoEksport(ts.isQualifiedName(typ.exprName) ? typ.exprName.right.text : typ.exprName.text, węzeł.name.text);
       else if (węzeł.initializer && ts.isPropertyAccessExpression(węzeł.initializer)) jakoEksport(węzeł.initializer.name.text, węzeł.name.text);
+      else if (węzeł.initializer && ts.isIdentifier(węzeł.initializer)) jakoEksport(węzeł.initializer.text, węzeł.name.text);
       else if (węzeł.initializer && ts.isArrowFunction(węzeł.initializer)) jakoEksport(wołana(węzeł.initializer.body), węzeł.name.text);
     } else if (ts.isFunctionDeclaration(węzeł) && węzeł.name && eksportowany(węzeł)) {
       jakoEksport(wołana(węzeł.body), węzeł.name.text);

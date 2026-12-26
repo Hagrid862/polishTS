@@ -1,6 +1,8 @@
 /** Polskie nazwy codziennej części DOM. Działa w przeglądarce; poza nią niczego nie instaluje. */
 import './typy-dom.js';
-import { zainstaluj, zainstalujMetodę } from './instalacja.js';
+import './gen-typy-dom.js';
+import { CELE, ZMIENNE } from './gen-tabele-dom.js';
+import { zainstaluj, zainstalujMetodę, zainstalujWygenerowane } from './instalacja.js';
 import { TABELE_DOM } from './tabele-dom.js';
 import { przełóżZdarzenie, ZDARZENIA_DOM } from './zdarzenia.js';
 
@@ -15,6 +17,7 @@ for (const [polska, angielska] of [['dodajNasłuch', 'addEventListener'], ['usu�
   });
 }
 for (const tabela of Object.values(TABELE_DOM)) zainstaluj(tabela.obiekt(), tabela.aliasy);
+zainstalujWygenerowane(CELE, ZMIENNE);
 
 export const dokument: Document = (globalThis as any).document;
 export const okno: Window = (globalThis as any).window;

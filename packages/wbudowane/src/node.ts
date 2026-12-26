@@ -1,8 +1,10 @@
 /** Polskie nazwy dla `EventEmitter` i `Buffer`. Pliki, ścieżki i proces są w `@polishts/node`. */
 import './typy-node.js';
+import './gen-typy-node.js';
+import { CELE, ZMIENNE } from './gen-tabele-node.js';
 import { Buffer } from 'node:buffer';
 import { EventEmitter } from 'node:events';
-import { zainstaluj, zainstalujMetodę } from './instalacja.js';
+import { zainstaluj, zainstalujMetodę, zainstalujWygenerowane } from './instalacja.js';
 import { TABELE_NODE } from './tabele-node.js';
 import { przełóżZdarzenie, ZDARZENIA_NODE } from './zdarzenia.js';
 
@@ -20,6 +22,7 @@ for (const polska of zNazwąZdarzenia) {
   });
 }
 for (const tabela of Object.values(TABELE_NODE)) zainstaluj(tabela.obiekt(), tabela.aliasy);
+zainstalujWygenerowane(CELE, ZMIENNE);
 
 export const Bufor = Buffer;
 export type Bufor = Buffer;

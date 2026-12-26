@@ -3,10 +3,13 @@
  * niewyliczalne aliasy do prototypów; eksporty to te same obiekty pod polskimi nazwami.
  */
 import './typy.js';
-import { zainstaluj } from './instalacja.js';
+import './gen-typy-es.js';
+import { CELE, ZMIENNE } from './gen-tabele-es.js';
+import { zainstaluj, zainstalujWygenerowane } from './instalacja.js';
 import { TABELE } from './tabele.js';
 
 for (const tabela of Object.values(TABELE)) zainstaluj(tabela.obiekt(), tabela.aliasy);
+zainstalujWygenerowane(CELE, ZMIENNE);
 
 export const Tablica = Array;
 export type Tablica<T> = T[];

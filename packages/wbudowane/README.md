@@ -27,12 +27,19 @@ Ograniczenia: aliasy nie istnieją w innym „realm” (`vm`, `iframe`); `length
 
 `Tablica`, `Ciąg`, `Liczba`, `Logiczna`, `DużaLiczba`, `Symbole`, `Obiekt`, `Matematyka`, `Json`, `Obietnica`, `Mapa`, `Zbiór`, `SłabaMapa`, `SłabyZbiór`, `Data`, `Wyrażenie`, `Błąd`, `BłądTypu`, `BłądZakresu`, `BłądSkładni`, `BłądOdwołania`, `BłądURI`, `BłądZbiorczy`, `Funkcja`, `AdresURL`, `ParametryURL`, `Przerywacz`, `konsola`, `ustawLimitCzasu`, `wyczyśćLimitCzasu`, `ustawInterwał`, `wyczyśćInterwał`, `dodajMikrozadanie`, `sklonuj`, `pobierz` (`fetch`), `zakodujURI`, `odkodujURI`, `zakodujSkładnikURI`, `odkodujSkładnikURI`, `naBase64`, `zBase64`; z `/node`: `Emiter`, `Bufor`; z `/dom`: `dokument`, `okno`.
 
+## Cała reszta: nazwy generowane
+
+Poza tabelami poniżej (ręcznie dobranymi, mają pierwszeństwo) każda globalna nazwa JavaScriptu, DOM i Node.js oraz składowe obiektów dostają polską nazwę z plików `src/gen-*.ts`, które tworzy `tools/generuj-wbudowane.mjs` ze słowników `tools/globalne.json` i `tools/skladowe.json`:
+
+- typy (`ElementBlokuHTML`, `DaneFormularza`…) są globalne i nie trzeba ich importować,
+- wartości (`DaneFormularza`, `kryptografia`, `Refleksja`…) to niewyliczalne nazwy w `globalThis`, czytane na żywo z angielskich,
+- składowe (`Refleksja.ma`…) to aliasy na prototypach i obiektach, jak w tabelach.
+
 ## Co zostaje po angielsku
 
-- Nazwy globalne bez eksportu: `Intl`, `Reflect`, `Proxy`, `Atomics`, `Temporal`, `globalThis`, `NaN`, `Infinity`, strumienie i pozostałe API sieciowe (`Request`, `Response`, `Headers`, `FormData`, `Blob`).
-- Właściwości obiektów z opcjami i wynikami (np. `{ cause }`, `opcje` konstruktora `Date`, pola `Response`): to dane, nie metody, więc alias na prototypie nie ma ich gdzie dopiąć.
-- Elementy DOM i zdarzenia spoza list poniżej.
-- Członkowie wymienieni pod poszczególnymi interfejsami.
+- Właściwości obiektów z opcjami i wynikami zwracanymi jako zwykłe literały (np. `{ cause }`, `{ once: true }`, wynik `match`): nie mają prototypu, na którym można dopiąć alias.
+- `require`, `module`, `exports`, `__dirname`, `__filename`: istnieją tylko w modułach CommonJS, nie w `globalThis`.
+- Nazwy standardów takie same po polsku (np. `URL`, `JSON`, `CSS`, `status`).
 
 ## JavaScript
 
@@ -48,8 +55,6 @@ Ograniczenia: aliasy nie istnieją w innym „realm” (`vm`, `iframe`); `length
 
 `naCiąg` → `toString`, `naCiągLokalny` → `toLocaleString`, `wartość` → `valueOf`, `długość` → `length`, `naPozycji` → `at`, `znak` → `charAt`, `kodZnaku` → `charCodeAt`, `punktKodowy` → `codePointAt`, `złącz` → `concat`, `kończySięNa` → `endsWith`, `zaczynaSięOd` → `startsWith`, `zawiera` → `includes`, `indeks` → `indexOf`, `ostatniIndeks` → `lastIndexOf`, `jestPoprawny` → `isWellFormed`, `naPoprawny` → `toWellFormed`, `porównaj` → `localeCompare`, `dopasuj` → `match`, `dopasujWszystkie` → `matchAll`, `znormalizuj` → `normalize`, `dopełnijKoniec` → `padEnd`, `dopełnijPoczątek` → `padStart`, `powtórz` → `repeat`, `zastąp` → `replace`, `zastąpWszystkie` → `replaceAll`, `szukaj` → `search`, `wytnij` → `slice`, `podziel` → `split`, `podciąg` → `substring`, `przytnij` → `trim`, `przytnijPoczątek` → `trimStart`, `przytnijKoniec` → `trimEnd`, `naMałeLokalnie` → `toLocaleLowerCase`, `naWielkieLokalnie` → `toLocaleUpperCase`, `naMałe` → `toLowerCase`, `naWielkie` → `toUpperCase`.
 
-Po angielsku: 13 nazw, np. `anchor` (przestarzałe metody HTML); `substr`, `trimLeft`, `trimRight` (przestarzałe).
-
 ### `StringConstructor`
 
 `zKodówZnaków` → `fromCharCode`, `zPunktówKodowych` → `fromCodePoint`, `surowy` → `raw`.
@@ -61,8 +66,6 @@ Po angielsku: 13 nazw, np. `anchor` (przestarzałe metody HTML); `substr`, `trim
 ### `NumberConstructor`
 
 `jestSkończona` → `isFinite`, `jestCałkowita` → `isInteger`, `jestNieLiczbą` → `isNaN`, `jestBezpiecznąCałkowitą` → `isSafeInteger`, `parsujUłamek` → `parseFloat`, `parsujCałkowitą` → `parseInt`, `NAJWIĘKSZA` → `MAX_VALUE`, `NAJMNIEJSZA_DODATNIA` → `MIN_VALUE`, `NIESKOŃCZONOŚĆ` → `POSITIVE_INFINITY`, `MINUS_NIESKOŃCZONOŚĆ` → `NEGATIVE_INFINITY`, `NAJWIĘKSZA_BEZPIECZNA` → `MAX_SAFE_INTEGER`, `NAJMNIEJSZA_BEZPIECZNA` → `MIN_SAFE_INTEGER`, `EPSYLON` → `EPSILON`.
-
-Po angielsku: `NaN` (nazwa wartości).
 
 ### `Boolean`
 
@@ -136,13 +139,11 @@ Po angielsku: `UTC` (skrót nazwy czasu).
 
 `naCiąg` → `toString`, `wykonaj` → `exec`, `testuj` → `test`, `źródło` → `source`, `flagi` → `flags`, `wszystkieDopasowania` → `global`, `bezWielkościLiter` → `ignoreCase`, `wieloliniowe` → `multiline`, `kropkaŁapieWszystko` → `dotAll`, `lepkie` → `sticky`, `unikod` → `unicode`, `zbioryUnikodu` → `unicodeSets`, `zIndeksami` → `hasIndices`.
 
-Po angielsku: `compile` (przestarzałe).
-
 ### `RegExpConstructor`
 
 `ucieknij` → `escape`.
 
-Po angielsku: 19 nazw, np. `input` (przestarzałe właściwości globalne).
+Po angielsku: 14 nazw, np. `$_` (przestarzałe właściwości globalne).
 
 ### `Error`
 
@@ -152,13 +153,9 @@ Po angielsku: 19 nazw, np. `input` (przestarzałe właściwości globalne).
 
 `jestBłędem` → `isError`.
 
-Po angielsku: `captureStackTrace`, `stackTraceLimit`, `prepareStackTrace` (rozszerzenia silnika V8).
-
 ### `CallableFunction`
 
 `wywołaj` → `call`, `zastosuj` → `apply`, `powiąż` → `bind`.
-
-Po angielsku: `toString` (zwraca kod źródłowy; rzadko wołane wprost).
 
 ### `Generator<T, TReturn, TNext>`
 
@@ -168,7 +165,7 @@ Po angielsku: `toString` (zwraca kod źródłowy; rzadko wołane wprost).
 
 `wypisz` → `log`, `informuj` → `info`, `diagnozuj` → `debug`, `ostrzeż` → `warn`, `błąd` → `error`, `obejrzyj` → `dir`, `czas` → `time`, `koniecCzasu` → `timeEnd`, `wypiszCzas` → `timeLog`, `ślad` → `trace`, `zapewnij` → `assert`, `wyczyść` → `clear`, `licz` → `count`, `zresetujLicznik` → `countReset`, `grupa` → `group`, `zwiniętaGrupa` → `groupCollapsed`, `koniecGrupy` → `groupEnd`, `tabela` → `table`.
 
-Po angielsku: `_stdoutErrorHandler`, `_stderrErrorHandler`, `_ignoreErrors`, `_times`, `_stdout`, `_stderr` (wnętrze Node.js); `Console`, `dirxml`, `profile`, `profileEnd`, `timeStamp`, `context`, `createTask` (narzędzia debuggera).
+Po angielsku: `_stdoutErrorHandler`, `_stderrErrorHandler`, `_ignoreErrors`, `_times`, `_stdout`, `_stderr` (wnętrze Node.js); `createTask` (narzędzia debuggera).
 
 ### `URL`
 
@@ -280,7 +277,7 @@ Po angielsku: `_events`, `_eventsCount`, `_maxListeners` (wnętrze Node.js).
 
 `naCiąg` → `toString`, `naCiągLokalny` → `toLocaleString`, `naJSON` → `toJSON`, `równy` → `equals`, `porównaj` → `compare`, `kopiuj` → `copy`, `wytnij` → `slice`, `podwidok` → `subarray`, `wypełnij` → `fill`, `zapisz` → `write`, `zawiera` → `includes`, `indeks` → `indexOf`, `ostatniIndeks` → `lastIndexOf`, `zamieńBajty16` → `swap16`, `zamieńBajty32` → `swap32`, `zamieńBajty64` → `swap64`.
 
-Po angielsku: 31 nazw, np. `readBigUInt64LE` (nazwy formatów binarnych); 31 nazw, np. `writeBigUInt64LE` (nazwy formatów binarnych); 17 nazw, np. `asciiSlice` (wnętrze Node.js).
+Po angielsku: 15 nazw, np. `asciiSlice` (wnętrze Node.js).
 
 ### `BufferConstructor`
 

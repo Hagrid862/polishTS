@@ -27,7 +27,9 @@ export const POMIJANE = [
   [/(^|\/)LICENSE$/, 'tekst licencji MIT obowiązuje w oryginale'],
   [/^pnpm-lock\.yaml$|package-lock\.json$/, 'generowane przez menedżer paczek'],
   [/(^|\/)typy-pl\.ts$/, 'generowane aliasy: angielskie są nazwy z bibliotek'],
-  [/^tools\/(typy|nazwy)\.json$/, 'słownik nazw'],
+  [/^tools\/(typy|nazwy|globalne|skladowe)\.json$/, 'słownik nazw'],
+  [/(^|\/)gen-[a-z-]+\.ts$/, 'generowane aliasy: angielskie są nazwy wbudowane'],
+  [/^tools\/wbudowane-pominiete\.txt$/, 'generowana lista nazw'],
   [/^tools\/angielski\.mjs$/, 'lista angielskich słów tego sprawdzenia'],
   [/^packages\/vscode\/syntaxes\//, 'generowana gramatyka TextMate'],
 ];
@@ -42,6 +44,7 @@ export const WYJĄTKI = [
   [/^packages\/testing-library\/src\/index\.ts$/, '', 'wzorce dopasowujące komunikaty Testing Library', /text of|display value|intentional/],
   [/./, '@tłumaczy', 'adnotacja czytana przez tools/nazwy.mjs'],
   [/^packages\/drizzle\/test\//, '', 'SQL', /create table|select|insert|limit \$/],
+  [/^tools\/lib-globalne\.mjs$/, 'getPrototypeOf', 'kod w napisie'],
   [/^tools\/(generuj-[a-z-]+|nowa-paczka)\.mjs$/, '', 'kod wstawiany do plików', /\b(import|export)\b.*\bfrom\b|\bimport \{/],
   [/^packages\/wbudowane\/(generuj\.ts|test\/dom-node\.test\.ts)$/, '', 'kod w napisie', /\b(import|defineProperty)\b/],
   [/^packages\/wbudowane\/src\/tabele[a-z-]*\.ts$/, '', 'listy nazw wbudowanych', /^[\w$\s]+$/],

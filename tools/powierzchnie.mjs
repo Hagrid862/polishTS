@@ -3,7 +3,7 @@
 
 // `wyrażenie`: składowe typu wyrażenia, np. wyniku `expect(x)`.
 
-/** @typedef {{ id: string, moduł: string, typ?: string, wyrażenie?: string, pomiń?: RegExp, tylkoFunkcje?: boolean, typy?: boolean }} Powierzchnia */
+/** @typedef {{ id: string, moduł: string, typ?: string, wyrażenie?: string, pomiń?: RegExp, tylkoFunkcje?: boolean, typy?: boolean, globalne?: 'typy'|'wartości'|'składowe' }} Powierzchnia */
 
 const e = (moduł, dodatkowe = {}) => ({ id: moduł, moduł, ...dodatkowe });
 const t = (moduł, typ, dodatkowe = {}) => ({ id: typ, moduł, typ, ...dodatkowe });
@@ -55,6 +55,12 @@ export const POWIERZCHNIE = {
   // `schemat.*` to przestrzeń nazw: polska nazwa budowniczego stoi w niej, nie w eksportach.
   zod: [{ ...e('zod'), tabele: ['schemat'] }, t('zod', 'ZodType'), t('zod', 'ZodString'), t('zod', 'ZodNumber'), t('zod', 'ZodArray'), t('zod', 'ZodObject'), t('zod', 'ZodDate')],
   zustand: [e('zustand'), e('zustand/middleware'), t('zustand', 'StoreApi')],
+  // Wszystko globalne z lib.es, lib.dom i @types/node (patrz tools/lib-globalne.mjs).
+  wbudowane: [
+    { id: 'globalne typy', globalne: 'typy' },
+    { id: 'globalne zmienne', globalne: 'wartości' },
+    { id: 'składowe obiektów', globalne: 'składowe' },
+  ],
 };
 
 // Każdy mierzony moduł ma też po polsku nazwać swoje typy.
@@ -69,5 +75,4 @@ for (const powierzchnie of Object.values(POWIERZCHNIE)) {
 export const BEZ_POWIERZCHNI = {
   node: 'własne API, od początku po polsku',
   vscode: 'rozszerzenie VS Code bez API dla kodu użytkownika',
-  wbudowane: 'kompletność pilnują testy paczki (`packages/wbudowane/test`)',
 };

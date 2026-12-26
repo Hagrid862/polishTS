@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { CELE as WYGENEROWANE } from '../src/gen-tabele-node.js';
 import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import { TABELE_DOM } from '../src/tabele-dom.js';
@@ -25,6 +26,20 @@ describe('@polishts/wbudowane/dom', () => {
       console.log(JSON.stringify(przykład()));
     `);
     assert.deepEqual(wynik, { tekst: 'Kliknij', klasy: 'duży czerwony', atrybut: '1', kliknięcia: 1, pozycja: 0, zapisane: 'abc' });
+  });
+
+  it('nadaje polskie nazwy globalnym typom, zmiennym i przestrzeniom nazw', () => {
+    const wynik = uruchom(`
+      const { JSDOM } = await import('jsdom');
+      const { window } = new JSDOM('', { url: 'http://localhost/' });
+      for (const nazwa of Object.getOwnPropertyNames(window)) {
+        if (!(nazwa in globalThis)) Object.defineProperty(globalThis, nazwa, { configurable: true, get: () => window[nazwa] });
+      }
+      Object.defineProperty(globalThis, 'FormData', { configurable: true, get: () => window.FormData });
+      const { przykład } = await import('./test/globalne.plts');
+      console.log(JSON.stringify(przykład()));
+    `);
+    assert.deepEqual(wynik, { a: '1', przerwany: false, znacznik: 'DIV', refleksja: true, nieLiczba: true });
   });
 
   it('nazywa tylko członków, których mają jego interfejsy', () => {
@@ -57,13 +72,17 @@ describe('@polishts/wbudowane/node', () => {
 
   it('nadaje polską nazwę każdemu członkowi, którego obejmuje', () => {
     const pominięte = new Set(['constructor', 'prototype', 'length', 'name', 'caller', 'arguments']);
+    // Aliasy z gen-tabele: polskie nazwy (dodane do prototypów) i angielskie, które dzięki nim są pokryte.
+    const wygenerowane = WYGENEROWANE.flatMap(([, napis]) => napis.split(' ').map((para) => para.split(':') as [string, string]));
+    const dodane = new Set(wygenerowane.map(([polska]) => polska));
+    const nazwane = new Set(wygenerowane.map(([, angielska]) => angielska));
     const brakujące: string[] = [];
     for (const [nazwa, tabela] of Object.entries(TABELE_NODE)) {
       const angielskie = new Set(Object.values(tabela.aliasy));
       const zostaje = new Set(Object.keys(ZOSTAJE_NODE[nazwa] ?? {}).flatMap((k) => k.split(' ')));
       for (const członek of Object.getOwnPropertyNames(tabela.obiekt())) {
-        if (Object.hasOwn(tabela.aliasy, członek) || pominięte.has(członek)) continue;
-        if (!angielskie.has(członek) && !zostaje.has(członek)) brakujące.push(`${nazwa}.${członek}`);
+        if (Object.hasOwn(tabela.aliasy, członek) || pominięte.has(członek) || dodane.has(członek)) continue;
+        if (!angielskie.has(członek) && !nazwane.has(członek) && !zostaje.has(członek)) brakujące.push(`${nazwa}.${członek}`);
       }
     }
     assert.deepEqual(brakujące, []);

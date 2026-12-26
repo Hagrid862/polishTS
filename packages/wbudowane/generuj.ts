@@ -1,5 +1,8 @@
 // `pnpm --filter @polishts/wbudowane generuj`: deklaracje dla tabel aliasów.
 import { writeFileSync } from 'node:fs';
+import { CELE as CELE_DOM } from './src/gen-tabele-dom.js';
+import { CELE as CELE_ES } from './src/gen-tabele-es.js';
+import { CELE as CELE_NODE } from './src/gen-tabele-node.js';
 import { TABELE_DOM } from './src/tabele-dom.js';
 import { TABELE_NODE, ZOSTAJE_NODE } from './src/tabele-node.js';
 import { TABELE, ZOSTAJE, type Tabela } from './src/tabele.js';
@@ -22,12 +25,16 @@ export function deklaracje(tabele: Record<string, Tabela>): string {
 
 const kod = (tekst: string): string => `\`${tekst}\``;
 
+const NAZWANE = new Set([...CELE_ES, ...CELE_DOM, ...CELE_NODE].flatMap(([, napis]) => napis.split(' ').map((para) => para.split(':')[1]!)));
+
 /** Jedna sekcja na tabelę: jakie nazwy dodaje, co zostaje w niej po angielsku i dlaczego. */
 function spis(tabele: Record<string, Tabela>, zostaje: Record<string, Record<string, string>>): string {
   return Object.entries(tabele).map(([nazwa, tabela]) => {
     const pary = Object.entries(tabela.aliasy).map(([polska, angielska]) => `${kod(polska)} → ${kod(angielska)}`).join(', ');
-    const reszta = Object.entries(zostaje[nazwa] ?? {}).map(([członki, powód]) => {
-      const lista = członki.split(' ');
+    const reszta = Object.entries(zostaje[nazwa] ?? {}).flatMap(([członki, powód]) => {
+      // Części z nich nadaje nazwy generator; zostają tylko te, których nie nazwał nikt.
+      const lista = członki.split(' ').filter((n) => !NAZWANE.has(n));
+      if (!lista.length) return [];
       return `${lista.length > 12 ? `${lista.length} nazw, np. ${kod(lista[0]!)}` : lista.map(kod).join(', ')} (${powód})`;
     }).join('; ');
     return `### ${kod(tabela.typ)}\n\n${pary}.\n${reszta ? `\nPo angielsku: ${reszta}.\n` : ''}`;
@@ -63,12 +70,19 @@ Ograniczenia: aliasy nie istnieją w innym „realm” (\`vm\`, \`iframe\`); \`l
 
 \`Tablica\`, \`Ciąg\`, \`Liczba\`, \`Logiczna\`, \`DużaLiczba\`, \`Symbole\`, \`Obiekt\`, \`Matematyka\`, \`Json\`, \`Obietnica\`, \`Mapa\`, \`Zbiór\`, \`SłabaMapa\`, \`SłabyZbiór\`, \`Data\`, \`Wyrażenie\`, \`Błąd\`, \`BłądTypu\`, \`BłądZakresu\`, \`BłądSkładni\`, \`BłądOdwołania\`, \`BłądURI\`, \`BłądZbiorczy\`, \`Funkcja\`, \`AdresURL\`, \`ParametryURL\`, \`Przerywacz\`, \`konsola\`, \`ustawLimitCzasu\`, \`wyczyśćLimitCzasu\`, \`ustawInterwał\`, \`wyczyśćInterwał\`, \`dodajMikrozadanie\`, \`sklonuj\`, \`pobierz\` (\`fetch\`), \`zakodujURI\`, \`odkodujURI\`, \`zakodujSkładnikURI\`, \`odkodujSkładnikURI\`, \`naBase64\`, \`zBase64\`; z \`/node\`: \`Emiter\`, \`Bufor\`; z \`/dom\`: \`dokument\`, \`okno\`.
 
+## Cała reszta: nazwy generowane
+
+Poza tabelami poniżej (ręcznie dobranymi, mają pierwszeństwo) każda globalna nazwa JavaScriptu, DOM i Node.js oraz składowe obiektów dostają polską nazwę z plików \`src/gen-*.ts\`, które tworzy \`tools/generuj-wbudowane.mjs\` ze słowników \`tools/globalne.json\` i \`tools/skladowe.json\`:
+
+- typy (\`ElementBlokuHTML\`, \`DaneFormularza\`…) są globalne i nie trzeba ich importować,
+- wartości (\`DaneFormularza\`, \`kryptografia\`, \`Refleksja\`…) to niewyliczalne nazwy w \`globalThis\`, czytane na żywo z angielskich,
+- składowe (\`Refleksja.ma\`…) to aliasy na prototypach i obiektach, jak w tabelach.
+
 ## Co zostaje po angielsku
 
-- Nazwy globalne bez eksportu: \`Intl\`, \`Reflect\`, \`Proxy\`, \`Atomics\`, \`Temporal\`, \`globalThis\`, \`NaN\`, \`Infinity\`, strumienie i pozostałe API sieciowe (\`Request\`, \`Response\`, \`Headers\`, \`FormData\`, \`Blob\`).
-- Właściwości obiektów z opcjami i wynikami (np. \`{ cause }\`, \`opcje\` konstruktora \`Date\`, pola \`Response\`): to dane, nie metody, więc alias na prototypie nie ma ich gdzie dopiąć.
-- Elementy DOM i zdarzenia spoza list poniżej.
-- Członkowie wymienieni pod poszczególnymi interfejsami.
+- Właściwości obiektów z opcjami i wynikami zwracanymi jako zwykłe literały (np. \`{ cause }\`, \`{ once: true }\`, wynik \`match\`): nie mają prototypu, na którym można dopiąć alias.
+- \`require\`, \`module\`, \`exports\`, \`__dirname\`, \`__filename\`: istnieją tylko w modułach CommonJS, nie w \`globalThis\`.
+- Nazwy standardów takie same po polsku (np. \`URL\`, \`JSON\`, \`CSS\`, \`status\`).
 
 ## JavaScript
 

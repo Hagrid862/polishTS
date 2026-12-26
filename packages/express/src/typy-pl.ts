@@ -9,7 +9,6 @@ export type {
   IRouterMatcher as IDopasowanieTrasownika,
   Locals as ZmienneLokalne,
   MediaType as TypMediów,
-  NextFunction as FunkcjaDalej,
   Request as ŻądanieHttp,
   RequestHandler as ObsługaŻądania,
   RequestParamHandler as ObsługaParametruŻądania,

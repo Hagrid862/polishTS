@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { deklaracje, PLIKI } from '../generuj.js';
 import '../src/index.js';
+import { CELE as WYGENEROWANE } from '../src/gen-tabele-es.js';
+
 import { TABELE, ZOSTAJE } from '../src/tabele.js';
 
 describe('@polishts/wbudowane', () => {
@@ -22,6 +24,10 @@ describe('@polishts/wbudowane', () => {
 
   it('nadaje polską nazwę każdemu członkowi obejmowanych obiektów wbudowanych', () => {
     const pominięte = new Set(['constructor', 'prototype', 'length', 'name', 'caller', 'arguments']);
+    // Aliasy z gen-tabele: polskie nazwy (dodane do prototypów) i angielskie, które dzięki nim są pokryte.
+    const wygenerowane = WYGENEROWANE.flatMap(([, napis]) => napis.split(' ').map((para) => para.split(':') as [string, string]));
+    const dodane = new Set(wygenerowane.map(([polska]) => polska));
+    const nazwane = new Set(wygenerowane.map(([, angielska]) => angielska));
     const brakujące: string[] = [];
     for (const [nazwa, tabela] of Object.entries(TABELE)) {
       const obiekt = tabela.obiekt();
@@ -29,8 +35,8 @@ describe('@polishts/wbudowane', () => {
       const angielskie = new Set(Object.values(tabela.aliasy));
       const zostaje = new Set(Object.keys(ZOSTAJE[nazwa] ?? {}).flatMap((k) => k.split(' ')));
       for (const członek of Object.getOwnPropertyNames(obiekt)) {
-        if (Object.hasOwn(tabela.aliasy, członek) || pominięte.has(członek)) continue;
-        if (!angielskie.has(członek) && !zostaje.has(członek)) brakujące.push(`${nazwa}.${członek}`);
+        if (Object.hasOwn(tabela.aliasy, członek) || pominięte.has(członek) || dodane.has(członek)) continue;
+        if (!angielskie.has(członek) && !nazwane.has(członek) && !zostaje.has(członek)) brakujące.push(`${nazwa}.${członek}`);
       }
     }
     assert.deepEqual(brakujące, []);

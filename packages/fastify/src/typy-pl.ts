@@ -14,7 +14,6 @@ export type {
   FastifyHttp2SecureOptions as BezpieczneOpcjeHttp2Fastify,
   FastifyHttpOptions as OpcjeHttpFastify,
   FastifyHttpsOptions as OpcjeHttpsFastify,
-  FastifyInstance as InstancjaFastify,
   FastifyListenOptions as OpcjeNasłuchiwaniaFastify,
   FastifyLogFn as FunkcjaDziennikaFastify,
   FastifyLoggerInstance as InstancjaDziennikaFastify,

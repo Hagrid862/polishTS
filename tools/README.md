@@ -26,6 +26,19 @@ Potem:
 - Test uruchamia prawdziwy plik `.plts` importujący `../dist/index.js`. `scripts/typecheck-examples.mjs` sprawdza jego typy, `tsconfig.test.json` sprawdza typy testów.
 - README po polsku, z tabelą PolishTS ↔ biblioteka.
 
+## Generowane nazwy
+
+Nazwy, których nikt nie dobierał ręcznie, pochodzą ze słowników:
+
+- `typy.json`: typy bibliotek; `generuj-typy.mjs` zapisuje `packages/*/src/typy-pl.ts`,
+- `globalne.json` i `skladowe.json`: nazwy globalne i składowe JavaScriptu, DOM i Node.js; `generuj-wbudowane.mjs` zapisuje `packages/wbudowane/src/gen-*.ts`. Pominięte nazwy wypisuje `wbudowane-pominiete.txt`.
+
+Po zmianie słownika albo wersji biblioteki: `pnpm build && pnpm generuj && pnpm build`. Ręcznie napisane aliasy mają pierwszeństwo.
+
+## Angielski tekst
+
+`pnpm angielski` (część `pnpm test`) szuka angielskich zdań w dokumentacji, komentarzach i napisach. Linie, które muszą zostać, są wypisane z powodem w `WYJĄTKI` w `angielski.mjs`.
+
 ## Sprawdzanie nazw
 
 ```bash
@@ -45,7 +58,7 @@ node tools/pokrycie.mjs --readme       # odświeża sekcje „Co zostaje po angi
 
 Nazwy odczytuje kompilator z zainstalowanej wersji biblioteki, dla powierzchni wpisanych w `powierzchnie.mjs`. Każda musi mieć polski alias albo wpis z powodem w `zostaje.mjs`. Test nie przechodzi też, gdy paczka nie jest nigdzie wpisana, wpis w `zostaje.mjs` jest zbędny albo sekcja w README jest nieaktualna.
 
-Ograniczenia: powierzchnie to eksporty i wybrane główne typy, nie cała biblioteka; składowe dopasowywane są po nazwie (alias z dowolnego miejsca paczki liczy się dla każdej powierzchni); klucze opcji i pola wyników nie są mierzone.
+Ograniczenia: powierzchnie to eksporty, typy i wybrane główne klasy, nie cała biblioteka; składowe dopasowywane są po nazwie (alias z dowolnego miejsca paczki liczy się dla każdej powierzchni); klucze opcji i pola wyników nie są mierzone.
 
 ## Niespójności, których sprawdzenie nie wyłapuje
 

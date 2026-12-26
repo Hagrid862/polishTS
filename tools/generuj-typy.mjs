@@ -10,7 +10,7 @@ import { POWIERZCHNIE } from './powierzchnie.mjs';
 import { pokrycie } from './pokrycie.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const NAZWY = JSON.parse(readFileSync(path.join(ROOT, 'tools/typy.json'), 'utf8'));
+const NAZWY = Object.assign(Object.create(null), JSON.parse(readFileSync(path.join(ROOT, 'tools/typy.json'), 'utf8')));
 const NAGŁÓWEK = '// Plik generowany przez tools/generuj-typy.mjs — nie edytuj ręcznie.\n';
 const LINIA = "export type * from './typy-pl.js';";
 const bezNazwy = [];

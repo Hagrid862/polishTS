@@ -1,0 +1,15 @@
+importuj { dokument, Liczba, Przerywacz } z "../dist/dom.js";
+
+eksportuj funkcja przykład() {
+  stała formularz: DaneFormularza = nowy DaneFormularza();
+  formularz.ustaw("a", "1");
+  stała kontroler = nowy Przerywacz();
+  stała blok: ElementBlokuHTML = dokument.utwórzElement("div");
+  zwróć {
+    a: formularz.pobierz("a"),
+    przerwany: kontroler.sygnał.przerwany,
+    znacznik: blok.nazwaZnacznika,
+    refleksja: Refleksja.ma({ x: 1 }, "x"),
+    nieLiczba: Liczba.jestNieLiczbą(NieLiczba),
+  };
+}

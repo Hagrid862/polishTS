@@ -37,3 +37,44 @@ export function zainstalujMetodę(cel: object | undefined, polska: string, metod
   if (!cel || Object.prototype.hasOwnProperty.call(cel, polska)) return;
   Object.defineProperty(cel, polska, { configurable: true, enumerable: false, writable: true, value: metoda });
 }
+
+const pary = (napis: string): Aliasy => Object.fromEntries(napis.split(' ').filter(Boolean).map((para) => para.split(':') as [string, string]));
+
+function cel(ścieżka: string): object | undefined {
+  if (ścieżka.startsWith('=')) return UKRYTE[ścieżka.slice(1)]?.();
+  const prototyp = ścieżka.endsWith('#');
+  let obiekt: any = globalThis;
+  for (const człon of (prototyp ? ścieżka.slice(0, -1) : ścieżka).split('.')) obiekt = obiekt?.[człon];
+  const wynik = prototyp ? obiekt?.prototype : obiekt;
+  // Do `Object.prototype` nic nie dodajemy.
+  return wynik === Object.prototype ? undefined : wynik;
+}
+
+/** Prototypy, których nie da się wskazać nazwą globalną. */
+const UKRYTE: Record<string, () => object> = {
+  ArrayIterator: () => Object.getPrototypeOf([][Symbol.iterator]()),
+  MapIterator: () => Object.getPrototypeOf(new Map()[Symbol.iterator]()),
+  SetIterator: () => Object.getPrototypeOf(new Set()[Symbol.iterator]()),
+  StringIterator: () => Object.getPrototypeOf(''[Symbol.iterator]()),
+  Generator: () => Object.getPrototypeOf(function* () {}).prototype,
+  AsyncGenerator: () => Object.getPrototypeOf(async function* () {}).prototype,
+};
+
+/** Tabele z `gen-tabele-*.ts`: składowe na obiektach i żywe nazwy zmiennych globalnych. */
+export function zainstalujWygenerowane(cele: [string, string][], zmienne: string): void {
+  for (const [ścieżka, aliasy] of cele) {
+    const obiekt = cel(ścieżka);
+    if (obiekt) zainstaluj(obiekt, pary(aliasy));
+  }
+  for (const [polska, angielska] of Object.entries(pary(zmienne))) {
+    if (polska in globalThis) continue;
+    Object.defineProperty(globalThis, polska, {
+      configurable: true,
+      enumerable: false,
+      get: () => (globalThis as any)[angielska],
+      set: (wartość: unknown) => {
+        (globalThis as any)[angielska] = wartość;
+      },
+    });
+  }
+}

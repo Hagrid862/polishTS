@@ -6,12 +6,14 @@
 //   node tools/pokrycie.mjs --readme        odświeża sekcję „Co zostaje po angielsku” w README paczek
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { eksporty as eksportyWejść, pary, wejścia } from './nazwy.mjs';
 import { BEZ_POWIERZCHNI, POWIERZCHNIE } from './powierzchnie.mjs';
+import { globalne, podział } from './lib-globalne.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const { TYPE_NAMES } = await import(pathToFileURL(path.join(ROOT, 'packages/core/dist/index.js')).href);
 
 /** Nazwy każdej powierzchni, odczytane kompilatorem z zainstalowanej wersji biblioteki. */
 export function nazwyPowierzchni(paczka) {
@@ -31,6 +33,7 @@ export function nazwyPowierzchni(paczka) {
   const importy = program.getSourceFile(plik).statements;
 
   return new Map(powierzchnie.map((p, i) => {
+    if (p.globalne) return [p.id, nazwyGlobalne(p.globalne)];
     if (p.lista) return [p.id, p.lista.split(' ').sort()];
     const moduł = checker.getSymbolAtLocation(importy[i].moduleSpecifier);
     if (!moduł) throw new Error(`${paczka}: nie znaleziono modułu ${p.moduł}`);
@@ -73,6 +76,23 @@ export function nazwyPowierzchni(paczka) {
   }));
 }
 
+/** Nazwy wbudowane JavaScriptu, DOM i Node.js danego rodzaju. */
+function nazwyGlobalne(rodzaj) {
+  const { instalowane } = podział();
+  const tłumaczoneSłowami = new Set(Object.values(TYPE_NAMES));
+  const nazwy = [...globalne().values()].flatMap((d) => {
+    const krótka = d.nazwa.split('.').pop();
+    if (krótka.startsWith('_') || d.nazwa === 'NodeJS.EventEmitter') return [];
+    if (rodzaj === 'typy') return d.typ && !tłumaczoneSłowami.has(d.nazwa) ? [krótka] : [];
+    if (rodzaj === 'wartości') return d.wartość && !d.nazwa.includes('.') && !NIE_W_GLOBALTHIS.has(d.nazwa) ? [krótka] : [];
+    return instalowane.has(d) || d.przestrzeń ? [...d.składowe.keys()] : [];
+  });
+  return [...new Set(nazwy)].sort();
+}
+
+/** Nazwy modułów CommonJS i słowo kluczowe: nie są właściwościami `globalThis`. */
+const NIE_W_GLOBALTHIS = new Set(['require', 'module', 'exports', '__dirname', '__filename', 'undefined']);
+
 /** Pary z kodu paczki: [angielskie, polskie, tabela]. */
 export function paryPaczki(paczka) {
   const src = path.join(ROOT, 'packages', paczka, 'src');
@@ -84,8 +104,9 @@ export function paryPaczki(paczka) {
  * eksport (albo z tabeli wskazanej w `tabele`), a składowa typu tylko z tabel tej powierzchni.
  */
 function pokryte(powierzchnia, wszystkie) {
-  const tylkoEksporty = !powierzchnia.typ && !powierzchnia.wyrażenie && !powierzchnia.lista;
-  const dozwolone = tylkoEksporty ? ['eksport', ...(powierzchnia.tabele ?? [])] : powierzchnia.tabele;
+  const tylkoEksporty = !powierzchnia.typ && !powierzchnia.wyrażenie && !powierzchnia.lista && !powierzchnia.globalne;
+  const globalnaNazwa = powierzchnia.globalne === 'typy' || powierzchnia.globalne === 'wartości';
+  const dozwolone = globalnaNazwa ? ['eksport', 'globalne'] : tylkoEksporty ? ['eksport', ...(powierzchnia.tabele ?? [])] : powierzchnia.tabele;
   return new Set(wszystkie
     .filter(([, , tabela]) => !dozwolone || tabela === 'adnotacja' || dozwolone.includes(tabela))
     .map(([angielskie]) => angielskie));
@@ -100,6 +121,8 @@ export async function pokrycie(paczka) {
   const zostaje = ZOSTAJE[paczka] ?? [];
   // Typ, który po polsku nazywa się tak samo, ma w tools/typy.json tę samą nazwę po obu stronach.
   const toSamoTypy = new Set(Object.entries(JSON.parse(readFileSync(path.join(ROOT, 'tools/typy.json'), 'utf8'))).filter(([a, b]) => a === b).map(([a]) => a));
+  const identyczne = (plik) => new Set(Object.entries(JSON.parse(readFileSync(path.join(ROOT, 'tools', plik), 'utf8'))).filter(([a, b]) => a === b).map(([a]) => a));
+  const toSamoGlobalne = { typy: identyczne('globalne.json'), wartości: identyczne('globalne.json'), składowe: identyczne('skladowe.json') };
   const opisane = new Set(zostaje.flatMap((z) => z.nazwy));
   const zbędne = new Set(opisane);
   const powierzchnie = POWIERZCHNIE[paczka].map((p) => {
@@ -110,7 +133,7 @@ export async function pokrycie(paczka) {
       lista = lista.filter((n) => !aliasy.has(n));
     }
     const polskie = pokryte(p, wszystkiePary);
-    const toSame = (n) => Boolean(p.typy) && toSamoTypy.has(n);
+    const toSame = (n) => (Boolean(p.typy) && toSamoTypy.has(n)) || Boolean(p.globalne && toSamoGlobalne[p.globalne].has(n));
     for (const n of lista) if (!polskie.has(n)) zbędne.delete(n);
     return {
       id: p.id,
@@ -184,6 +207,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const p of braki) console.log(`  BRAK [${p.id}] ${p.braki.join(' ')}`);
     if (wynik.zbędne.length) console.log(`  ZBĘDNE w tools/zostaje.mjs: ${wynik.zbędne.join(' ')}`);
     błędy += braki.length + wynik.zbędne.length;
+    // README paczki `wbudowane` w całości generuje jej `generuj.ts`.
+    if (paczka === 'wbudowane') continue;
     if (tryb === '--readme') {
       const { plik, nowy } = zReadme(paczka, sekcja(wynik));
       writeFileSync(plik, nowy);
