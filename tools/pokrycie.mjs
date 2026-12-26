@@ -44,7 +44,9 @@ export function nazwyPowierzchni(paczka) {
       .filter((s) => !(s.declarations ?? []).every((d) => ts.getCombinedModifierFlags(d) & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected)))
       .map((s) => s.name);
     let nazwy;
-    if (p.typy) {
+    if (p.szczegóły) {
+      nazwy = [...szczegóły(checker, eksporty, powierzchnie.filter((inna) => inna.moduł === p.moduł && !inna.szczegóły))];
+    } else if (p.typy) {
       // Tylko czyste typy; klasy i wartości z typem liczą się w powierzchni eksportów.
       nazwy = eksporty.filter((s) => !(rozwiń(s).flags & ts.SymbolFlags.Value) && rozwiń(s).flags & ts.SymbolFlags.Type).map((s) => s.name);
     } else if (p.literały) {
@@ -76,6 +78,54 @@ export function nazwyPowierzchni(paczka) {
   }));
 }
 
+/**
+ * Nazwy, których nie widać wśród eksportów: klucze obiektów przyjmowanych jako argumenty oraz pola
+ * i metody zwykłych obiektów zwracanych przez funkcje biblioteki (i metody mierzonych klas).
+ * Klasy i typy z lib.dom oraz Node.js mają nazwy z `@polishts/wbudowane`.
+ */
+function szczegóły(checker, eksporty, powierzchnie) {
+  const wynik = new Set();
+  const obca = /\/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?(?:typescript\/lib|@types\/node|undici-types|csstype)\/|\/typescript\/lib\//;
+  const własna = (s) => (s.declarations ?? []).some((d) => !obca.test(d.getSourceFile().fileName));
+  const rozwiń = (s) => (s.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(s) : s);
+  const funkcjami = (t) => checker.getSignaturesOfType(t, ts.SignatureKind.Call).length > 0;
+  const obiekty = (t, widziane = new Set()) => {
+    if (!t || widziane.has(t)) return [];
+    widziane.add(t);
+    if (t.isUnion() || t.isIntersection()) return t.types.flatMap((x) => obiekty(x, widziane));
+    if (t.flags & ts.TypeFlags.TypeParameter) return obiekty(checker.getBaseConstraintOfType(t), widziane);
+    if (!(t.flags & ts.TypeFlags.Object) || funkcjami(t) || checker.isArrayType(t) || checker.isTupleType(t)
+      || checker.getSignaturesOfType(t, ts.SignatureKind.Construct).length) return [];
+    return [t];
+  };
+  const pola = (t) => obiekty(t).filter((o) => !(o.symbol?.flags & ts.SymbolFlags.Class))
+    .flatMap((o) => checker.getPropertiesOfType(o)).filter((s) => własna(s));
+  const funkcja = (t) => {
+    for (const sygnatura of [...checker.getSignaturesOfType(t, ts.SignatureKind.Call), ...checker.getSignaturesOfType(t, ts.SignatureKind.Construct)]) {
+      for (const parametr of sygnatura.getParameters()) {
+        if (!parametr.valueDeclaration) continue;
+        for (const s of pola(checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(parametr, parametr.valueDeclaration)))) wynik.add(s.name);
+      }
+      const zwracany = checker.getReturnTypeOfSignature(sygnatura);
+      for (const o of obiekty(checker.getAwaitedType(zwracany) ?? zwracany)) {
+        for (const s of checker.getPropertiesOfType(o)) if (własna(s) && s.valueDeclaration) wynik.add(s.name);
+      }
+    }
+  };
+  for (const eksport of eksporty) {
+    const cel = rozwiń(eksport);
+    if (cel.flags & ts.SymbolFlags.Value && cel.valueDeclaration && powierzchnie.some((p) => !p.typ && !p.typy)) {
+      funkcja(checker.getTypeOfSymbolAtLocation(cel, cel.valueDeclaration));
+    }
+    if (powierzchnie.some((p) => p.typ === eksport.name && !p.literały)) {
+      for (const składowa of checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(cel))) {
+        if (własna(składowa) && składowa.valueDeclaration) funkcja(checker.getTypeOfSymbolAtLocation(składowa, składowa.valueDeclaration));
+      }
+    }
+  }
+  return wynik;
+}
+
 /** Nazwy wbudowane JavaScriptu, DOM i Node.js danego rodzaju. */
 function nazwyGlobalne(rodzaj) {
   const { instalowane } = podział();
@@ -104,7 +154,7 @@ export function paryPaczki(paczka) {
  * eksport (albo z tabeli wskazanej w `tabele`), a składowa typu tylko z tabel tej powierzchni.
  */
 function pokryte(powierzchnia, wszystkie) {
-  const tylkoEksporty = !powierzchnia.typ && !powierzchnia.wyrażenie && !powierzchnia.lista && !powierzchnia.globalne;
+  const tylkoEksporty = !powierzchnia.typ && !powierzchnia.wyrażenie && !powierzchnia.lista && !powierzchnia.globalne && !powierzchnia.szczegóły;
   const globalnaNazwa = powierzchnia.globalne === 'typy' || powierzchnia.globalne === 'wartości';
   const dozwolone = globalnaNazwa ? ['eksport', 'globalne'] : tylkoEksporty ? ['eksport', ...(powierzchnia.tabele ?? [])] : powierzchnia.tabele;
   return new Set(wszystkie
@@ -164,7 +214,7 @@ export function sekcja({ paczka, powierzchnie, zostaje }) {
     POCZĄTEK,
     '## Co zostaje po angielsku',
     '',
-    `Polską nazwę ma ${suma('przetłumaczone')} z ${suma('wszystkie')} nazw publicznego API (mierzone: ${powierzchnie.map((p) => `\`${p.id}\``).join(', ')}). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.`,
+    `Polską nazwę ma ${suma('przetłumaczone')} z ${suma('wszystkie')} nazw publicznego API (mierzone: ${powierzchnie.map((p) => `\`${p.id}\``).join(', ')}). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.`,
     '',
     '| Powierzchnia | Po polsku | Zostaje | Razem |',
     '|---|---|---|---|',

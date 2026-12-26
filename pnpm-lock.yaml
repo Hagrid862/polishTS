@@ -19,6 +19,10 @@ importers:
         version: 5.9.3
 
   packages/axios:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/core':
         specifier: workspace:^
@@ -56,6 +60,10 @@ importers:
         version: 4.23.16
 
   packages/commander:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/core':
         specifier: workspace:^
@@ -114,6 +122,10 @@ importers:
         version: 5.9.3
 
   packages/date-fns:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/core':
         specifier: workspace:^
@@ -135,6 +147,10 @@ importers:
         version: 5.9.3
 
   packages/drizzle:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/core':
         specifier: workspace:^
@@ -156,6 +172,10 @@ importers:
         version: 5.9.3
 
   packages/express:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/node':
         specifier: workspace:^
@@ -177,6 +197,10 @@ importers:
         version: 5.9.3
 
   packages/fastify:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/core':
         specifier: workspace:^
@@ -198,6 +222,10 @@ importers:
         version: 5.9.3
 
   packages/hono:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/core':
         specifier: workspace:^
@@ -246,7 +274,23 @@ importers:
         specifier: ^5.9.0
         version: 5.9.3
 
+  packages/klucze:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.5
+      tsx:
+        specifier: ^4.23.13
+        version: 4.23.16
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+
   packages/lodash:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/core':
         specifier: workspace:^
@@ -275,6 +319,9 @@ importers:
       '@polishts/core':
         specifier: workspace:^
         version: link:../core
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@nestjs/common':
         specifier: ^11.0.0
@@ -309,6 +356,9 @@ importers:
       '@polishts/core':
         specifier: workspace:^
         version: link:../core
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
       '@polishts/node':
         specifier: workspace:^
         version: link:../node
@@ -383,6 +433,9 @@ importers:
       '@polishts/core':
         specifier: workspace:^
         version: link:../core
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
       '@polishts/node':
         specifier: workspace:^
         version: link:../node
@@ -413,6 +466,10 @@ importers:
         version: 7.3.8(@types/node@24.19.5)(tsx@4.23.16)
 
   packages/react-hook-form:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/core':
         specifier: workspace:^
@@ -452,6 +509,10 @@ importers:
         version: 5.9.3
 
   packages/react-router:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/core':
         specifier: workspace:^
@@ -491,6 +552,10 @@ importers:
         version: 5.9.3
 
   packages/redis:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/core':
         specifier: workspace:^
@@ -512,6 +577,10 @@ importers:
         version: 5.9.3
 
   packages/socket-io:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/core':
         specifier: workspace:^
@@ -533,6 +602,10 @@ importers:
         version: 5.9.3
 
   packages/supertest:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/core':
         specifier: workspace:^
@@ -563,6 +636,10 @@ importers:
         version: 5.9.3
 
   packages/tanstack-query:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/core':
         specifier: workspace:^
@@ -602,6 +679,10 @@ importers:
         version: 5.9.3
 
   packages/testing-library:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/core':
         specifier: workspace:^
@@ -648,6 +729,9 @@ importers:
 
   packages/vitest:
     dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
       '@polishts/node':
         specifier: workspace:^
         version: link:../node
@@ -724,6 +808,10 @@ importers:
         version: 5.9.3
 
   packages/zod:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/core':
         specifier: workspace:^
@@ -745,6 +833,10 @@ importers:
         version: 4.6.7
 
   packages/zustand:
+    dependencies:
+      '@polishts/klucze':
+        specifier: workspace:^
+        version: link:../klucze
     devDependencies:
       '@polishts/core':
         specifier: workspace:^

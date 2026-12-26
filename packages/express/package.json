@@ -30,7 +30,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node ../../scripts/typecheck-examples.mjs && tsx --test test/*.test.ts"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@polishts/klucze": "workspace:^"
+  },
   "peerDependencies": {
     "express": "^5.0.0",
     "@types/express": "^5.0.0"

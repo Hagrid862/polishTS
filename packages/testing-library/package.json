@@ -30,7 +30,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node ../../scripts/typecheck-examples.mjs && tsx --test test/*.test.ts"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@polishts/klucze": "workspace:^"
+  },
   "peerDependencies": {
     "@testing-library/react": ">=16",
     "@testing-library/user-event": ">=14",

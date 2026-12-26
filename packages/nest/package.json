@@ -36,7 +36,8 @@
     "test": "node scripts/typecheck-examples.mjs && tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "@polishts/core": "workspace:^"
+    "@polishts/core": "workspace:^",
+    "@polishts/klucze": "workspace:^"
   },
   "peerDependencies": {
     "@nestjs/common": "^11.0.0",

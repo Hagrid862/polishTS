@@ -3,7 +3,7 @@
 
 // `wyrażenie`: składowe typu wyrażenia, np. wyniku `expect(x)`.
 
-/** @typedef {{ id: string, moduł: string, typ?: string, wyrażenie?: string, pomiń?: RegExp, tylkoFunkcje?: boolean, typy?: boolean, globalne?: 'typy'|'wartości'|'składowe' }} Powierzchnia */
+/** @typedef {{ id: string, moduł: string, typ?: string, wyrażenie?: string, pomiń?: RegExp, tylkoFunkcje?: boolean, typy?: boolean, globalne?: 'typy'|'wartości'|'składowe', szczegóły?: boolean }} Powierzchnia */
 
 const e = (moduł, dodatkowe = {}) => ({ id: moduł, moduł, ...dodatkowe });
 const t = (moduł, typ, dodatkowe = {}) => ({ id: typ, moduł, typ, ...dodatkowe });
@@ -71,8 +71,18 @@ for (const powierzchnie of Object.values(POWIERZCHNIE)) {
   }
 }
 
+// Poza nazwami eksportów: klucze opcji, pola wyników i metody zwracanych obiektów.
+const BEZ_SZCZEGÓŁÓW = new Set(['core', 'check', 'create-polishts', 'wbudowane']);
+for (const [paczka, powierzchnie] of Object.entries(POWIERZCHNIE)) {
+  if (BEZ_SZCZEGÓŁÓW.has(paczka)) continue;
+  for (const moduł of new Set(powierzchnie.flatMap((p) => p.moduł ?? []))) {
+    powierzchnie.push({ id: `opcje i wyniki ${moduł}`, moduł, szczegóły: true });
+  }
+}
+
 /** Paczki, w których nie ma czego mierzyć tym narzędziem, z powodem. */
 export const BEZ_POWIERZCHNI = {
   node: 'własne API, od początku po polsku',
+  klucze: 'mechanizm kluczy dla innych paczek, własne API po polsku',
   vscode: 'rozszerzenie VS Code bez API dla kodu użytkownika',
 };

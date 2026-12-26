@@ -41,7 +41,8 @@
   },
   "dependencies": {
     "@polishts/core": "workspace:^",
-    "@polishts/node": "workspace:^"
+    "@polishts/node": "workspace:^",
+    "@polishts/klucze": "workspace:^"
   },
   "peerDependencies": {
     "next": ">=15.3",

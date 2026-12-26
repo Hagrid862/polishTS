@@ -30,7 +30,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node ../../scripts/typecheck-examples.mjs && tsc -p tsconfig.test.json && tsx --test test/*.test.ts"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@polishts/klucze": "workspace:^"
+  },
   "peerDependencies": {
     "fastify": "^5.0.0"
   },

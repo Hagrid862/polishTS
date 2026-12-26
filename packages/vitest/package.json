@@ -35,7 +35,8 @@
     "test": "node ../../scripts/typecheck-examples.mjs && tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "@polishts/node": "workspace:^"
+    "@polishts/node": "workspace:^",
+    "@polishts/klucze": "workspace:^"
   },
   "peerDependencies": {
     "vitest": ">=3"

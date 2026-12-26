@@ -44,7 +44,8 @@
   },
   "dependencies": {
     "@polishts/core": "workspace:^",
-    "@polishts/node": "workspace:^"
+    "@polishts/node": "workspace:^",
+    "@polishts/klucze": "workspace:^"
   },
   "peerDependencies": {
     "react": "^19.0.0",
