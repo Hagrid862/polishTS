@@ -48,6 +48,23 @@ Nazwy, których oczekuje Next (`GET`, `metadata`, `dynamic` itd.), zostają po a
 | `przekieruj(adres)`, `przekierujNaStałe(adres)` | `redirect` (307), `permanentRedirect` (308) |
 | `nieZnaleziono()` | `notFound` (404) |
 
+## Polskie pola i opcje
+
+Nazwy angielskie nadal działają.
+
+| Skąd | PolishTS |
+|---|---|
+| `useTrasownik()` | `przejdź`, `zastąp`, `wstecz`, `naprzód`, `odśwież`, `pobierzZWyprzedzeniem` |
+| `useParametryZapytania()` | `pobierz`, `pobierzWszystkie`, `ma` |
+| żądanie Next | `adres`, `adresNext` (`ścieżka`, `zapytanie`, `nazwaHosta`, `fragment`…), `ciasteczka` (`pobierz`, `ustaw`, `ma`, `skasuj`), `sygnał` |
+| `odpowiedź.ciasteczka` | jak wyżej |
+| `agentUżytkownika(żądanie)` | `czyBot`, `przeglądarka`, `urządzenie`, `silnik`, `system`, `procesor` |
+| `nowy ŻądanieNext(adres, …)` | `konfiguracjaNext`, `sygnał`, `dupleks` |
+| `WzorzecAdresu` | `ścieżka`, `nazwaHosta`, `zapytanie`, `adresBazowy`…, `testuj`, `wykonaj` |
+| zdarzenie pośrednika | `poczekajAż`, `przepuśćPrzyWyjątku`, `stronaŹródłowa` |
+
+Pola żądania i odpowiedzi działają po zaimportowaniu `@polishts/next/serwer`. Jeśli bierzesz z niego tylko typy (np. `ŻądanieNext` w sygnaturze), kompilator usunie import, więc dodaj `importuj "@polishts/next/serwer";`.
+
 ## `'use client'` i `'use server'`
 
 Dyrektywy zapisujemy jak w TypeScripcie, na początku pliku. Akcje serwerowe (`'use server'`) w `.plts` działają w obu bundlerach.
@@ -71,7 +88,7 @@ Drugie wyjście to `next build --webpack` i `next dev --webpack`, gdzie granica 
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 31 z 31 nazw publicznego API (mierzone: `next/navigation`, `next/server`, `typy next/navigation`, `typy next/server`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 75 z 81 nazw publicznego API (mierzone: `next/navigation`, `next/server`, `typy next/navigation`, `typy next/server`, `opcje i wyniki next/navigation`, `opcje i wyniki next/server`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -79,6 +96,11 @@ Polską nazwę ma 31 z 31 nazw publicznego API (mierzone: `next/navigation`, `ne
 | `next/server` | 9 | 0 | 9 |
 | `typy next/navigation` | 0 | 0 | 0 |
 | `typy next/server` | 5 | 0 | 5 |
+| `opcje i wyniki next/navigation` | 14 | 4 | 18 |
+| `opcje i wyniki next/server` | 30 | 2 | 32 |
 
+- to samo słowo lub skrót po polsku: `port`
+- właściwości elementu i kontekstu Reacta (`KontekstHtmlSerwera.Provider`), które czyta sam React: `children`, `key`, `props`, `value`
+- argument konstruktora `NextFetchEvent`, który wywołuje sam Next: paczka wystawia tylko typ, więc nie ma go w czasie działania: `context`
 - Eksporty, których nazw szuka Next (`GET`, `metadata`, `dynamic`, `generateStaticParams`), muszą zostać po angielsku.
 <!-- /po-angielsku -->

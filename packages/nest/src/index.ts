@@ -1,12 +1,33 @@
 /** Polskie nazwy najczęściej używanych części NestJS. Pod spodem pozostaje zwykły Nest. */
 import 'reflect-metadata';
-import { Module, type INestApplication, type ModuleMetadata, type NestApplicationOptions, type Type } from '@nestjs/common';
+import {
+  Module,
+  type DynamicModule,
+  type HttpServer,
+  type INestApplication,
+  type INestMicroservice,
+  type ModuleMetadata,
+  type NestApplicationOptions,
+  type NestHybridApplicationOptions,
+  type Type,
+  type VersioningOptions,
+} from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { przełóż, spolszcz, type Przełożone, type ZPolami, type ZPolskimi } from '@polishts/klucze';
+import {
+  ADAPTER,
+  HAKI_ZAMKNIĘCIA,
+  KONTEKST,
+  MIKROUSŁUGA,
+  MIKROUSŁUGA_METODY,
+  MODUŁ_DYNAMICZNY,
+  OPCJE_APLIKACJI,
+  PRZEDROSTEK_GLOBALNY,
+  WERSJONOWANIE,
+} from './klucze.js';
 
 export {
   // Klasy i wstrzykiwanie
-  Controller as Kontroler,
-  Injectable as Wstrzykiwalny,
   Inject as Wstrzyknij,
   Global as Globalny,
   Optional as Opcjonalny,
@@ -24,7 +45,6 @@ export {
   Query as Zapytanie,
   Headers as Nagłówki,
   Req as Żądanie,
-  Res as Odpowiedź,
   // Odpowiedź
   HttpCode as KodHttp,
   Header as UstawNagłówek,
@@ -36,12 +56,7 @@ export {
   UseFilters as UżyjFiltrów,
   UseInterceptors as UżyjPrzechwytywaczy,
   Catch as Przechwyć,
-  ParseIntPipe as ParsujLiczbęCałkowitą,
-  ParseFloatPipe as ParsujLiczbę,
-  ParseBoolPipe as ParsujLogiczną,
-  ParseUUIDPipe as ParsujUUID,
   DefaultValuePipe as WartośćDomyślna,
-  ValidationPipe as PotokWalidacji,
   // Wyjątki
   HttpException as WyjątekHttp,
   BadRequestException as BłędneŻądanie,
@@ -53,7 +68,6 @@ export {
   UnprocessableEntityException as NieprzetwarzalnaTreść,
   InternalServerErrorException as BłądSerwera,
   ServiceUnavailableException as UsługaNiedostępna,
-  Logger as Dziennik,
 } from '@nestjs/common';
 export type {
   PipeTransform as Potok,
@@ -65,8 +79,13 @@ export type {
   OnModuleDestroy as PrzyZamknięciuModułu,
 } from '@nestjs/common';
 
+export * from './opcje.js';
+
+/** `DynamicModule`, także z polskimi kluczami. */
+export type ModułDynamicznyPolski = Przełożone<DynamicModule, typeof MODUŁ_DYNAMICZNY>;
+
 export interface OpisModułu extends ModuleMetadata {
-  importy?: ModuleMetadata['imports'];
+  importy?: (NonNullable<ModuleMetadata['imports']>[number] | ModułDynamicznyPolski | Promise<ModułDynamicznyPolski>)[];
   kontrolery?: ModuleMetadata['controllers'];
   dostawcy?: ModuleMetadata['providers'];
   eksporty?: ModuleMetadata['exports'];
@@ -74,12 +93,13 @@ export interface OpisModułu extends ModuleMetadata {
 
 const KLUCZE = { importy: 'imports', kontrolery: 'controllers', dostawcy: 'providers', eksporty: 'exports' } as const;
 
+/** Moduł dynamiczny (np. z `forRoot`) może mieć polskie klucze. */
+const dynamiczny = (moduł: unknown): unknown => (moduł instanceof Promise ? moduł.then(dynamiczny) : przełóż(moduł, MODUŁ_DYNAMICZNY));
+
 /** `@Module`, który przyjmuje także polskie klucze. */
 export function Moduł(opis: OpisModułu): ClassDecorator {
-  const metadane = Object.fromEntries(
-    Object.entries(opis).map(([klucz, wartość]) => [KLUCZE[klucz as keyof typeof KLUCZE] ?? klucz, wartość]),
-  );
-  return Module(metadane as ModuleMetadata);
+  const metadane = przełóż(opis, KLUCZE) as ModuleMetadata;
+  return Module(metadane.imports ? { ...metadane, imports: metadane.imports.map(dynamiczny) as ModuleMetadata['imports'] & {} } : metadane);
 }
 
 /** Pozostałe metody INestApplication: polska nazwa → angielska. */
@@ -104,41 +124,87 @@ const APLIKACJA = {
   użyjAdapteraWebSocket: 'useWebSocketAdapter',
 } as const;
 
-type Pozostałe = { [N in keyof typeof APLIKACJA]: INestApplication[(typeof APLIKACJA)[N]] };
+/** Przełożenie argumentów metod, które przyjmują opcje. */
+const OPCJE_METOD: Partial<Record<keyof typeof APLIKACJA, readonly (Record<string, string> | undefined)[]>> = {
+  włączWersjonowanie: [WERSJONOWANIE],
+  włączHakiZamknięcia: [undefined, HAKI_ZAMKNIĘCIA],
+  podłączMikrousługę: [undefined, MIKROUSŁUGA],
+  wybierz: [MODUŁ_DYNAMICZNY, KONTEKST],
+  // `contextId` z samym `id` wraca jako ten sam obiekt.
+  rozwiąż: [undefined, KONTEKST, KONTEKST],
+};
+
+/** Metody, których wynik też ma polskie nazwy. */
+const WYNIKI_METOD: Partial<Record<keyof typeof APLIKACJA, Record<string, string>>> = {
+  pobierzAdapterHttp: ADAPTER,
+  podłączMikrousługę: MIKROUSŁUGA_METODY,
+};
+
+type OpcjeKontekstu = ZPolskimi<{ strict?: boolean; each?: boolean }, typeof KONTEKST>;
+type Klucz<T> = Type<T> | string | symbol;
+
+/** Metody, których opcje lub wynik mają polskie nazwy. */
+interface ZPrzełożeniem {
+  włączWersjonowanie(opcje?: VersioningOptions | Przełożone<VersioningOptions, typeof WERSJONOWANIE>): INestApplication;
+  włączHakiZamknięcia(
+    sygnały?: Parameters<INestApplication['enableShutdownHooks']>[0],
+    opcje?: ZPolskimi<NonNullable<Parameters<INestApplication['enableShutdownHooks']>[1]>, typeof HAKI_ZAMKNIĘCIA>,
+  ): INestApplication;
+  podłączMikrousługę<T extends object = any>(
+    opcje: T,
+    hybrydowe?: ZPolskimi<NestHybridApplicationOptions, typeof MIKROUSŁUGA>,
+  ): INestMicroservice & ZPolami<INestMicroservice, typeof MIKROUSŁUGA_METODY>;
+  pobierzAdapterHttp(): HttpServer & ZPolami<Required<HttpServer>, typeof ADAPTER>;
+  wybierz(
+    moduł: Parameters<INestApplication['select']>[0] | ModułDynamicznyPolski,
+    opcje?: ZPolskimi<{ abortOnError?: boolean }, typeof KONTEKST>,
+  ): ReturnType<INestApplication['select']>;
+  rozwiąż<T = any>(klucz: Klucz<T>, kontekst?: { id: number }, opcje?: OpcjeKontekstu): Promise<T>;
+}
+
+type Pozostałe = { [N in Exclude<keyof typeof APLIKACJA, keyof ZPrzełożeniem>]: INestApplication[(typeof APLIKACJA)[N]] } & ZPrzełożeniem;
+
+export type OpcjeAplikacji = ZPolskimi<NestApplicationOptions, typeof OPCJE_APLIKACJI>;
 
 export type Aplikacja = INestApplication & Pozostałe & {
   nasłuchuj(port: number | string, host?: string): Promise<unknown>;
   zamknij(): Promise<void>;
-  znajdź<T = unknown>(klucz: Type<T> | string | symbol): T;
+  znajdź<T = unknown>(klucz: Type<T> | string | symbol, opcje?: OpcjeKontekstu): T;
   adres(): Promise<string>;
-  ustawPrefiks(prefiks: string): void;
+  ustawPrefiks(prefiks: string, opcje?: ZPolskimi<NonNullable<Parameters<INestApplication['setGlobalPrefix']>[1]>, typeof PRZEDROSTEK_GLOBALNY>): void;
   użyjGlobalnychPotoków(...potoki: Parameters<INestApplication['useGlobalPipes']>): void;
   włączCors(...opcje: Parameters<INestApplication['enableCors']>): void;
 };
 
 /** @tłumaczy listen */
-export async function utwórzAplikację(moduł: Type<unknown>, opcje: NestApplicationOptions = {}): Promise<Aplikacja> {
-  const aplikacja = (await NestFactory.create(moduł, opcje)) as Aplikacja;
+export async function utwórzAplikację(moduł: Type<unknown>, opcje: OpcjeAplikacji = {}): Promise<Aplikacja> {
+  const aplikacja = (await NestFactory.create(moduł, przełóż(opcje, OPCJE_APLIKACJI))) as unknown as Aplikacja;
   const metody: Omit<Aplikacja, keyof INestApplication | keyof Pozostałe> = {
     nasłuchuj: (port: number | string, host?: string) => (host ? aplikacja.listen(port, host) : aplikacja.listen(port)),
     zamknij: () => aplikacja.close(),
-    znajdź: <T>(klucz: Type<T> | string | symbol): T => aplikacja.get(klucz) as T,
+    znajdź: <T>(klucz: Type<T> | string | symbol, opcje?: OpcjeKontekstu): T =>
+      aplikacja.get(klucz, przełóż(opcje, KONTEKST) as { strict?: boolean }) as T,
     adres: () => aplikacja.getUrl(),
-    ustawPrefiks: (prefiks: string) => void aplikacja.setGlobalPrefix(prefiks),
+    ustawPrefiks: (prefiks: string, opcje?: object) => void aplikacja.setGlobalPrefix(prefiks, przełóż(opcje, PRZEDROSTEK_GLOBALNY)),
     użyjGlobalnychPotoków: (...potoki: Parameters<INestApplication['useGlobalPipes']>) => void aplikacja.useGlobalPipes(...potoki),
     włączCors: (...argumenty: Parameters<INestApplication['enableCors']>) => aplikacja.enableCors(...argumenty),
   };
   // Nest zwraca pośrednika, który odrzuca zwykłe przypisanie nowych właściwości, więc je definiujemy.
   for (const [nazwa, value] of Object.entries(metody)) Object.defineProperty(aplikacja, nazwa, { value, configurable: true, writable: true });
-  for (const [polska, angielska] of Object.entries(APLIKACJA)) {
-    const value = (...argumenty: unknown[]) => (aplikacja as any)[angielska](...argumenty);
+  for (const [polska, angielska] of Object.entries(APLIKACJA) as [keyof typeof APLIKACJA, string][]) {
+    const tabele = OPCJE_METOD[polska];
+    const wynik = WYNIKI_METOD[polska];
+    const value = (...argumenty: unknown[]) => {
+      const zwrot = (aplikacja as any)[angielska](...argumenty.map((a, i) => (tabele?.[i] ? przełóż(a, tabele[i]!) : a)));
+      return wynik ? spolszcz(zwrot, wynik) : zwrot;
+    };
     Object.defineProperty(aplikacja, polska, { value, configurable: true, writable: true });
   }
   return aplikacja;
 }
 
 /** Tworzy aplikację i zaczyna nasłuchiwać. */
-export async function uruchom(moduł: Type<unknown>, port: number | string = 3000, opcje?: NestApplicationOptions): Promise<Aplikacja> {
+export async function uruchom(moduł: Type<unknown>, port: number | string = 3000, opcje?: OpcjeAplikacji): Promise<Aplikacja> {
   const aplikacja = await utwórzAplikację(moduł, opcje);
   await aplikacja.nasłuchuj(port);
   return aplikacja;

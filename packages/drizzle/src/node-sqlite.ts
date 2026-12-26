@@ -2,6 +2,7 @@
  * Baza drizzle na wbudowanym `node:sqlite`, bez dodatkowych paczek (przez `drizzle-orm/sqlite-proxy`).
  */
 import './metody.js';
+import './pola.js';
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 import type { DrizzleConfig } from 'drizzle-orm';
 import { drizzle, type SqliteRemoteDatabase } from 'drizzle-orm/sqlite-proxy';

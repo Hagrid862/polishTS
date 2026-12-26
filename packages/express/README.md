@@ -24,10 +24,20 @@ Uruchomienie: `pltsn serwer.plts` z paczki `@polishts/node`.
 
 Domyślna strona 404 aplikacji z `utwórzAplikację` mówi `Nie znaleziono: GET /adres`. Domyślna obsługa błędów (500) pozostaje ta z Express.
 
+## Opcje po polsku
+
+| Funkcja | Klucze |
+|---|---|
+| `parsujJson`, `parsujFormularz`, `parsujTekst`, `parsujSurowe` | `typ`, `limit`, `rozpakowuj`, `zweryfikuj`, `ścisły`, `funkcjaOdtwarzająca`, `domyślnyZestawZnaków`, `rozszerzone`, `głębia`, `limitParametrów`, `interpretujEncjeLiczbowe`, `wartownikZestawuZnaków` |
+| `statyczne`, `odpowiedź.wyślijPlik`, `pobierzPlik` | `maksWiek`, `plikiUkryte`, `rozszerzenia`, `plikIndeksowy`, `niezmienne`, `sterowaniePamięciąPodręczną`, `akceptujZakresy`, `ostatniaModyfikacja`, `przepuszczaj`, `przekierowanie`, `ustawNagłówki`, `katalogGłówny`, `nagłówki`, `początekZakresu`, `koniecZakresu` |
+| `odpowiedź.ciasteczko`, `skasujCiasteczko` | `maksWiek`, `tylkoHttp`, `bezpieczne`, `taSamaWitryna`, `ścieżka`, `wygasa`, `domena`, `podpisane`, `zakoduj`, `partycjonowane`, `priorytet` |
+| `utwórzTrasownik` | `ścisły`, `rozróżniajWielkośćLiter`, `scalajParametry` |
+| `żądanie.zakres(n, opcje)` | `połącz` |
+
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 169 z 175 nazw publicznego API (mierzone: `express`, `Application`, `Request`, `Response`, `Router`, `typy express`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 280 z 293 nazw publicznego API (mierzone: `express`, `Application`, `Request`, `Response`, `Router`, `typy express`, `opcje i wyniki express`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -37,8 +47,10 @@ Polską nazwę ma 169 z 175 nazw publicznego API (mierzone: `express`, `Applicat
 | `Response` | 25 | 2 | 27 |
 | `Router` | 34 | 0 | 34 |
 | `typy express` | 18 | 1 | 19 |
+| `opcje i wyniki express` | 111 | 7 | 118 |
 
-- to samo słowo lub skrót po polsku: `host`, `ip`, `status`
+- to samo słowo lub skrót po polsku: `host`, `ip`, `status`, `limit`
 - nazwy formatów i standardów bez polskiego odpowiednika (UUID, JWT, IPv4, JSON, HTML…): `jsonp`, `xhr`
-- Nie są przetłumaczone ustawienia `app.set(...)` ani opcje `express.json()`, `urlencoded()` i `static()`.
+- nazwa nagłówka HTTP `ETag` (standard): `etag`
+- Nie są przetłumaczone ustawienia `app.set(...)`. Polskie klucze opcji przyjmują polskie funkcje i metody (`parsujJson`, `statyczne`, `utwórzTrasownik`, `ciasteczko`, `wyślijPlik`, `zakres`), nie ich angielskie odpowiedniki.
 <!-- /po-angielsku -->

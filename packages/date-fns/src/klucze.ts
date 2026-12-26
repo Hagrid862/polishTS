@@ -25,6 +25,26 @@ export const KLUCZE_OPCJI = {
   dodatkoweCyfry: 'additionalDigits',
   doNajbliższych: 'nearestTo',
   strefa: 'in',
+  włącznie: 'inclusive',
+  krok: 'step',
+  cyfryUłamkowe: 'fractionDigits',
+  wymagajDodatniego: 'assertPositive',
+  dodatkoweZnacznikiRokuTygodniowego: 'useAdditionalWeekYearTokens',
+  dodatkoweZnacznikiDniaRoku: 'useAdditionalDayOfYearTokens',
+} as const;
+
+/** `{ początek, koniec }` albo `{ start, end }`. */
+export const KLUCZE_PRZEDZIAŁU = { początek: 'start', koniec: 'end' } as const;
+
+/** Wartości dla `ustaw` (`set`). */
+export const KLUCZE_DATY = {
+  rok: 'year',
+  miesiąc: 'month',
+  dzień: 'date',
+  godziny: 'hours',
+  minuty: 'minutes',
+  sekundy: 'seconds',
+  milisekundy: 'milliseconds',
 } as const;
 
 type PoPolsku<T, Tabela extends Record<string, string>> = {

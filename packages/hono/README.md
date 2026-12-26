@@ -32,6 +32,17 @@ Na Cloudflare Workers, Bun i Deno to wystarczy. W Node potrzebny jest `@hono/nod
 
 `c.json`, `c.html`, `req.json` i `fetch` mają te same nazwy. Angielskie metody nadal działają. Polskie nazwy są dodawane do klas Hono przy imporcie paczki, więc ma je też każde `new Hono()`.
 
+## Opcje po polsku
+
+Polskie metody przyjmują opcje także z polskimi kluczami:
+
+| PolishTS | Hono |
+|---|---|
+| `c.tekst(t, { nagłówki })`, `c.treść`, `c.nowaOdpowiedź` | `headers` |
+| `c.ustawNagłówek(n, w, { dopisz: prawda })` | `append` |
+| `c.żądanie.parsujTreść({ wszystkie, kropki })` | `all`, `dot` |
+| `aplikacja.zamontuj(ś, f, { obsługaOpcji, zastąpŻądanie })` | `optionHandler`, `replaceRequest` |
+
 Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 
 ## Komunikaty po polsku
@@ -41,7 +52,7 @@ Domyślna odpowiedź 404 aplikacji z `utwórzAplikację` to `404 Nie znaleziono`
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 79 z 83 nazw publicznego API (mierzone: `Hono`, `Context`, `HonoRequest`, `typy hono`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 107 z 117 nazw publicznego API (mierzone: `Hono`, `Context`, `HonoRequest`, `typy hono`, `opcje i wyniki hono`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -49,7 +60,11 @@ Polską nazwę ma 79 z 83 nazw publicznego API (mierzone: `Hono`, `Context`, `Ho
 | `Context` | 21 | 2 | 23 |
 | `HonoRequest` | 19 | 2 | 21 |
 | `typy hono` | 18 | 0 | 18 |
+| `opcje i wyniki hono` | 28 | 6 | 34 |
 
 - nazwy formatów i standardów bez polskiego odpowiednika (UUID, JWT, IPv4, JSON, HTML…): `html`, `json`, `blob`
-- Opcje konstruktora i middleware zostają po angielsku.
+- interfejs środowiska uruchomieniowego (Cloudflare Workers `ExecutionContext`): obiekt przekazywany do `fetch`/`request` tworzy i czyta platforma: `exports`, `passThroughOnException`, `props`, `waitUntil`
+- pole prywatne aplikacji; ustawiasz je przez `przyBłędzie`: `errorHandler`
+- jest tylko w typach: Hono nie czyta go przy budowaniu odpowiedzi: `statusText`
+- Opcje konstruktora i middleware oraz opcje metod `json` i `html` zostają po angielsku.
 <!-- /po-angielsku -->

@@ -11,6 +11,7 @@ import { przetłumaczKomunikat } from './bledy.js';
 import { naKonfiguracjęAxios, type Konfiguracja } from './konfiguracja.js';
 
 export { przetłumaczKomunikat } from './bledy.js';
+export { naFormData, type OpcjeSerializatoraFormularza, type OpcjeSerializatoraParametrów } from './naglowki.js';
 export { naKonfiguracjęAxios, type Konfiguracja, type PolskieOpcje } from './konfiguracja.js';
 
 /** Odpowiedź axiosa, którą można czytać także po polsku. `status` brzmi tak samo w obu językach. */
@@ -180,7 +181,6 @@ export {
   spread as rozpakuj,
   isCancel as czyAnulowane,
   isAxiosError as czyBłądAxios,
-  toFormData as naFormData,
   formToJSON as formularzNaJson,
   mergeConfig as połączKonfiguracje,
 } from 'axios';

@@ -101,7 +101,6 @@ export {
   subtract as odejmij,
   takeRightWhile as weźOstatnieDopóki,
   tap as podejrzyj,
-  templateSettings as ustawieniaSzablonów,
   thru as przepuść,
   toFinite as naSkończoną,
   toLength as naDługość,
@@ -119,3 +118,4 @@ export {
   xorWith as różnicaSymetrycznaZ,
   zipObjectDeep as obiektZListGłęboko,
 } from 'lodash-es';
+export { ustawieniaSzablonów } from './opcje.js';

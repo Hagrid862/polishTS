@@ -6,10 +6,9 @@ import * as polskie from '../dist/index.js';
 const NAZWY = [
   ['symbolOznaczeniaBłędu', 'dataTagErrorSymbol'],
   ['symbolOznaczeniaDanych', 'dataTagSymbol'],
-  ['eksperymentalne_zapytanieStrumieniowane', 'experimental_streamedQuery'],
 ] as const;
 
-test('wewnętrzne i eksperymentalne eksporty mają polskie nazwy', () => {
+test('wewnętrzne eksporty mają polskie nazwy', () => {
   for (const [polska, angielska] of NAZWY) {
     assert.notEqual(oryginał[angielska], undefined, angielska);
     assert.equal(polskie[polska], oryginał[angielska], polska);

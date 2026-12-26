@@ -41,10 +41,21 @@ Uruchomienie: `pltsn serwer.plts` z paczki `@polishts/node`.
 
 W serwerze z `utwórzSerwer` domyślna odpowiedź 404 i najczęstsze błędy walidacji schematu są po polsku. Własne `ustawObsługęNieznalezionych` i `schemaErrorFormatter` mają pierwszeństwo. Kody (`FST_ERR_VALIDATION`), nazwy statusów HTTP i rzadsze reguły Ajv zostają po angielsku.
 
+## Opcje po polsku
+
+| Metoda | Klucze |
+|---|---|
+| `pobierz`, `dodaj`, …, `trasa` | `metoda`, `adres`, `schemat`, `obsługa`, `konfiguracja`, `ograniczenia`, `limitTreści`, `limitCzasuObsługi`, `poziomDziennika`, `serializatoryDziennika`, `dołączWalidację`, `udostępnijHead`, `ukośnikPrzedrostka`, haki (`przedObsługą`, `poOdpowiedzi`…) i pozostałe |
+| `nasłuchuj` | `kolejkaPołączeń`, `wyłączność`, `tylkoIpv6`, `tekstNasłuchiwania`, `ścieżka`, `czytelneDlaWszystkich`, `zapisywalneDlaWszystkich`, `sygnał` |
+| `zarejestruj` | `przedrostek`, `poziomDziennika`, `serializatoryDziennika` |
+| `wstrzyknij` | `metoda`, `adres`, `nagłówki`, `zapytanie`, `treść`, `ładunek`, `ciasteczka`, `adresZdalny`, `symuluj`, `waliduj`, `automatycznyStart` i pozostałe |
+
+Odpowiedź z `wstrzyknij` ma też pola `kodStatusu`, `komunikatStatusu`, `nagłówki`, `ładunek`, `surowyŁadunek`, `treść`, `nagłówkiKońcowe`, `ciasteczka`, `strumień` i metodę `odczytajJSON()`. Dziennik (`serwer.dziennik`, `żądanie.dziennik`) ma `informacja`, `ostrzeż`, `błąd`, `debuguj`, `krytyczny`, `śledź`, `potomny` i `poziom`.
+
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 232 z 237 nazw publicznego API (mierzone: `FastifyInstance`, `FastifyRequest`, `FastifyReply`, `typy fastify`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 423 z 435 nazw publicznego API (mierzone: `FastifyInstance`, `FastifyRequest`, `FastifyReply`, `typy fastify`, `opcje i wyniki fastify`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -52,8 +63,11 @@ Polską nazwę ma 232 z 237 nazw publicznego API (mierzone: `FastifyInstance`, `
 | `FastifyRequest` | 25 | 4 | 29 |
 | `FastifyReply` | 31 | 1 | 32 |
 | `typy fastify` | 100 | 0 | 100 |
+| `opcje i wyniki fastify` | 191 | 7 | 198 |
 
 - to samo słowo lub skrót po polsku: `host`, `id`, `ip`, `port`
 - wymaga tego protokół języka (Promise, `toJSON`): `then`
-- Klucze definicji trasy i schematu JSON (`method`, `url`, `schema`, `handler`) zostają.
+- nazwa składnika adresu URL (RFC 3986, pseudonagłówek `:authority`) przekazywana dosłownie: `authority`
+- jest tylko w typach: obiekt odpowiedzi z `inject` nie ma tego pola: `isLightMyRequest`
+- Polskie klucze opcji przyjmują polskie metody (`pobierz`, `trasa`, `nasłuchuj`, `zarejestruj`, `wstrzyknij`…), nie ich angielskie odpowiedniki. Klucze schematu JSON (`body`, `querystring`, `type`, `properties`) zostają.
 <!-- /po-angielsku -->

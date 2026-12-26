@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 
 const require = createRequire(import.meta.url);
 const vitest = path.join(path.dirname(require.resolve('vitest/package.json')), 'vitest.mjs');
-const run = (filter: string) => spawnSync(process.execPath, [vitest, 'run', '--root', 'test', '--config', 'vitest.config.mjs', filter], {
+const run = (filter: string, polecenie = 'run') => spawnSync(process.execPath, [vitest, polecenie, '--run', '--root', 'test', '--config', 'vitest.config.mjs', filter], {
   encoding: 'utf8',
   env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1' },
 });
@@ -32,6 +32,19 @@ describe('@polishts/vitest', () => {
     const result = run('lancuchy');
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.match(result.stdout, /5 passed/);
+  });
+
+  it('przyjmuje opcje i daje pola po polsku', () => {
+    const result = run('opcje');
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /12 passed \| 2 skipped/);
+  });
+
+  it('przyjmuje opcje pomiaru po polsku', () => {
+    const result = run('pomiar', 'bench');
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /dodawanie/);
+    assert.doesNotMatch(result.stdout + result.stderr, /brak polskich nazw/);
   });
 
   it('przenosi atrapy modułów nad importy i rozwiązuje importy .plts', () => {

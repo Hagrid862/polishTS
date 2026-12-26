@@ -1,0 +1,51 @@
+importuj { renderToStaticMarkup } z "react-dom/server";
+importuj {
+  DostawcaTrasownika, Formularz, Oczekiwanie, Odnośnik, OdnośnikNawigacyjny, Przekierowanie, TrasownikWPamięci, Trasa, Trasy, Wylot,
+  utwórzTrasownikWPamięci, useLokalizacja,
+} z "../dist/index.js";
+
+funkcja Układ() {
+  stała { ścieżka, zapytanie } = useLokalizacja();
+  zwróć (
+    <main klasa="układ">
+      <Odnośnik do="/o-nas" klasa="menu" tytuł="O nas" przyKliknięciu={(zdarzenie) => zdarzenie.preventDefault()}>O nas</Odnośnik>
+      <OdnośnikNawigacyjny do="/" doKońca klasa={({ czyAktywny }) => (czyAktywny ? "aktywny" : "zwykły")}>
+        {({ czyOczekuje }) => (czyOczekuje ? "…" : "Start")}
+      </OdnośnikNawigacyjny>
+      <Formularz metoda="post" akcja="/zapisz" klasa="formularz"><input nazwa="imię" wymagany /></Formularz>
+      <p>{ścieżka}{zapytanie}</p>
+      <Wylot />
+    </main>
+  );
+}
+
+eksportuj funkcja przykładZObiektami(): ciąg {
+  stała trasownik = utwórzTrasownikWPamięci(
+    [{ ścieżka: "/", element: <Układ />, dzieci: [{ indeks: prawda, element: <i>start</i> }] }],
+    { początkoweWpisy: ["/?q=1"] },
+  );
+  zwróć renderToStaticMarkup(<DostawcaTrasownika trasownik={trasownik} />);
+}
+
+eksportuj funkcja przykładZElementami(): ciąg {
+  zwróć renderToStaticMarkup(
+    <TrasownikWPamięci początkoweWpisy={["/sklep/buty"]}>
+      <Trasy>
+        <Trasa ścieżka="sklep" element={<Wylot />}>
+          <Trasa ścieżka=":nazwa" element={<Odnośnik do=".." względem="path">wyżej</Odnośnik>} />
+        </Trasa>
+      </Trasy>
+    </TrasownikWPamięci>,
+  );
+}
+
+// Tylko sprawdzenie typów.
+eksportuj funkcja TylkoTypy() {
+  zwróć (
+    <>
+      <Przekierowanie do="/" zastąp />
+      <Oczekiwanie rozwiąż={Promise.resolve(1)} elementBłędu={<p>błąd</p>}>{(liczba) => <b>{String(liczba)}</b>}</Oczekiwanie>
+      <Odnośnik to="/" className="po-angielsku">po angielsku</Odnośnik>
+    </>
+  );
+}

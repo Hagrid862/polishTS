@@ -1,4 +1,7 @@
-/** lodash-es z polskimi nazwami. Same aliasy, więc typy, przeciążenia i tree-shaking są takie jak w lodashu. */
+/**
+ * lodash-es z polskimi nazwami. Prawie wszystko to same aliasy, więc typy, przeciążenia i
+ * tree-shaking są takie jak w lodashu; wyjątkiem są funkcje z opcjami (patrz `opcje.ts`).
+ */
 // Tablice
 export {
   chunk as podzielNaPorcje,
@@ -128,20 +131,15 @@ export {
   split as rozdzielNapis,
   startsWith as zaczynaSięOd,
   endsWith as kończySięNa,
-  truncate as skróć,
   words as słowa,
   deburr as bezOgonków,
   escape as zakodujHtml,
   unescape as odkodujHtml,
   escapeRegExp as zakodujRegExp,
-  template as szablon,
 } from 'lodash-es';
 
 // Funkcje
 export {
-  debounce as odbij,
-  throttle as dławij,
-  memoize as zapamiętaj,
   once as raz,
   after as poWywołaniach,
   before as przedWywołaniami,
@@ -213,6 +211,11 @@ export {
   now as teraz,
 } from 'lodash-es';
 
-export type { DebouncedFunc as FunkcjaOdroczona, DebounceSettings as OpcjeOdbicia, ThrottleSettings as OpcjeDławienia } from 'lodash-es';
+// Funkcje z opcjami po polsku
+export { odbij, dławij, zapamiętaj, skróć, szablon } from './opcje.js';
+export type { OpcjeOdbicia, OpcjeDławienia, OpcjeSkracania, OpcjeSzablonu, PolaOdroczonej } from './opcje.js';
+export type { DebouncedFunc as FunkcjaOdroczona } from 'lodash-es';
+// Metody łańcucha
+export { METODY_ŁAŃCUCHA, type MetodyŁańcucha } from './lancuch.js';
 export * from './reszta.js';
 export type * from './typy-pl.js';

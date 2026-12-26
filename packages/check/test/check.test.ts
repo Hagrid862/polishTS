@@ -129,6 +129,23 @@ test('sprawdza JSX w .pltsx', () => {
   assert.deepEqual(at(createProject({ project: root }).diagnostics()), [[2322, 'a.pltsx', 2, 12, 2]]);
 });
 
+test('błąd typu polskiego atrybutu JSX jest na polskiej nazwie, a dymek pokazuje typ', () => {
+  const źródło = `funkcja A() {\n  zwróć <p klasa="x" tytuł={1}>a</p>;\n}\n`;
+  const root = fixture({
+    'tsconfig.json': tsconfig({ jsx: 'preserve' }),
+    'src/jsx.d.ts': 'declare namespace JSX { interface IntrinsicElements { p: { className?: string; title?: string } } }\n',
+    'src/a.pltsx': źródło,
+  });
+  const project = createProject({ project: root });
+  const kolumna = źródło.split('\n')[1]!.indexOf('tytuł') + 1;
+  assert.deepEqual(at(project.diagnostics()), [[2322, 'a.pltsx', 2, kolumna, 'tytuł'.length]]);
+  // Błąd ma dotyczyć typu, a nie nieznanej nazwy.
+  assert.match(project.diagnostics()[0]!.message, /number/);
+  const dymek = project.hover(path.join(root, 'src/a.pltsx'), źródło.indexOf('klasa') + 2)!;
+  assert.match(dymek.text, /className\?: string/);
+  assert.equal(dymek.location.length, 'klasa'.length);
+});
+
 function editor(marked: string): { project: PltsProject; file: string; offset: number } {
   const root = fixture({ 'tsconfig.json': tsconfig(), 'src/osoba.plts': PERSON, 'src/a.plts': '' });
   const file = path.join(root, 'src/a.plts');

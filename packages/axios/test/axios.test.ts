@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, describe, it } from 'node:test';
-import { czyAnulowane, czyBłądHttp, http, utwórzKlienta, type Klient } from '../src/index.js';
+import { czyAnulowane, czyBłądHttp, http, naFormData, NagłówkiAxios, utwórzKlienta, type Klient } from '../src/index.js';
 
 const serwer = createServer((req, res) => {
   const url = new URL(req.url!, 'http://localhost');
@@ -114,5 +114,46 @@ describe('@polishts/axios', () => {
 
     assert.match((await błądZ(http.pobierz('http://127.0.0.1:1/'))).message, /^Połączenie odrzucone/);
     assert.equal((await api.pobierz('/brak', { sprawdźStatus: () => true })).status, 404);
+  });
+});
+
+describe('polskie nazwy nagłówków i opcji formularza', () => {
+  it('metody NagłówkiAxios działają na tych samych danych co angielskie', () => {
+    const nagłówki = new NagłówkiAxios({ 'x-a': '1' });
+    nagłówki.ustawTypTreści('text/plain');
+    nagłówki.ustawDługośćTreści(3);
+    nagłówki.ustawAkceptowaneTypy('application/json');
+    nagłówki.ustawAkceptowaneKodowania('gzip');
+    nagłówki.ustawKodowanieTreści('br');
+    nagłówki.ustawAgentaUżytkownika('plts');
+    nagłówki.ustawUwierzytelnienie('Bearer x');
+    nagłówki.ustaw('set-cookie', ['a=1']);
+    assert.equal(nagłówki.getContentType(), 'text/plain');
+    assert.equal(nagłówki.pobierzTypTreści(), 'text/plain');
+    assert.equal(String(nagłówki.pobierzDługośćTreści()), '3');
+    assert.equal(nagłówki.pobierzAkceptowaneTypy(), 'application/json');
+    assert.equal(nagłówki.pobierzAkceptowaneKodowania(), 'gzip');
+    assert.equal(nagłówki.pobierzKodowanieTreści(), 'br');
+    assert.equal(nagłówki.pobierzAgentaUżytkownika(), 'plts');
+    assert.equal(nagłówki.pobierzUwierzytelnienie(), 'Bearer x');
+    assert.deepEqual(nagłówki.pobierzUstawianeCiasteczka(), ['a=1']);
+    assert.ok(nagłówki.maTypTreści() && nagłówki.maDługośćTreści() && nagłówki.maAkceptowaneTypy() && nagłówki.maAkceptowaneKodowania());
+    assert.ok(nagłówki.maKodowanieTreści() && nagłówki.maAgentaUżytkownika() && nagłówki.maUwierzytelnienie() && nagłówki.ma('x-a'));
+    assert.equal(nagłówki.pobierz('X-A'), '1');
+    assert.ok(nagłówki.normalizuj(false) === nagłówki);
+    assert.equal(nagłówki.sklej({ 'x-b': '2' }).pobierz('x-b'), '2');
+    nagłówki.skasuj('x-a');
+    assert.equal(nagłówki.ma('x-a'), false);
+    assert.ok(!('ustaw' in nagłówki.toJSON()));
+    nagłówki.wyczyść();
+    assert.deepEqual(Object.keys(nagłówki.toJSON()), []);
+  });
+
+  it('naFormData i serializatory przyjmują polskie klucze', () => {
+    const formularz = naFormData({ a: { b: 1 }, c: [2] }, new FormData(), { kropki: true, indeksy: true }) as FormData;
+    assert.deepEqual([...formularz.keys()].sort(), ['a.b', 'c.0']);
+    assert.throws(() => naFormData({ a: { b: { c: 1 } } }, new FormData(), { maksGłębia: 1 }));
+    const klient = utwórzKlienta({ adresBazowy: 'http://x' });
+    assert.equal(klient.pobierzAdres({ adres: '/a', parametry: { a: { b: 1 } }, serializatorParametrów: { kropki: true } }), 'http://x/a?a.b=1');
   });
 });

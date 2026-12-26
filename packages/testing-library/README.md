@@ -37,13 +37,23 @@ Role i opcje (`"button"`, `name`) pozostają angielskie, bo pochodzą z ARIA.
 
 ## Pozostałe
 
-- `renderuj` zwraca zapytania oraz `kontener`, `przerenderuj`, `odmontuj`, `oryginał`.
+- `renderuj` zwraca zapytania oraz `kontener`, `elementBazowy`, `przerenderuj`, `odmontuj`, `jakoFragment`, `pokaż`, `oryginał`.
 - `ekran` (także `ekran.pokaż()`), `wewnątrz(element)`, `renderujHook`, `działaj`, `poczekajNa`, `poczekajNaZniknięcie`, `posprzątaj`.
 - `użytkownik()`: `kliknij`, `kliknijDwukrotnie`, `wpisz`, `wyczyść`, `wybierz`, `odznacz`, `wgraj`, `najedź`, `zjedź`, `tabulator`, `klawiatura`.
 - `zdarzenia` (`fireEvent`): `kliknij`, `zmień`, `wprowadź`, `prześlij`, `naciśnijKlawisz`, `puśćKlawisz`, `skup`, `opuść`.
 
 Sprzątanie po teście jest automatyczne tylko przy globalnym `afterEach` (Jest, Vitest z `globals: true`); inaczej wywołaj `posprzątaj()`.
 Brak dopasowań z `jest-dom`.
+
+## Opcje i wyniki po polsku
+
+Opcje `renderuj`, `renderujHook`, `poczekajNa`, `skonfiguruj`, `sformatujDom`, `wypiszDom`, `wypiszRole`, `utwórzZdarzenie` i wyszukiwania po atrybucie można pisać po polsku (`opakowanie`, `limitCzasu`, `dokładnie`); angielskie nazwy też działają. Wyniki `renderujHook`, `pobierzKonfigurację` i `pobierzSugerowaneZapytanie` mają polskie pola (`wynik`, `trybŚcisłyReacta`, `nazwaZapytania`).
+
+```ts
+stała hook = renderujHook((start) => useState(start), { właściwościPoczątkowe: 0 });
+oczekuj poczekajNa(() => hook.wynik.current, { limitCzasu: 500 });
+skonfiguruj({ atrybutIdentyfikatoraTestu: "data-id" });
+```
 
 ## Komunikaty po polsku
 
@@ -52,12 +62,15 @@ Po zaimportowaniu paczki pierwszy wiersz błędu zapytania jest po polsku (`Nie 
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 143 z 143 nazw publicznego API (mierzone: `@testing-library/react`, `typy @testing-library/react`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 201 z 205 nazw publicznego API (mierzone: `@testing-library/react`, `typy @testing-library/react`, `opcje i wyniki @testing-library/react`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `@testing-library/react` | 77 | 0 | 77 |
 | `typy @testing-library/react` | 66 | 0 | 66 |
+| `opcje i wyniki @testing-library/react` | 58 | 4 | 62 |
 
-- Role i opcje zapytań (`"button"`, `name`, `exact`) zostają: pochodzą z ARIA i DOM.
+- tych właściwości szuka sam React w elemencie przekazanym do `render`: `children`, `key`, `props`
+- metody o tej nazwie szuka sam język przy zamianie obiektu na tekst: `toString`
+- Role (`"button"`) i opcje zapytań `pobierzPo…` (`name`, `exact`) zostają po angielsku, tak samo opcje `sformatuj` i `użytkownik`.
 <!-- /po-angielsku -->

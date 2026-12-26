@@ -94,6 +94,10 @@ for (const bundler of ['turbopack', 'webpack']) {
       const post = await fetch(`${u}/api/osoby`, { method: 'POST', body: '{"imie":"Ela","wiek":40}' });
       assert.deepEqual([post.status, post.headers.get('x-jezyk'), await post.json()], [201, 'pl', { imie: 'Ela', wiek: 40 }]);
 
+      const pola = await fetch(`${u}/api/pola`, { headers: { cookie: 'sesja=abc' } });
+      assert.deepEqual(await pola.json(), { ścieżka: '/api/pola', sesja: 'abc' });
+      assert.match(pola.headers.get('set-cookie') ?? '', /^ile=1;/);
+
       const stare = await fetch(`${u}/stare`, { redirect: 'manual' });
       assert.deepEqual([stare.status, stare.headers.get('location')], [307, '/']);
     });

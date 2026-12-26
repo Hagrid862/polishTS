@@ -360,7 +360,7 @@ pnpm test
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 20 z 20 nazw publicznego API (mierzone: `@polishts/core`, `flagi plts`, `typy @polishts/core`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 20 z 20 nazw publicznego API (mierzone: `@polishts/core`, `flagi plts`, `typy @polishts/core`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|

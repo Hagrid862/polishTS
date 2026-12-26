@@ -6,32 +6,11 @@ import { zainstalujMetody } from './metody.js';
 zainstalujMetody();
 
 export {
-  HydrationBoundary as GranicaNawodnienia,
-  MutationCache as PamięćMutacji,
-  QueryCache as PamięćZapytań,
-  QueryClient as KlientZapytań,
-  QueryClientProvider as DostawcaKlientaZapytań,
-  QueryErrorResetBoundary as GranicaResetuBłędów,
-  dehydrate as odwodnij,
   focusManager as menedżerFokusu,
-  hydrate as nawodnij,
-  infiniteQueryOptions as opcjeZapytaniaNieskończonego,
   keepPreviousData as zachowajPoprzednieDane,
-  mutationOptions as opcjeMutacji,
   onlineManager as menedżerSieci,
-  queryOptions as opcjeZapytania,
   skipToken as pomińZapytanie,
-  useInfiniteQuery as useZapytanieNieskończone,
-  useIsFetching as useLiczbaPobierań,
-  useIsMutating as useLiczbaMutacji,
-  useMutationState as useStanMutacji,
-  usePrefetchQuery as usePobranieZWyprzedzeniem,
-  useQueries as useZapytania,
   useQueryClient as useKlientZapytań,
-  useQueryErrorResetBoundary as useResetBłędów,
-  useSuspenseInfiniteQuery as useZapytanieNieskończoneZawieszające,
-  useSuspenseQueries as useZapytaniaZawieszające,
-  useSuspenseQuery as useZapytanieZawieszające,
 } from '@tanstack/react-query';
 
 export type {
@@ -43,4 +22,29 @@ export type {
 } from '@tanstack/react-query';
 export * from './reszta.js';
 export * from './klucze.js';
+export * from './klasy.js';
+export {
+  DostawcaKlientaZapytań,
+  GranicaNawodnienia,
+  GranicaResetuBłędów,
+  eksperymentalne_zapytanieStrumieniowane,
+  nawodnij,
+  odwodnij,
+  odwodnijZapytanie,
+  opcjeMutacji,
+  opcjeZapytania,
+  opcjeZapytaniaNieskończonego,
+  useLiczbaMutacji,
+  useLiczbaPobierań,
+  usePobranieNieskończoneZWyprzedzeniem,
+  usePobranieZWyprzedzeniem,
+  useResetBłędów,
+  useStanMutacji,
+  useZapytania,
+  useZapytaniaZawieszające,
+  useZapytanieNieskończone,
+  useZapytanieNieskończoneZawieszające,
+  useZapytanieZawieszające,
+} from './hooki.js';
+export type * from './hooki.js';
 export type * from './typy-pl.js';

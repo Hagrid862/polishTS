@@ -43,9 +43,7 @@ export {
   unstable_RSCStaticRouter as niestabilne_TrasownikStatycznyRSC,
   unstable_routeRSCServerRequest as niestabilne_trasujŻądanieSerweraRSC,
   unstable_setDevServerHooks as niestabilne_ustawHakiSerweraDeweloperskiego,
-  unstable_usePrompt as niestabilne_usePytanie,
   unstable_useRoute as niestabilne_useTrasa,
-  unstable_useRouterState as niestabilne_useStanTrasownika,
 } from 'react-router';
 
 // Te istnieją tylko w typach albo w warunku `react-server`, więc poza nim mamy same typy.

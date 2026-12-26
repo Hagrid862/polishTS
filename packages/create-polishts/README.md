@@ -54,7 +54,7 @@ pnpm test:e2e      # dodatkowo: instalacja, pltsc i uruchomienie każdego szablo
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 2 z 2 nazw publicznego API (mierzone: `flagi create-polishts`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 2 z 2 nazw publicznego API (mierzone: `flagi create-polishts`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|

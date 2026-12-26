@@ -1,5 +1,6 @@
 /** Socket.IO (serwer) z polskimi nazwami. Te same klasy i typy zdarzeń co w `socket.io`. */
 import { Namespace, Server, Socket, type DefaultEventsMap, type ServerOptions } from 'socket.io';
+import { przełóż, zKluczami } from '@polishts/klucze';
 
 type Zdarzenia = Record<string, any>;
 
@@ -15,7 +16,7 @@ declare module 'socket.io' {
     doPokoju: this['to'];
     wPokoju: this['in'];
     oprócz: this['except'];
-    nasłuchuj: this['listen'];
+    nasłuchuj: this['listen'] & ((serwer: Parameters<this['listen']>[0], opcje?: OpcjeSerweraPolskie) => this);
     zamknij: this['close'];
     limitCzasu: this['timeout'];
     emitujMiędzySerwerami: this['serverSideEmit'];
@@ -26,8 +27,8 @@ declare module 'socket.io' {
     readonly lokalnie: this['local'];
     readonly ulotnie: this['volatile'];
     wszystkieGniazda: this['allSockets'];
-    podłącz: this['attach'];
-    podłączAplikację: this['attachApp'];
+    podłącz: this['attach'] & ((serwer: Parameters<this['attach']>[0], opcje?: OpcjeSerweraPolskie) => this);
+    podłączAplikację: this['attachApp'] & ((aplikacja: unknown, opcje?: OpcjeSerweraPolskie) => void);
     powiąż: this['bind'];
     kompresuj: this['compress'];
     limitCzasuPołączenia: this['connectTimeout'];
@@ -238,9 +239,28 @@ const OPCJE_SERWERA = {
   udostępniajKlienta: 'serveClient',
   limitCzasuPołączenia: 'connectTimeout',
   odzyskiwanieStanu: 'connectionStateRecovery',
+  sprzątajPustePodprzestrzenie: 'cleanupEmptyChildNamespaces',
+  zezwólNaEIO3: 'allowEIO3',
+  zezwólNaŻądanie: 'allowRequest',
+  zezwólNaUlepszenia: 'allowUpgrades',
+  ciasteczko: 'cookie',
+  kompresjaHttp: 'httpCompression',
+  kompresjaWiadomości: 'perMessageDeflate',
+  limitCzasuTreściŻądaniaHttp: 'httpRequestBodyTimeout',
+  pakietPoczątkowy: 'initialPacket',
+  maksBuforowanychFragmentów: 'maxBufferedChunks',
+  limitCzasuUlepszenia: 'upgradeTimeout',
+  silnikWs: 'wsEngine',
+  dodajUkośnikNaKońcu: 'addTrailingSlash',
+  niszczUlepszenia: 'destroyUpgrade',
+  limitCzasuNiszczeniaUlepszenia: 'destroyUpgradeTimeout',
 } as const;
 
-type OpcjeZPolskimiKluczami = Partial<ServerOptions> & { [N in keyof typeof OPCJE_SERWERA]?: ServerOptions[(typeof OPCJE_SERWERA)[N]] };
+/** Opcje serwera (także silnika Engine.IO) z polskimi kluczami. */
+export type OpcjeSerweraPolskie = Partial<ServerOptions> & { [N in keyof typeof OPCJE_SERWERA]?: ServerOptions[(typeof OPCJE_SERWERA)[N]] };
+
+/** Metody, które przyjmują opcje serwera jako drugi argument. */
+const Z_OPCJAMI = ['listen', 'attach', 'attachApp'];
 
 /** Polskie gettery na prototypie; funkcje są wiązane z obiektem. */
 function aliasy(prototyp: object, ...tabele: Record<string, string>[]): void {
@@ -250,6 +270,7 @@ function aliasy(prototyp: object, ...tabele: Record<string, string>[]): void {
       get(this: any) {
         const wartość = this[angielska];
         if (typeof wartość !== 'function') return wartość;
+        if (Z_OPCJAMI.includes(angielska)) return zKluczami(wartość.bind(this) as (...a: unknown[]) => unknown, { argumenty: [undefined, OPCJE_SERWERA] });
         if (!['on', 'once', 'off'].includes(angielska)) return wartość.bind(this);
         return (zdarzenie: string, ...reszta: unknown[]) =>
           wartość.call(this, Object.hasOwn(ZDARZENIA_GNIAZD, zdarzenie) ? ZDARZENIA_GNIAZD[zdarzenie as keyof typeof ZDARZENIA_GNIAZD] : zdarzenie, ...reszta);
@@ -267,23 +288,20 @@ aliasy(Socket.prototype, NADAWANIE, ZDARZENIA, GNIAZDO, GNIAZDO_RESZTA);
 // BroadcastOperator nie jest eksportowany przez wejście ESM, więc bierzemy jego prototyp z instancji.
 aliasy(Object.getPrototypeOf(new Server().local), NADAWANIE, GNIAZDA, ZBIOROWE, NADAWANIE_RESZTA);
 
-/** `new Server(...)` z polskimi nazwami. */
+/** `new Server(...)` z polskimi nazwami; jak w Socket.IO pierwszym argumentem mogą być same opcje. */
 export function utwórzSerwer<
   Odbierane extends Zdarzenia = DefaultEventsMap,
   Wysyłane extends Zdarzenia = Odbierane,
   MiędzySerwerami extends Zdarzenia = DefaultEventsMap,
   DaneGniazda = any,
 >(
-  serwerLubPort?: ConstructorParameters<typeof Server>[0],
-  opcje?: OpcjeZPolskimiKluczami,
+  serwerLubPort?: ConstructorParameters<typeof Server>[0] | OpcjeSerweraPolskie,
+  opcje?: OpcjeSerweraPolskie,
 ): Server<Odbierane, Wysyłane, MiędzySerwerami, DaneGniazda> {
-  const angielskie = { ...opcje } as Record<string, unknown>;
-  for (const [polska, angielska] of Object.entries(OPCJE_SERWERA)) {
-    if (!(polska in angielskie)) continue;
-    angielskie[angielska] ??= angielskie[polska];
-    delete angielskie[polska];
-  }
-  return new Server<Odbierane, Wysyłane, MiędzySerwerami, DaneGniazda>(serwerLubPort as never, angielskie);
+  return new Server<Odbierane, Wysyłane, MiędzySerwerami, DaneGniazda>(
+    przełóż(serwerLubPort, OPCJE_SERWERA) as never,
+    przełóż({ ...opcje }, OPCJE_SERWERA) as Partial<ServerOptions>,
+  );
 }
 
 export type { Server as Serwer, Socket as Gniazdo, Namespace as PrzestrzeńNazw, ServerOptions as OpcjeSerwera } from 'socket.io';

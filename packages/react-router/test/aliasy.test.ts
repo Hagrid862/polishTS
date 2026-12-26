@@ -44,9 +44,7 @@ const NAZWY = [
   ['niestabilne_TrasownikStatycznyRSC', 'unstable_RSCStaticRouter'],
   ['niestabilne_trasujŻądanieSerweraRSC', 'unstable_routeRSCServerRequest'],
   ['niestabilne_ustawHakiSerweraDeweloperskiego', 'unstable_setDevServerHooks'],
-  ['niestabilne_usePytanie', 'unstable_usePrompt'],
   ['niestabilne_useTrasa', 'unstable_useRoute'],
-  ['niestabilne_useStanTrasownika', 'unstable_useRouterState'],
 ] as const;
 
 test('wewnętrzne i niestabilne eksporty mają polskie nazwy', () => {

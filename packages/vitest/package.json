@@ -39,7 +39,17 @@
     "@polishts/klucze": "workspace:^"
   },
   "peerDependencies": {
-    "vitest": ">=3"
+    "vitest": ">=3",
+    "expect-type": "^1.2.0",
+    "tinybench": "^2.9.0"
+  },
+  "peerDependenciesMeta": {
+    "expect-type": {
+      "optional": true
+    },
+    "tinybench": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "typescript": "^5.9.0",
@@ -47,6 +57,8 @@
     "@types/node": "^24.0.0",
     "vitest": "^3.2.0",
     "vite": "^7.0.0",
+    "expect-type": "^1.4.0",
+    "tinybench": "^2.9.0",
     "@polishts/core": "workspace:^"
   }
 }

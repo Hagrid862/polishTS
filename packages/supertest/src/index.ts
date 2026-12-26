@@ -2,13 +2,43 @@
 import type { ClientRequest, IncomingMessage } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import supertest, { type Response, type Test } from 'supertest';
+import { przełóż, spolszcz } from '@polishts/klucze';
 
-export interface Odpowiedź {
+/** Pola odpowiedzi superagenta czytane pod polskimi nazwami. */
+const POLA_ODPOWIEDZI = {
+  kodStatusu: 'statusCode',
+  klasaStatusu: 'statusType',
+  informacja: 'info',
+  przekierowanie: 'redirect',
+  błądKlienta: 'clientError',
+  błądSerwera: 'serverError',
+  błąd: 'error',
+  zaakceptowane: 'accepted',
+  brakTreści: 'noContent',
+  błędneŻądanie: 'badRequest',
+  nieuwierzytelnione: 'unauthorized',
+  zabronione: 'forbidden',
+  nieZnaleziono: 'notFound',
+  nieDoPrzyjęcia: 'notAcceptable',
+  zestawZnaków: 'charset',
+  odnośniki: 'links',
+  pliki: 'files',
+  żądanie: 'request',
+  ustawKodowanie: 'setEncoding',
+} as const;
+
+/** To samo na surowej odpowiedzi (np. w `zakończ`). */
+const POLA_SUROWEJ = { ...POLA_ODPOWIEDZI, treść: 'body', tekst: 'text', nagłówki: 'headers' } as const;
+
+type PolaOdpowiedzi = { readonly [N in keyof typeof POLA_ODPOWIEDZI]: Response[(typeof POLA_ODPOWIEDZI)[N] & keyof Response] };
+
+export interface Odpowiedź extends PolaOdpowiedzi {
   status: number;
   /** res.body */
   treść: any;
   /** res.text */
   tekst: string;
+  /** res.headers (i res.header). @tłumaczy header */
   nagłówki: Record<string, string>;
   nagłówek(nazwa: string): string | undefined;
   oryginał: Response;
@@ -19,14 +49,25 @@ export type Aplikacja = Parameters<typeof supertest>[0];
 const SAM = fileURLToPath(new URL('.', import.meta.url));
 
 function odpowiedź(res: Response): Odpowiedź {
-  return {
+  const wynik = {
     status: res.status,
     treść: res.body,
     tekst: res.text,
     nagłówki: res.headers as Record<string, string>,
-    nagłówek: (nazwa) => res.headers[nazwa.toLowerCase()],
+    nagłówek: (nazwa: string) => res.headers[nazwa.toLowerCase()],
     oryginał: res,
   };
+  // Niewyliczalne, więc wynik wygląda i porównuje się jak dotąd.
+  for (const [polska, angielska] of Object.entries(POLA_ODPOWIEDZI)) {
+    Object.defineProperty(wynik, polska, {
+      configurable: true,
+      get() {
+        const wartość = (res as any)[angielska];
+        return typeof wartość === 'function' ? wartość.bind(res) : wartość;
+      },
+    });
+  }
+  return wynik as unknown as Odpowiedź;
 }
 
 const WZORCE: Array<[RegExp, string]> = [
@@ -59,6 +100,58 @@ function spolszczBłąd(błąd: any): void {
 
 /** @tłumaczy end getHeader method url cookies serverAddress app req res */
 /** @tłumaczy abort buffer ca cert key clearTimeout connect disableTLSCerts maxResponseSize ok parse responseType retry serialize sortQuery trustLocalhost unset use withCredentials write lookup */
+const OPCJE_PLIKU = {
+  typTreści: 'contentType',
+  nazwaPliku: 'filename',
+  pełnaŚcieżkaPliku: 'filepath',
+  nagłówek: 'header',
+  znanaDługość: 'knownLength',
+} as const;
+const OPCJE_LOGOWANIA = { typ: 'type' } as const;
+const OPCJE_LIMITU = { termin: 'deadline', odpowiedź: 'response' } as const;
+const OPCJE_PFX = { hasłoKlucza: 'passphrase' } as const;
+
+/** Opcje pola i pliku w formularzu multipart. */
+export interface OpcjeCzęściFormularza {
+  typTreści?: string;
+  nazwaPliku?: string;
+  pełnaŚcieżkaPliku?: string;
+  nagłówek?: Record<string, string>;
+  znanaDługość?: number;
+  contentType?: string;
+  filename?: string;
+  filepath?: string;
+  header?: Record<string, string>;
+  knownLength?: number;
+}
+
+export interface OpcjeLogowania {
+  typ?: 'basic' | 'auto';
+  type?: 'basic' | 'auto';
+}
+
+/** Limity w milisekundach: `termin` na całość, `odpowiedź` do pierwszego bajtu odpowiedzi. */
+export interface OpcjeLimituCzasu {
+  termin?: number;
+  odpowiedź?: number;
+  deadline?: number;
+  response?: number;
+}
+
+type Certyfikat = string | string[] | Buffer | Buffer[] | { pfx: string | Buffer; hasłoKlucza?: string; passphrase?: string };
+
+/** Zapis żądania z `toJSON`, także po polsku. */
+export interface PodsumowanieŻądania {
+  method: string;
+  url: string;
+  data?: string | object;
+  headers: Record<string, string>;
+  readonly metoda: string;
+  readonly adres: string;
+  readonly dane?: string | object;
+  readonly nagłówki: Record<string, string>;
+}
+
 /** Jedno żądanie. Poczekaj na nie (`oczekuj`), żeby je wysłać i dostać {@link Odpowiedź}. */
 export class Zapytanie implements PromiseLike<Odpowiedź> {
   constructor(readonly oryginał: Test) {}
@@ -95,22 +188,22 @@ export class Zapytanie implements PromiseLike<Odpowiedź> {
     return this;
   }
   /** HTTP Basic */
-  logowanie(użytkownik: string, hasło: string): this {
-    this.oryginał.auth(użytkownik, hasło);
+  logowanie(użytkownik: string, hasło: string, opcje?: OpcjeLogowania): this {
+    this.oryginał.auth(użytkownik, hasło, przełóż(opcje, OPCJE_LOGOWANIA) as never);
     return this;
   }
-  /** Pole formularza multipart. */
-  pole(nazwa: string, wartość: string): this {
-    this.oryginał.field(nazwa, wartość);
+  /** Pole formularza multipart. @tłumaczy field */
+  pole(nazwa: string, wartość: string, opcje?: OpcjeCzęściFormularza): this {
+    (this.oryginał as any).field(nazwa, wartość, przełóż(opcje, OPCJE_PLIKU));
     return this;
   }
   /** Plik w formularzu multipart: ścieżka albo Buffer. */
-  plik(pole: string, plik: string | Buffer, nazwaPliku?: string): this {
-    this.oryginał.attach(pole, plik, nazwaPliku);
+  plik(pole: string, plik: string | Buffer, nazwaLubOpcje?: string | OpcjeCzęściFormularza): this {
+    this.oryginał.attach(pole, plik, przełóż(nazwaLubOpcje, OPCJE_PLIKU) as string);
     return this;
   }
-  limitCzasu(milisekundy: number): this {
-    this.oryginał.timeout(milisekundy);
+  limitCzasu(limit: number | OpcjeLimituCzasu): this {
+    this.oryginał.timeout(przełóż(limit, OPCJE_LIMITU) as number);
     return this;
   }
   przekierowania(ile: number): this {
@@ -207,9 +300,14 @@ export class Zapytanie implements PromiseLike<Odpowiedź> {
   pobierzNagłówek(nazwa: string): string | undefined {
     return (this.oryginał as any).getHeader(nazwa);
   }
-  /** Wysyła i oddaje surową odpowiedź przez wywołanie zwrotne. */
-  zakończ(wywołanie?: (błąd: any, odpowiedź: Response) => void): void {
-    this.oryginał.end(wywołanie);
+  /** Wysyła i oddaje surową odpowiedź (także z polskimi polami) przez wywołanie zwrotne. */
+  zakończ(wywołanie?: (błąd: any, odpowiedź: Response & Omit<Odpowiedź, 'oryginał' | 'nagłówek' | 'status' | 'nagłówki'> & { readonly nagłówki: Response['headers'] }) => void): void {
+    this.oryginał.end(wywołanie && ((błąd: any, res: Response) => wywołanie(błąd, spolszcz(res, POLA_SUROWEJ) as never)));
+  }
+  /** `toJSON` żądania pod supertestem, z polskimi polami `metoda`, `adres`, `dane`, `nagłówki`. */
+  podsumowanie(): PodsumowanieŻądania {
+    const zapis = (this.oryginał as any).toJSON();
+    return spolszcz(zapis, { metoda: 'method', adres: 'url', dane: 'data', nagłówki: 'headers' }) as PodsumowanieŻądania;
   }
   get metoda(): string {
     return (this.oryginał as any).method;
@@ -242,8 +340,8 @@ export class Zapytanie implements PromiseLike<Odpowiedź> {
     (this.oryginał as any).http2(włączone);
     return this;
   }
-  pfx(...argumenty: Parameters<Test['pfx']>): this {
-    (this.oryginał as any).pfx(...argumenty);
+  pfx(certyfikat: Certyfikat): this {
+    (this.oryginał as any).pfx(przełóż(certyfikat, OPCJE_PFX));
     return this;
   }
   adresSerwera(...argumenty: Parameters<Test['serverAddress']>): string {
@@ -286,35 +384,67 @@ export class Zapytanie implements PromiseLike<Odpowiedź> {
   }
 }
 
-export interface Klient {
-  /** GET */
-  pobierz(adres: string): Zapytanie;
-  /** POST */
-  dodaj(adres: string): Zapytanie;
-  /** PUT */
-  zastąp(adres: string): Zapytanie;
-  /** PATCH */
-  popraw(adres: string): Zapytanie;
-  /** DELETE */
-  skasuj(adres: string): Zapytanie;
-  /** HEAD */
-  sprawdźNagłówki(adres: string): Zapytanie;
-  /** OPTIONS */
-  opcje(adres: string): Zapytanie;
+/** Czasowniki HTTP: polska nazwa → metoda supertest. */
+const CZASOWNIKI = {
+  pobierz: 'get',
+  dodaj: 'post',
+  zastąp: 'put',
+  popraw: 'patch',
+  skasuj: 'delete',
+  sprawdźNagłówki: 'head',
+  opcje: 'options',
+  ustawUprawnienia: 'acl',
+  dowiąż: 'bind',
+  pobierzWersję: 'checkout',
+  połączHttp: 'connect',
+  kopiuj: 'copy',
+  powiąż: 'link',
+  zablokuj: 'lock',
+  wyszukajUsługi: 'm-search',
+  scal: 'merge',
+  utwórzAktywność: 'mkactivity',
+  utwórzKalendarz: 'mkcalendar',
+  utwórzKolekcję: 'mkcol',
+  przenieśZasób: 'move',
+  powiadom: 'notify',
+  pobierzWłaściwości: 'propfind',
+  poprawWłaściwości: 'proppatch',
+  wyczyśćPamięć: 'purge',
+  przewiąż: 'rebind',
+  raportuj: 'report',
+  wyszukaj: 'search',
+  pobierzŹródło: 'source',
+  subskrybuj: 'subscribe',
+  śledź: 'trace',
+  cofnijDowiązanie: 'unbind',
+  odwiąż: 'unlink',
+  odblokuj: 'unlock',
+  odsubskrybuj: 'unsubscribe',
+} as const;
+
+/**
+ * Metody HTTP pod polskimi nazwami: `pobierz` (GET), `dodaj` (POST), `zastąp` (PUT), `popraw` (PATCH),
+ * `skasuj` (DELETE, także `del`), `sprawdźNagłówki` (HEAD), `opcje` (OPTIONS) i pozostałe z {@link CZASOWNIKI}.
+ * @tłumaczy del
+ */
+export type Klient = Record<keyof typeof CZASOWNIKI, (adres: string) => Zapytanie>;
+
+/** Klient, który zachowuje ciasteczka, z resztą ustawień agenta superagenta. */
+export interface Sesja extends Klient {
+  /** `agent.on`: obsługa zdarzenia każdego kolejnego żądania. */
+  na(zdarzenie: string, obsługa: (...argumenty: any[]) => void): this;
+  /** `agent.once` */
+  raz(zdarzenie: string, obsługa: (...argumenty: any[]) => void): this;
+  /** `agent.jar`: magazyn ciasteczek (`cookiejar`). */
+  readonly magazynCiasteczek: any;
 }
 
-type Metody = Record<'get' | 'post' | 'put' | 'patch' | 'delete' | 'head' | 'options', (adres: string) => Test>;
+type Metody = Record<(typeof CZASOWNIKI)[keyof typeof CZASOWNIKI], (adres: string) => Test>;
 
 function klient(cel: Metody): Klient {
-  return {
-    pobierz: (adres) => new Zapytanie(cel.get(adres)),
-    dodaj: (adres) => new Zapytanie(cel.post(adres)),
-    zastąp: (adres) => new Zapytanie(cel.put(adres)),
-    popraw: (adres) => new Zapytanie(cel.patch(adres)),
-    skasuj: (adres) => new Zapytanie(cel.delete(adres)),
-    sprawdźNagłówki: (adres) => new Zapytanie(cel.head(adres)),
-    opcje: (adres) => new Zapytanie(cel.options(adres)),
-  };
+  return Object.fromEntries(
+    Object.entries(CZASOWNIKI).map(([polska, angielska]) => [polska, (adres: string) => new Zapytanie(cel[angielska](adres))]),
+  ) as Klient;
 }
 
 /** `aplikacja` to aplikacja Express, http.Server, funkcja obsługi żądań albo bazowy adres URL. */
@@ -322,8 +452,15 @@ export function żądanie(aplikacja: Aplikacja): Klient {
   return klient(supertest(aplikacja) as unknown as Metody);
 }
 
-/** Jak {@link żądanie}, ale zachowuje ciasteczka między żądaniami. */
-export function sesja(aplikacja: Aplikacja): Klient {
-  return klient(supertest.agent(aplikacja) as unknown as Metody);
+/** Jak {@link żądanie}, ale zachowuje ciasteczka między żądaniami. @tłumaczy on once jar */
+export function sesja(aplikacja: Aplikacja): Sesja {
+  const agent = supertest.agent(aplikacja) as any;
+  const wynik = klient(agent) as Sesja;
+  Object.defineProperties(wynik, {
+    na: { value: (zdarzenie: string, obsługa: (...a: any[]) => void) => (agent.on(zdarzenie, obsługa), wynik) },
+    raz: { value: (zdarzenie: string, obsługa: (...a: any[]) => void) => (agent.once(zdarzenie, obsługa), wynik) },
+    magazynCiasteczek: { get: () => agent.jar },
+  });
+  return wynik;
 }
 export type * from './typy-pl.js';

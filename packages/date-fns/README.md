@@ -26,7 +26,9 @@ Wyłączenie: wywołaj `wyłączPolskąLokalizację()`. Przywraca domyślne zach
 
 Czas trwania: `lata`, `miesiące`, `tygodnie`, `dni`, `godziny`, `minuty`, `sekundy` w `dodaj`, `odejmij`, `formatujCzasTrwania`, `wMilisekundach` i w wyniku `przedziałNaCzasTrwania`.
 
-Opcje: `zPrzyrostkiem` (`addSuffix`), `pierwszyDzieńTygodnia` (`weekStartsOn`), `dataWPierwszymTygodniu` (`firstWeekContainsDate`), `lokalizacja` (`locale`), `jednostka` (`unit`), `sposóbZaokrąglania` (`roundingMethod`), `zSekundami` (`includeSeconds`), `zZerami` (`zero`), `separator` (`delimiter`), `postać` (`representation`), `dodatkoweCyfry` (`additionalDigits`), `doNajbliższych` (`nearestTo`), `strefa` (`in`) w funkcjach zależnych od języka (`formatuj`, `parsuj`, `opiszOdstęp…`, funkcje tygodni), `dodaj`, `odejmij`, `formatujIso`, `parsujIso`. Funkcje będące zwykłymi aliasami (np. `początekDnia`) przyjmują klucze angielskie.
+Opcje: `zPrzyrostkiem` (`addSuffix`), `pierwszyDzieńTygodnia` (`weekStartsOn`), `dataWPierwszymTygodniu` (`firstWeekContainsDate`), `lokalizacja` (`locale`), `jednostka` (`unit`), `sposóbZaokrąglania` (`roundingMethod`), `zSekundami` (`includeSeconds`), `zZerami` (`zero`), `separator` (`delimiter`), `postać` (`representation`), `dodatkoweCyfry` (`additionalDigits`), `doNajbliższych` (`nearestTo`), `strefa` (`in`), `włącznie` (`inclusive`), `krok` (`step`), `cyfryUłamkowe` (`fractionDigits`), `wymagajDodatniego` (`assertPositive`), `dodatkoweZnacznikiRokuTygodniowego` (`useAdditionalWeekYearTokens`), `dodatkoweZnacznikiDniaRoku` (`useAdditionalDayOfYearTokens`) w funkcjach zależnych od języka (`formatuj`, `parsuj`, `opiszOdstęp…`, funkcje tygodni), `dodaj`, `odejmij`, `formatujIso`, `parsujIso`, `formatujRfc3339`, `ustaw` i funkcjach przedziałów. Funkcje będące zwykłymi aliasami (np. `początekDnia`) przyjmują klucze angielskie.
+
+Przedział to `{ początek, koniec }` albo `{ start, end }` (`przedział`, `czyWPrzedziale`, `czyPrzedziałySięPokrywają`, `ogranicz`, `każdy…Przedziału`, `przedziałNaCzasTrwania`). Wartości dla `ustaw`: `rok`, `miesiąc` (od zera), `dzień` (miesiąca), `godziny`, `minuty`, `sekundy`, `milisekundy`.
 
 ## Formatowanie i parsowanie
 
@@ -244,12 +246,13 @@ Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 531 z 532 nazw publicznego API (mierzone: `date-fns`, `Duration`, `typy date-fns`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 564 z 565 nazw publicznego API (mierzone: `date-fns`, `Duration`, `typy date-fns`, `opcje i wyniki date-fns`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `date-fns` | 250 | 0 | 250 |
 | `Duration` | 7 | 0 | 7 |
 | `typy date-fns` | 274 | 1 | 275 |
+| `opcje i wyniki date-fns` | 33 | 0 | 33 |
 
 <!-- /po-angielsku -->

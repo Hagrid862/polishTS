@@ -1,0 +1,36 @@
+importuj { useStan, useReferencja, utwórzElement, sklonujElement, Komponent, Zawieszenie, Profiler } z "@polishts/react";
+
+eksportuj klasa Klasyczny rozszerza Komponent<{ imię: ciąg }, { n: liczba }> {
+  state = { n: 0 };
+
+  render() {
+    zwróć (
+      <b tytuł={ten.właściwości.imię} przyKliknięciu={() => ten.ustawStan({ n: ten.state.n + 1 })}>
+        {ten.właściwości.imię}: {ten.state.n}
+      </b>
+    );
+  }
+}
+
+eksportuj funkcja Formularz({ przyRenderowaniu }: { przyRenderowaniu: () => nic }) {
+  stała pole = useReferencja<HTMLInputElement>(pustka);
+  stała [wpis, ustawWpis] = useStan("Ola");
+
+  zwróć (
+    <Profiler id="f" przyRenderowaniu={przyRenderowaniu}>
+      <form klasa="f">
+        <label dlaPola="imie">Imię</label>
+        <input id="imie" referencja={pole} wartość={wpis} przyZmianie={(z) => ustawWpis(z.target.value)} podpowiedź="np. Ola" />
+        <button typ="button" przyKliknięciu={() => ustawWpis(pole.bieżąca?.value + "!")}>Dodaj</button>
+        <Zawieszenie wartośćZastępcza={<i>…</i>}>
+          <Klasyczny imię={wpis} />
+        </Zawieszenie>
+        {utwórzElement("span", { klasa: "s", tytuł: "t" }, "x")}
+        {sklonujElement(<em />, { klasa: "k" })}
+        <svg szerokośćObrysu={2}>
+          <path d="M0" wypełnienie="red" />
+        </svg>
+      </form>
+    </Profiler>
+  );
+}

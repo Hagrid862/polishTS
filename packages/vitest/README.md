@@ -66,6 +66,31 @@ atrapa.moduł("node:os", () => ({ hostname: atrapa.funkcja().zwraca("atrapa") })
 
 `atrapa.moduł` jest przenoszone nad importy, tak jak `vi.mock`. Musi być wywołane dokładnie w tej postaci (z `atrapa` zaimportowanym pod tą nazwą).
 
+## Opcje i pola po polsku
+
+Tylko w tej paczce (nie w `@polishts/jest`). Angielskie nazwy nadal działają.
+
+| Gdzie | Po polsku |
+|---|---|
+| `to`, `test`, `opisz`, `zestaw` | `limitCzasu`, `ponawiaj`, `powtarzaj`, `równolegle`, `poKolei`, `potasuj`, `maSięNiePowieść`, `pomiń`, `tylko`, `doZrobienia` |
+| `zestaw(...)` (wynik) | `nazwa`, `tryb`, `opcje`, `rodzaj`, `zadania` i pozostałe (tabela `POLA_KOLEKTORA`) |
+| `poZakończeniuTestu`, `przyPorażceTestu` | pola `task`: `nazwa`, `tryb`, `wynik`, `plik`, `metadane` i pozostałe (tabela `POLA_ZADANIA`) |
+| `atrapa.fikcyjnyCzas` | `teraz`, `udawane`, `limitPętli`, `przesuwajCzas`, `krokPrzesuwaniaCzasu`, `czyśćNatywneTimery`, `pomijajBrakująceTimery` |
+| `atrapa.poczekajNa`, `poczekajAż` | `odstępCzasu`, `limitCzasu` |
+| `atrapa.ustawKonfigurację` | `limitCzasuTestu`, `limitCzasuHaka`, `czyśćAtrapy`, `przywracajAtrapy`, `fikcyjneTimery`, `kolejność` i pozostałe (tabela `OPCJE_KONFIGURACJI`) |
+| `atrapa.jakoAtrapę` | `częściowo`, `głęboko` |
+| `atrapa.podmieńModuł` | `szpieguj` |
+| `zmierz` | opcje `czas`, `liczbaPowtórzeń`, `przygotuj`, `posprzątaj`…; na `Bench` i `Task` polskie metody (tabele `OPCJE_POMIARU`, `POMIAR`, `ZADANIE_POMIARU`) |
+| `sprawdźTypy(x)` | `jestCiągiem`, `jestLiczbą`, `równyTypowi`, `parametry`, `typZwracany`, `nie` i pozostałe (tabela `SPRAWDZENIA_TYPÓW`) |
+| `powinien()` | `zawiedź` |
+
+```ts
+to("pobiera dane", { ponawiaj: 2, limitCzasu: 1000 }, asynchroniczna () => {
+  atrapa.fikcyjnyCzas({ teraz: 0 });
+  sprawdźTypy(pobierz).typZwracany.równyTypowi<Promise<ciąg>>();
+});
+```
+
 ## Ograniczenia
 
 - Testy `.plts` nie są sprawdzane typami; do tego użyj `plts --projekt` i `tsc`.
@@ -86,7 +111,7 @@ Znaczenie jest takie jak w Chai: `równy` to `equal` (`===`), a głębokie poró
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 390 z 392 nazw publicznego API (mierzone: `Assertion`, `MockInstance`, `VitestUtils`, `vitest`, `typy vitest`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 575 z 580 nazw publicznego API (mierzone: `Assertion`, `MockInstance`, `VitestUtils`, `vitest`, `typy vitest`, `opcje i wyniki vitest`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -95,6 +120,9 @@ Polską nazwę ma 390 z 392 nazw publicznego API (mierzone: `Assertion`, `MockIn
 | `VitestUtils` | 43 | 0 | 43 |
 | `vitest` | 23 | 0 | 23 |
 | `typy vitest` | 151 | 2 | 153 |
+| `opcje i wyniki vitest` | 185 | 3 | 188 |
 
-- Opcje testów i plik `vitest.config` zostają po angielsku.
+- to samo słowo lub skrót po polsku: `id`
+- metody wewnętrzne tinybench (prywatne w typach): `loop`, `runTask`
+- Plik `vitest.config` zostaje po angielsku. Polskie opcje przyjmują `to`, `test`, `opisz`, `zestaw`, `zmierz` i `atrapa`, nie ich angielskie odpowiedniki z `vitest`; `atrapa.moduł` przyjmuje tylko fabrykę. Polskie pola `task` dostajesz w `poZakończeniuTestu` i `przyPorażceTestu`.
 <!-- /po-angielsku -->

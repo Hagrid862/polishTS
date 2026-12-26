@@ -13,6 +13,5 @@ export type {
   RequestHandler as ObsługaŻądania,
   RequestParamHandler as ObsługaParametruŻądania,
   Response as OdpowiedźHttp,
-  RouterOptions as OpcjeTrasownika,
   Send as Wyślij,
 } from 'express';

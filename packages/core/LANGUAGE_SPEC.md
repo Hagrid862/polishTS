@@ -6,7 +6,7 @@ Dokument opisuje słownik obecny w `src/dictionary.ts` i zachowanie zaimplemento
 
 Implementacja wykonuje następujące etapy:
 
-1. `translate(source)` przechodzi przez źródło metodą rekurencyjnego zejścia. Śledzi gramatykę TypeScript (i TSX) zapisaną angielskimi lub polskimi słowami kluczowymi i zapisuje, które słowa stoją w pozycji słowa kluczowego: instrukcja, operator w wyrażeniu, typ lub klauzula modułu. Nazwy składowych i deklaracji, etykiety, komentarze, literały, nazwy tagów i atrybutów JSX oraz tekst JSX nigdy nie są w takiej pozycji. Przebieg nie buduje drzewa i nie zgłasza błędów; skaner czyta wyrażenia regularne, template literal i tekst JSX tylko wtedy, gdy wymaga tego gramatyka.
+1. `translate(source)` przechodzi przez źródło metodą rekurencyjnego zejścia. Śledzi gramatykę TypeScript (i TSX) zapisaną angielskimi lub polskimi słowami kluczowymi i zapisuje, które słowa stoją w pozycji słowa kluczowego: instrukcja, operator w wyrażeniu, typ lub klauzula modułu. Nazwy składowych i deklaracji, etykiety, komentarze, literały, nazwy tagów i atrybutów JSX oraz tekst JSX nigdy nie są w takiej pozycji. Ten sam przebieg zapisuje osobno polskie nazwy atrybutów na elementach wbudowanych JSX (zob. [JSX](#jsx)). Przebieg nie buduje drzewa i nie zgłasza błędów; skaner czyta wyrażenia regularne, template literal i tekst JSX tylko wtedy, gdy wymaga tego gramatyka.
 2. Zapisane słowa są zamieniane według `DICTIONARY`. Pozostałe znaki są kopiowane bez zmian; powstaje tabela offsetów wyniku do źródła.
 3. Babel parsuje przetłumaczony tekst jako moduł TypeScript. `jsx: true` włącza JSX; w obu trybach działają dekoratory legacy. Wszystkie błędy składni pochodzą z tego etapu.
 4. Generator Babel emituje sformatowany kod z komentarzami.
@@ -144,7 +144,7 @@ Tłumaczone tylko tam, gdzie oczekiwany jest typ, tylko przed `<` i tylko wtedy,
 
 Słowo ze słownika użyte jako nazwa jest zachowywane:
 
-- Nazwy składowych są zawsze zachowywane: składowe obiektów, klas, interfejsów, literałów typów i enumów, wszystko po `.` i `?.`, nazwy w specyfikatorach importu i eksportu, tagi i atrybuty JSX.
+- Nazwy składowych są zawsze zachowywane: składowe obiektów, klas, interfejsów, literałów typów i enumów, wszystko po `.` i `?.`, nazwy w specyfikatorach importu i eksportu, tagi i atrybuty JSX (poza polskimi atrybutami na elementach wbudowanych, zob. niżej).
 - Nazwy deklaracji są zawsze zachowywane: zmienne, funkcje, klasy, typy, parametry typów, parametry, wzorce, importy i etykiety.
 - Odwołanie jest tłumaczone, chyba że gramatyka lub deklaracja wskazuje, że to nazwa. Deklaracje są śledzone zakresami, osobno dla wartości i typów.
 
@@ -165,7 +165,23 @@ Tekst template literal jest chroniony; kod wewnątrz interpolacji `${...}` jest 
 
 ### JSX
 
-JSX jest dostępny tylko w jawnym trybie JSX. CLI wybiera go dla `.pltsx` i `--tsx`; biblioteka używa `{ jsx: true }`. Nazwy tagów i atrybutów, tekstowe wartości atrybutów i tekst dzieci nigdy nie są tłumaczone; kod wewnątrz `{ ... }` jest tłumaczony. `translate(source)` wywołane bez opcji `jsx` samo wykrywa elementy.
+JSX jest dostępny tylko w jawnym trybie JSX. CLI wybiera go dla `.pltsx` i `--tsx`; biblioteka używa `{ jsx: true }`. Nazwy tagów, tekstowe wartości atrybutów i tekst dzieci nigdy nie są tłumaczone; kod wewnątrz `{ ... }` jest tłumaczony. `translate(source)` wywołane bez opcji `jsx` samo wykrywa elementy.
+
+#### Polskie atrybuty elementów wbudowanych
+
+Na **elementach wbudowanych** polskie nazwy atrybutów są zamieniane na nazwy DOM i Reacta. Element wbudowany to tag zaczynający się małą literą, bez kropki i łącznika (`div`, `svg`, `linearGradient`); nazwy tagów zostają, bo to standard HTML.
+
+```tsx
+<div klasa="karta" przyKliknięciu={wybierz} {...reszta}>…</div>
+// → <div className="karta" onClick={wybierz} {...reszta}>…</div>
+```
+
+- Tabela par jest w `src/atrybuty.ts` i jest eksportowana jako `ATRYBUTY` (`@polishts/core/atrybuty`); tej samej używa `utwórzElement` z `@polishts/react`. Np. `klasa` → `className`, `dlaPola` → `htmlFor`, `klucz` → `key`, `referencja` → `ref`, `wartość` → `value`, `przyZmianie` → `onChange`; wariant przechwytujący zdarzenia kończy się na `Przechwytująco`.
+- Angielskie nazwy działają dalej, a atrybuty spoza tabeli (`data-*`, `aria-*`) zostają.
+- Na komponentach (`<Odnośnik>`, `<a.b>`), elementach niestandardowych (`<moj-element>`) i atrybutach z przestrzenią nazw nic nie jest zmieniane: komponent sam decyduje, jakie propsy przyjmuje.
+- Spread `{...x}` zostaje bez zmian; obiekt rozkładany na element musi mieć angielskie klucze.
+- Ta sama nazwa polska i angielska na jednym elemencie (`klasa` i `className`) to zwykły błąd powtórzonego atrybutu w TypeScripcie.
+- Source mapy i diagnostyki `pltsc` wskazują polską nazwę w źródle. Typy bierze TypeScript z atrybutu angielskiego, więc komunikaty błędów mogą wymieniać angielską nazwę.
 
 PolishTS zachowuje JSX dla dalszego toolchainu TypeScript/React. Nie obniża go do `React.createElement`. Opcję TypeScript `jsx` (`react-jsx`, `react` lub `preserve`) ustawia projekt korzystający z wyniku.
 

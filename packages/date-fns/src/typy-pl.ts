@@ -21,7 +21,6 @@ export type {
   ConstructableDate as KonstruowalnaData,
   ContextFn as FunkcjaKontekstu,
   ContextOptions as OpcjeKontekstu,
-  DateValues as WartościDaty,
   Day as Dzień,
   DifferenceInBusinessDaysOptions as OpcjeRóżnicyWDniachRoboczych,
   DifferenceInCalendarDaysOptions as OpcjeRóżnicyWDniachKalendarzowych,

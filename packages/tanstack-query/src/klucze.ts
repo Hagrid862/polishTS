@@ -1,10 +1,13 @@
 /** `useZapytanie` i `useMutacja` z polskimi kluczami opcji i polami wyniku. Angielskie też działają. */
+import { przełóż, zKluczami, type ZPolskimi } from '@polishts/klucze';
 import {
   useMutation,
   useQuery,
   type DefaultError,
   type DefinedInitialDataOptions,
   type DefinedUseQueryResult,
+  type InfiniteData,
+  type MutationState,
   type QueryClient,
   type QueryFunction,
   type QueryKey,
@@ -14,74 +17,84 @@ import {
   type UseQueryOptions,
   type UseQueryResult,
 } from '@tanstack/react-query';
+import {
+  OPCJE_MUTACJI,
+  OPCJE_ODŚWIEŻANIA,
+  OPCJE_WYWOŁANIA,
+  OPCJE_ZAPYTANIA,
+  POLA_STANU,
+  POLA_WYNIKU,
+  spolszczStrony,
+} from './tabele.js';
 
-export const OPCJE_ZAPYTANIA = {
-  kluczZapytania: 'queryKey',
-  funkcjaZapytania: 'queryFn',
-  włączone: 'enabled',
-  czasŚwieżości: 'staleTime',
-  czasPrzechowywania: 'gcTime',
-  ponawiaj: 'retry',
-  opóźnieniePonowienia: 'retryDelay',
-  odświeżajCo: 'refetchInterval',
-  odświeżPrzyFokusie: 'refetchOnWindowFocus',
-  odświeżPrzyMontowaniu: 'refetchOnMount',
-  odświeżPoPołączeniu: 'refetchOnReconnect',
-  wybierz: 'select',
-  daneZastępcze: 'placeholderData',
-  danePoczątkowe: 'initialData',
-} as const;
-
-export const OPCJE_MUTACJI = {
-  kluczMutacji: 'mutationKey',
-  funkcjaMutacji: 'mutationFn',
-  przyMutacji: 'onMutate',
-  poSukcesie: 'onSuccess',
-  przyBłędzie: 'onError',
-  poZakończeniu: 'onSettled',
-  ponawiaj: 'retry',
-  opóźnieniePonowienia: 'retryDelay',
-  czasPrzechowywania: 'gcTime',
-} as const;
-
-export const POLA_WYNIKU = {
-  dane: 'data',
-  błąd: 'error',
-  czyOczekuje: 'isPending',
-  czyŁadowanie: 'isLoading',
-  czyPobiera: 'isFetching',
-  czyBłąd: 'isError',
-  czySukces: 'isSuccess',
-  stanPobierania: 'fetchStatus',
-  odśwież: 'refetch',
-  mutuj: 'mutate',
-  mutujAsynchronicznie: 'mutateAsync',
-  zmienne: 'variables',
-  zresetuj: 'reset',
-} as const;
+export { OPCJE_MUTACJI, OPCJE_ZAPYTANIA, POLA_WYNIKU } from './tabele.js';
 
 type Pola = typeof POLA_WYNIKU;
 
+type MutujPoPolsku<F> = F extends (zmienne: infer Z, opcje?: infer O) => infer W
+  ? F & ((zmienne: Z, opcje?: ZPolskimi<NonNullable<O>, typeof OPCJE_WYWOŁANIA>) => W)
+  : F;
+type ZOpcjamiOdświeżania<F> = F extends (opcje?: infer O) => infer W
+  ? F & ((opcje?: ZPolskimi<NonNullable<O>, typeof OPCJE_ODŚWIEŻANIA>) => W)
+  : F;
+type PoleWyniku<R, K extends keyof R> = K extends 'mutate' | 'mutateAsync'
+  ? MutujPoPolsku<R[K]>
+  : K extends 'refetch' | 'fetchNextPage' | 'fetchPreviousPage'
+    ? ZOpcjamiOdświeżania<R[K]>
+    : R[K];
+
 /** Wynik hooka z polskimi polami; rozkłada się po unii, więc zawężanie typów działa. */
 export type ZPolskimiPolami<R> = R extends unknown
-  ? R & { readonly [N in keyof Pola as Pola[N] extends keyof R ? N : never]: R[Pola[N] & keyof R] }
+  ? R & { readonly [N in keyof Pola as Pola[N] extends keyof R ? N : never]: PoleWyniku<R, Pola[N] & keyof R> }
   : never;
+
+/** `InfiniteData` z polami `strony` i `parametryStron`. */
+export type ZeStronami<D> = D extends InfiniteData<unknown, unknown>
+  ? D & { readonly strony: D['pages']; readonly parametryStron: D['pageParams'] }
+  : D;
+
+/** Wynik zapytania nieskończonego z polskimi polami, także w `dane`. */
+export type ZPolskimiStronami<R> = R extends unknown
+  ? ZPolskimiPolami<R> & (R extends { data: infer D } ? { readonly dane: ZeStronami<D> } : unknown)
+  : never;
+
+/** Stan mutacji z polskimi polami; inne wartości (z `wybierz`) zostają. */
+export type ZPolskimStanem<S> = S extends MutationState<any, any, any, any>
+  ? S & { readonly [N in keyof typeof POLA_STANU as (typeof POLA_STANU)[N] extends keyof S ? N : never]: S[(typeof POLA_STANU)[N] & keyof S] }
+  : S;
 
 type Zapytanie<F, E, D, K extends QueryKey> = UseQueryOptions<F, E, D, K>;
 
-export interface OpcjeZPolskimiKluczami<F, E = DefaultError, D = F, K extends QueryKey = QueryKey>
-  extends Omit<Zapytanie<F, E, D, K>, 'queryKey' | 'queryFn'> {
-  kluczZapytania: K;
-  funkcjaZapytania?: QueryFunction<F, K> | SkipToken;
+/** Polskie klucze opcji zapytania, które nie biorą udziału we wnioskowaniu typów. */
+export interface PolskieOpcjeZapytania<F = unknown, E = DefaultError, D = F, K extends QueryKey = QueryKey> {
   włączone?: Zapytanie<F, E, D, K>['enabled'];
   czasŚwieżości?: Zapytanie<F, E, D, K>['staleTime'];
   czasPrzechowywania?: Zapytanie<F, E, D, K>['gcTime'];
   ponawiaj?: Zapytanie<F, E, D, K>['retry'];
   opóźnieniePonowienia?: Zapytanie<F, E, D, K>['retryDelay'];
   odświeżajCo?: Zapytanie<F, E, D, K>['refetchInterval'];
+  odświeżajWTle?: Zapytanie<F, E, D, K>['refetchIntervalInBackground'];
   odświeżPrzyFokusie?: Zapytanie<F, E, D, K>['refetchOnWindowFocus'];
   odświeżPrzyMontowaniu?: Zapytanie<F, E, D, K>['refetchOnMount'];
   odświeżPoPołączeniu?: Zapytanie<F, E, D, K>['refetchOnReconnect'];
+  ponawiajPrzyMontowaniu?: Zapytanie<F, E, D, K>['retryOnMount'];
+  czasDanychPoczątkowych?: number | (() => number | undefined);
+  zachowanie?: Zapytanie<F, E, D, K>['behavior'];
+  trybSieci?: Zapytanie<F, E, D, K>['networkMode'];
+  metadane?: Zapytanie<F, E, D, K>['meta'];
+  skrótZapytania?: string;
+  funkcjaSkrótuKlucza?: Zapytanie<F, E, D, K>['queryKeyHashFn'];
+  utrwalacz?: Zapytanie<F, E, D, K>['persister'];
+  współdzielenieStruktury?: Zapytanie<F, E, D, K>['structuralSharing'];
+  powiadamiajOZmianach?: Zapytanie<F, E, D, K>['notifyOnChangeProps'];
+  rzucajBłędy?: Zapytanie<F, E, D, K>['throwOnError'];
+  subskrybowane?: boolean;
+}
+
+export interface OpcjeZPolskimiKluczami<F, E = DefaultError, D = F, K extends QueryKey = QueryKey>
+  extends Omit<Zapytanie<F, E, D, K>, 'queryKey' | 'queryFn'>, PolskieOpcjeZapytania<F, E, D, K> {
+  kluczZapytania: K;
+  funkcjaZapytania?: QueryFunction<F, K> | SkipToken;
   wybierz?: (dane: F) => D;
   daneZastępcze?: Zapytanie<F, E, D, K>['placeholderData'];
   danePoczątkowe?: F | (() => F);
@@ -98,23 +111,49 @@ export interface OpcjeMutacjiZPolskimiKluczami<D = unknown, E = DefaultError, Z 
   ponawiaj?: UseMutationOptions<D, E, Z, K>['retry'];
   opóźnieniePonowienia?: UseMutationOptions<D, E, Z, K>['retryDelay'];
   czasPrzechowywania?: UseMutationOptions<D, E, Z, K>['gcTime'];
+  trybSieci?: UseMutationOptions<D, E, Z, K>['networkMode'];
+  metadane?: UseMutationOptions<D, E, Z, K>['meta'];
+  zakres?: UseMutationOptions<D, E, Z, K>['scope'];
+  rzucajBłędy?: UseMutationOptions<D, E, Z, K>['throwOnError'];
 }
 
-function przełóż(opcje: object, tabela: Record<string, string>): any {
-  const kopia = { ...opcje } as Record<string, unknown>;
-  for (const [polska, angielska] of Object.entries(tabela)) {
-    if (!(polska in kopia)) continue;
-    kopia[angielska] ??= kopia[polska];
-    delete kopia[polska];
+type Funkcja = (...argumenty: any[]) => any;
+
+/** Metody wyniku, którym trzeba przełożyć opcje, gdy woła się je po polsku. */
+const Z_OPCJAMI: Partial<Record<keyof Pola, Parameters<typeof zKluczami>[1]>> = {
+  mutuj: { argumenty: [undefined, OPCJE_WYWOŁANIA] },
+  mutujAsynchronicznie: { argumenty: [undefined, OPCJE_WYWOŁANIA] },
+  odśwież: { argumenty: [OPCJE_ODŚWIEŻANIA] },
+  pobierzNastępnąStronę: { argumenty: [OPCJE_ODŚWIEŻANIA] },
+  pobierzPoprzedniąStronę: { argumenty: [OPCJE_ODŚWIEŻANIA] },
+};
+
+const opakowaneFunkcje = new WeakMap<Funkcja, Funkcja>();
+const pośredniki = new WeakMap<object, unknown>();
+
+/**
+ * Odczyt przez pośrednika idzie przez angielską nazwę, więc śledzenie pól w TanStack Query działa.
+ * `strony` mówi, że to zapytanie nieskończone i `dane` mają też `strony`.
+ */
+export function spolszczWynik(wynik: object, strony = false): any {
+  let pośrednik = pośredniki.get(wynik);
+  if (!pośrednik) {
+    pośrednik = new Proxy(wynik, {
+      get: (cel, pole) => {
+        if (typeof pole !== 'string' || !Object.hasOwn(POLA_WYNIKU, pole)) return Reflect.get(cel, pole);
+        const wartość = Reflect.get(cel, POLA_WYNIKU[pole as keyof Pola]);
+        const opis = Z_OPCJAMI[pole as keyof Pola];
+        if (opis && typeof wartość === 'function') {
+          let opakowana = opakowaneFunkcje.get(wartość);
+          if (!opakowana) opakowaneFunkcje.set(wartość, (opakowana = zKluczami(wartość as Funkcja, opis)));
+          return opakowana;
+        }
+        return strony && pole === 'dane' ? spolszczStrony(wartość) : wartość;
+      },
+    });
+    pośredniki.set(wynik, pośrednik);
   }
-  return kopia;
-}
-
-/** Odczyt przez pośrednika idzie przez angielską nazwę, więc śledzenie pól w TanStack Query działa. */
-function spolszczWynik(wynik: object): any {
-  return new Proxy(wynik, {
-    get: (cel, pole) => Reflect.get(cel, typeof pole === 'string' && Object.hasOwn(POLA_WYNIKU, pole) ? POLA_WYNIKU[pole as keyof Pola] : pole),
-  });
+  return pośrednik;
 }
 
 export interface UseZapytanie {
@@ -129,8 +168,8 @@ export interface UseMutacja {
 
 /** `useQuery`. @tłumaczy useQuery */
 export const useZapytanie = ((opcje: object, klient?: QueryClient) =>
-  spolszczWynik(useQuery(przełóż(opcje, OPCJE_ZAPYTANIA), klient))) as UseZapytanie;
+  spolszczWynik(useQuery(przełóż(opcje, OPCJE_ZAPYTANIA) as any, klient))) as UseZapytanie;
 
 /** `useMutation`. @tłumaczy useMutation */
 export const useMutacja = ((opcje: object, klient?: QueryClient) =>
-  spolszczWynik(useMutation(przełóż(opcje, OPCJE_MUTACJI), klient))) as UseMutacja;
+  spolszczWynik(useMutation(przełóż(opcje, OPCJE_MUTACJI) as any, klient))) as UseMutacja;

@@ -46,6 +46,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./atrybuty": {
+      "types": "./dist/atrybuty.d.ts",
+      "default": "./dist/atrybuty.js"
+    },
     "./package.json": "./package.json"
   },
   "devDependencies": {

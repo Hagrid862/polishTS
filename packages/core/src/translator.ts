@@ -13,8 +13,8 @@ export interface TranslateOptions {
 }
 
 /**
- * Tłumaczy słowa stojące w pozycji słowa kluczowego, a resztę zostawia co do
- * bajta. Nigdy nie rzuca wyjątku: błędne wejście odrzuci parser TypeScriptu.
+ * Tłumaczy słowa stojące w pozycji słowa kluczowego i polskie atrybuty elementów
+ * wbudowanych JSX, a resztę zostawia co do bajta. Nigdy nie rzuca wyjątku: błędne wejście odrzuci parser TypeScriptu.
  */
 export function translate(source: string, options: TranslateOptions = {}): TranslatedSource {
   let classifier = new Classifier(source, options.jsx);
@@ -36,7 +36,7 @@ export function translate(source: string, options: TranslateOptions = {}): Trans
   for (const token of classifier.marks.sort((a, b) => a.start - b.start)) {
     if (token.start < copied) continue;
     copy(token.start);
-    const value = TRANSLATIONS[token.value]!;
+    const value = token.replacement ?? TRANSLATIONS[token.value]!;
     parts.push(value);
     const length = token.value.length;
     for (let j = 0; j < value.length; j++) {

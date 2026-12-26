@@ -42,6 +42,27 @@ program.parsuj();
 
 Uruchomienie: `pltsn cli.plts argumenty...` z paczki `@polishts/node`.
 
+## Opcje i pola po polsku
+
+Angielskie nazwy nadal działają.
+
+| Gdzie | Po polsku |
+|---|---|
+| `polecenie`, `dodajPolecenie` | `ukryte`, `domyślne`, `bezPomocy`, `plikWykonywalny` |
+| `parsuj`, `parsujAsynchronicznie` | `źródło` (wartości `"node"`, `"electron"`, `"user"` bez zmian) |
+| `parsujOpcje` (wynik) | `operandy`, `nieznane` |
+| `błąd` | `kod`, `kodWyjścia` |
+| `BłądCommandera` | `kod`, `kodWyjścia`, `komunikat`, `zagnieżdżonyBłąd` |
+| `pomoc`, `wypiszPomoc`, `treśćPomocy` | `błąd` |
+| `skonfigurujWyjście` | `piszNaWyjście`, `piszNaBłędy`, `wypiszBłąd`, `szerokośćPomocyWyjścia`, `szerokośćPomocyBłędów`, `czyKoloryWyjścia`, `czyKoloryBłędów`, `usuńKolory` |
+| `skonfigurujPomoc`, `utwórzPomoc()` | składowe `Help`: `sortujOpcje`, `szerokośćPomocy`, `terminOpcji`, `formatujPomoc` i pozostałe (tabela `POMOC`) |
+
+```ts
+polecenie.skonfigurujPomoc({ sortujOpcje: prawda, terminOpcji: (opcja) => opcja.flagi });
+```
+
+Własne metody pomocy podawaj przez `skonfigurujPomoc`. Metoda o polskiej nazwie w klasie dziedziczącej po `Help` nie zostanie wywołana, bo commander woła nazwy angielskie.
+
 ## Komunikaty po polsku
 
 Błędy parsowania (`błąd: brak wymaganego argumentu 'co'`), nagłówki pomocy (`Użycie:`, `Opcje:`, `Polecenia:`) i wbudowane opisy są po polsku w poleceniach tworzonych przez tę paczkę. Kody błędów (`commander.missingArgument`) i Twoje własne komunikaty się nie zmieniają. `przetłumaczBłądPolecenia(tekst)` tłumaczy sam komunikat.
@@ -49,7 +70,7 @@ Błędy parsowania (`błąd: brak wymaganego argumentu 'co'`), nagłówki pomocy
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 130 z 131 nazw publicznego API (mierzone: `commander`, `Command`, `Option`, `Argument`, `typy commander`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 285 z 287 nazw publicznego API (mierzone: `commander`, `Command`, `Option`, `Argument`, `typy commander`, `opcje i wyniki commander`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -58,6 +79,7 @@ Polską nazwę ma 130 z 131 nazw publicznego API (mierzone: `commander`, `Comman
 | `Option` | 29 | 0 | 29 |
 | `Argument` | 12 | 0 | 12 |
 | `typy commander` | 13 | 0 | 13 |
+| `opcje i wyniki commander` | 155 | 1 | 156 |
 
 - to samo słowo lub skrót po polsku: `argument`
 <!-- /po-angielsku -->

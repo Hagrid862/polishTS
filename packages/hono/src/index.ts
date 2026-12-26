@@ -2,6 +2,42 @@
 import { Hono, type Context, type Env, type Input, type Schema } from 'hono';
 import { HonoBase } from 'hono/hono-base';
 import { HonoRequest } from 'hono/request';
+import type { TypedResponse } from 'hono/types';
+import type { BodyData } from 'hono/utils/body';
+import type { ContentfulStatusCode, StatusCode } from 'hono/utils/http-status';
+import { zKluczami, type OpisFunkcji } from '@polishts/klucze';
+
+/** Opcje odpowiedzi (`ResponseInit`) z polskimi kluczami. */
+export interface OpcjeOdpowiedzi<S extends StatusCode = StatusCode> {
+  nagłówki?: ConstructorParameters<typeof Headers>[0] | Record<string, string | string[]>;
+  status?: S;
+  headers?: ConstructorParameters<typeof Headers>[0] | Record<string, string | string[]>;
+}
+
+/** Opcje `ustawNagłówek`. */
+export interface OpcjeNagłówka {
+  /** `append`: dodaje kolejną wartość zamiast zastępować. */
+  dopisz?: boolean;
+  append?: boolean;
+}
+
+/** Opcje `parsujTreść`. */
+export interface OpcjeParsowaniaTreści {
+  /** `all`: wszystkie wartości pola o tej samej nazwie. */
+  wszystkie?: boolean;
+  /** `dot`: klucze z kropkami tworzą obiekty zagnieżdżone. */
+  kropki?: boolean;
+  all?: boolean;
+  dot?: boolean;
+}
+
+/** Opcje `zamontuj`; jak w Hono, może to być też sama funkcja `obsługaOpcji`. */
+export interface OpcjeMontowania {
+  obsługaOpcji?: (kontekst: Context) => unknown;
+  zastąpŻądanie?: ((żądanie: Request) => Request) | false;
+}
+
+type Dane = string | ArrayBuffer | ReadableStream | Uint8Array<ArrayBuffer>;
 
 declare module 'hono/hono-base' {
   interface HonoBase<E extends Env = Env, S extends Schema = {}, BasePath extends string = '/', CurrentPath extends string = BasePath> {
@@ -27,7 +63,7 @@ declare module 'hono/hono-base' {
     obsłużFetch: this['fetch'];
     odpal: this['fire'];
     pobierzŚcieżkę: this['getPath'];
-    zamontuj: this['mount'];
+    zamontuj: this['mount'] & ((ścieżka: string, obsługa: (żądanie: Request, ...reszta: any[]) => Response | Promise<Response>, opcje?: OpcjeMontowania) => Hono<E, S, BasePath>);
     opcjeHttp: this['options'];
     trasownik: this['router'];
     trasy: this['routes'];
@@ -41,12 +77,12 @@ declare module 'hono' {
     readonly zmienne: this['var'];
     readonly błąd: this['error'];
     odpowiedź: this['res'];
-    tekst: this['text'];
-    treść: this['body'];
+    tekst: this['text'] & (<T extends string, Kod extends ContentfulStatusCode = ContentfulStatusCode>(tekst: T, opcje: OpcjeOdpowiedzi<Kod>) => Response & TypedResponse<T, Kod, 'text'>);
+    treść: this['body'] & ((dane: Dane | null, opcje: OpcjeOdpowiedzi) => Response);
     przekieruj: this['redirect'];
     nieZnaleziono: this['notFound'];
     ustawKod: this['status'];
-    ustawNagłówek: this['header'];
+    ustawNagłówek: this['header'] & ((nazwa: string, wartość: string | undefined, opcje: OpcjeNagłówka) => void);
     ustaw: this['set'];
     pobierz: this['get'];
     renderuj: this['render'];
@@ -54,7 +90,7 @@ declare module 'hono' {
     kontekstWykonania: this['executionCtx'];
     zakończone: this['finalized'];
     pobierzUkład: this['getLayout'];
-    nowaOdpowiedź: this['newResponse'];
+    nowaOdpowiedź: this['newResponse'] & ((dane: Dane | null, opcje: OpcjeOdpowiedzi) => Response);
     ustawUkład: this['setLayout'];
     ustawRenderowanie: this['setRenderer'];
   }
@@ -67,7 +103,7 @@ declare module 'hono/request' {
     zapytania: this['queries'];
     nagłówek: this['header'];
     tekst: this['text'];
-    parsujTreść: this['parseBody'];
+    parsujTreść: this['parseBody'] & (<T extends BodyData = BodyData>(opcje: OpcjeParsowaniaTreści) => Promise<T>);
     zwalidowane: this['valid'];
     readonly metoda: this['method'];
     readonly ścieżka: this['path'];
@@ -153,6 +189,18 @@ const ŻĄDANIE = {
   ścieżkaTrasy: 'routePath',
 } as const;
 
+const INIT = { nagłówki: 'headers' } as const;
+
+/** Metody, których opcje można pisać po polsku: polska nazwa metody → opis argumentów. */
+const OPCJE: Record<string, OpisFunkcji> = {
+  tekst: { argumenty: [undefined, INIT] },
+  treść: { argumenty: [undefined, INIT] },
+  nowaOdpowiedź: { argumenty: [undefined, INIT] },
+  ustawNagłówek: { argumenty: [undefined, undefined, { dopisz: 'append' }] },
+  parsujTreść: { argumenty: [{ wszystkie: 'all', kropki: 'dot' }] },
+  zamontuj: { argumenty: [undefined, undefined, { obsługaOpcji: 'optionHandler', zastąpŻądanie: 'replaceRequest' }] },
+};
+
 /** Dodaje polskie gettery do prototypu; funkcje są wiązane z obiektem (Hono ma pola prywatne). */
 function aliasy(klasa: { prototype: object }, tabela: Record<string, string>): void {
   for (const [polska, angielska] of Object.entries(tabela)) {
@@ -160,7 +208,9 @@ function aliasy(klasa: { prototype: object }, tabela: Record<string, string>): v
       configurable: true,
       get(this: any) {
         const wartość = this[angielska];
-        return typeof wartość === 'function' ? wartość.bind(this) : wartość;
+        if (typeof wartość !== 'function') return wartość;
+        const związana = wartość.bind(this) as (...argumenty: unknown[]) => unknown;
+        return Object.hasOwn(OPCJE, polska) ? zKluczami(związana, OPCJE[polska]!) : związana;
       },
       set(this: any, wartość: unknown) {
         this[angielska] = wartość;

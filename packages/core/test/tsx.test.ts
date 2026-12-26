@@ -4,7 +4,8 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { describe, it } from 'node:test';
-import { transpile } from '../src/index.js';
+import { originalPositionFor, TraceMap } from '@jridgewell/trace-mapping';
+import { transpile, transpileWithMap } from '../src/index.js';
 
 const component = `
 typ Props<T extends string = string> = { name: T; value: T; };
@@ -70,6 +71,37 @@ describe('składnia TSX i React', () => {
       }
     } finally {
       rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('polskie atrybuty JSX', () => {
+  const tsx = (źródło: string) => transpile(źródło, { jsx: true });
+
+  it('tłumaczy atrybuty tylko na elementach wbudowanych', () => {
+    const wynik = tsx('stała a = <div klasa="x" przyKliknięciu={prawda} klucz="1"><label dlaPola="p" /><svg szerokośćObrysu={2}><path d="M0" wypełnienie="red" /></svg></div>;');
+    assert.match(wynik, /<div className="x" onClick=\{true\} key="1">/);
+    assert.match(wynik, /<label htmlFor="p" \/>/);
+    assert.match(wynik, /<svg strokeWidth=\{2\}><path d="M0" fill="red" \/><\/svg>/);
+  });
+
+  it('zostawia komponenty, elementy niestandardowe, spread, wartości i tekst', () => {
+    const źródło = 'stała a = <Karta klasa="klasa"><a.b klasa="y" /><moj-element klasa="z" /><p title="klasa" {...klasa}>klasa przyKliknięciu</p></Karta>;';
+    assert.equal(tsx(źródło), źródło.replace('stała', 'const'));
+  });
+
+  it('nie zmienia atrybutów zapisanych po angielsku ani spoza tabeli', () => {
+    const wynik = tsx('stała a = <div className="x" data-klasa="y" aria-label="z" mojAtrybut />;');
+    assert.match(wynik, /<div className="x" data-klasa="y" aria-label="z" mojAtrybut \/>/);
+  });
+
+  it('source mapa prowadzi z angielskiej nazwy do polskiej', () => {
+    const źródło = 'const a = <div klasa="x" przyKliknięciu={f} tytuł="t" />;';
+    const { code, map } = transpileWithMap(źródło, { jsx: true, filename: 'a.pltsx' });
+    const ślad = new TraceMap(map as never);
+    for (const [angielska, polska] of [['className', 'klasa'], ['onClick', 'przyKliknięciu'], ['title', 'tytuł'], ['{f}', '{f}']] as const) {
+      const miejsce = originalPositionFor(ślad, { line: 1, column: code.indexOf(angielska) });
+      assert.equal(miejsce.column, źródło.indexOf(polska), angielska);
     }
   });
 });

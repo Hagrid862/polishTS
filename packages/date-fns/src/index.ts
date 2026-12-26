@@ -23,14 +23,13 @@ export {
   przedziałNaCzasTrwania,
 } from './lokalizacja.js';
 export { ustawPolskąLokalizację, wyłączPolskąLokalizację, wMilisekundach } from './lokalizacja.js';
-export { KLUCZE_CZASU, KLUCZE_OPCJI, type Opcje } from './klucze.js';
+export { KLUCZE_CZASU, KLUCZE_OPCJI, KLUCZE_PRZEDZIAŁU, KLUCZE_DATY, type Opcje } from './klucze.js';
 export { pl as polskaLokalizacja } from 'date-fns/locale/pl';
 
 // Formatowanie i parsowanie
 export {
   lightFormat as formatujProsto,
   formatISO9075 as formatujIso9075,
-  formatRFC3339 as formatujRfc3339,
   formatRFC7231 as formatujRfc7231,
   formatISODuration as formatujCzasTrwaniaIso,
   intlFormat as formatujIntl,
@@ -113,7 +112,6 @@ export {
   max as maksimum,
   closestTo as najbliższa,
   closestIndexTo as indeksNajbliższej,
-  clamp as ogranicz,
   isSameSecond as czyTaSamaSekunda,
   isSameMinute as czyTaSamaMinuta,
   isSameHour as czyTaSamaGodzina,
@@ -164,7 +162,6 @@ export {
   getYear as pobierzRok,
   getDaysInMonth as pobierzLiczbęDniMiesiąca,
   getDaysInYear as pobierzLiczbęDniRoku,
-  set as ustaw,
   setMilliseconds as ustawMilisekundy,
   setSeconds as ustawSekundy,
   setMinutes as ustawMinuty,
@@ -187,18 +184,22 @@ export {
   previousFriday as poprzedniPiątek,
 } from 'date-fns';
 
-// Przedziały
+// Przedziały, wartości daty i inne funkcje z polskimi kluczami
 export {
-  interval as przedział,
-  isWithinInterval as czyWPrzedziale,
-  areIntervalsOverlapping as czyPrzedziałySięPokrywają,
-  getOverlappingDaysInIntervals as pobierzWspólneDniPrzedziałów,
-  eachHourOfInterval as każdaGodzinaPrzedziału,
-  eachDayOfInterval as każdyDzieńPrzedziału,
-  eachMonthOfInterval as każdyMiesiącPrzedziału,
-  eachYearOfInterval as każdyRokPrzedziału,
-  eachWeekendOfInterval as każdyWeekendPrzedziału,
-} from 'date-fns';
+  przedział,
+  czyWPrzedziale,
+  czyPrzedziałySięPokrywają,
+  pobierzWspólneDniPrzedziałów,
+  ogranicz,
+  każdaGodzinaPrzedziału,
+  każdyDzieńPrzedziału,
+  każdyMiesiącPrzedziału,
+  każdyRokPrzedziału,
+  każdyWeekendPrzedziału,
+  ustaw,
+  formatujRfc3339,
+} from './przedzialy.js';
+export type { PrzedziałPoPolsku, DowolnyPrzedział, WartościDaty } from './przedzialy.js';
 
 // Ustawienia
 export {

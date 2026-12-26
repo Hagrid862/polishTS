@@ -12,6 +12,7 @@ export type { SourceMap } from './source-map.js';
 export { DICTIONARY, TYPE_NAMES, TRANSLATIONS } from './dictionary.js';
 export { translateProject, watchProject, type ProjectTranslationResult } from './project.js';
 export { isPolishFile, isPolishJsx } from './files.js';
+export { ATRYBUTY, czyElementWbudowany, type Atrybuty } from './atrybuty.js';
 
 export interface TranspileOptions {
   /** Zastępuje wbudowany parser Babel, np. żeby przypiąć w projekcie konkretne wydanie. */

@@ -45,7 +45,6 @@ export type {
   RawRequestDefaultExpression as DomyślneWyrażenieSurowegoŻądania,
   RawServerBase as BazaSurowegoSerwera,
   RawServerDefault as DomyślnySurowySerwer,
-  RegisterOptions as OpcjeRejestracji,
   RequestBodyDefault as DomyślnaTreśćŻądania,
   RequestGenericInterface as GenerycznyInterfejsŻądania,
   RequestHeadersDefault as DomyślneNagłówkiŻądania,

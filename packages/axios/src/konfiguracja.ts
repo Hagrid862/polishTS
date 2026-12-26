@@ -1,5 +1,12 @@
 /** Polskie nazwy opcji żądania. Angielskie nadal działają; gdy są obie, wygrywa polska. */
 import type { AxiosBasicCredentials, AxiosRequestConfig } from 'axios';
+import { przełóż } from '@polishts/klucze';
+import {
+  SERIALIZATOR,
+  SERIALIZATOR_PARAMETRÓW,
+  type OpcjeSerializatoraFormularza,
+  type OpcjeSerializatoraParametrów,
+} from './naglowki.js';
 
 export interface PolskieOpcje<D = any> {
   adres?: AxiosRequestConfig['url'];
@@ -26,7 +33,7 @@ export interface PolskieOpcje<D = any> {
   rodzinaAdresów?: AxiosRequestConfig['family'];
   opcjeFetch?: AxiosRequestConfig['fetchOptions'];
   politykaNagłówkówFormularza?: AxiosRequestConfig['formDataHeaderPolicy'];
-  serializatorFormularza?: AxiosRequestConfig['formSerializer'];
+  serializatorFormularza?: OpcjeSerializatoraFormularza;
   opcjeHttp2?: AxiosRequestConfig['http2Options'];
   agentHttp?: AxiosRequestConfig['httpAgent'];
   wersjaHttp?: AxiosRequestConfig['httpVersion'];
@@ -36,7 +43,7 @@ export interface PolskieOpcje<D = any> {
   maksDługośćTreści?: AxiosRequestConfig['maxBodyLength'];
   maksDługośćZawartości?: AxiosRequestConfig['maxContentLength'];
   maksPrędkość?: AxiosRequestConfig['maxRate'];
-  serializatorParametrów?: AxiosRequestConfig['paramsSerializer'];
+  serializatorParametrów?: OpcjeSerializatoraParametrów | AxiosRequestConfig['paramsSerializer'];
   parsujZFunkcjąOdtwarzającą?: AxiosRequestConfig['parseReviver'];
   pośrednikSieciowy?: AxiosRequestConfig['proxy'];
   ukrywane?: AxiosRequestConfig['redact'];
@@ -117,5 +124,7 @@ export function naKonfiguracjęAxios<D = any>(konfiguracja: Konfiguracja<D> = {}
   }
   const auth = wynik['auth'] as { użytkownik?: string; hasło?: string } | undefined;
   if (auth?.użytkownik !== undefined) wynik['auth'] = { username: auth.użytkownik, password: auth.hasło };
+  if (wynik['formSerializer']) wynik['formSerializer'] = przełóż(wynik['formSerializer'], SERIALIZATOR);
+  if (wynik['paramsSerializer']) wynik['paramsSerializer'] = przełóż(wynik['paramsSerializer'], SERIALIZATOR_PARAMETRÓW);
   return wynik as AxiosRequestConfig<D>;
 }

@@ -2,6 +2,7 @@
 import * as z from 'zod';
 import { zainstalujMetody } from './metody.js';
 import { ustawPolskieBłędy } from './bledy.js';
+import { zPolskimiParametrami } from './budowniczowie.js';
 
 zainstalujMetody();
 // Sam import włącza polskie komunikaty; `wyłączPolskieBłędy()` przywraca poprzednie.
@@ -11,7 +12,7 @@ export { ustawPolskieBłędy, wyłączPolskieBłędy } from './bledy.js';
 export type { Wynik } from './metody.js';
 
 /** Budowniczowie schematów: `schemat.obiekt({ imie: schemat.ciąg() })`. */
-export const schemat = {
+export const schemat = zPolskimiParametrami({
   ciąg: z.string,
   liczba: z.number,
   całkowita: z.int,
@@ -87,7 +88,7 @@ export const schemat = {
     data: z.coerce.date,
     dużaLiczba: z.coerce.bigint,
   },
-};
+});
 
 /** @tłumaczy infer
  * Typ sparsowanej wartości (`z.infer`): `Wywnioskuj<typeof Osoba>`. */
@@ -100,9 +101,10 @@ export type Schemat<Wyjście = unknown, Wejście = unknown> = z.ZodType<Wyjście
 export {
   ZodError as BłądWalidacji,
   prettifyError as czytelnyBłąd,
-  flattenError as spłaszczBłąd,
   treeifyError as drzewoBłędów,
-  toJSONSchema as doSchematuJson,
 } from 'zod';
 export * from './reszta.js';
+export * from './dodatki.js';
+export type { BudowniczowiePoPolsku } from './budowniczowie.js';
+export type { PoPolsku } from './parametry.js';
 export type * from './typy-pl.js';

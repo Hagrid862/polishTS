@@ -7,11 +7,13 @@
  * `take()` pobiera słowo jako słowo kluczowe (zostanie przetłumaczone); `skip()`
  * pobiera je jako cokolwiek innego (nazwę, literał, interpunkcję).
  */
+import { ATRYBUTY, czyElementWbudowany } from './atrybuty.js';
 import { DICTIONARY, TYPE_NAMES } from './dictionary.js';
 import { scan, scanRegex, scanTemplateChunk, type Token } from './lexer.js';
 
 // Map, żeby `toString` ani `constructor` nie znalazły się w prototypie.
 const words = new Map(Object.entries(DICTIONARY));
+const attributes = new Map<string, string>(Object.entries(ATRYBUTY));
 const typeNames = new Set(Object.keys(TYPE_NAMES));
 
 const set = (list: string): Set<string> => new Set(list.split(' '));
@@ -28,6 +30,9 @@ const notAfterModifier = set('( = ; : < ? ! } ,');
 
 /** Rzucane, gdy wejście nie pasuje; służy i do nawrotów, i do wychodzenia z błędów. */
 const FAIL = Symbol('fail');
+
+/** Słowo do podmiany; atrybut JSX niesie własne tłumaczenie zamiast słownikowego. */
+export type Mark = Token & { replacement?: string };
 
 export interface Binding {
   name: string;
@@ -47,8 +52,8 @@ interface Checkpoint {
 }
 
 export class Classifier {
-  /** Tokeny w pozycji słowa kluczowego, które są w słowniku. */
-  readonly marks: Token[] = [];
+  /** Tokeny w pozycji słowa kluczowego, które są w słowniku, i polskie atrybuty JSX. */
+  readonly marks: Mark[] = [];
   /** Deklaracje, których nazwa jest zarazem słowem ze słownika. */
   readonly bindings: Binding[] = [];
   private t: Token;
@@ -1409,18 +1414,22 @@ export class Classifier {
     this.unary();
   }
 
-  /** Parsuje element zaczynający się od `<` i zwraca pozycję za nim. Nazwy i tekst zostają bez zmian. */
+  /**
+   * Parsuje element zaczynający się od `<` i zwraca pozycję za nim. Nazwy znaczników i tekst zostają
+   * bez zmian; polskie nazwy atrybutów elementów wbudowanych (`<div klasa>`) są oznaczane do podmiany.
+   */
   private element(open: number): number {
     const name = /[$_\p{ID_Start}][$\-\p{ID_Continue}]*(?:[.:][$\-\p{ID_Continue}]+)*/uy;
-    const readName = (): void => {
+    const readName = (): string => {
       name.lastIndex = this.t.start;
       const found = name.exec(this.source);
       if (!found) this.fail();
       this.jump(name.lastIndex);
+      return found[0];
     };
     this.jump(open + 1);
     if (!this.isPunct('>')) {
-      readName();
+      const intrinsic = czyElementWbudowany(readName());
       if (this.startsTypeArguments()) this.typeArguments();
       while (!this.isPunct('>') && !this.isPunct('/')) {
         if (this.isPunct('{')) {
@@ -1430,7 +1439,10 @@ export class Classifier {
           this.expect('}');
           continue;
         }
-        readName();
+        const attribute = this.t;
+        const written = readName();
+        const replacement = intrinsic ? attributes.get(written) : undefined;
+        if (replacement) this.marks.push({ ...attribute, value: written, end: attribute.start + written.length, replacement });
         if (!this.isPunct('=')) continue;
         this.skip();
         const quote = this.t.value[0];

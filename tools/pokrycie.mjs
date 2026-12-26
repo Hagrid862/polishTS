@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { eksporty as eksportyWejść, pary, wejścia } from './nazwy.mjs';
-import { BEZ_POWIERZCHNI, POWIERZCHNIE } from './powierzchnie.mjs';
+import { BEZ_POWIERZCHNI, DODATKOWE_ŹRÓDŁA, POWIERZCHNIE } from './powierzchnie.mjs';
 import { globalne, podział } from './lib-globalne.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -74,7 +74,7 @@ export function nazwyPowierzchni(paczka) {
     }
     // `$connect` to nazwa publiczna Prismy, nie pole wewnętrzne.
     const ukryte = p.literały ? /^(?:_|__@|~|#)/ : /^(?:_|\$|__@|~|#)/;
-    return [p.id, [...new Set(nazwy)].filter((n) => n !== 'default' && !ukryte.test(n)).sort()];
+    return [p.id, [...new Set(nazwy)].filter((n) => n !== 'default' && !ukryte.test(n) && !p.pomiń?.test(n)).sort()];
   }));
 }
 
@@ -146,7 +146,9 @@ const NIE_W_GLOBALTHIS = new Set(['require', 'module', 'exports', '__dirname', '
 /** Pary z kodu paczki: [angielskie, polskie, tabela]. */
 export function paryPaczki(paczka) {
   const src = path.join(ROOT, 'packages', paczka, 'src');
-  return readdirSync(src, { recursive: true }).filter((p) => /\.[cm]?tsx?$/.test(p)).flatMap((p) => pary(path.join(src, p)));
+  const własne = readdirSync(src, { recursive: true }).filter((p) => /\.[cm]?tsx?$/.test(p)).map((p) => path.join(src, p));
+  const dodatkowe = (DODATKOWE_ŹRÓDŁA[paczka] ?? []).map((p) => path.join(ROOT, 'packages', p));
+  return [...własne, ...dodatkowe].flatMap(pary);
 }
 
 /**

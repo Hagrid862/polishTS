@@ -43,4 +43,26 @@ describe('@polishts/hono', () => {
     assert.equal(dane.brak, undefined);
     assert.equal(dane.id, '7');
   });
+
+  it('przyjmuje polskie klucze opcji odpowiedzi, nagłówków, treści i montowania', async () => {
+    const aplikacja = utwórzAplikację()
+      .dodaj('/formularz', async (c) => {
+        const dane = await c.żądanie.parsujTreść({ kropki: true, wszystkie: true });
+        c.ustawNagłówek('x-a', '1');
+        c.ustawNagłówek('x-a', '2', { dopisz: true });
+        return c.tekst(JSON.stringify(dane), { status: 201, nagłówki: { 'x-b': '3' } });
+      })
+      .pobierz('/pusto', (c) => c.treść(null, { status: 204, nagłówki: { 'x-c': '4' } }));
+    aplikacja.zamontuj('/obce', (żądanie, opcje) => new Response(`${new URL(żądanie.url).pathname} ${String(opcje)}`), {
+      obsługaOpcji: () => 'opcja',
+      zastąpŻądanie: false,
+    });
+    const odpowiedź = await aplikacja.żądanie('/formularz', { method: 'POST', body: new URLSearchParams({ 'o.imię': 'Ola' }) });
+    assert.equal(odpowiedź.status, 201);
+    assert.equal(odpowiedź.headers.get('x-a'), '1, 2');
+    assert.equal(odpowiedź.headers.get('x-b'), '3');
+    assert.deepEqual(await odpowiedź.json(), { o: { imię: 'Ola' } });
+    assert.equal((await aplikacja.żądanie('/pusto')).headers.get('x-c'), '4');
+    assert.equal(await (await aplikacja.żądanie('/obce/x')).text(), '/obce/x opcja');
+  });
 });

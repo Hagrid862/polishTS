@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import ts from 'typescript';
-import { TRANSLATIONS, isPolishFile, isPolishJsx } from '@polishts/core';
+import { ATRYBUTY, TRANSLATIONS, isPolishFile, isPolishJsx } from '@polishts/core';
 import { offsetToPosition, tokenize } from './mapping.js';
 import { MARKER, translateAtCursor, translateText, type Translation } from './translate.js';
 import { ustawJęzykDiagnostyki } from './language.js';
@@ -213,7 +213,10 @@ export class PltsProject {
       const pair = mapping.atGenerated(position);
       if (!pair || pair.source !== token.start) return undefined;
       const typescript = TRANSLATIONS[token.text];
-      if (typescript && typescript !== token.text && polish.translation.code.startsWith(typescript, pair.generated)) {
+      // Przy polskim atrybucie JSX (`klasa` → `className`) pokazujemy typ właściwości, nie słowo kluczowe.
+      const atrybut = (ATRYBUTY as Record<string, string>)[token.text];
+      const toAtrybut = atrybut !== undefined && pair.generatedLength === atrybut.length && polish.translation.code.startsWith(atrybut, pair.generated);
+      if (!toAtrybut && typescript && typescript !== token.text && polish.translation.code.startsWith(typescript, pair.generated)) {
         keyword = {
           text: `${token.text} → ${typescript}`,
           documentation: 'Słowo kluczowe PolishTS',

@@ -298,6 +298,9 @@ importers:
       '@polishts/node':
         specifier: workspace:^
         version: link:../node
+      '@types/lodash':
+        specifier: ^4.17.28
+        version: 4.17.28
       '@types/lodash-es':
         specifier: ^4.17.12
         version: 4.17.12
@@ -449,6 +452,12 @@ importers:
       '@types/react-dom':
         specifier: ^19.1.0
         version: 19.3.0(@types/react@19.3.4)
+      global-jsdom:
+        specifier: ^26.0.0
+        version: 26.0.0(jsdom@26.1.0)
+      jsdom:
+        specifier: ^26.1.0
+        version: 26.1.0
       react:
         specifier: ^19.1.0
         version: 19.3.1
@@ -510,13 +519,13 @@ importers:
 
   packages/react-router:
     dependencies:
+      '@polishts/core':
+        specifier: workspace:^
+        version: link:../core
       '@polishts/klucze':
         specifier: workspace:^
         version: link:../klucze
     devDependencies:
-      '@polishts/core':
-        specifier: workspace:^
-        version: link:../core
       '@polishts/node':
         specifier: workspace:^
         version: link:../node
@@ -742,6 +751,12 @@ importers:
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.5
+      expect-type:
+        specifier: ^1.4.0
+        version: 1.4.0
+      tinybench:
+        specifier: ^2.9.0
+        version: 2.9.0
       tsx:
         specifier: ^4.23.13
         version: 4.23.16

@@ -1,0 +1,18 @@
+importuj { opisz, zmierz, sprawdź } z "@polishts/vitest";
+
+zmienna ile = 0;
+
+opisz("pomiar", () => {
+  zmierz("dodawanie", () => {
+    ile++;
+  }, {
+    czas: 1,
+    liczbaPowtórzeń: 3,
+    czasRozgrzewki: 0,
+    powtórzeniaRozgrzewki: 1,
+    przygotuj: (zadanie) => {
+      jeżeli (zadanie.nazwa !== "dodawanie" || zadanie.bench.liczbaPowtórzeń !== 3) rzuć nowy Error("brak polskich nazw");
+    },
+    zgłaszajBłędy: prawda,
+  });
+});

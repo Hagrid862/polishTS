@@ -29,7 +29,6 @@ export type {
   FieldArrayProps as WłaściwościTablicyPól,
   FieldArrayWithId as TablicaPólZIdentyfikatorem,
   FieldElement as ElementPola,
-  FieldError as BłądPola,
   FieldErrorsImpl as ImplementacjaBłędówPól,
   FieldName as NazwaPola,
   FieldNamesMarkedBoolean as NazwyPólOznaczoneLogicznie,

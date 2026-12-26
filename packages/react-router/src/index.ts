@@ -1,46 +1,18 @@
-/** react-router z polskimi nazwami. Same aliasy, więc zachowanie i typy są te z react-routera. */
-
-// Trasowniki i komponenty.
-export {
-  Await as Oczekiwanie,
-  BrowserRouter as TrasownikPrzeglądarki,
-  Form as Formularz,
-  HashRouter as TrasownikHaszowy,
-  Link as Odnośnik,
-  MemoryRouter as TrasownikWPamięci,
-  NavLink as OdnośnikNawigacyjny,
-  Navigate as Przekierowanie,
-  Outlet as Wylot,
-  Route as Trasa,
-  RouterProvider as DostawcaTrasownika,
-  Routes as Trasy,
-  ScrollRestoration as PrzywracaniePrzewijania,
-  StaticRouter as TrasownikStatyczny,
-  createRoutesFromElements as utwórzTrasyZElementów,
-} from 'react-router';
+/**
+ * react-router z polskimi nazwami. Aliasy w tym pliku to eksporty react-routera; komponenty, hooki
+ * i funkcje z opcjami są w `komponenty.ts`, `funkcje.ts` i `trasy.ts`, gdzie tłumaczą polskie
+ * nazwy i wołają bibliotekę.
+ */
 
 // Hooki.
 export {
   useActionData as useDaneAkcji,
-  useBlocker as useBlokada,
-  useFetcher as usePobieracz,
-  useFetchers as usePobieracze,
-  useHref as useAdres,
   useLoaderData as useDaneŁadowarki,
-  useLocation as useLokalizacja,
-  useMatch as useDopasowanie,
-  useMatches as useDopasowania,
-  useNavigate as useNawigacja,
-  useNavigation as useStanNawigacji,
   useNavigationType as useRodzajNawigacji,
   useOutlet as useWylot,
   useOutletContext as useKontekstWylotu,
   useParams as useParametry,
-  useRevalidator as useOdświeżanie,
-  useRouteError as useBłądTrasy,
   useRouteLoaderData as useDaneŁadowarkiTrasy,
-  useSearchParams as useParametryZapytania,
-  useSubmit as useWysyłanie,
 } from 'react-router';
 
 // Funkcje.
@@ -48,12 +20,8 @@ export {
   createSearchParams as utwórzParametryZapytania,
   data as daneZOdpowiedzią,
   generatePath as wygenerujŚcieżkę,
-  isRouteErrorResponse as czyBłądOdpowiedzi,
-  matchPath as dopasujŚcieżkę,
-  matchRoutes as dopasujTrasy,
   redirect as przekieruj,
   replace as zastąpPrzekierowaniem,
-  resolvePath as rozwiążŚcieżkę,
 } from 'react-router';
 
 export type {
@@ -68,4 +36,6 @@ export type {
 export * from './reszta.js';
 export * from './niebezpieczne.js';
 export * from './trasy.js';
+export * from './komponenty.js';
+export * from './funkcje.js';
 export type * from './typy-pl.js';

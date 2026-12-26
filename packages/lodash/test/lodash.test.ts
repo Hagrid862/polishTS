@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
+import type { LoDashStatic } from 'lodash';
+import * as lodashEs from 'lodash-es';
 import * as L from '../src/index.js';
+
+/** `_` z lodash-es; @types/lodash-es nie opisują domyślnego eksportu. */
+const _ = (lodashEs as unknown as { default: LoDashStatic }).default;
 
 /** Nie przechodzi sprawdzania typów, jeśli te dwa typy nie są identyczne. */
 type Równe<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
@@ -56,4 +61,70 @@ describe('@polishts/lodash', () => {
     policz();
     assert.equal(ile, 2);
   });
+
+  it('ma polskie nazwy wszystkich metod łańcucha', () => {
+    const opakowanie = L.łańcuchWywołań([1]) as unknown as Record<string, unknown>;
+    for (const [polska, angielska] of Object.entries(L.METODY_ŁAŃCUCHA)) {
+      assert.equal(typeof opakowanie[polska], 'function', polska);
+      if (!['odbij', 'dławij', 'skróć', 'szablon'].includes(polska)) assert.ok(opakowanie[polska] === opakowanie[angielska], polska);
+    }
+    const angielskie = new Set<string>(Object.values(L.METODY_ŁAŃCUCHA));
+    const bezNazwy = Object.getOwnPropertyNames(_.prototype).filter((n) => !angielskie.has(n) && !Object.hasOwn(L.METODY_ŁAŃCUCHA, n));
+    assert.deepEqual(bezNazwy.sort(), ['constructor', 'next', 'toJSON', 'valueOf']);
+  });
+
+  it('pozwala pisać łańcuchy po polsku', () => {
+    const wynik = L.łańcuchWywołań([3, 1, 2]).filtruj((n) => n > 1).odwzoruj((n) => n * 10).posortujWedług().wartość();
+    potwierdź<Równe<typeof wynik, number[]>>();
+    assert.deepEqual(wynik, [20, 30]);
+    assert.equal(_([1, 2, 3]).suma(), 6);
+    assert.equal(_([1, 2, 3]).weź(2).odwróć().połącz('-'), '2-1');
+
+    const liczby = [2, 1];
+    const łańcuch = L.łańcuchWywołań(liczby);
+    łańcuch.dodajNaKoniec(3).sortuj().wartość();
+    assert.deepEqual(liczby, [1, 2, 3]);
+    assert.equal(_(liczby).zdejmij(), 3);
+    assert.deepEqual(L.łańcuchWywołań([1]).odwzoruj((n) => n + 1).zWartością([5]).wartość(), [6]);
+    assert.equal(_('abcdefgh').skróć({ długość: 5, zakończenie: '.' }), 'abcd.');
+    assert.equal(L.łańcuchWywołań('abcdefgh').skróć({ długość: 5, zakończenie: '.' }).wartość(), 'abcd.');
+    assert.equal(_('<%= d.x %>').szablon({ zmienna: 'd' })({ x: 1 }), '1');
+
+    let ile = 0;
+    const odroczona = _(() => (ile += 1)).odbij(1000, { naPoczątku: true, naKońcu: false }).wartość();
+    odroczona();
+    odroczona();
+    odroczona.anuluj();
+    assert.equal(ile, 1);
+  });
+
+  it('przyjmuje opcje po polsku', () => {
+    let ile = 0;
+    const odbita = L.odbij(() => (ile += 1), 1000, { naPoczątku: true, maksymalneOczekiwanie: 2000 });
+    assert.equal(odbita(), 1);
+    odbita();
+    assert.equal(odbita.opróżnij(), 2);
+    odbita.anuluj();
+
+    const zdławiona = L.dławij(() => (ile += 1), 1000, { naPoczątku: false });
+    zdławiona();
+    assert.equal(ile, 2);
+    zdławiona.anuluj();
+
+    const podwój = L.zapamiętaj((n: number) => n * 2);
+    podwój(4);
+    assert.equal(podwój.pamięćPodręczna.get(4), 8);
+    assert.equal(typeof L.zapamiętaj.Cache, 'function');
+
+    assert.equal(L.skróć('abcdefgh', { długość: 6, separator: 'c', zakończenie: '!' }), 'ab!');
+    assert.equal(L.szablon('[[ d.imie ]]', { interpolacja: /\[\[([\s\S]+?)\]\]/g, zmienna: 'd' })({ imie: 'Ola' }), 'Ola');
+    const dawne = L.ustawieniaSzablonów.interpolacja;
+    L.ustawieniaSzablonów.interpolacja = /\{([\s\S]+?)\}/g;
+    try {
+      assert.equal(L.szablon('{ x }')({ x: 'ok' }), 'ok');
+    } finally {
+      L.ustawieniaSzablonów.interpolacja = dawne;
+    }
+  });
 });
+

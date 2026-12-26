@@ -19,7 +19,7 @@ typ Osoba = Wywnioskuj<rodzaj Osoba>;
 
 stała wynik = Osoba.parsujBezpiecznie(dane);
 jeżeli (wynik.sukces) console.log(wynik.dane.imie);
-inaczej console.log(wynik.błąd.issues);
+inaczej console.log(wynik.błąd.problemy);
 ```
 
 | PolishTS | zod |
@@ -34,6 +34,19 @@ inaczej console.log(wynik.błąd.issues);
 | `Wywnioskuj`, `BłądWalidacji`, `czytelnyBłąd` | `z.infer`, `ZodError`, `prettifyError` |
 
 Pełna lista metod jest w `src/metody.ts`, a klas i funkcji w `src/reszta.ts`. Angielskie metody zoda nadal działają.
+
+## Parametry po polsku
+
+`schemat.*` i polskie metody przyjmują parametry po polsku; angielskie nazwy też działają. Klucze Twojego obiektu nie są przekładane.
+
+```ts
+stała Hasło = schemat.ciąg().minimum(8, { komunikat: "Za krótkie", przerwij: prawda });
+stała wynik = Hasło.parsujBezpiecznie("abc", { zgłaszajWejście: prawda });
+wynik.błąd?.problemy[0].komunikat;
+wynik.błąd?.spłaszcz().błędyFormularza;
+```
+
+Tak samo działają `doSchematuJson` (`cel`, `niereprezentowalne`), `zeSchematuJson` i `konfigurujZoda` (`błądNiestandardowy`). `z.*`, angielskie metody, eksportowane funkcje sprawdzeń (`sprawdźWarunek`, `minimalnaDługość`) i `kontekst.addIssue` w `sprawdźSzczegółowo` chcą kluczy angielskich.
 
 ## Zachowanie przy imporcie
 
@@ -50,7 +63,7 @@ Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 602 z 651 nazw publicznego API (mierzone: `zod`, `ZodType`, `ZodString`, `ZodNumber`, `ZodArray`, `ZodObject`, `ZodDate`, `typy zod`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 778 z 913 nazw publicznego API (mierzone: `zod`, `ZodType`, `ZodString`, `ZodNumber`, `ZodArray`, `ZodObject`, `ZodDate`, `typy zod`, `opcje i wyniki zod`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -62,8 +75,15 @@ Polską nazwę ma 602 z 651 nazw publicznego API (mierzone: `zod`, `ZodType`, `Z
 | `ZodObject` | 60 | 0 | 60 |
 | `ZodDate` | 49 | 0 | 49 |
 | `typy zod` | 39 | 0 | 39 |
+| `opcje i wyniki zod` | 176 | 86 | 262 |
 
 - to samo słowo lub skrót po polsku: `element`, `emoji`, `format`, `symbol`
 - nazwy formatów i standardów bez polskiego odpowiednika (UUID, JWT, IPv4, JSON, HTML…): `base64`, `base64url`, `cidrv4`, `cidrv6`, `cuid`, `cuid2`, `e164`, `guid`, `hex`, `iban`, `ipv4`, `ipv6`, `iso`, `json`, `jwt`, `ksuid`, `mac`, `nanoid`, `ulid`, `uuid`, `uuidv4`, `uuidv6`, `uuidv7`, `xid`
-- Parametry schematów (`message`, `error`) i pola `ZodError.issues` zostają po angielsku; same komunikaty są polskie.
+- to samo słowo lub skrót po polsku: `alg`, `id`, `minimum`, `uri`
+- słowa kluczowe standardu JSON Schema, które `doSchematuJson` i `zeSchematuJson` piszą i czytają dosłownie: `additionalItems`, `additionalProperties`, `allOf`, `anyOf`, `const`, `contains`, `contentEncoding`, `contentMediaType`, `contentSchema`, `dependentRequired`, `dependentSchemas`, `deprecated`, `else`, `examples`, `exclusiveMaximum`, `exclusiveMinimum`, `if`, `items`, `maxContains`, `maxItems`, `maxProperties`, `maximum`, `minContains`, `minItems`, `minProperties`, `not`, `oneOf`, `patternProperties`, `prefixItems`, `propertyNames`, `readOnly`, `then`, `title`, `unevaluatedItems`, `unevaluatedProperties`, `uniqueItems`, `writeOnly`
+- pola klasy `Error`, których szuka sam język: `name`, `stack`
+- wewnętrzne pole definicji schematu (`schemat.def`), które ustawia sam zod: `catchValue`, `checks`, `defaultValue`, `discriminator`, `entries`, `fn`, `getter`, `innerType`, `left`, `parts`, `reverseTransform`, `right`
+- wewnętrzne pole parsera, kompilatora albo sprawdzeń zoda (`@internal`, poza publicznym API): `Err`, `alloc`, `attach`, `callee`, `guard`, `islandable`, `issc`, `onattach`, `postProcessor`
+- Parametry po polsku (`komunikat`, `przerwij`) przyjmują `schemat.*` i polskie metody; `z.*`, angielskie metody, eksportowane funkcje sprawdzeń (`sprawdźWarunek`, `minimalnaDługość`) i `kontekst.addIssue` w `sprawdźSzczegółowo` chcą kluczy angielskich.
+- Wynik `doSchematuJson` to JSON Schema, a `meta` zapisuje w nim pola pod nazwami standardu (`title`, `examples`).
 <!-- /po-angielsku -->

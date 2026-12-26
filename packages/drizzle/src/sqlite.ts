@@ -1,5 +1,6 @@
 /** Tabele i kolumny SQLite. Działa z każdym sterownikiem SQLite z drizzle-orm. */
 import './metody.js';
+import './pola.js';
 
 export {
   sqliteTable as tabela,

@@ -1,6 +1,6 @@
 # @polishts/tanstack-query
 
-[TanStack Query](https://tanstack.com/query) (React) z polskimi nazwami. Opcje (`queryKey`, `queryFn`) i pola wyników (`data`, `isPending`, `mutate`) zachowują nazwy z biblioteki, razem z typami.
+[TanStack Query](https://tanstack.com/query) (React) z polskimi nazwami. Opcje i pola wyników można pisać po polsku (`kluczZapytania`, `dane`, `mutuj`); angielskie nazwy (`queryKey`, `data`, `mutate`) też działają. Typy zostają zachowane.
 
 ```bash
 npm install @polishts/tanstack-query @tanstack/react-query react
@@ -12,15 +12,15 @@ importuj { DostawcaKlientaZapytań, KlientZapytań, useZapytanie } z "@polishts/
 stała klient = nowy KlientZapytań();
 
 funkcja Zadania() {
-  stała { data, isPending } = useZapytanie({
-    queryKey: ["zadania"],
-    queryFn: asynchroniczna () => (oczekuj fetch("/zadania")).json(),
+  stała { dane, czyOczekuje } = useZapytanie({
+    kluczZapytania: ["zadania"],
+    funkcjaZapytania: asynchroniczna () => (oczekuj fetch("/zadania")).json(),
   });
-  zwróć <p>{isPending ? "Ładowanie" : data.length}</p>;
+  zwróć <p>{czyOczekuje ? "Ładowanie" : dane.length}</p>;
 }
 
 eksportuj funkcja Aplikacja() {
-  zwróć <DostawcaKlientaZapytań client={klient}><Zadania /></DostawcaKlientaZapytań>;
+  zwróć <DostawcaKlientaZapytań klient={klient}><Zadania /></DostawcaKlientaZapytań>;
 }
 ```
 
@@ -52,18 +52,30 @@ Metody klienta:
 
 Angielskie metody nadal działają.
 
+## Opcje i wyniki po polsku
+
+Klucze opcji (`czasŚwieżości`, `poSukcesie`, `parametrNastępnejStrony`) przyjmują hooki, metody i konstruktor klienta, funkcje `opcje…`, pamięci, obserwatorzy i komponenty. Wyniki hooków i metod mają polskie pola (`dane`, `czyBłąd`, `pobierzNastępnąStronę`), a zapytania i obserwatorzy z pamięci mają też polskie metody (`znajdź`, `unieważnij`, `subskrybuj`). Twoje dane nie są przekładane.
+
+```ts
+stała klient = nowy KlientZapytań({ opcjeDomyślne: { zapytania: { czasŚwieżości: 60_000 } } });
+oczekuj klient.unieważnijZapytania({ kluczZapytania: ["zadania"] }, { anulujTrwające: prawda });
+```
+
 Uruchomienie: `pltsn plik.pltsx` z paczki `@polishts/node`.
 
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 251 z 251 nazw publicznego API (mierzone: `@tanstack/react-query`, `QueryClient`, `typy @tanstack/react-query`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 469 z 474 nazw publicznego API (mierzone: `@tanstack/react-query`, `QueryClient`, `typy @tanstack/react-query`, `opcje i wyniki @tanstack/react-query`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `@tanstack/react-query` | 63 | 0 | 63 |
 | `QueryClient` | 34 | 0 | 34 |
 | `typy @tanstack/react-query` | 154 | 0 | 154 |
+| `opcje i wyniki @tanstack/react-query` | 218 | 5 | 223 |
 
-- Polskie klucze opcji i wyników mają `useZapytanie` i `useMutacja`; `useInfiniteQuery`, `useQueries` i `QueryClient` przyjmują opcje po angielsku.
+- to samo słowo lub skrót po polsku: `status`
+- tych właściwości szuka sam React (element JSX i `Context.Provider`): `children`, `key`, `props`, `value`
+- Argumenty, które biblioteka przekazuje Twoim funkcjom (`{ queryKey, signal, pageParam }` w `funkcjaZapytania`, zdarzenia z `subskrybuj` pamięci), oraz opcje oddawane przez `pobierzDomyślneZapytania` mają angielskie pola.
 <!-- /po-angielsku -->

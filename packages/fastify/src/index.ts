@@ -19,6 +19,22 @@ import type {
   ResolveFastifyRequestType,
 } from 'fastify/types/type-provider.js';
 import type { FastifyServerOptions } from 'fastify';
+import { przełóż } from '@polishts/klucze';
+import {
+  OPCJE_DZIENNIKA,
+  Z_OPCJAMI,
+  spolszczDziennik,
+  wstrzyknij,
+  type DziennikPolski,
+  type OdpowiedźWstrzyknięta,
+  type OpcjeDziennikaPotomnego,
+  type OpcjeNasłuchiwania,
+  type OpcjeRejestracji,
+  type OpcjeWstrzyknięcia,
+  type PolskaTrasaDoSzukania,
+  type TrasaPełna,
+  type TrasaSkrótem,
+} from './klucze.js';
 
 declare module 'fastify' {
   interface FastifyInstance<
@@ -29,22 +45,28 @@ declare module 'fastify' {
     TypeProvider extends FastifyTypeProvider = FastifyTypeProviderDefault,
   > {
     /** GET */
-    pobierz: this['get'];
+    pobierz: this['get'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
     /** POST */
-    dodaj: this['post'];
+    dodaj: this['post'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
     /** PUT */
-    zastąp: this['put'];
+    zastąp: this['put'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
     /** PATCH */
-    popraw: this['patch'];
+    popraw: this['patch'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
     /** DELETE */
-    skasuj: this['delete'];
-    wszystkie: this['all'];
-    trasa: this['route'];
-    zarejestruj: this['register'];
-    nasłuchuj: this['listen'];
+    skasuj: this['delete'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
+    wszystkie: this['all'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
+    trasa: this['route'] & TrasaPełna<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
+    zarejestruj: this['register'] & (<Opcje extends Record<string, unknown>>(wtyczka: Parameters<this['register']>[0], opcje?: Opcje & OpcjeRejestracji) => ReturnType<this['register']>);
+    nasłuchuj: this['listen'] & {
+      (opcje: OpcjeNasłuchiwania): Promise<string>;
+      (opcje: OpcjeNasłuchiwania, zwrotnie: (błąd: Error | null, adres: string) => void): void;
+    };
     zamknij: this['close'];
     gotowy: this['ready'];
-    wstrzyknij: this['inject'];
+    wstrzyknij: {
+      (opcje: OpcjeWstrzyknięcia | string): Promise<OdpowiedźWstrzyknięta>;
+      (opcje: OpcjeWstrzyknięcia | string, zwrotnie: (błąd: Error | undefined, odpowiedź: OdpowiedźWstrzyknięta | undefined) => void): void;
+    } & this['inject'];
     dodajHak: ((nazwa: keyof typeof HAKI, hak: (...argumenty: any[]) => any) => this) & this['addHook'];
     dodajSchemat: this['addSchema'];
     ozdób: this['decorate'];
@@ -52,17 +74,27 @@ declare module 'fastify' {
     ozdóbOdpowiedź: this['decorateReply'];
     ustawObsługęBłędów: this['setErrorHandler'];
     ustawObsługęNieznalezionych: this['setNotFoundHandler'];
-    readonly dziennik: this['log'];
-    dodajStrategięOgraniczeń: this['addConstraintStrategy'];
-    dodajParserTypuTreści: this['addContentTypeParser'];
-    dodajMetodęHttp: this['addHttpMethod'];
+    readonly dziennik: DziennikPolski<this['log']>;
+    dodajStrategięOgraniczeń: this['addConstraintStrategy'] & ((strategia: {
+      nazwa: string;
+      magazyn: () => { get(wartość: any): any; set(wartość: any, magazyn: any): void };
+      wyprowadźOgraniczenie(żądanie: any, kontekst?: any): unknown;
+      waliduj?(wartość: unknown): void;
+      musiPasowaćPoWyprowadzeniu?: boolean;
+    }) => void);
+    dodajParserTypuTreści: this['addContentTypeParser'] & ((
+      typTreści: string | string[] | RegExp,
+      opcje: { parsujJako?: 'string' | 'buffer'; limitTreści?: number },
+      parser: (żądanie: FastifyRequest, treść: any, gotowe: (błąd: Error | null, treść?: unknown) => void) => unknown,
+    ) => void);
+    dodajMetodęHttp: this['addHttpMethod'] & ((metoda: string, opcje?: { maTreść?: boolean; zastąpIstniejącą?: boolean }) => ReturnType<this['addHttpMethod']>);
     adresy: this['addresses'];
     po: this['after'];
-    fabrykaDziennikówPotomnych: this['childLoggerFactory'];
-    kopiuj: this['copy'];
+    fabrykaDziennikówPotomnych: this['childLoggerFactory'] & ((dziennik: Logger, powiązania: Record<string, unknown>, opcje: OpcjeDziennikaPotomnego, żądanie: RawRequest) => DziennikPolski<Logger>);
+    kopiuj: this['copy'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
     domyślnyParserTekstu: this['defaultTextParser'];
     obsługaBłędów: this['errorHandler'];
-    znajdźTrasę: this['findRoute'];
+    znajdźTrasę: this['findRoute'] & ((trasa: PolskaTrasaDoSzukania) => ReturnType<this['findRoute']>);
     pobierzDekorator: this['getDecorator'];
     pobierzDomyślnyParserJson: this['getDefaultJsonParser'];
     pobierzSchemat: this['getSchema'];
@@ -73,38 +105,41 @@ declare module 'fastify' {
     maWtyczkę: this['hasPlugin'];
     maDekoratorOdpowiedzi: this['hasReplyDecorator'];
     maDekoratorŻądania: this['hasRequestDecorator'];
-    maTrasę: this['hasRoute'];
-    pobierzNagłówki: this['head'];
+    maTrasę: this['hasRoute'] & ((trasa: PolskaTrasaDoSzukania) => boolean);
+    pobierzNagłówki: this['head'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
     konfiguracjaPoczątkowa: this['initialConfig'];
     adresNasłuchiwania: this['listeningOrigin'];
-    zablokuj: this['lock'];
-    utwórzKalendarz: this['mkcalendar'];
-    utwórzKolekcję: this['mkcol'];
-    przenieśZasób: this['move'];
-    opcje: this['options'];
+    zablokuj: this['lock'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
+    utwórzKalendarz: this['mkcalendar'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
+    utwórzKolekcję: this['mkcol'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
+    przenieśZasób: this['move'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
+    opcje: this['options'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
     nazwaWtyczki: this['pluginName'];
     przedrostek: this['prefix'];
     wypiszWtyczki: this['printPlugins'];
-    wypiszTrasy: this['printRoutes'];
-    pobierzWłaściwości: this['propfind'];
-    poprawWłaściwości: this['proppatch'];
+    wypiszTrasy: this['printRoutes'] & ((opcje: { wspólnePrzedrostki?: boolean; dołączHaki?: boolean; dołączMetadane?: boolean | string[]; metoda?: string }) => string);
+    pobierzWłaściwości: this['propfind'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
+    poprawWłaściwości: this['proppatch'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
     skasujWszystkieParsery: this['removeAllContentTypeParsers'];
     skasujParserTypuTreści: this['removeContentTypeParser'];
-    raportuj: this['report'];
+    raportuj: this['report'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
     trasowanie: this['routing'];
-    wyszukaj: this['search'];
+    wyszukaj: this['search'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
     kompilatorSerializacji: this['serializerCompiler'];
     serwerHttp: this['server'];
     ustawFabrykęDziennikówPotomnych: this['setChildLoggerFactory'];
     ustawGeneratorIdentyfikatorów: this['setGenReqId'];
     ustawSerializacjęOdpowiedzi: this['setReplySerializer'];
-    ustawKontrolerSchematów: this['setSchemaController'];
+    ustawKontrolerSchematów: this['setSchemaController'] & ((kontroler: {
+      zasobnik?: Parameters<FastifyInstance['setSchemaController']>[0]['bucket'];
+      fabrykaKompilatorów?: Parameters<FastifyInstance['setSchemaController']>[0]['compilersFactory'];
+    }) => ReturnType<this['setSchemaController']>);
     ustawFormatowanieBłędówSchematu: this['setSchemaErrorFormatter'];
     ustawKompilatorSerializacji: this['setSerializerCompiler'];
     ustawKompilatorWalidacji: this['setValidatorCompiler'];
     obsługiwaneMetody: this['supportedMethods'];
-    śledź: this['trace'];
-    odblokuj: this['unlock'];
+    śledź: this['trace'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
+    odblokuj: this['unlock'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
     kompilatorWalidacji: this['validatorCompiler'];
     wersja: this['version'];
     zDostawcąTypów: this['withTypeProvider'];
@@ -127,7 +162,7 @@ declare module 'fastify' {
     readonly metoda: this['method'];
     /** Ścieżka razem z zapytaniem, jak `request.url`. */
     readonly adres: this['url'];
-    readonly dziennik: this['log'];
+    readonly dziennik: DziennikPolski<this['log']>;
     skompilujSchematWalidacji: this['compileValidationSchema'];
     pobierzDekorator: this['getDecorator'];
     pobierzFunkcjęWalidacji: this['getValidationFunction'];
@@ -220,6 +255,7 @@ const OPCJE = {
   limitCzasuŻądania: 'requestTimeout',
   ignorujUkośnikNaKońcu: 'ignoreTrailingSlash',
   rozróżniajWielkośćLiter: 'caseSensitive',
+  formatowanieBłędówSchematu: 'schemaErrorFormatter',
 } as const;
 
 const SERWER = {
@@ -371,15 +407,26 @@ const ODPOWIEDŹ_POLA = {
 export function spolszczSerwer<T>(serwer: T): T {
   const s = serwer as any;
   for (const [polska, angielska] of Object.entries(SERWER)) {
-    if (polska === 'dodajHak') continue;
+    if (polska === 'dodajHak' || polska === 'wstrzyknij' || polska in Z_OPCJAMI) continue;
     Object.defineProperty(s, polska, {
       // `this` to instancja, na której czytamy (np. potomna we wtyczce).
       get() {
-        return this[angielska];
+        if (polska === 'dziennik') return spolszczDziennik(this.log);
+        if (polska !== 'fabrykaDziennikówPotomnych') return this[angielska];
+        const fabryka = this.childLoggerFactory;
+        return (dziennik: unknown, powiązania: unknown, opcje: unknown, żądanie: unknown) =>
+          spolszczDziennik(fabryka.call(this, dziennik, powiązania, przełóż(opcje, OPCJE_DZIENNIKA), żądanie));
       },
       configurable: true,
     });
   }
+  // Te przyjmują opcje także po polsku. `this` to instancja, na której je wołamy.
+  for (const [polska, [angielska, przełożenie]] of Object.entries(Z_OPCJAMI)) {
+    s.decorate(polska, function (this: any, ...argumenty: unknown[]) {
+      return this[angielska](...przełożenie(argumenty));
+    });
+  }
+  s.decorate('wstrzyknij', wstrzyknij);
   // Na prototypie `this` to instancja, na której dodajemy hak (np. potomna we wtyczce).
   s.decorate('dodajHak', function (this: any, nazwa: string, ...reszta: unknown[]) {
     return this.addHook(Object.hasOwn(HAKI, nazwa) ? HAKI[nazwa as keyof typeof HAKI] : nazwa, ...reszta);
@@ -387,7 +434,7 @@ export function spolszczSerwer<T>(serwer: T): T {
   for (const [polska, angielska] of Object.entries(ŻĄDANIE)) {
     s.decorateRequest(polska, {
       getter(this: any) {
-        return this[angielska];
+        return polska === 'dziennik' ? spolszczDziennik(this.log) : this[angielska];
       },
     });
   }
@@ -448,19 +495,17 @@ function polskie404(serwer: FastifyInstance): void {
   });
 }
 
-type OpcjeZPolskimiKluczami = FastifyServerOptions & {
-  [N in keyof typeof OPCJE]?: (typeof OPCJE)[N] extends keyof FastifyServerOptions ? FastifyServerOptions[(typeof OPCJE)[N]] : unknown;
+type OpcjeZPolskimiKluczami = Omit<FastifyServerOptions, 'logger'> & {
+  [N in Exclude<keyof typeof OPCJE, 'dziennik'>]?: (typeof OPCJE)[N] extends keyof FastifyServerOptions ? FastifyServerOptions[(typeof OPCJE)[N]] : unknown;
+} & {
+  logger?: FastifyServerOptions['logger'] | OpcjeDziennikaPotomnego;
+  dziennik?: FastifyServerOptions['logger'] | OpcjeDziennikaPotomnego;
 };
 
 /** `fastify(opcje)` z polskimi nazwami i komunikatami; przyjmuje te same opcje i typy. */
 export const utwórzSerwer = ((opcje?: any) => {
-  const angielskie: Record<string, unknown> = { schemaErrorFormatter: formatujBłądSchematu, ...opcje };
-  for (const [polska, angielska] of Object.entries(OPCJE)) {
-    if (!(polska in angielskie)) continue;
-    angielskie[angielska] ??= angielskie[polska];
-    delete angielskie[polska];
-  }
-  const serwer = fastify(angielskie);
+  const angielskie = przełóż(opcje, { klucze: OPCJE, wewnątrz: { logger: { klucze: OPCJE_DZIENNIKA } } });
+  const serwer = fastify({ schemaErrorFormatter: formatujBłądSchematu, ...angielskie });
   polskie404(serwer as unknown as FastifyInstance);
   return spolszczSerwer(serwer);
 }) as typeof fastify & ((opcje: OpcjeZPolskimiKluczami) => FastifyInstance);
@@ -475,4 +520,16 @@ export type {
   FastifyServerOptions as OpcjeSerwera,
   RouteShorthandOptions as OpcjeTrasy,
 } from 'fastify';
+export type {
+  DziennikPolski,
+  OdpowiedźWstrzyknięta,
+  OpcjeDziennikaPotomnego,
+  OpcjeNasłuchiwania,
+  OpcjeRejestracji,
+  OpcjeWstrzyknięcia,
+  PolskaTrasaDoSzukania,
+  PolskieOpcjeTrasy,
+  TrasaPełna,
+  TrasaSkrótem,
+} from './klucze.js';
 export type * from './typy-pl.js';

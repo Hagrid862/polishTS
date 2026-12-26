@@ -232,7 +232,5 @@ export type {
 export type {
   Container as Kontener,
   DO_NOT_USE_OR_YOU_WILL_BE_FIRED_EXPERIMENTAL_CREATE_ROOT_CONTAINERS as NIE_UŻYWAJ_BO_CIĘ_ZWOLNIĄ_EKSPERYMENTALNE_KONTENERY_TWORZENIA_KORZENIA,
-  HydrationOptions as OpcjeNawodnienia,
   ReactFormState as StanFormularzaReacta,
-  RootOptions as OpcjeKorzenia,
 } from 'react-dom/client';

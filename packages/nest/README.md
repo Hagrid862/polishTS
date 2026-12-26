@@ -72,6 +72,23 @@ Nie używaj do aplikacji Nest polecenia `pltsn` ani `@polishts/node/register`: k
 
 Nazwy metod narzucane przez Nest (`canActivate`, `transform`, `onModuleInit` itd.) oraz pola dostawców (`provide`, `useClass`) zostają angielskie.
 
+## Opcje po polsku
+
+| Gdzie | Klucze |
+|---|---|
+| wyjątki (`NieZnaleziono`, `WyjątekHttp`…) | `przyczyna`, `opis` |
+| `PotokWalidacji` | `przekształć`, `białaLista`, `zabrońSpozaBiałejListy`, `fabrykaWyjątków`, `kodStatusuBłędu`, `opcjePrzekształcania`, `grupy` i pozostałe |
+| `Parsuj*` | `kodStatusuBłędu`, `fabrykaWyjątków`, `opcjonalny`, `elementy`, `separator` |
+| `ParsujPlik`, `WalidatorRozmiaruPliku`, `WalidatorTypuPliku` | `plikWymagany`, `walidatory`, `maksRozmiar`, `typPliku`, `komunikatBłędu` |
+| `Kontroler`, `Wstrzykiwalny` | `ścieżka`, `wersja`, `zasięg`, `trwały` |
+| `DziennikKonsolowy`, `Dziennik` | `poziomyDziennika`, `sygnaturaCzasowa`, `przedrostek`, `jakoJson`, `kolory`, `kontekst` i pozostałe |
+| `utwórzAplikację` | `dziennik`, `przerwijPrzyBłędzie` |
+| `włączWersjonowanie` | `rodzaj`, `domyślnaWersja`, `nagłówek`, `klucz`, `wyodrębniacz`, `przedrostek` |
+| `ustawPrefiks`, `znajdź`, `rozwiąż` | `wyklucz`, `ścisły`, `każdy` |
+| `importy` z modułem dynamicznym | `moduł`, `globalny`, `importy`, `kontrolery`, `dostawcy`, `eksporty` |
+
+`Dziennik` ma metody `wypisz`, `błąd`, `ostrzeż`, `debuguj`, `szczegółowo` i `krytyczny`, a `pobierzAdapterHttp()` zwraca adapter z metodami `pobierz`, `dodaj`, `użyj`, `zamknij` itd.
+
 ## Ograniczenia
 
 - Tylko pliki `.plts` (ESM). Importy względne muszą mieć rozszerzenie `.plts`.
@@ -85,13 +102,19 @@ Nazwy metod narzucane przez Nest (`canActivate`, `transform`, `onModuleInit` itd
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 220 z 220 nazw publicznego API (mierzone: `@nestjs/common`, `INestApplication`, `typy @nestjs/common`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 407 z 497 nazw publicznego API (mierzone: `@nestjs/common`, `INestApplication`, `typy @nestjs/common`, `opcje i wyniki @nestjs/common`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `@nestjs/common` | 112 | 0 | 112 |
 | `INestApplication` | 25 | 0 | 25 |
 | `typy @nestjs/common` | 83 | 0 | 83 |
+| `opcje i wyniki @nestjs/common` | 187 | 90 | 277 |
 
-- Metody wymagane przez Nest (`canActivate`, `transform`, `onModuleInit`) i pola dostawców (`provide`, `useClass`) zostają.
+- to samo słowo lub skrót po polsku: `host`, `id`, `separator`
+- wymaga tego protokół języka (Promise, `toJSON`): `prototype`
+- metoda interfejsu lub klasy bazowej, którą implementujesz albo nadpisujesz, a Nest sam woła ją pod tą nazwą: `bindClientConnect`, `bindClientDisconnect`, `bindMessageHandlers`, `buildErrorMessage`, `closeClient`, `create`, `initCause`, `initMessage`, `initName`, `intercept`, `isValid`, `serialize`, `transformToPlain`, `validate`
+- metoda chroniona: Nest sam woła ją pod tą nazwą, więc nadpisanie w podklasie musi jej użyć: `closeArrayGaps`, `colorize`, `copyDefaultValue`, `findNestedBinaryValues`, `flattenValidationErrors`, `formatContext`, `formatMessage`, `formatPid`, `formatTimestampDiff`, `getColorByLogLevel`, `getContextAndMessagesToPrint`, `getContextAndStackAndMessagesToPrint`, `getContextOptions`, `getInspectOptions`, `getJsonLogObject`, `hasValidationRules`, `isBinary`, `isEnum`, `isExpectedTypePrimitive`, `isFalse`, `isNumeric`, `isPrimitive`, `isStackFormat`, `isTrue`, `isUUID`, `limitValidationErrors`, `loadTransformer`, `loadValidator`, `mapChildrenToValidationErrors`, `prependConstraintsWithParentProp`, `printAsJson`, `printMessages`, `printStackTrace`, `stringifyJsonLogObject`, `stringifyMessage`, `stringifyReplacer`, `stripParentErrorValues`, `stripProtoKeys`, `toEmptyIfNil`, `toNestedBinaryError`, `toValidate`, `transformPrimitive`, `updateAndGetTimestampDiff`, `validatePrimitive`
+- wewnętrzne pole lub metoda klasy Nest (chronione albo prywatne): `constructInjectionTokenString`, `createConfigurableModuleCls`, `createTypeProxy`, `defaultOptions`, `defaultValue`, `enumType`, `extras`, `factoryClassMethodKey`, `handleError`, `inspectOptions`, `isDetailedOutputDisabled`, `isTransformEnabled`, `localInstanceRef`, `logError`, `matchesFileType`, `originalContext`, `reflector`, `registerLocalInstanceRef`, `response`, `staticMethodKey`, `stream`, `thereAreNoFilesIn`, `transformModuleDefinition`, `validateFilesOrFile`, `validateOrThrow`, `validationOptions`, `validationPipe`, `validatorOptions`
+- Metody wymagane przez Nest (`canActivate`, `transform`, `onModuleInit`) i pola dostawców (`provide`, `useClass`) zostają. Polskie klucze opcji przyjmują polskie klasy, dekoratory i metody (`PotokWalidacji`, `Kontroler`, `włączWersjonowanie`), nie ich angielskie odpowiedniki.
 <!-- /po-angielsku -->

@@ -40,14 +40,39 @@ eksportuj funkcja Przycisk() {
 | `połączStan` | `combine` |
 | `reduktor` | `redux` |
 
-Angielskie metody nadal działają. Opcje middleware'u (`name`, `storage`) zachowują nazwy z biblioteki. `immer` importuj bezpośrednio z `zustand/middleware/immer`.
+Angielskie nazwy nadal działają i mają pierwszeństwo. `immer` importuj bezpośrednio z `zustand/middleware/immer`.
+
+## Opcje po polsku
+
+```ts
+stała useKoszyk = utwórzMagazyn<Koszyk>()(
+  narzędziaDeweloperskie(
+    utrwalaj((ustaw) => ({ sztuki: 0 }), {
+      nazwa: "koszyk",
+      wersja: 1,
+      wybierzZapisywane: (stan) => ({ sztuki: stan.sztuki }),
+    }),
+    { nazwa: "sklep", włączone: prawda },
+  ),
+);
+```
+
+| Funkcja | PolishTS | zustand |
+|---|---|---|
+| `utrwalaj` | `nazwa`, `schowek`, `wersja`, `wybierzZapisywane` | `name`, `storage`, `version`, `partialize` |
+| `utrwalaj` | `przyNawadnianiu`, `pomińNawodnienie`, `migruj`, `scal` | `onRehydrateStorage`, `skipHydration`, `migrate`, `merge` |
+| `utwórzMagazynJson` | `funkcjaOdtwarzająca`, `funkcjaZamieniająca` | `reviver`, `replacer` |
+| schowek (zwykły obiekt) | `pobierz`, `ustaw`, `skasuj` | `getItem`, `setItem`, `removeItem` |
+| `narzędziaDeweloperskie` | `nazwa`, `włączone`, `typAkcjiAnonimowej`, `nazwaMagazynu`, `kreatoryAkcji` | `name`, `enabled`, `anonymousActionType`, `store`, `actionCreators` |
+
+Metody `magazyn.persist` (`rehydrate`, `clearStorage`, `setOptions`…) i `magazyn.devtools.cleanup` zostają po angielsku.
 
 Uruchomienie: `pltsn plik.pltsx` z paczki `@polishts/node`.
 
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 27 z 27 nazw publicznego API (mierzone: `zustand`, `zustand/middleware`, `StoreApi`, `typy zustand`, `typy zustand/middleware`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 47 z 47 nazw publicznego API (mierzone: `zustand`, `zustand/middleware`, `StoreApi`, `typy zustand`, `typy zustand/middleware`, `opcje i wyniki zustand`, `opcje i wyniki zustand/middleware`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -56,6 +81,8 @@ Polską nazwę ma 27 z 27 nazw publicznego API (mierzone: `zustand`, `zustand/mi
 | `StoreApi` | 4 | 0 | 4 |
 | `typy zustand` | 7 | 0 | 7 |
 | `typy zustand/middleware` | 6 | 0 | 6 |
+| `opcje i wyniki zustand` | 3 | 0 | 3 |
+| `opcje i wyniki zustand/middleware` | 17 | 0 | 17 |
 
-- Opcje middleware (`name`, `storage`, `partialize`) zostają po angielsku.
+- Metody `magazyn.persist` (`rehydrate`, `setOptions`) i `magazyn.devtools.cleanup` nie są mierzone i zostają po angielsku.
 <!-- /po-angielsku -->

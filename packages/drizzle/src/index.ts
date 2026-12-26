@@ -3,9 +3,11 @@
  * Tabele są w `@polishts/drizzle/sqlite` i `@polishts/drizzle/pg`.
  */
 import './metody.js';
+import './pola.js';
 import type { InferInsertModel, InferSelectModel, Table } from 'drizzle-orm';
 
-export type { Pole } from './metody.js';
+export type { Pole, ZPolskimiZapytaniami } from './metody.js';
+export { relacje, DziennikDomyślny, type PomocnikiRelacji } from './relacje.js';
 
 /** Typ wiersza odczytanego z tabeli: `Wiersz<typeof autorzy>`. */
 export type Wiersz<T extends Table> = InferSelectModel<T>;
@@ -39,7 +41,6 @@ export {
   avg as średnia,
   min as minimum,
   max as maksimum,
-  relations as relacje,
   sql,
 } from 'drizzle-orm';
 export * from './reszta.js';

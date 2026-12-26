@@ -1,21 +1,12 @@
 /** Pozostałe publiczne eksporty @tanstack/react-query. */
 export {
-  CancelledError as BłądAnulowania,
-  FocusManager as MenedżerFokusu,
-  InfiniteQueryObserver as ObserwatorZapytaniaNieskończonego,
   IsRestoringProvider as DostawcaStanuPrzywracania,
   Mutation as Mutacja,
-  MutationObserver as ObserwatorMutacji,
-  OnlineManager as MenedżerSieci,
-  QueriesObserver as ObserwatorZapytań,
   Query as Zapytanie,
   QueryClientContext as KontekstKlientaZapytań,
-  QueryObserver as ObserwatorZapytania,
-  TimeoutManager as MenedżerLimitówCzasu,
   defaultScheduler as domyślnyPlanista,
   defaultShouldDehydrateMutation as domyślnieOdwadniajMutację,
   defaultShouldDehydrateQuery as domyślnieOdwadniajZapytanie,
-  dehydrateQuery as odwodnijZapytanie,
   environmentManager as menedżerŚrodowiska,
   hashKey as skrótKlucza,
   isCancelledError as czyBłądAnulowania,
@@ -31,8 +22,12 @@ export {
   timeoutManager as menedżerLimitówCzasu,
   unsetMarker as znacznikBrakuUstawienia,
   useIsRestoring as useCzyPrzywracanie,
-  usePrefetchInfiniteQuery as usePobranieNieskończoneZWyprzedzeniem,
   dataTagErrorSymbol as symbolOznaczeniaBłędu,
   dataTagSymbol as symbolOznaczeniaDanych,
-  experimental_streamedQuery as eksperymentalne_zapytanieStrumieniowane,
+} from '@tanstack/react-query';
+// W bibliotece to tylko typy: obiekty są pod `menedżerFokusu`, `menedżerSieci` i `menedżerLimitówCzasu`.
+export type {
+  FocusManager as MenedżerFokusu,
+  OnlineManager as MenedżerSieci,
+  TimeoutManager as MenedżerLimitówCzasu,
 } from '@tanstack/react-query';

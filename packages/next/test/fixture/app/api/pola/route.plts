@@ -1,0 +1,11 @@
+importuj { ŻądanieNext, odpowiedźJson } z "@polishts/next/serwer";
+
+// Żądanie tworzy sam Next, więc polskie pola muszą działać także na jego kopii klasy.
+eksportuj funkcja GET(żądanie: ŻądanieNext) {
+  stała odpowiedź = odpowiedźJson({
+    ścieżka: żądanie.adresNext.ścieżka,
+    sesja: żądanie.ciasteczka.pobierz("sesja")?.value,
+  });
+  odpowiedź.ciasteczka.ustaw("ile", "1");
+  zwróć odpowiedź;
+}

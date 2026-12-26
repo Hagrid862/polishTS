@@ -88,4 +88,33 @@ describe('@polishts/date-fns', () => {
     const wynik: MojaData = D.dodajDni(new MojaData(2026, 0, 1), 1);
     assert.ok(wynik instanceof MojaData);
   });
+
+  it('przyjmuje przedziały i wartości daty po polsku', () => {
+    const tydzień = { początek: data, koniec: D.dodajDni(data, 6) };
+    assert.equal(D.każdyDzieńPrzedziału(tydzień).length, 7);
+    assert.equal(D.każdyDzieńPrzedziału(tydzień, { krok: 3 }).length, 3);
+    assert.equal(D.każdyDzieńPrzedziału({ start: data, end: tydzień.koniec }, { step: 2 }).length, 4);
+    assert.equal(D.każdyTydzieńPrzedziału(tydzień).length, 2);
+    assert.equal(D.czyWPrzedziale(D.dodajDni(data, 1), tydzień), true);
+    const stykające = { początek: tydzień.koniec, koniec: D.dodajDni(data, 8) };
+    assert.equal(D.czyPrzedziałySięPokrywają(tydzień, stykające), false);
+    assert.equal(D.czyPrzedziałySięPokrywają(tydzień, stykające, { włącznie: true }), true);
+    assert.equal(D.ogranicz(D.dodajDni(data, 9), tydzień).getTime(), tydzień.koniec.getTime());
+    assert.equal(D.przedziałNaCzasTrwania(tydzień).dni, 6);
+
+    const zakres = D.przedział(data, tydzień.koniec, { wymagajDodatniego: true });
+    assert.equal(zakres.początek, zakres.start);
+    assert.equal(D.każdyDzieńPrzedziału(zakres).length, 7);
+    assert.deepEqual(Object.keys(zakres), ['start', 'end']);
+    assert.throws(() => D.przedział(tydzień.koniec, data, { wymagajDodatniego: true }), TypeError);
+  });
+
+  it('przyjmuje pozostałe opcje i wartości po polsku', () => {
+    const nowa = D.ustaw(data, { rok: 2027, miesiąc: 0, dzień: 5, godziny: 7, minuty: 1, sekundy: 2, milisekundy: 3 });
+    assert.equal(D.formatuj(nowa, 'yyyy-MM-dd HH:mm:ss.SSS'), '2027-01-05 07:01:02.003');
+    assert.match(D.formatujRfc3339(new Date(2026, 0, 1, 0, 0, 0, 123), { cyfryUłamkowe: 3 }), /^2026-01-01T00:00:00\.123/);
+    assert.equal(D.formatuj(data, 'D', { dodatkoweZnacznikiDniaRoku: true }), '358');
+    assert.equal(D.formatuj(data, 'YYYY', { dodatkoweZnacznikiRokuTygodniowego: true }), '2026');
+  });
 });
+

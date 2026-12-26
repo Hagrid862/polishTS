@@ -1,6 +1,7 @@
 import * as d from 'date-fns';
 import { pl } from 'date-fns/locale/pl';
 import { KLUCZE_CZASU, przełóż, zPolskimiPolami, type CzasTrwania, type Opcje } from './klucze.js';
+import { poAngielsku, type DowolnyPrzedział, type JakoInterval } from './przedzialy.js';
 
 let włączona = true;
 
@@ -59,11 +60,10 @@ export const odejmij = <D extends Date>(data: D | number | string, czas: CzasTrw
 export const wMilisekundach = (czas: CzasTrwania): number => d.milliseconds(przełóż(czas, KLUCZE_CZASU));
 /** @tłumaczy intervalToDuration */
 /** `intervalToDuration`; wynik można czytać jako `.dni` albo `.days`. */
-export const przedziałNaCzasTrwania = (przedział: d.Interval, opcje?: Opcje<d.IntervalToDurationOptions>) => zPolskimiPolami(d.intervalToDuration(przedział, przełóż(opcje)));
+export const przedziałNaCzasTrwania = (przedział: DowolnyPrzedział, opcje?: Opcje<d.IntervalToDurationOptions>) => zPolskimiPolami(d.intervalToDuration(poAngielsku(przedział), przełóż(opcje)));
 
-export function każdyTydzieńPrzedziału<I extends d.Interval, O extends d.EachWeekOfIntervalOptions | undefined = undefined>(
+export function każdyTydzieńPrzedziału<I extends DowolnyPrzedział, O extends Opcje<d.EachWeekOfIntervalOptions> | undefined = undefined>(
   przedział: I, opcje?: O,
-): d.EachWeekOfIntervalResult<I, O>;
-export function każdyTydzieńPrzedziału(przedział: d.Interval, opcje?: d.EachWeekOfIntervalOptions) {
-  return d.eachWeekOfInterval(przedział, lokalnie(opcje));
+): d.EachWeekOfIntervalResult<JakoInterval<I>, O> {
+  return d.eachWeekOfInterval(poAngielsku(przedział), lokalnie(opcje as d.EachWeekOfIntervalOptions | undefined)) as never;
 }

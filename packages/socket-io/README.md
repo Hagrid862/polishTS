@@ -33,12 +33,16 @@ serwer.na("connection", (gniazdo) => {
 
 Zdarzenia `połączenie`, `rozłączenie`, `rozłączanie` i `błąd` działają w `na`, `raz` i `wyłącz`. Angielskie nazwy też, a Twoje własne zdarzenia zostają takie, jakie im nadasz. Angielskie metody nadal działają.
 
+## Opcje po polsku
+
+Opcje serwera i silnika można pisać po polsku w `utwórzSerwer`, `nasłuchuj`, `podłącz` i `podłączAplikację`: `ścieżka`, `limitCzasuPing`, `odstępPing`, `maksRozmiarWiadomości`, `transporty`, `udostępniajKlienta`, `limitCzasuPołączenia`, `odzyskiwanieStanu`, `sprzątajPustePodprzestrzenie`, `zezwólNaEIO3`, `zezwólNaŻądanie`, `zezwólNaUlepszenia`, `ciasteczko`, `kompresjaHttp`, `kompresjaWiadomości`, `limitCzasuTreściŻądaniaHttp`, `pakietPoczątkowy`, `maksBuforowanychFragmentów`, `limitCzasuUlepszenia`, `silnikWs`, `dodajUkośnikNaKońcu`, `niszczUlepszenia`, `limitCzasuNiszczeniaUlepszenia`. Klucze wewnątrz `cors` i `ciasteczko` zostają.
+
 Uruchomienie: `pltsn serwer.plts` z paczki `@polishts/node`.
 
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 114 z 117 nazw publicznego API (mierzone: `Server`, `Namespace`, `Socket`, `BroadcastOperator`, `typy socket.io`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 193 z 230 nazw publicznego API (mierzone: `Server`, `Namespace`, `Socket`, `BroadcastOperator`, `typy socket.io`, `opcje i wyniki socket.io`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -47,7 +51,11 @@ Polską nazwę ma 114 z 117 nazw publicznego API (mierzone: `Server`, `Namespace
 | `Socket` | 37 | 1 | 38 |
 | `BroadcastOperator` | 14 | 0 | 14 |
 | `typy socket.io` | 5 | 0 | 5 |
+| `opcje i wyniki socket.io` | 79 | 34 | 113 |
 
-- to samo słowo lub skrót po polsku: `adapter`, `id`
+- to samo słowo lub skrót po polsku: `adapter`, `id`, `parser`
+- nazwa standardu przekazywana dosłownie (CORS): `cors`
+- pola i metody prywatne lub chronione klas Socket.IO; nie są częścią publicznego API: `attachServe`, `eio`, `extractFilename`, `initEngine`, `onconnection`, `opts`, `parentNamespacesFromRegExp`, `parentNsps`, `serve`, `emitReserved`, `emitUntyped`, `run`, `exceptRooms`, `flags`, `ack`, `acks`, `buildHandshake`, `dispatch`, `fns`, `leaveAll`, `newBroadcastOperator`, `notifyOutgoingListeners`, `onack`, `ondisconnect`, `onevent`, `packet`, `pid`, `registerAckCallback`
+- pola pakietu protokołu Socket.IO przyjmowane przez wewnętrzne `_onpacket`: `attachments`, `type`
 - Dane zdarzeń i opcje klienta `socket.io-client` zostają po angielsku.
 <!-- /po-angielsku -->

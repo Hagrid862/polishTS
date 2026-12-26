@@ -10,8 +10,6 @@ export {
   differenceInCalendarWeeks as różnicaWTygodniachKalendarzowych,
   differenceInCalendarYears as różnicaWLatachKalendarzowych,
   differenceInISOWeekYears as różnicaWLatachTygodniowychIso,
-  eachMinuteOfInterval as każdaMinutaPrzedziału,
-  eachQuarterOfInterval as każdyKwartałPrzedziału,
   eachWeekendOfMonth as każdyWeekendMiesiąca,
   eachWeekendOfYear as każdyWeekendRoku,
   endOfDecade as koniecDekady,
@@ -89,3 +87,4 @@ export {
   yearsToMonths as lataNaMiesiące,
   yearsToQuarters as lataNaKwartały,
 } from 'date-fns';
+export { każdaMinutaPrzedziału, każdyKwartałPrzedziału } from './przedzialy.js';

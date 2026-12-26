@@ -1,0 +1,96 @@
+importuj {
+  opisz, to, sprawdź, atrapa, zestaw, sprawdźTypy, powinien, poZakończeniuTestu, zmierz,
+} z "@polishts/vitest";
+
+stała zebrane: ciąg[] = [];
+
+opisz("opcje po polsku", () => {
+  zmienna próby = 0;
+
+  to("ponawia test", { ponawiaj: 2, limitCzasu: 1000 }, () => {
+    próby++;
+    sprawdź(próby).będzie(2);
+  });
+
+  to("odwrócony", { maSięNiePowieść: prawda }, () => {
+    sprawdź(1).będzie(2);
+  });
+
+  to.pomiń("pominięty z opcjami", { limitCzasu: 1 }, () => {});
+
+  to("pomijany opcją", { pomiń: prawda }, () => {
+    rzuć nowy Error("nie powinno się uruchomić");
+  });
+
+  to.każdy([{ limitCzasu: 1 }])("nie przekłada przypadków", (przypadek) => {
+    sprawdź(przypadek).równy({ limitCzasu: 1 });
+  });
+
+  to("daje polskie pola zadania", () => {
+    poZakończeniuTestu(({ task }) => {
+      zebrane.push(`${task.nazwa}:${task.tryb}:${task.wynik?.state}`);
+    });
+  });
+
+  to("ma pola z poprzedniego testu", () => {
+    sprawdź(zebrane).równy(["daje polskie pola zadania:run:pass"]);
+  });
+
+  to("ma fikcyjny czas i konfigurację po polsku", asynchroniczna () => {
+    atrapa.fikcyjnyCzas({ teraz: 1000, udawane: ["Date"] });
+    sprawdź(Date.now()).będzie(1000);
+    atrapa.prawdziwyCzas();
+    atrapa.ustawKonfigurację({ czyśćAtrapy: prawda, fikcyjneTimery: { limitPętli: 5 } });
+    atrapa.zresetujKonfigurację();
+
+    zmienna ile = 0;
+    stała wynik = oczekuj atrapa.poczekajNa(() => {
+      jeżeli (++ile < 3) rzuć nowy Error("jeszcze");
+      zwróć ile;
+    }, { odstępCzasu: 1, limitCzasu: 500 });
+    sprawdź(wynik).będzie(3);
+    sprawdź(oczekuj atrapa.poczekajAż(() => ile, { odstępCzasu: 1 })).będzie(3);
+
+    stała cel = { f: () => 1 };
+    atrapa.jakoAtrapę(cel, { częściowo: prawda });
+  });
+
+  to("podmienia moduł na szpiegowany", asynchroniczna () => {
+    atrapa.podmieńModuł("node:path", { szpieguj: prawda });
+    stała ścieżki = oczekuj import("node:path");
+    sprawdź(atrapa.czyAtrapa(ścieżki.join)).prawdziwy();
+    sprawdź(ścieżki.join("a", "b")).zawiera("a");
+  });
+
+  to("sprawdza typy po polsku", () => {
+    stała f = (a: liczba) => `${a}`;
+    sprawdźTypy(f).jestFunkcją();
+    sprawdźTypy(f).parametry.równyTypowi<[a: liczba]>();
+    sprawdźTypy(f).typZwracany.jestCiągiem();
+    sprawdźTypy(f).parametr(0).nie.jestCiągiem();
+    sprawdźTypy<liczba | pustka>(1).możeByćPustką();
+    sprawdźTypy([1]).elementy.jestLiczbą();
+    sprawdźTypy({ a: 1, b: "x" }).wybrane<"a">().równyTypowi<{ a: liczba }>();
+    sprawdźTypy({ a: 1 }).maWłaściwość("a").jestLiczbą();
+    sprawdźTypy<1>(1).zOznaczeniami.równyTypowi<1>();
+    sprawdźTypy(f).returns.jestCiągiem();
+  });
+
+  to("ma powinien().zawiedź", () => {
+    sprawdź(() => powinien().zawiedź("celowo")).rzuca("celowo");
+  });
+});
+
+zestaw("kolektor", { limitCzasu: 500 }, () => {
+  to("nic", () => {});
+});
+
+stała kolektor = zestaw("drugi", () => {
+  to("nic", () => {});
+});
+
+to("zestaw oddaje polskie pola", () => {
+  sprawdź(kolektor.nazwa).będzie("drugi");
+  sprawdź(kolektor.rodzaj).będzie("collector");
+  sprawdź(typeof kolektor.zbierz).będzie("function");
+});

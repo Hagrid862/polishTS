@@ -1,6 +1,15 @@
 /** Express z polskimi nazwami metod. Pod spodem pozostaje zwykły Express. */
 import { createRequire } from 'node:module';
 import express, { type Express, type NextFunction, type Request, type Response, type Router } from 'express';
+import { przełóż } from '@polishts/klucze';
+import {
+  OPCJE_PLIKU,
+  OPCJE_TRASOWNIKA,
+  OPCJE_ZAKRESU,
+  type OpcjeTrasownika,
+  type OpcjeWysyłaniaPliku,
+  type OpcjeZakresu,
+} from './opcje.js';
 
 /** Pozostałe składowe aplikacji: polska nazwa → angielska. */
 const APLIKACJA = {
@@ -143,11 +152,15 @@ const OPCJE_CIASTECZKA = {
   wygasa: 'expires',
   domena: 'domain',
   podpisane: 'signed',
+  zakoduj: 'encode',
+  partycjonowane: 'partitioned',
+  priorytet: 'priority',
 } as const;
 
 type OpcjeCiasteczkaPl = express.CookieOptions & { [N in keyof typeof OPCJE_CIASTECZKA]?: express.CookieOptions[(typeof OPCJE_CIASTECZKA)[N]] };
 
-export interface Żądanie extends Request, Aliasy<Request, typeof ŻĄDANIE_RESZTA> {
+export interface Żądanie extends Request, Omit<Aliasy<Request, typeof ŻĄDANIE_RESZTA>, 'zakres'> {
+  zakres(rozmiar: number, opcje?: OpcjeZakresu): ReturnType<Request['range']>;
   readonly parametry: Record<string, string>;
   readonly zapytanie: Request['query'];
   readonly treść: any;
@@ -156,7 +169,15 @@ export interface Żądanie extends Request, Aliasy<Request, typeof ŻĄDANIE_RES
   nagłówek(nazwa: string): string | undefined;
 }
 
-export interface Odpowiedź extends Response, Omit<Aliasy<Response, typeof ODPOWIEDŹ_RESZTA>, 'ciasteczko'> {
+type PoPliku = (błąd: Error) => void;
+
+export interface Odpowiedź extends Response, Omit<Aliasy<Response, typeof ODPOWIEDŹ_RESZTA>, 'ciasteczko' | 'skasujCiasteczko' | 'wyślijPlik' | 'pobierzPlik'> {
+  skasujCiasteczko(nazwa: string, opcje?: OpcjeCiasteczkaPl): this;
+  wyślijPlik(ścieżka: string, poWysłaniu?: PoPliku): void;
+  wyślijPlik(ścieżka: string, opcje: OpcjeWysyłaniaPliku, poWysłaniu?: PoPliku): void;
+  pobierzPlik(ścieżka: string, poWysłaniu?: PoPliku): void;
+  pobierzPlik(ścieżka: string, nazwaPliku: string, poWysłaniu?: PoPliku): void;
+  pobierzPlik(ścieżka: string, nazwaPliku: string, opcje: OpcjeWysyłaniaPliku, poWysłaniu?: PoPliku): void;
   ciasteczko(nazwa: string, wartość: unknown, opcje?: OpcjeCiasteczkaPl): this;
   wyślij(treść?: unknown): this;
   przekieruj(adres: string, kod?: number): void;
@@ -231,6 +252,16 @@ function pola(cel: object, gettery: Record<string, (this: any) => unknown>): voi
   for (const [nazwa, get] of Object.entries(gettery)) Object.defineProperty(cel, nazwa, { get, configurable: true });
 }
 
+function zOpcjami(cel: object, polska: string, angielska: string, tabela: Record<string, string>): void {
+  Object.defineProperty(cel, polska, {
+    configurable: true,
+    writable: true,
+    value(this: any, ...argumenty: unknown[]) {
+      return this[angielska](...argumenty.map((argument) => przełóż(argument, tabela)));
+    },
+  });
+}
+
 type KońcowaObsługa = (
   żądanie: unknown,
   odpowiedź: unknown,
@@ -288,34 +319,38 @@ export function utwórzAplikację(): Aplikacja {
   aliasy(aplikacja, APLIKACJA);
   aliasy(aplikacja.request, ŻĄDANIE_RESZTA);
   aliasy(aplikacja.response, ODPOWIEDŹ_RESZTA);
-  Object.defineProperty(aplikacja.response, 'ciasteczko', {
-    configurable: true,
-    writable: true,
-    value(this: any, nazwa: string, wartość: unknown, opcje?: Record<string, unknown>) {
-      if (!opcje) return this.cookie(nazwa, wartość);
-      const angielskie = { ...opcje };
-      for (const [polska, angielska] of Object.entries(OPCJE_CIASTECZKA)) {
-        if (!(polska in angielskie)) continue;
-        angielskie[angielska] ??= angielskie[polska];
-        delete angielskie[polska];
-      }
-      return this.cookie(nazwa, wartość, angielskie);
-    },
-  });
+  // Metody, których opcje można pisać po polsku. Reszta argumentów (napisy, funkcje) przechodzi bez zmian.
+  zOpcjami(aplikacja.response, 'ciasteczko', 'cookie', OPCJE_CIASTECZKA);
+  zOpcjami(aplikacja.response, 'skasujCiasteczko', 'clearCookie', OPCJE_CIASTECZKA);
+  zOpcjami(aplikacja.response, 'wyślijPlik', 'sendFile', OPCJE_PLIKU);
+  zOpcjami(aplikacja.response, 'pobierzPlik', 'download', OPCJE_PLIKU);
+  zOpcjami(aplikacja.request, 'zakres', 'range', OPCJE_ZAKRESU);
   const polska = spolszcz(aplikacja) as unknown as Aplikacja;
   polska.nasłuchuj = aplikacja.listen.bind(aplikacja);
   return polska;
 }
 
-export function utwórzTrasownik(opcje?: express.RouterOptions): Trasownik {
-  const trasownik = express.Router(opcje);
+export function utwórzTrasownik(opcje?: OpcjeTrasownika): Trasownik {
+  const trasownik = express.Router(przełóż(opcje, OPCJE_TRASOWNIKA));
   aliasy(trasownik, TRASOWNIK);
   return spolszcz(trasownik) as unknown as Trasownik;
 }
 
-export const parsujJson: (opcje?: Parameters<typeof express.json>[0]) => express.RequestHandler = express.json;
-export const parsujFormularz: (opcje?: Parameters<typeof express.urlencoded>[0]) => express.RequestHandler = express.urlencoded;
-export const statyczne: (katalog: string, opcje?: Parameters<typeof express.static>[1]) => express.RequestHandler = express.static;
+export {
+  parsujJson,
+  parsujFormularz,
+  parsujTekst,
+  parsujSurowe,
+  statyczne,
+  type OpcjeParsowaniaJson,
+  type OpcjeParsowaniaFormularza,
+  type OpcjeParsowaniaTekstu,
+  type OpcjeParsowaniaSurowego,
+  type OpcjePlikówStatycznych,
+  type OpcjeTrasownika,
+  type OpcjeWysyłaniaPliku,
+  type OpcjeZakresu,
+} from './opcje.js';
 export * from './reszta.js';
 export {
   application as prototypAplikacji,

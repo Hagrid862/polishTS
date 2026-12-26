@@ -20,6 +20,7 @@ describe('@polishts/react-hook-form', () => {
     const html = JSON.parse(wynik.stdout);
     assert.match(html, /<input name="imię"/);
     assert.match(html, /<output>30<\/output>/);
+    assert.match(html, /<data value="30"><\/data><b>Ola<\/b><i>0<\/i>/);
     assert.match(html, /name="tagi\.0\.nazwa"/);
   });
 

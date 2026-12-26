@@ -1,4 +1,7 @@
-/** React z polskimi nazwami. Zwykłe re-eksporty, więc zachowanie i typy są te z Reacta. */
+/**
+ * React z polskimi nazwami. Zachowanie i typy są te z Reacta; własne opakowania w `elementy.ts`
+ * i `komponenty.ts` tylko tłumaczą polskie atrybuty, propsy i pola.
+ */
 
 // Hooki. Każda nazwa zachowuje przedrostek `use`, więc reguły hooków (i ich linter) nadal obowiązują.
 export {
@@ -16,7 +19,6 @@ export {
   useMemo as useZapamiętane,
   useOptimistic as useOptymistycznyStan,
   useReducer as useReduktor,
-  useRef as useReferencja,
   useState as useStan,
   useSyncExternalStore as useZewnętrznyMagazyn,
   useTransition as usePrzejście,
@@ -26,14 +28,9 @@ export {
   Children as Dzieci,
   Component as Komponent,
   Fragment,
-  Profiler,
   PureComponent as CzystyKomponent,
   StrictMode as TrybŚcisły,
-  Suspense as Zawieszenie,
-  cloneElement as sklonujElement,
   createContext as utwórzKontekst,
-  createElement as utwórzElement,
-  createRef as utwórzReferencję,
   forwardRef as przekażReferencję,
   isValidElement as czyElement,
   lazy as leniwy,
@@ -53,5 +50,7 @@ export type {
   SetStateAction as ZmianaStanu,
 } from 'react';
 export * from './reszta.js';
+export * from './elementy.js';
+export * from './komponenty.js';
 export { version as wersjaReacta } from 'react';
 export type * from './typy-pl.js';

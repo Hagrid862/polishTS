@@ -1,6 +1,11 @@
 /** Commander z polskimi nazwami. Klasy dziedziczą po oryginalnych, więc angielskie metody też działają. */
-import { Argument, Command, Option, type ErrorOptions, type Help } from 'commander';
+import { przełóż, spolszcz } from '@polishts/klucze';
+import { Argument, Command, Option, type Help, type HelpConfiguration, type HelpContext, type ParseOptions, type ParseOptionsResult } from 'commander';
 import { PomocPolecenia, przetłumaczBłądPolecenia } from './komunikaty.js';
+import {
+  KLUCZE_BŁĘDU, KLUCZE_KONTEKSTU_POMOCY, KLUCZE_PARSOWANIA, KLUCZE_POLECENIA, KLUCZE_WYJŚCIA, POLA_PARSOWANIA, POMOC,
+  type KonfiguracjaWyjścia, type KontekstPomocy, type OpcjeBłędu, type OpcjeParsowania, type OpcjePodpolecenia, type OpcjePodprogramu,
+} from './pomoc.js';
 
 /** Polskie nazwy zdarzeń dla `dodajHak`. */
 export const ZDARZENIA_HAKÓW = { przedAkcją: 'preAction', poAkcji: 'postAction', przedPodpoleceniem: 'preSubcommand' } as const;
@@ -71,11 +76,63 @@ export class Polecenie extends Command {
   }
 
   override createHelp(): Help {
-    return Object.assign(new PomocPolecenia(), this.configureHelp());
+    return Object.assign(new PomocPolecenia() as object, this.configureHelp()) as Help;
   }
 
-  override error(komunikat: string, opcje?: ErrorOptions): never {
-    return super.error(przetłumaczBłądPolecenia(komunikat), opcje);
+  override error(komunikat: string, opcje?: OpcjeBłędu): never {
+    return super.error(przetłumaczBłądPolecenia(komunikat), przełóż(opcje, KLUCZE_BŁĘDU));
+  }
+
+  override command(nazwa: string, opcje?: OpcjePodpolecenia): ReturnType<this['createCommand']>;
+  override command(nazwa: string, opis: string, opcje?: OpcjePodprogramu): this;
+  override command(...argumenty: unknown[]): any {
+    return (Command.prototype.command as (...a: unknown[]) => unknown).apply(this, argumenty.map((a) => przełóż(a, KLUCZE_POLECENIA)));
+  }
+
+  override addCommand(polecenie: Command, opcje?: OpcjePodpolecenia): this {
+    return super.addCommand(polecenie, przełóż(opcje, KLUCZE_POLECENIA));
+  }
+
+  override parse(argumenty?: readonly string[], opcje?: OpcjeParsowania): this {
+    return super.parse(argumenty, przełóż(opcje, KLUCZE_PARSOWANIA) as ParseOptions);
+  }
+
+  override parseAsync(argumenty?: readonly string[], opcje?: OpcjeParsowania): Promise<this> {
+    return super.parseAsync(argumenty, przełóż(opcje, KLUCZE_PARSOWANIA) as ParseOptions);
+  }
+
+  override parseOptions(argumenty: string[]): ParseOptionsResult & { operandy: string[]; nieznane: string[] } {
+    return spolszcz(super.parseOptions(argumenty), POLA_PARSOWANIA) as ParseOptionsResult & { operandy: string[]; nieznane: string[] };
+  }
+
+  override configureHelp(konfiguracja: HelpConfiguration): this;
+  override configureHelp(): HelpConfiguration;
+  override configureHelp(konfiguracja?: HelpConfiguration): any {
+    return konfiguracja === undefined ? super.configureHelp() : super.configureHelp(przełóż(konfiguracja, POMOC));
+  }
+
+  override configureOutput(konfiguracja: KonfiguracjaWyjścia): this;
+  override configureOutput(): KonfiguracjaWyjścia;
+  override configureOutput(konfiguracja?: KonfiguracjaWyjścia): any {
+    return konfiguracja === undefined
+      ? spolszcz(super.configureOutput(), KLUCZE_WYJŚCIA)
+      : super.configureOutput(przełóż(konfiguracja, KLUCZE_WYJŚCIA));
+  }
+
+  override outputHelp(kontekst?: KontekstPomocy): void;
+  override outputHelp(przekształć: (tekst: string) => string): void;
+  override outputHelp(kontekst?: unknown): void {
+    super.outputHelp(przełóż(kontekst, KLUCZE_KONTEKSTU_POMOCY) as HelpContext);
+  }
+
+  override helpInformation(kontekst?: KontekstPomocy): string {
+    return super.helpInformation(przełóż(kontekst, KLUCZE_KONTEKSTU_POMOCY) as HelpContext);
+  }
+
+  override help(kontekst?: KontekstPomocy): never;
+  override help(przekształć: (tekst: string) => string): never;
+  override help(kontekst?: unknown): never {
+    return super.help(przełóż(kontekst, KLUCZE_KONTEKSTU_POMOCY) as HelpContext);
   }
 }
 export interface Polecenie {
@@ -294,6 +351,8 @@ export function utwórzArgument(nazwa: string, opis?: string): ArgumentPolecenia
 export const program: Polecenie = new Polecenie();
 
 export { przetłumaczBłądPolecenia } from './komunikaty.js';
+export { POMOC } from './pomoc.js';
+export type { KonfiguracjaWyjścia, KontekstPomocy, OpcjeBłędu, OpcjeParsowania, OpcjePodpolecenia, OpcjePodprogramu } from './pomoc.js';
 export { CommanderError as BłądCommandera, InvalidArgumentError as NieprawidłowyArgument } from 'commander';
 export * from './reszta.js';
 export type * from './typy-pl.js';

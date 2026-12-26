@@ -5,15 +5,35 @@
 import { ColumnBuilder } from 'drizzle-orm/column-builder';
 import { QueryPromise } from 'drizzle-orm/query-promise';
 import * as pg from 'drizzle-orm/pg-core';
+import * as pgWidoki from 'drizzle-orm/pg-core/view';
 import * as sqlite from 'drizzle-orm/sqlite-core';
 import { RelationalQueryBuilder as RelacyjnePg } from 'drizzle-orm/pg-core/query-builders/query';
 import { RelationalQueryBuilder as RelacyjneSqlite } from 'drizzle-orm/sqlite-core/query-builders/query';
 import type { TablesRelationalConfig, TableRelationalConfig, ExtractTablesWithRelations } from 'drizzle-orm/relations';
-import type { SelectedFields as PolaSqlite, SQLiteTable } from 'drizzle-orm/sqlite-core';
-import type { SelectedFields as PolaPg, PgTable, PgQueryResultHKT } from 'drizzle-orm/pg-core';
+import type { SelectedFields as PolaSqlite, SQLiteTable, SQLiteColumnBuilderBase as KolumnySqlite } from 'drizzle-orm/sqlite-core';
+import type { PreparedQueryConfig as PreparedSqlite } from 'drizzle-orm/sqlite-core/session';
+import type { PreparedQueryConfig as PreparedPg } from 'drizzle-orm/pg-core/session';
+import type { SelectedFields as PolaPg, PgTable, PgQueryResultHKT, PgColumnBuilderBase as KolumnyPg } from 'drizzle-orm/pg-core';
 
 /** Typ pola `K`, jeśli obiekt je ma. */
 export type Pole<T, K> = K extends keyof T ? T[K] : never;
+
+/** Metody zapytań po `with(...)`. */
+const PO_WYRAŻENIACH = {
+  wybierz: 'select',
+  wybierzUnikalne: 'selectDistinct',
+  wybierzUnikalneWg: 'selectDistinctOn',
+  dodaj: 'insert',
+  popraw: 'update',
+  skasuj: 'delete',
+} as const;
+
+/** `with(...)` zwraca zwykły obiekt, więc polskie nazwy dostaje przy każdym wywołaniu. */
+export type ZPolskimiZapytaniami<F> = F extends (...argumenty: infer A) => infer R
+  ? (...argumenty: A) => R & {
+      [N in keyof typeof PO_WYRAŻENIACH as (typeof PO_WYRAŻENIACH)[N] extends keyof R ? N : never]: R[(typeof PO_WYRAŻENIACH)[N] & keyof R];
+    }
+  : never;
 
 declare module 'drizzle-orm/query-promise' {
   interface QueryPromise<T> {
@@ -40,6 +60,18 @@ declare module 'drizzle-orm/query-promise' {
     uruchom: Pole<this, 'run'>;
     wszystkie: Pole<this, 'all'>;
     pobierz: Pole<this, 'get'>;
+    wartości: Pole<this, 'values'>;
+    dołączKartezjańsko: Pole<this, 'crossJoin'>;
+    dołączLewoLateral: Pole<this, 'leftJoinLateral'>;
+    dołączWewnętrznieLateral: Pole<this, 'innerJoinLateral'>;
+    dołączKartezjańskoLateral: Pole<this, 'crossJoinLateral'>;
+    przecięcie: Pole<this, 'intersect'>;
+    przecięcieWszystkich: Pole<this, 'intersectAll'>;
+    różnicaZbiorów: Pole<this, 'except'>;
+    różnicaZbiorówWszystkich: Pole<this, 'exceptAll'>;
+    zBlokadą: Pole<this, 'for'>;
+    pobierzSql: Pole<this, 'getSQL'>;
+    ustawToken: Pole<this, 'setToken'>;
   }
 }
 
@@ -50,6 +82,13 @@ declare module 'drizzle-orm/column-builder' {
     kluczGłówny: Pole<this, 'primaryKey'>;
     unikalna: Pole<this, 'unique'>;
     odwołujeSięDo: Pole<this, 'references'>;
+    generowanaZawszeJako: Pole<this, 'generatedAlwaysAs'>;
+    generowanaZawszeJakoTożsamość: Pole<this, 'generatedAlwaysAsIdentity'>;
+    generowanaDomyślnieJakoTożsamość: Pole<this, 'generatedByDefaultAsIdentity'>;
+    tablica: Pole<this, 'array'>;
+    domyślnieTeraz: Pole<this, 'defaultNow'>;
+    domyślnieLosowo: Pole<this, 'defaultRandom'>;
+    ustawNazwę: Pole<this, 'setName'>;
   }
 }
 
@@ -71,6 +110,8 @@ declare module 'drizzle-orm/sqlite-core/db' {
     uruchom: this['run'];
     wszystkie: this['all'];
     pobierz: this['get'];
+    wartości: this['values'];
+    zWyrażeniami: ZPolskimiZapytaniami<this['with']>;
   }
 }
 
@@ -89,6 +130,9 @@ declare module 'drizzle-orm/pg-core/db' {
     /** Zapytania relacyjne: `baza.zapytanie.autorzy.znajdźWiele(...)`. */
     zapytanie: this['query'];
     wykonaj: this['execute'];
+    wybierzUnikalneWg: this['selectDistinctOn'];
+    zWyrażeniami: ZPolskimiZapytaniami<this['with']>;
+    odświeżWidokZmaterializowany: this['refreshMaterializedView'];
   }
 }
 
@@ -106,6 +150,7 @@ declare module 'drizzle-orm/sqlite-core/query-builders/select' {
 declare module 'drizzle-orm/sqlite-core/query-builders/insert' {
   interface SQLiteInsertBuilder<TTable extends SQLiteTable, TResultType extends 'sync' | 'async', TRunResult> {
     wartości: this['values'];
+    wybierz: this['select'];
   }
 }
 
@@ -136,12 +181,15 @@ declare module 'drizzle-orm/pg-core/query-builders/select' {
 declare module 'drizzle-orm/pg-core/query-builders/insert' {
   interface PgInsertBuilder<TTable extends PgTable, TQueryResult extends PgQueryResultHKT, OverrideT extends boolean = false> {
     wartości: this['values'];
+    wybierz: this['select'];
+    nadpisującWartościSystemowe: this['overridingSystemValue'];
   }
 }
 
 declare module 'drizzle-orm/pg-core/query-builders/update' {
   interface PgUpdateBuilder<TTable extends PgTable, TQueryResult extends PgQueryResultHKT> {
     ustaw: this['set'];
+    ustawToken: this['setToken'];
   }
 }
 
@@ -149,6 +197,157 @@ declare module 'drizzle-orm/pg-core/query-builders/query' {
   interface RelationalQueryBuilder<TSchema extends TablesRelationalConfig, TFields extends TableRelationalConfig> {
     znajdźWiele: this['findMany'];
     znajdźPierwszy: this['findFirst'];
+  }
+}
+
+declare module 'drizzle-orm/sqlite-core/query-builders/query-builder' {
+  interface QueryBuilder {
+    wybierz: this['select'];
+    wybierzUnikalne: this['selectDistinct'];
+    zWyrażeniami: ZPolskimiZapytaniami<this['with']>;
+  }
+}
+
+declare module 'drizzle-orm/pg-core/query-builders/query-builder' {
+  interface QueryBuilder {
+    wybierz: this['select'];
+    wybierzUnikalne: this['selectDistinct'];
+    wybierzUnikalneWg: this['selectDistinctOn'];
+    zWyrażeniami: ZPolskimiZapytaniami<this['with']>;
+  }
+}
+
+declare module 'drizzle-orm/sqlite-core/session' {
+  interface SQLiteTransaction<
+    TResultType extends 'sync' | 'async',
+    TRunResult,
+    TFullSchema extends Record<string, unknown>,
+    TSchema extends TablesRelationalConfig,
+  > {
+    wycofaj: this['rollback'];
+  }
+  interface SQLitePreparedQuery<T extends PreparedSqlite> {
+    wykonaj: this['execute'];
+    uruchom: this['run'];
+    wszystkie: this['all'];
+    pobierz: this['get'];
+    wartości: this['values'];
+    pobierzZapytanie: this['getQuery'];
+    odwzorujWynik: this['mapResult'];
+    odwzorujWynikUruchomienia: this['mapRunResult'];
+    odwzorujWszystkieWyniki: this['mapAllResult'];
+    odwzorujPojedynczyWynik: this['mapGetResult'];
+  }
+}
+
+declare module 'drizzle-orm/pg-core/session' {
+  interface PgTransaction<
+    TQueryResult extends PgQueryResultHKT,
+    TFullSchema extends Record<string, unknown> = Record<string, never>,
+    TSchema extends TablesRelationalConfig = Record<string, never>,
+  > {
+    wycofaj: this['rollback'];
+    ustawTransakcję: this['setTransaction'];
+  }
+  interface PgPreparedQuery<T extends PreparedPg> {
+    wykonaj: this['execute'];
+    pobierzZapytanie: this['getQuery'];
+    odwzorujWynik: this['mapResult'];
+  }
+}
+
+declare module 'drizzle-orm/sqlite-core/indexes' {
+  interface IndexBuilderOn {
+    na: this['on'];
+  }
+  interface IndexBuilder {
+    gdzie: this['where'];
+  }
+}
+
+declare module 'drizzle-orm/pg-core/indexes' {
+  interface IndexBuilderOn {
+    na: this['on'];
+    naTylko: this['onOnly'];
+    używając: this['using'];
+  }
+  interface IndexBuilder {
+    gdzie: this['where'];
+    współbieżnie: this['concurrently'];
+    zParametrami: this['with'];
+  }
+}
+
+declare module 'drizzle-orm/sqlite-core/foreign-keys' {
+  interface ForeignKeyBuilder {
+    przyAktualizacji: this['onUpdate'];
+    przyKasowaniu: this['onDelete'];
+  }
+}
+
+declare module 'drizzle-orm/pg-core/foreign-keys' {
+  interface ForeignKeyBuilder {
+    przyAktualizacji: this['onUpdate'];
+    przyKasowaniu: this['onDelete'];
+  }
+}
+
+declare module 'drizzle-orm/sqlite-core/unique-constraint' {
+  interface UniqueOnConstraintBuilder {
+    na: this['on'];
+  }
+}
+
+declare module 'drizzle-orm/pg-core/unique-constraint' {
+  interface UniqueOnConstraintBuilder {
+    na: this['on'];
+  }
+  interface UniqueConstraintBuilder {
+    pusteNieSąRóżne: this['nullsNotDistinct'];
+  }
+}
+
+declare module 'drizzle-orm/sqlite-core/view' {
+  interface ViewBuilder<TName extends string = string> {
+    jako: this['as'];
+  }
+  interface ManualViewBuilder<TName extends string = string, TColumns extends Record<string, KolumnySqlite> = Record<string, KolumnySqlite>> {
+    jako: this['as'];
+    istniejący: this['existing'];
+  }
+}
+
+declare module 'drizzle-orm/pg-core/view' {
+  interface ViewBuilder<TName extends string = string> {
+    jako: this['as'];
+    zParametrami: this['with'];
+  }
+  interface ManualViewBuilder<TName extends string = string, TColumns extends Record<string, KolumnyPg> = Record<string, KolumnyPg>> {
+    jako: this['as'];
+    zParametrami: this['with'];
+    istniejący: this['existing'];
+  }
+  interface MaterializedViewBuilder<TName extends string = string> {
+    jako: this['as'];
+    zParametrami: this['with'];
+    używając: this['using'];
+    przestrzeńTabel: this['tablespace'];
+    bezDanych: this['withNoData'];
+  }
+  interface ManualMaterializedViewBuilder<TName extends string = string, TColumns extends Record<string, KolumnyPg> = Record<string, KolumnyPg>> {
+    jako: this['as'];
+    zParametrami: this['with'];
+    używając: this['using'];
+    przestrzeńTabel: this['tablespace'];
+    bezDanych: this['withNoData'];
+    istniejący: this['existing'];
+  }
+}
+
+declare module 'drizzle-orm/pg-core/query-builders/refresh-materialized-view' {
+  interface PgRefreshMaterializedView<TQueryResult extends PgQueryResultHKT> {
+    współbieżnie: this['concurrently'];
+    bezDanych: this['withNoData'];
   }
 }
 
@@ -176,6 +375,18 @@ const ZAPYTANIE = {
   uruchom: 'run',
   wszystkie: 'all',
   pobierz: 'get',
+  wartości: 'values',
+  dołączKartezjańsko: 'crossJoin',
+  dołączLewoLateral: 'leftJoinLateral',
+  dołączWewnętrznieLateral: 'innerJoinLateral',
+  dołączKartezjańskoLateral: 'crossJoinLateral',
+  przecięcie: 'intersect',
+  przecięcieWszystkich: 'intersectAll',
+  różnicaZbiorów: 'except',
+  różnicaZbiorówWszystkich: 'exceptAll',
+  zBlokadą: 'for',
+  pobierzSql: 'getSQL',
+  ustawToken: 'setToken',
 };
 
 const BAZA = {
@@ -189,6 +400,9 @@ const BAZA = {
   wszystkie: 'all',
   pobierz: 'get',
   wykonaj: 'execute',
+  wartości: 'values',
+  wybierzUnikalneWg: 'selectDistinctOn',
+  odświeżWidokZmaterializowany: 'refreshMaterializedView',
 };
 
 const KOLUMNA = {
@@ -197,9 +411,54 @@ const KOLUMNA = {
   kluczGłówny: 'primaryKey',
   unikalna: 'unique',
   odwołujeSięDo: 'references',
+  generowanaZawszeJako: 'generatedAlwaysAs',
+  generowanaZawszeJakoTożsamość: 'generatedAlwaysAsIdentity',
+  generowanaDomyślnieJakoTożsamość: 'generatedByDefaultAsIdentity',
+  tablica: 'array',
+  domyślnieTeraz: 'defaultNow',
+  domyślnieLosowo: 'defaultRandom',
+  ustawNazwę: 'setName',
 };
 
 const RELACYJNE = { znajdźWiele: 'findMany', znajdźPierwszy: 'findFirst' };
+
+const TRANSAKCJA = { wycofaj: 'rollback', ustawTransakcję: 'setTransaction' };
+
+const PRZYGOTOWANE = {
+  wykonaj: 'execute',
+  uruchom: 'run',
+  wszystkie: 'all',
+  pobierz: 'get',
+  wartości: 'values',
+  pobierzZapytanie: 'getQuery',
+  odwzorujWynik: 'mapResult',
+  odwzorujWynikUruchomienia: 'mapRunResult',
+  odwzorujWszystkieWyniki: 'mapAllResult',
+  odwzorujPojedynczyWynik: 'mapGetResult',
+};
+
+const INDEKS = {
+  na: 'on',
+  naTylko: 'onOnly',
+  używając: 'using',
+  gdzie: 'where',
+  współbieżnie: 'concurrently',
+  zParametrami: 'with',
+};
+
+const KLUCZ_OBCY = { przyAktualizacji: 'onUpdate', przyKasowaniu: 'onDelete' };
+
+const UNIKALNOŚĆ = { na: 'on', pusteNieSąRóżne: 'nullsNotDistinct' };
+
+const WIDOK = {
+  jako: 'as',
+  istniejący: 'existing',
+  zParametrami: 'with',
+  używając: 'using',
+  przestrzeńTabel: 'tablespace',
+  bezDanych: 'withNoData',
+  współbieżnie: 'concurrently',
+};
 
 function przelotki(klasa: unknown, tabela: Record<string, string>): void {
   const prototyp = (klasa as { prototype: object }).prototype;
@@ -218,7 +477,7 @@ function przelotki(klasa: unknown, tabela: Record<string, string>): void {
 for (const klasa of [
   QueryPromise,
   sqlite.SQLiteSelectBase, sqlite.SQLiteInsertBase, sqlite.SQLiteUpdateBase, sqlite.SQLiteDeleteBase,
-  pg.PgSelectBase, pg.PgInsertBase, pg.PgUpdateBase, pg.PgDeleteBase,
+  pg.PgSelectBase, pg.PgInsertBase, pg.PgUpdateBase, pg.PgDeleteBase, pg.PgRefreshMaterializedView,
 ]) przelotki(klasa, ZAPYTANIE);
 
 przelotki(sqlite.SQLiteSelectBuilder, { z: 'from' });
@@ -226,11 +485,43 @@ przelotki(pg.PgSelectBuilder, { z: 'from' });
 przelotki(sqlite.SQLiteInsertBuilder, { wartości: 'values' });
 przelotki(pg.PgInsertBuilder, { wartości: 'values' });
 przelotki(sqlite.SQLiteUpdateBuilder, { ustaw: 'set' });
-przelotki(pg.PgUpdateBuilder, { ustaw: 'set' });
+przelotki(pg.PgUpdateBuilder, { ustaw: 'set', ustawToken: 'setToken' });
+przelotki(sqlite.SQLiteInsertBuilder, { wybierz: 'select' });
+przelotki(pg.PgInsertBuilder, { wybierz: 'select', nadpisującWartościSystemowe: 'overridingSystemValue' });
 przelotki(ColumnBuilder, KOLUMNA);
+
+/** `with(...)` zwracający obiekt z polskimi nazwami zapytań. */
+function zWyrażeniami(klasa: { prototype: object }): void {
+  Object.defineProperty(klasa.prototype, 'zWyrażeniami', {
+    configurable: true,
+    writable: true,
+    value(this: { with(...argumenty: unknown[]): Record<string, unknown> }, ...argumenty: unknown[]) {
+      const wynik = this.with(...argumenty);
+      for (const [polska, angielska] of Object.entries(PO_WYRAŻENIACH)) {
+        if (typeof wynik[angielska] === 'function') wynik[polska] = wynik[angielska];
+      }
+      return wynik;
+    },
+  });
+}
+
+przelotki(sqlite.QueryBuilder, { wybierz: 'select', wybierzUnikalne: 'selectDistinct' });
+przelotki(pg.QueryBuilder, { wybierz: 'select', wybierzUnikalne: 'selectDistinct', wybierzUnikalneWg: 'selectDistinctOn' });
+for (const klasa of [sqlite.QueryBuilder, pg.QueryBuilder]) zWyrażeniami(klasa);
+for (const klasa of [sqlite.SQLiteTransaction, pg.PgTransaction]) przelotki(klasa, TRANSAKCJA);
+for (const klasa of [sqlite.SQLitePreparedQuery, pg.PgPreparedQuery]) przelotki(klasa, PRZYGOTOWANE);
+for (const klasa of [sqlite.IndexBuilderOn, sqlite.IndexBuilder, pg.IndexBuilderOn, pg.IndexBuilder]) przelotki(klasa, INDEKS);
+for (const klasa of [sqlite.ForeignKeyBuilder, pg.ForeignKeyBuilder]) przelotki(klasa, KLUCZ_OBCY);
+for (const klasa of [sqlite.UniqueOnConstraintBuilder, sqlite.UniqueConstraintBuilder, pg.UniqueOnConstraintBuilder, pg.UniqueConstraintBuilder]) przelotki(klasa, UNIKALNOŚĆ);
+for (const klasa of [
+  sqlite.ViewBuilder, sqlite.ManualViewBuilder,
+  pgWidoki.ViewBuilder, pgWidoki.ManualViewBuilder, pgWidoki.MaterializedViewBuilder, pgWidoki.ManualMaterializedViewBuilder,
+  pg.PgRefreshMaterializedView,
+]) przelotki(klasa, WIDOK);
 
 for (const klasa of [sqlite.BaseSQLiteDatabase, pg.PgDatabase]) {
   przelotki(klasa, BAZA);
+  zWyrażeniami(klasa);
   Object.defineProperty(klasa.prototype, 'zapytanie', {
     configurable: true,
     get(this: { query: unknown }) {

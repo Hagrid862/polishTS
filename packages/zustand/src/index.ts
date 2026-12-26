@@ -51,13 +51,11 @@ export { useShallow as usePłytkiePorównanie } from 'zustand/react/shallow';
 export { shallow as porównajPłytko } from 'zustand/shallow';
 export {
   combine as połączStan,
-  createJSONStorage as utwórzMagazynJson,
-  devtools as narzędziaDeweloperskie,
-  persist as utrwalaj,
   redux as reduktor,
   subscribeWithSelector as subskrypcjaZWyborem,
 } from 'zustand/middleware';
 export type { StateCreator as TwórcaStanu, StoreApi as ApiMagazynu } from 'zustand';
 export type { StateStorage as SchowekStanu, PersistOptions as OpcjeUtrwalania } from 'zustand/middleware';
+export * from './opcje.js';
 export * from './reszta.js';
 export type * from './typy-pl.js';

@@ -79,7 +79,7 @@ atrapa.moduł("node:os", () => ({ hostname: atrapa.funkcja().zwraca("atrapa") })
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 121 z 121 nazw publicznego API (mierzone: `expect()`, `jest.fn()`, `jest`, `@jest/globals`, `typy @jest/globals`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 160 z 160 nazw publicznego API (mierzone: `expect()`, `jest.fn()`, `jest`, `@jest/globals`, `typy @jest/globals`, `opcje i wyniki @jest/globals`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -88,6 +88,7 @@ Polską nazwę ma 121 z 121 nazw publicznego API (mierzone: `expect()`, `jest.fn
 | `jest` | 50 | 0 | 50 |
 | `@jest/globals` | 14 | 0 | 14 |
 | `typy @jest/globals` | 0 | 0 | 0 |
+| `opcje i wyniki @jest/globals` | 39 | 0 | 39 |
 
 - Pliki konfiguracji i opcje `jest.config` zostają po angielsku.
 <!-- /po-angielsku -->

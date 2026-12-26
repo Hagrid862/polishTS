@@ -1,5 +1,6 @@
 /** Tabele i kolumny PostgreSQL. Działa z każdym sterownikiem PostgreSQL z drizzle-orm. */
 import './metody.js';
+import './pola.js';
 
 export {
   pgTable as tabela,
