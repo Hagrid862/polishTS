@@ -56,6 +56,15 @@ Angielskie metody nadal działają.
 
 Klucze opcji (`czasŚwieżości`, `poSukcesie`, `parametrNastępnejStrony`) przyjmują hooki, metody i konstruktor klienta, funkcje `opcje…`, pamięci, obserwatorzy i komponenty. Wyniki hooków i metod mają polskie pola (`dane`, `czyBłąd`, `pobierzNastępnąStronę`), a zapytania i obserwatorzy z pamięci mają też polskie metody (`znajdź`, `unieważnij`, `subskrybuj`). Twoje dane nie są przekładane.
 
+Funkcje podane pod polskim kluczem (`funkcjaZapytania`, `funkcjaMutacji`, `poSukcesie`…) dostają kontekst z polskimi polami (`kluczZapytania`, `sygnał`, `parametrStrony`, `klient`, `metadane`), a zdarzenia z `subskrybuj` pamięci mają `rodzaj`, `zapytanie` i `mutacja`.
+
+```ts
+stała zadania = useZapytanie({
+  kluczZapytania: ["zadania"],
+  funkcjaZapytania: ({ sygnał }) => pobierz("/zadania", { signal: sygnał }),
+});
+```
+
 ```ts
 stała klient = nowy KlientZapytań({ opcjeDomyślne: { zapytania: { czasŚwieżości: 60_000 } } });
 oczekuj klient.unieważnijZapytania({ kluczZapytania: ["zadania"] }, { anulujTrwające: prawda });
@@ -77,5 +86,5 @@ Polską nazwę ma 469 z 474 nazw publicznego API (mierzone: `@tanstack/react-que
 
 - to samo słowo lub skrót po polsku: `status`
 - tych właściwości szuka sam React (element JSX i `Context.Provider`): `children`, `key`, `props`, `value`
-- Argumenty, które biblioteka przekazuje Twoim funkcjom (`{ queryKey, signal, pageParam }` w `funkcjaZapytania`, zdarzenia z `subskrybuj` pamięci), oraz opcje oddawane przez `pobierzDomyślneZapytania` mają angielskie pola.
+- Kontekst z polskimi polami (`kluczZapytania`, `sygnał`, `parametrStrony`) dostają funkcje podane pod polskim kluczem; pod `queryFn` i `onSuccess` kontekst jest jak w oryginale. Kontekst `utrwalacz` i pola `akcja` w zdarzeniach pamięci zostają po angielsku.
 <!-- /po-angielsku -->

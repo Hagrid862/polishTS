@@ -3,12 +3,14 @@ import { createRequire } from 'node:module';
 import express, { type Express, type NextFunction, type Request, type Response, type Router } from 'express';
 import { przełóż } from '@polishts/klucze';
 import {
+  angielskieUstawienie,
   OPCJE_PLIKU,
   OPCJE_TRASOWNIKA,
   OPCJE_ZAKRESU,
   type OpcjeTrasownika,
   type OpcjeWysyłaniaPliku,
   type OpcjeZakresu,
+  type Ustawienie,
 } from './opcje.js';
 
 /** Pozostałe składowe aplikacji: polska nazwa → angielska. */
@@ -207,8 +209,22 @@ export interface MetodyPolskie {
   użyj(...obsługi: (Ścieżka | Obsługa | ObsługaBłędu | Router | express.RequestHandler)[]): this;
 }
 
+/** Ustawienia aplikacji; nazwy także po polsku (`silnik szablonów` to `view engine`). */
+export interface UstawieniaPolskie {
+  /** `app.get(nazwa)`: z jednym napisem `pobierz` czyta ustawienie zamiast rejestrować trasę. */
+  pobierz(ustawienie: Ustawienie): any;
+  /** `app.set` */
+  ustaw(ustawienie: Ustawienie, wartość: unknown): this;
+  ustaw(ustawienie: Ustawienie): any;
+  włącz(ustawienie: Ustawienie): this;
+  wyłącz(ustawienie: Ustawienie): this;
+  czyWłączone(ustawienie: Ustawienie): boolean;
+  czyWyłączone(ustawienie: Ustawienie): boolean;
+}
+
 /** `Application`. @tłumaczy Application */
-export type Aplikacja = Express & MetodyPolskie & Aliasy<Express, typeof APLIKACJA> & { nasłuchuj: Express['listen'] };
+export type Aplikacja = Express & UstawieniaPolskie & MetodyPolskie
+  & Omit<Aliasy<Express, typeof APLIKACJA>, keyof UstawieniaPolskie> & { nasłuchuj: Express['listen'] };
 export type Trasownik = Router & MetodyPolskie & Aliasy<Router, typeof TRASOWNIK>;
 
 const METODY = {
@@ -296,6 +312,22 @@ function polskie404(aplikacja: any): void {
   };
 }
 
+/** `ustaw`, `włącz` itd. oraz `pobierz` z jednym argumentem przyjmują polskie nazwy ustawień. */
+function polskieUstawienia(aplikacja: any): void {
+  for (const [polska, angielska] of Object.entries({ ustaw: 'set', włącz: 'enable', wyłącz: 'disable', czyWłączone: 'enabled', czyWyłączone: 'disabled' })) {
+    Object.defineProperty(aplikacja, polska, {
+      configurable: true,
+      writable: true,
+      value(this: any, nazwa: unknown, ...reszta: unknown[]) {
+        return this[angielska](angielskieUstawienie(nazwa), ...reszta);
+      },
+    });
+  }
+  const trasa = aplikacja.pobierz;
+  aplikacja.pobierz = (...argumenty: unknown[]) =>
+    argumenty.length === 1 ? aplikacja.set(angielskieUstawienie(argumenty[0])) : trasa(...argumenty);
+}
+
 /** @tłumaczy application request response body params method query path */
 export function utwórzAplikację(): Aplikacja {
   const aplikacja = express();
@@ -326,6 +358,7 @@ export function utwórzAplikację(): Aplikacja {
   zOpcjami(aplikacja.response, 'pobierzPlik', 'download', OPCJE_PLIKU);
   zOpcjami(aplikacja.request, 'zakres', 'range', OPCJE_ZAKRESU);
   const polska = spolszcz(aplikacja) as unknown as Aplikacja;
+  polskieUstawienia(aplikacja);
   polska.nasłuchuj = aplikacja.listen.bind(aplikacja);
   return polska;
 }
@@ -350,6 +383,7 @@ export {
   type OpcjeTrasownika,
   type OpcjeWysyłaniaPliku,
   type OpcjeZakresu,
+  type Ustawienie,
 } from './opcje.js';
 export * from './reszta.js';
 export {

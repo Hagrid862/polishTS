@@ -35,6 +35,7 @@
   },
   "dependencies": {
     "@polishts/core": "workspace:^",
+    "@polishts/klucze": "workspace:^",
     "typescript": "^5.9.0"
   },
   "devDependencies": {

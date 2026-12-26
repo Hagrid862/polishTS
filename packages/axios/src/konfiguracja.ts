@@ -1,5 +1,11 @@
 /** Polskie nazwy opcji żądania. Angielskie nadal działają; gdy są obie, wygrywa polska. */
-import type { AxiosBasicCredentials, AxiosRequestConfig } from 'axios';
+import type {
+  AxiosBasicCredentials,
+  AxiosInterceptorOptions,
+  AxiosRequestConfig,
+  InternalAxiosRequestConfig,
+  RawAxiosRequestHeaders,
+} from 'axios';
 import { przełóż } from '@polishts/klucze';
 import {
   SERIALIZATOR,
@@ -127,4 +133,81 @@ export function naKonfiguracjęAxios<D = any>(konfiguracja: Konfiguracja<D> = {}
   if (wynik['formSerializer']) wynik['formSerializer'] = przełóż(wynik['formSerializer'], SERIALIZATOR);
   if (wynik['paramsSerializer']) wynik['paramsSerializer'] = przełóż(wynik['paramsSerializer'], SERIALIZATOR_PARAMETRÓW);
   return wynik as AxiosRequestConfig<D>;
+}
+
+/** Konfiguracja widziana w przechwytywaczach, odpowiedziach i błędach: te same pola także po polsku. */
+export type KonfiguracjaWewnętrzna<D = any> = InternalAxiosRequestConfig<D> &
+  Omit<PolskieOpcje<D>, 'nagłówki'> & { nagłówki: InternalAxiosRequestConfig<D>['headers'] };
+
+/** Grupy domyślnych nagłówków: `domyślne.nagłówki.wspólne` to `defaults.headers.common`. */
+const GRUPY_NAGŁÓWKÓW = {
+  wspólne: 'common',
+  pobierz: 'get',
+  dodaj: 'post',
+  zastąp: 'put',
+  popraw: 'patch',
+  skasuj: 'delete',
+  pobierzNagłówki: 'head',
+  zapytaj: 'query',
+} as const;
+
+/** `instancja.defaults` z polskimi polami. */
+export type Domyślne<D> = D extends { headers: infer N }
+  ? D & Omit<PolskieOpcje, 'nagłówki'> & { nagłówki: N & Record<keyof typeof GRUPY_NAGŁÓWKÓW, RawAxiosRequestHeaders> }
+  : never;
+
+/** Polskie pola na tym samym obiekcie; niewyliczalne, więc axios i `{...}` ich nie widzą. */
+function aliasy(cel: any, tabela: Readonly<Record<string, string>>, zapis: (polska: string, angielska: string, wartość: unknown) => unknown): void {
+  if (!cel || typeof cel !== 'object' || !Object.isExtensible(cel)) return;
+  for (const [polska, angielska] of Object.entries(tabela)) {
+    if (polska in cel) continue;
+    Object.defineProperty(cel, polska, {
+      configurable: true,
+      get: () => cel[angielska],
+      set: (wartość: unknown) => {
+        cel[angielska] = zapis(polska, angielska, wartość);
+      },
+    });
+  }
+}
+
+const bezZmian = (_polska: string, _angielska: string, wartość: unknown) => wartość;
+
+/** Dodaje do konfiguracji axiosa polskie pola: odczyt i zapis trafiają pod angielski klucz. */
+export function spolszczKonfigurację<T>(konfiguracja: T): T {
+  const cel = konfiguracja as any;
+  if (!cel || typeof cel !== 'object' || !Object.isExtensible(cel) || 'adres' in cel) return konfiguracja;
+  aliasy(cel, OPCJE, (polska, angielska, wartość) => (naKonfiguracjęAxios({ [polska]: wartość }) as any)[angielska]);
+  // Grupy nagłówków są tylko w `defaults`; w przechwytywaczu `headers` to `AxiosHeaders`.
+  Object.defineProperty(cel, 'nagłówki', {
+    configurable: true,
+    get: () => {
+      if (cel.headers?.common) aliasy(cel.headers, GRUPY_NAGŁÓWKÓW, bezZmian);
+      return cel.headers;
+    },
+    set: (wartość: unknown) => {
+      cel.headers = wartość;
+    },
+  });
+  return konfiguracja;
+}
+
+const PRZECHWYTYWACZ = { synchronicznie: 'synchronous', uruchomGdy: 'runWhen' } as const;
+
+export interface OpcjePrzechwytywacza extends AxiosInterceptorOptions {
+  synchronicznie?: AxiosInterceptorOptions['synchronous'];
+  uruchomGdy?: (konfiguracja: KonfiguracjaWewnętrzna) => boolean;
+}
+
+export function naOpcjePrzechwytywacza(opcje: OpcjePrzechwytywacza | undefined): AxiosInterceptorOptions | undefined {
+  const angielskie = przełóż(opcje, PRZECHWYTYWACZ) as AxiosInterceptorOptions | undefined;
+  const warunek = angielskie?.runWhen;
+  return warunek ? { ...angielskie, runWhen: (konfiguracja) => warunek(spolszczKonfigurację(konfiguracja)) } : angielskie;
+}
+
+/** Wynik przechwytywacza żądania może mieć polskie klucze (np. `{ ...konfiguracja, adres }`). */
+export function zPrzechwytywacza<T>(wynik: T): T {
+  if (!wynik || typeof wynik !== 'object') return wynik;
+  if (typeof (wynik as { then?: unknown }).then === 'function') return (wynik as any).then(zPrzechwytywacza);
+  return Object.keys(wynik).some((klucz) => Object.hasOwn(OPCJE, klucz)) ? (naKonfiguracjęAxios(wynik as Konfiguracja) as T) : wynik;
 }

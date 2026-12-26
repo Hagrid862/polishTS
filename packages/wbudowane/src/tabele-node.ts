@@ -1,5 +1,8 @@
 import { Buffer } from 'node:buffer';
 import { EventEmitter } from 'node:events';
+import { Socket } from 'node:net';
+import { Readable, Writable } from 'node:stream';
+import { clearImmediate, clearTimeout, setImmediate, setTimeout } from 'node:timers';
 import type { Tabela } from './tabele.js';
 
 export const TABELE_NODE: Record<string, Tabela> = {
@@ -32,9 +35,68 @@ export const TABELE_NODE: Record<string, Tabela> = {
       jestBuforem: 'isBuffer', obsługujeKodowanie: 'isEncoding', skopiujBajtyZ: 'copyBytesFrom', rozmiarPuli: 'poolSize',
     },
   },
+  // Prototypy czasomierzy widać tylko przez utworzony egzemplarz.
+  czasomierz: {
+    typ: 'NodeJS.Timeout',
+    obiekt: () => {
+      const czasomierz = setTimeout(() => {}, 0);
+      clearTimeout(czasomierz);
+      return Object.getPrototypeOf(czasomierz);
+    },
+    aliasy: {
+      zamknij: 'close', maReferencję: 'hasRef', podtrzymajProces: 'ref', niePodtrzymujProcesu: 'unref', odśwież: 'refresh',
+    },
+  },
+  zadanieNatychmiastowe: {
+    typ: 'NodeJS.Immediate',
+    obiekt: () => {
+      const zadanie = setImmediate(() => {});
+      clearImmediate(zadanie);
+      return Object.getPrototypeOf(zadanie);
+    },
+    aliasy: { maReferencję: 'hasRef', podtrzymajProces: 'ref', niePodtrzymujProcesu: 'unref' },
+  },
+  wzorzecURL: {
+    typ: 'URLPattern',
+    obiekt: () => (globalThis as any).URLPattern?.prototype,
+    aliasy: {
+      wykonaj: 'exec', testuj: 'test', protokół: 'protocol', użytkownik: 'username', hasło: 'password',
+      nazwaGospodarza: 'hostname', ścieżka: 'pathname', zapytanie: 'search', fragment: 'hash',
+      zawieraGrupyWyrażeń: 'hasRegExpGroups',
+    },
+  },
+};
+
+/**
+ * Składowe globalnych interfejsów strumieni (`NodeJS.ReadableStream`, `NodeJS.Socket`). Reszta klas
+ * z modułów `node:stream` i `node:net` nie jest tu objęta, dlatego to osobna tabela.
+ */
+export const TABELE_STRUMIENI: Record<string, Tabela> = {
+  strumieńOdczytu: {
+    typ: 'NodeJS.ReadableStream',
+    obiekt: () => Readable.prototype,
+    aliasy: {
+      czytelny: 'readable', odczytaj: 'read', ustawKodowanie: 'setEncoding', wstrzymaj: 'pause', wznów: 'resume',
+      czyWstrzymany: 'isPaused', przekieruj: 'pipe', zatrzymajPrzekierowanie: 'unpipe', cofnij: 'unshift',
+      opakujStrumień: 'wrap',
+    },
+  },
+  // `Duplex.prototype` kopiuje metody `Writable` przy starcie, więc `node.ts` dodaje je tam osobno.
+  strumieńZapisu: {
+    typ: 'NodeJS.WritableStream',
+    obiekt: () => Writable.prototype,
+    aliasy: { zapisywalny: 'writable', zapisz: 'write', zakończ: 'end' },
+  },
+  gniazdo: {
+    typ: 'NodeJS.Socket',
+    obiekt: () => Socket.prototype,
+    aliasy: { czyTerminal: 'isTTY' },
+    opcjonalne: ['czyTerminal'],
+  },
 };
 
 export const ZOSTAJE_NODE: Record<string, Record<string, string>> = {
+  wzorzecURL: { port: 'to samo słowo po polsku' },
   emiter: { '_events _eventsCount _maxListeners': 'wnętrze Node.js' },
   bufor: {
     'readBigUInt64LE readBigUInt64BE readBigUint64LE readBigUint64BE readBigInt64LE readBigInt64BE readUIntLE readUInt32LE readUInt16LE readUInt8 readUIntBE readUInt32BE readUInt16BE readUintLE readUint32LE readUint16LE readUint8 readUintBE readUint32BE readUint16BE readIntLE readInt32LE readInt16LE readInt8 readIntBE readInt32BE readInt16BE readFloatLE readFloatBE readDoubleLE readDoubleBE': 'nazwy formatów binarnych',

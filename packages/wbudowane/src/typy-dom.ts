@@ -5,8 +5,8 @@ import type { ZdarzenieDla } from './zdarzenia-dom.js';
 
 declare global {
     interface EventTarget {
-      dodajNasłuch: <K extends string>(rodzaj: K, nasłuch: ((zdarzenie: ZdarzenieDla<K>) => unknown) | EventListenerObject | null, opcje?: boolean | AddEventListenerOptions) => void;
-      usuńNasłuch: <K extends string>(rodzaj: K, nasłuch: ((zdarzenie: ZdarzenieDla<K>) => unknown) | EventListenerObject | null, opcje?: boolean | EventListenerOptions) => void;
+      dodajNasłuch: <C extends EventTarget, K extends string>(this: C, rodzaj: K, nasłuch: ((this: C, zdarzenie: ZdarzenieDla<K, C>) => unknown) | EventListenerObject | null, opcje?: boolean | AddEventListenerOptions | polskie.We_AddEventListenerOptions) => void;
+      usuńNasłuch: <C extends EventTarget, K extends string>(this: C, rodzaj: K, nasłuch: ((this: C, zdarzenie: ZdarzenieDla<K, C>) => unknown) | EventListenerObject | null, opcje?: boolean | EventListenerOptions | polskie.We_EventListenerOptions) => void;
       wyślijZdarzenie: EventTarget['dispatchEvent'];
     }
 
@@ -59,7 +59,8 @@ declare global {
       usuń: Element['remove'];
       najbliższy: Element['closest'];
       pasuje: Element['matches'];
-      przewińDoWidoku: Element['scrollIntoView'];
+      // @tłumaczy scrollIntoView
+      przewińDoWidoku(arg?: boolean | (ScrollIntoViewOptions | polskie.We_ScrollIntoViewOptions)): void;
       prostokąt: Element['getBoundingClientRect'];
       readonly nazwaZnacznika: Element['tagName'];
       wstawHTML: Element['insertAdjacentHTML'];
@@ -77,16 +78,23 @@ declare global {
       wysokośćPrzewijania: Element['scrollHeight'];
       przewinięcieZGóry: Element['scrollTop'];
       przewinięcieZLewej: Element['scrollLeft'];
-      przewiń: Element['scroll'];
-      przewińDo: Element['scrollTo'];
-      przewińO: Element['scrollBy'];
+      // @tłumaczy scroll
+      przewiń(options?: (ScrollToOptions | polskie.We_ScrollToOptions)): void;
+      przewiń(x: number, y: number): void;
+      // @tłumaczy scrollTo
+      przewińDo(options?: (ScrollToOptions | polskie.We_ScrollToOptions)): void;
+      przewińDo(x: number, y: number): void;
+      // @tłumaczy scrollBy
+      przewińO(options?: (ScrollToOptions | polskie.We_ScrollToOptions)): void;
+      przewińO(x: number, y: number): void;
     }
 
     interface HTMLElement {
       styl: HTMLElement['style'];
       dane: HTMLElement['dataset'];
       ukryty: HTMLElement['hidden'];
-      ustawFokus: HTMLElement['focus'];
+      // @tłumaczy focus
+      ustawFokus(options?: (FocusOptions | polskie.We_FocusOptions)): void;
       usuńFokus: HTMLElement['blur'];
       kliknij: HTMLElement['click'];
       tekstWidoczny: HTMLElement['innerText'];
@@ -164,8 +172,18 @@ declare global {
       readonly liczbaDzieci: Document['childElementCount'];
       readonly pierwszeDziecko: Document['firstElementChild'];
       readonly ostatnieDziecko: Document['lastElementChild'];
-      utwórzElement: Document['createElement'];
-      utwórzElementNS: Document['createElementNS'];
+      // @tłumaczy createElement
+      utwórzElement<K extends keyof HTMLElementTagNameMap>(tagName: K, options?: (ElementCreationOptions | polskie.We_ElementCreationOptions)): HTMLElementTagNameMap[K];
+      utwórzElement<K extends keyof HTMLElementDeprecatedTagNameMap>(tagName: K, options?: (ElementCreationOptions | polskie.We_ElementCreationOptions)): HTMLElementDeprecatedTagNameMap[K];
+      utwórzElement(tagName: string, options?: (ElementCreationOptions | polskie.We_ElementCreationOptions)): HTMLElement;
+      // @tłumaczy createElementNS
+      utwórzElementNS(namespaceURI: "http://www.w3.org/1999/xhtml", qualifiedName: string): HTMLElement;
+      utwórzElementNS<K extends keyof SVGElementTagNameMap>(namespaceURI: "http://www.w3.org/2000/svg", qualifiedName: K): SVGElementTagNameMap[K];
+      utwórzElementNS(namespaceURI: "http://www.w3.org/2000/svg", qualifiedName: string): SVGElement;
+      utwórzElementNS<K extends keyof MathMLElementTagNameMap>(namespaceURI: "http://www.w3.org/1998/Math/MathML", qualifiedName: K): MathMLElementTagNameMap[K];
+      utwórzElementNS(namespaceURI: "http://www.w3.org/1998/Math/MathML", qualifiedName: string): MathMLElement;
+      utwórzElementNS(namespaceURI: string | null, qualifiedName: string, options?: (ElementCreationOptions | polskie.We_ElementCreationOptions)): Element;
+      utwórzElementNS(namespace: string | null, qualifiedName: string, options?: string | (ElementCreationOptions | polskie.We_ElementCreationOptions)): Element;
       utwórzWęzełTekstowy: Document['createTextNode'];
       utwórzFragment: Document['createDocumentFragment'];
       znajdźPoId: Document['getElementById'];
@@ -236,8 +254,12 @@ declare global {
       lokalizacja: Window['location'];
       historia: Window['history'];
       nawigator: Window['navigator'];
-      przewińDo: Window['scrollTo'];
-      przewińO: Window['scrollBy'];
+      // @tłumaczy scrollTo
+      przewińDo(options?: (ScrollToOptions | polskie.We_ScrollToOptions)): void;
+      przewińDo(x: number, y: number): void;
+      // @tłumaczy scrollBy
+      przewińO(options?: (ScrollToOptions | polskie.We_ScrollToOptions)): void;
+      przewińO(x: number, y: number): void;
       obliczStyl: Window['getComputedStyle'];
       szerokośćOkna: Window['innerWidth'];
       wysokośćOkna: Window['innerHeight'];

@@ -167,7 +167,7 @@ export const STAN_POLA = {
 
 export const WYNIK_KONTROLERA = { pole: 'field', stanPola: 'fieldState', stanFormularza: 'formState' } as const;
 
-/** Właściwości `FormularzWysyłany`; atrybuty HTML (`action`, `method`, `className`) zostają. */
+/** Własne właściwości `FormularzWysyłany`; atrybuty HTML po polsku przekłada `ATRYBUTY` z `@polishts/core`. */
 export const OPCJE_WYSYŁANIA = {
   kontrolka: 'control',
   renderuj: 'render',

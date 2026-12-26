@@ -156,3 +156,83 @@ describe('polskie opcje i metody', () => {
     }
   });
 });
+
+describe('polskie nazwy składowych chronionych', () => {
+  it('nadpisana polska metoda zastępuje angielską, a super daje oryginał', () => {
+    class Własny extends DziennikKonsolowy {
+      formatujPid(pid: number): string {
+        return `proces ${pid > 0 ? 'x' : 'y'} `;
+      }
+      formatujKontekst(kontekst: string): string {
+        return `<${super.formatujKontekst(kontekst).trim()}>`;
+      }
+    }
+    const tekst = wyjście(() => new Własny('Kto', { kolory: false }).wypisz('cześć'));
+    assert.match(tekst, /^proces x .*<\[Kto\]>.*cześć/);
+  });
+
+  it('polska nazwa widzi nadpisaną angielską i nie ma pętli przy obu', () => {
+    const wołane: string[] = [];
+    class Angielski extends DziennikKonsolowy {
+      protected override formatPid(pid: number): string {
+        wołane.push('formatPid');
+        return `en:${super.formatPid(pid)}`;
+      }
+      sprawdź() {
+        return this.formatujPid(1);
+      }
+    }
+    assert.match(new Angielski().sprawdź(), /^en:\[Nest\] 1 /);
+    class Oba extends Angielski {
+      override formatujPid(pid: number): string {
+        wołane.push('formatujPid');
+        return `pl:${super.formatujPid(pid)}`;
+      }
+      przezAngielską() {
+        return this.formatPid(2);
+      }
+    }
+    wołane.length = 0;
+    assert.match(new Oba().przezAngielską(), /^en:pl:\[Nest\] 2 /);
+    assert.deepEqual(wołane, ['formatPid', 'formatujPid']);
+    assert.match(new Oba().sprawdź(), /^pl:en:pl:\[Nest\] 1 /);
+  });
+
+  it('potoki, walidacja i wyjątki: metody i pola chronione po polsku', async () => {
+    class Liczba extends ParsujLiczbęCałkowitą {
+      czyLiczbowa(wartość: string): boolean {
+        return wartość === 'dwa' || super.czyLiczbowa(wartość);
+      }
+      kody() {
+        return [typeof this.fabrykaWyjątków, this.opcje];
+      }
+    }
+    assert.ok(Number.isNaN(await new Liczba().transform('dwa', { type: 'query' })));
+    assert.equal(await new Liczba().transform('3', { type: 'query' }), 3);
+    assert.deepEqual(new Liczba().kody(), ['function', undefined]);
+
+    class Walidacja extends PotokWalidacji {
+      async waliduj() {
+        return [{ property: 'a', constraints: { x: 'po polsku' }, children: [] }];
+      }
+      spłaszczBłędyWalidacji(): string[] {
+        return ['jeden błąd'];
+      }
+    }
+    const walidacja = new Walidacja({ ...pakiety([]), przekształć: true });
+    assert.equal(walidacja.czyPrzekształcanie, true);
+    assert.equal(walidacja.kodStatusuBłędu, 400);
+    class Dane {}
+    await assert.rejects(walidacja.transform({}, { type: 'body', metatype: Dane }), (błąd: WyjątekHttp) => {
+      assert.deepEqual((błąd.pobierzOdpowiedź() as { message: string[] }).message, ['jeden błąd']);
+      return true;
+    });
+
+    class Mój extends WyjątekHttp {
+      zainicjujKomunikat() {
+        this.message = 'po polsku';
+      }
+    }
+    assert.equal(new Mój('x', 400).message, 'po polsku');
+  });
+});

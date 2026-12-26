@@ -19,6 +19,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./klient": {
+      "types": "./dist/klient.d.ts",
+      "default": "./dist/klient.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -34,14 +38,21 @@
     "@polishts/klucze": "workspace:^"
   },
   "peerDependencies": {
-    "socket.io": "^4.0.0"
+    "socket.io": "^4.0.0",
+    "socket.io-client": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "socket.io-client": {
+      "optional": true
+    }
   },
   "devDependencies": {
-    "typescript": "^5.9.0",
-    "tsx": "^4.23.13",
+    "@polishts/core": "workspace:^",
+    "@polishts/node": "workspace:^",
     "@types/node": "^24.0.0",
     "socket.io": "^4.8.4",
-    "@polishts/node": "workspace:^",
-    "@polishts/core": "workspace:^"
+    "socket.io-client": "^4.8.4",
+    "tsx": "^4.23.13",
+    "typescript": "^5.9.0"
   }
 }

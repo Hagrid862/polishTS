@@ -12,17 +12,23 @@ export interface ParserAdapter {
   parse: typeof babelParser.parse;
 }
 
+/** {@link ParserAdapter} z polskimi nazwami. */
+export interface PolskiAdapterParsera {
+  wersja: string;
+  parsuj: typeof babelParser.parse;
+}
+
 const defaultParser: ParserAdapter = { version: 'wbudowany @babel/parser', parse: babelParser.parse };
 
-export function parseLanguage(source: string, parser: ParserAdapter = defaultParser, jsx = false) {
+export function parseLanguage(source: string, parser: ParserAdapter | PolskiAdapterParsera = defaultParser, jsx = false) {
   const translated = translate(source, { jsx });
   try {
     const plugins = jsx ? ['typescript', 'jsx', 'decorators-legacy', 'decoratorAutoAccessors', 'deferredImportEvaluation']
       : ['typescript', 'decorators-legacy', 'decoratorAutoAccessors', 'deferredImportEvaluation'];
-    const ast = parser.parse(translated.code, {
-      sourceType: 'module',
-      plugins: plugins as NonNullable<ParserOptions['plugins']>,
-    });
+    const opcje: ParserOptions = { sourceType: 'module', plugins: plugins as NonNullable<ParserOptions['plugins']> };
+    // Metoda wołana na adapterze, żeby klasy zachowały swoje `this`. Angielska nazwa ma pierwszeństwo.
+    const adapter = parser as Partial<ParserAdapter & PolskiAdapterParsera>;
+    const ast = adapter.parse ? adapter.parse(translated.code, opcje) : adapter.parsuj!(translated.code, opcje);
     return { ast, translated };
   } catch (cause) {
     const error = cause as { reasonCode?: string; message?: string; pos?: number; loc?: { line?: number; column?: number } };

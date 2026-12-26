@@ -36,8 +36,10 @@ import {
   OPCJE_ODŚWIEŻANIA,
   OPCJE_ZAPYTANIA,
   POLA_STANU,
+  OPCJE_DOMYŚLNE,
   SCHEMAT_DOMYŚLNYCH,
-  ZAPYTANIA_I_MUTACJE,
+  dopiszObecne,
+  spolszczDomyślne,
   spolszczStrony,
 } from './tabele.js';
 import { spolszcz } from '@polishts/klucze';
@@ -112,7 +114,9 @@ const PRZEKŁADY: Partial<Record<keyof Metody, Przekład>> = {
   ustawDomyślneZapytania: { argumenty: [undefined, OPCJE_ZAPYTANIA] },
   ustawDomyślneMutacji: { argumenty: [undefined, OPCJE_MUTACJI] },
   pobierzStanZapytania: { wynik: (stan) => spolszcz(stan, POLA_STANU) },
-  pobierzOpcjeDomyślne: { wynik: (opcje) => spolszcz(opcje, ZAPYTANIA_I_MUTACJE) },
+  pobierzOpcjeDomyślne: { wynik: spolszczDomyślne },
+  pobierzDomyślneZapytania: { wynik: (opcje) => dopiszObecne(opcje, OPCJE_ZAPYTANIA) },
+  pobierzDomyślneMutacji: { wynik: (opcje) => dopiszObecne(opcje, OPCJE_MUTACJI) },
 };
 
 type Zapytanie<F, E, D, K extends QueryKey> = OpcjeZPolskimiKluczami<F, E, D, K> & { odświeżJeśliNieaktualne?: boolean };
@@ -129,9 +133,9 @@ declare module '@tanstack/react-query' {
     pobierzDaneZapytania: QueryClient[Metody['pobierzDaneZapytania']];
     wyczyść: QueryClient[Metody['wyczyść']];
     pobierzPamięćMutacji: QueryClient[Metody['pobierzPamięćMutacji']];
-    pobierzDomyślneMutacji: QueryClient[Metody['pobierzDomyślneMutacji']];
+    pobierzDomyślneMutacji: (kluczMutacji: QueryKey) => ZPolami<ReturnType<QueryClient['getMutationDefaults']>, typeof OPCJE_MUTACJI>;
     pobierzPamięćZapytań: QueryClient[Metody['pobierzPamięćZapytań']];
-    pobierzDomyślneZapytania: QueryClient[Metody['pobierzDomyślneZapytania']];
+    pobierzDomyślneZapytania: (kluczZapytania: QueryKey) => ZPolami<ReturnType<QueryClient['getQueryDefaults']>, typeof OPCJE_ZAPYTANIA>;
     zamontuj: QueryClient[Metody['zamontuj']];
     wznówWstrzymaneMutacje: QueryClient[Metody['wznówWstrzymaneMutacje']];
     odmontuj: QueryClient[Metody['odmontuj']];
@@ -182,7 +186,10 @@ declare module '@tanstack/react-query' {
     liczbaPobierań: QueryClient['isFetching'] & ((filtry?: Filtry) => number);
     liczbaMutacji: QueryClient['isMutating'] & ((filtry?: Filtry<Omit<MutationFilters, 'status'>>) => number);
 
-    pobierzOpcjeDomyślne: () => ZPolami<DefaultOptions, typeof ZAPYTANIA_I_MUTACJE>;
+    pobierzOpcjeDomyślne: () => ZPolami<Omit<DefaultOptions, 'queries' | 'mutations'> & {
+      queries?: ZPolami<NonNullable<DefaultOptions['queries']>, typeof OPCJE_ZAPYTANIA>;
+      mutations?: ZPolami<NonNullable<DefaultOptions['mutations']>, typeof OPCJE_MUTACJI>;
+    }, typeof OPCJE_DOMYŚLNE>;
     ustawOpcjeDomyślne: QueryClient['setDefaultOptions'] & ((opcje: OpcjeDomyślnePoPolsku) => void);
     ustawDomyślneZapytania: QueryClient['setQueryDefaults'] & ((kluczZapytania: QueryKey, opcje: DomyślneZapytań) => void);
     ustawDomyślneMutacji: QueryClient['setMutationDefaults'] & ((kluczMutacji: QueryKey, opcje: DomyślneMutacji) => void);

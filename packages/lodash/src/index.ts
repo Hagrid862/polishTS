@@ -216,6 +216,8 @@ export { odbij, dławij, zapamiętaj, skróć, szablon } from './opcje.js';
 export type { OpcjeOdbicia, OpcjeDławienia, OpcjeSkracania, OpcjeSzablonu, PolaOdroczonej } from './opcje.js';
 export type { DebouncedFunc as FunkcjaOdroczona } from 'lodash-es';
 // Metody łańcucha
-export { METODY_ŁAŃCUCHA, type MetodyŁańcucha } from './lancuch.js';
+export { METODY_ŁAŃCUCHA, type MetodyŁańcucha, type MetodyWspólne } from './lancuch.js';
 export * from './reszta.js';
+// `import _ from '@polishts/lodash'`
+export { default, type PolskiLodash } from './statyczne.js';
 export type * from './typy-pl.js';

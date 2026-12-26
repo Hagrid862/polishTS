@@ -91,6 +91,25 @@ to("pobiera dane", { ponawiaj: 2, limitCzasu: 1000 }, asynchroniczna () => {
 });
 ```
 
+## Konfiguracja po polsku
+
+```ts
+// vitest.config.ts
+import { zdefiniujKonfigurację } from "@polishts/vitest/konfiguracja";
+import polishts from "@polishts/vitest/plugin";
+
+export default zdefiniujKonfigurację({
+  plugins: [polishts()],
+  testy: {
+    czyśćAtrapy: true,
+    limitCzasuTestu: 10_000,
+    pokrycie: { dostawca: "v8", progi: { wiersze: 80 } },
+  },
+});
+```
+
+`testy` to `test`; klucze są w tabeli `OPCJE_PLIKU_TESTÓW` (`dołącz`, `wyklucz`, `środowisko`, `globalne`, `plikiPrzygotowujące`, `raportery`…), a zagnieżdżone `pokrycie`, `fikcyjneTimery`, `kolejność` i `projekty` też mają polskie klucze. Opcje Vite (`plugins`, `resolve`) zostają po angielsku. Plik konfiguracji pisz w TS albo JS: Vite nie czyta `.plts` przed załadowaniem wtyczki.
+
 ## Ograniczenia
 
 - Testy `.plts` nie są sprawdzane typami; do tego użyj `plts --projekt` i `tsc`.
@@ -111,7 +130,7 @@ Znaczenie jest takie jak w Chai: `równy` to `equal` (`===`), a głębokie poró
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 575 z 580 nazw publicznego API (mierzone: `Assertion`, `MockInstance`, `VitestUtils`, `vitest`, `typy vitest`, `opcje i wyniki vitest`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 654 z 662 nazw publicznego API (mierzone: `Assertion`, `MockInstance`, `VitestUtils`, `vitest`, `InlineConfig`, `typy vitest`, `opcje i wyniki vitest`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -119,10 +138,11 @@ Polską nazwę ma 575 z 580 nazw publicznego API (mierzone: `Assertion`, `MockIn
 | `MockInstance` | 17 | 0 | 17 |
 | `VitestUtils` | 43 | 0 | 43 |
 | `vitest` | 23 | 0 | 23 |
+| `InlineConfig` | 79 | 3 | 82 |
 | `typy vitest` | 151 | 2 | 153 |
 | `opcje i wyniki vitest` | 185 | 3 | 188 |
 
-- to samo słowo lub skrót po polsku: `id`
+- to samo słowo lub skrót po polsku: `id`, `alias`, `api`, `css`
 - metody wewnętrzne tinybench (prywatne w typach): `loop`, `runTask`
-- Plik `vitest.config` zostaje po angielsku. Polskie opcje przyjmują `to`, `test`, `opisz`, `zestaw`, `zmierz` i `atrapa`, nie ich angielskie odpowiedniki z `vitest`; `atrapa.moduł` przyjmuje tylko fabrykę. Polskie pola `task` dostajesz w `poZakończeniuTestu` i `przyPorażceTestu`.
+- Polskie klucze pliku `vitest.config` daje `zdefiniujKonfigurację` z `@polishts/vitest/konfiguracja`; opcje samego Vite (`plugins`, `resolve`) i zagnieżdżone opcje poza `pokrycie`, `fikcyjneTimery`, `kolejność` i `projekty` zostają po angielsku. Polskie opcje przyjmują `to`, `test`, `opisz`, `zestaw`, `zmierz` i `atrapa`, nie ich angielskie odpowiedniki z `vitest`; `atrapa.moduł` przyjmuje tylko fabrykę. Polskie pola `task` dostajesz w `poZakończeniuTestu` i `przyPorażceTestu`.
 <!-- /po-angielsku -->

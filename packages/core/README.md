@@ -68,6 +68,8 @@ Utwórz `polishts.config.json`, aby zmienić ścieżki wejściowe albo katalog w
 }
 ```
 
+Klucze można też pisać po polsku: `dołącz`, `wyklucz`, `katalogWyjściowy`. Gdy są obie nazwy, wygrywa angielska.
+
 `include` i `exclude` to ścieżki względem katalogu głównego projektu; katalogi są skanowane rekurencyjnie. Katalog wynikowy jest zastępowany przy każdym uruchomieniu tylko wtedy, gdy PolishTS wcześniej go utworzył i oznaczył. Dodaj skonfigurowany katalog wynikowy do `.gitignore`. Przykład React/Vite pokazuje ten przepływ: skrypt `translate` uruchamia `plts --projekt`, a Vite i TypeScript korzystają z `pltsxGenerated/`.
 
 ### Konfiguracja React i Vite
@@ -163,17 +165,19 @@ try {
   transpiluj('stała =');
 } catch (błąd) {
   if (błąd instanceof BłądTranspilacji) {
-    console.error(błąd.kind, błąd.location, błąd.message);
+    console.error(błąd.rodzaj, błąd.położenie?.wiersz, błąd.położenie?.kolumna, błąd.message);
   }
 }
 ```
 
-`transpiluj(source, options?)` zwraca tekst. Eksporty mają też nazwy angielskie (`transpile`, `TranspileError`, `LANGUAGE_VERSION`), bo używają ich inne narzędzia. Obecne opcje:
+`transpiluj(source, options?)` zwraca tekst, a `transpilujZMapą` obiekt z polami `kod` i `mapa` (`mapa.źródła`, `mapa.mapowania`…). Eksporty, opcje i pola mają też nazwy angielskie (`transpile`, `TranspileError`, `code`, `map`, `location`), bo używają ich inne narzędzia. Polskie pola wyników są niewyliczalne, więc nie zmieniają JSON-u mapy źródeł. Obecne opcje:
 
 - `jsx?: boolean` — włącza parsowanie JSX; domyślnie `false`.
-- `parser?: ParserAdapter` — przyjmuje zgodny parser z etykietą `version` i funkcją `parse`. Etykieta jest informacyjna; PolishTS nie sprawdza, czy parser odpowiada konkretnej wersji TypeScript.
+- `parser?: ParserAdapter` — przyjmuje zgodny parser z etykietą `version` (`wersja`) i funkcją `parse` (`parsuj`). Etykieta jest informacyjna; PolishTS nie sprawdza, czy parser odpowiada konkretnej wersji TypeScript.
 
-`BłądTranspilacji.kind` ma wartość `parse` albo `transform`. `location`, jeśli jest dostępna, używa numeracji linii i kolumn od 1 w oryginalnym źródle. AST Babel jest szczegółem implementacji i nie jest zwracane.
+- `nazwaPliku?: string` (`filename`) — tylko `transpilujZMapą`; nazwa źródła w mapie.
+
+`BłądTranspilacji.rodzaj` ma wartość `parse` albo `transform`. `położenie`, jeśli jest dostępne, używa numeracji linii i kolumn od 1 w oryginalnym źródle. AST Babel jest szczegółem implementacji i nie jest zwracane.
 
 ## Słownik w skrócie
 
@@ -360,13 +364,16 @@ pnpm test
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 20 z 20 nazw publicznego API (mierzone: `@polishts/core`, `flagi plts`, `typy @polishts/core`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 26 z 28 nazw publicznego API (mierzone: `@polishts/core`, `flagi plts`, `typy @polishts/core`, `opcje i wyniki @polishts/core`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `@polishts/core` | 10 | 0 | 10 |
 | `flagi plts` | 6 | 0 | 6 |
-| `typy @polishts/core` | 4 | 0 | 4 |
+| `typy @polishts/core` | 3 | 0 | 3 |
+| `opcje i wyniki @polishts/core` | 7 | 2 | 9 |
 
-- Pola opcji i wyników (`jsx`, `parser`, `code`, `map`, `location`) zostają: czytają je wtyczki Vite, webpacka i edytor. Słowa języka opisuje `LANGUAGE_SPEC.md`.
+- to samo słowo lub skrót po polsku: `parser`
+- nazwy formatów i standardów bez polskiego odpowiednika (UUID, JWT, IPv4, JSON, HTML…): `jsx`
+- Opcje i `polishts.config.json` przyjmują też polskie klucze (`nazwaPliku`, `dołącz`, `wyklucz`, `katalogWyjściowy`), a wyniki i błędy mają polskie pola (`kod`, `mapa`, `położenie`). Są niewyliczalne, więc JSON mapy źródeł się nie zmienia. Słowa języka opisuje `LANGUAGE_SPEC.md`.
 <!-- /po-angielsku -->

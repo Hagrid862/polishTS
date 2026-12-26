@@ -9,6 +9,7 @@ import {
   logDOM,
   logRoles,
   prettyDOM,
+  prettyFormat,
   queryAllByAttribute,
   queryByAttribute,
   type Config,
@@ -18,7 +19,7 @@ import {
   OPCJE_DOPASOWANIA,
   OPCJE_NORMALIZATORA,
   OPCJE_RÓL,
-  OPCJE_WYDRUKU,
+  SCHEMAT_WYDRUKU,
   OPCJE_ZDARZENIA,
   SUGESTIA,
   type KonfiguracjaZPolami,
@@ -33,7 +34,6 @@ export {
   getQueriesForElement as pobierzZapytaniaElementu,
   getRoles as pobierzRole,
   isInaccessible as czyNiedostępny,
-  prettyFormat as sformatuj,
   queries as zapytania,
   queryHelpers as pomocnicyZapytań,
 } from '@testing-library/react';
@@ -76,7 +76,17 @@ type OpcjeNormalizatora = ZPolskimi<NonNullable<Parameters<typeof getDefaultNorm
 export const pobierzDomyślnyNormalizator = opakuj(getDefaultNormalizer, { argumenty: [OPCJE_NORMALIZATORA] }) as typeof getDefaultNormalizer &
   ((opcje?: OpcjeNormalizatora) => ReturnType<typeof getDefaultNormalizer>);
 
-const WYDRUK = { argumenty: [undefined, undefined, OPCJE_WYDRUKU] };
+const WYDRUK = { argumenty: [undefined, undefined, SCHEMAT_WYDRUKU] };
+
+const formatuj = opakuj(prettyFormat.format, { argumenty: [undefined, SCHEMAT_WYDRUKU] }) as typeof prettyFormat.format &
+  ((wartość: unknown, opcje?: OpcjeWydruku) => string);
+
+/** `prettyFormat` z opcjami po polsku. @tłumaczy prettyFormat */
+export const sformatuj: Omit<typeof prettyFormat, 'format' | 'default'> & { format: typeof formatuj; default: typeof formatuj } = {
+  ...prettyFormat,
+  format: formatuj,
+  default: formatuj,
+};
 
 /** `prettyDOM`. @tłumaczy prettyDOM */
 export const sformatujDom = opakuj(prettyDOM, WYDRUK) as typeof prettyDOM &

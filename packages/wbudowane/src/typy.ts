@@ -1,10 +1,14 @@
 // Plik generowany przez generuj.ts — nie edytuj ręcznie.
 /// <reference lib="esnext" preserve="true" />
 
+import type { ZPolami } from '@polishts/klucze';
+
 declare global {
     interface Array<T> {
       naCiąg: Array<T>['toString'];
-      naCiągLokalny: Array<T>['toLocaleString'];
+      // @tłumaczy toLocaleString
+      naCiągLokalny(): string;
+      naCiągLokalny(locales: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions) & (Intl.DateTimeFormatOptions | polskie.We_Intl_DateTimeFormatOptions)): string;
       długość: Array<T>['length'];
       naPozycji: Array<T>['at'];
       złącz: Array<T>['concat'];
@@ -46,7 +50,9 @@ declare global {
 
     interface ReadonlyArray<T> {
       naCiąg: ReadonlyArray<T>['toString'];
-      naCiągLokalny: ReadonlyArray<T>['toLocaleString'];
+      // @tłumaczy toLocaleString
+      naCiągLokalny(): string;
+      naCiągLokalny(locales: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions) & (Intl.DateTimeFormatOptions | polskie.We_Intl_DateTimeFormatOptions)): string;
       długość: ReadonlyArray<T>['length'];
       naPozycji: ReadonlyArray<T>['at'];
       złącz: ReadonlyArray<T>['concat'];
@@ -101,9 +107,15 @@ declare global {
       ostatniIndeks: String['lastIndexOf'];
       jestPoprawny: String['isWellFormed'];
       naPoprawny: String['toWellFormed'];
-      porównaj: String['localeCompare'];
-      dopasuj: String['match'];
-      dopasujWszystkie: String['matchAll'];
+      // @tłumaczy localeCompare
+      porównaj(that: string): number;
+      porównaj(that: string, locales?: string | string[], options?: (Intl.CollatorOptions | polskie.We_Intl_CollatorOptions)): number;
+      porównaj(that: string, locales?: Intl.LocalesArgument, options?: (Intl.CollatorOptions | polskie.We_Intl_CollatorOptions)): number;
+      // @tłumaczy match
+      dopasuj(regexp: string | RegExp): (RegExpMatchArray & polskie.Wy_RegExpMatchArray) | null;
+      dopasuj(matcher: { [Symbol.match](string: string): RegExpMatchArray | null; }): (RegExpMatchArray & polskie.Wy_RegExpMatchArray) | null;
+      // @tłumaczy matchAll
+      dopasujWszystkie(regexp: RegExp): RegExpStringIterator<(RegExpExecArray & polskie.Wy_RegExpExecArray)>;
       znormalizuj: String['normalize'];
       dopełnijKoniec: String['padEnd'];
       dopełnijPoczątek: String['padStart'];
@@ -131,7 +143,9 @@ declare global {
 
     interface Number {
       naCiąg: Number['toString'];
-      naCiągLokalny: Number['toLocaleString'];
+      // @tłumaczy toLocaleString
+      naCiągLokalny(locales?: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string;
+      naCiągLokalny(locales?: Intl.LocalesArgument, options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string;
       wartość: Number['valueOf'];
       wykładniczo: Number['toExponential'];
       zMiejscami: Number['toFixed'];
@@ -161,7 +175,8 @@ declare global {
 
     interface BigInt {
       naCiąg: BigInt['toString'];
-      naCiągLokalny: BigInt['toLocaleString'];
+      // @tłumaczy toLocaleString
+      naCiągLokalny(locales?: Intl.LocalesArgument, options?: (BigIntToLocaleStringOptions | polskie.We_BigIntToLocaleStringOptions)): string;
       wartość: BigInt['valueOf'];
     }
 
@@ -175,12 +190,14 @@ declare global {
     interface ObjectConstructor {
       przypisz: ObjectConstructor['assign'];
       utwórz: ObjectConstructor['create'];
-      zdefiniujWłaściwość: ObjectConstructor['defineProperty'];
+      // @tłumaczy defineProperty
+      zdefiniujWłaściwość<T>(o: T, p: PropertyKey, attributes: (PropertyDescriptor | polskie.We_PropertyDescriptor) & ThisType<any>): T;
       zdefiniujWłaściwości: ObjectConstructor['defineProperties'];
       pary: ObjectConstructor['entries'];
       zamroź: ObjectConstructor['freeze'];
       zPar: ObjectConstructor['fromEntries'];
-      opisWłaściwości: ObjectConstructor['getOwnPropertyDescriptor'];
+      // @tłumaczy getOwnPropertyDescriptor
+      opisWłaściwości(o: any, p: PropertyKey): (PropertyDescriptor & polskie.Wy_PropertyDescriptor) | undefined;
       opisyWłaściwości: ObjectConstructor['getOwnPropertyDescriptors'];
       nazwyWłasnych: ObjectConstructor['getOwnPropertyNames'];
       symboleWłasnych: ObjectConstructor['getOwnPropertySymbols'];
@@ -250,12 +267,15 @@ declare global {
 
     interface PromiseConstructor {
       wszystkie: PromiseConstructor['all'];
-      wszystkieZakończone: PromiseConstructor['allSettled'];
+      // @tłumaczy allSettled
+      wszystkieZakończone<T extends readonly unknown[] | []>(values: T): Promise<{ -readonly [P in keyof T]: ZPolami<PromiseSettledResult<Awaited<T[P]>>, { powód: 'reason'; wartość: 'value' }>; }>;
+      wszystkieZakończone<T>(values: Iterable<T | PromiseLike<T>>): Promise<ZPolami<PromiseSettledResult<Awaited<T>>, { powód: 'reason'; wartość: 'value' }>[]>;
       którakolwiek: PromiseConstructor['any'];
       wyścig: PromiseConstructor['race'];
       spełniona: PromiseConstructor['resolve'];
       odrzucona: PromiseConstructor['reject'];
-      zRozstrzygaczami: PromiseConstructor['withResolvers'];
+      // @tłumaczy withResolvers
+      zRozstrzygaczami<T>(): (PromiseWithResolvers<T> & polskie.Wy_PromiseWithResolvers<T>);
       spróbujWywołać: PromiseConstructor['try'];
     }
 
@@ -336,7 +356,10 @@ declare global {
 
     interface Date {
       naCiąg: Date['toString'];
-      naCiągLokalny: Date['toLocaleString'];
+      // @tłumaczy toLocaleString
+      naCiągLokalny(): string;
+      naCiągLokalny(locales?: string | string[], options?: (Intl.DateTimeFormatOptions | polskie.We_Intl_DateTimeFormatOptions)): string;
+      naCiągLokalny(locales?: Intl.LocalesArgument, options?: (Intl.DateTimeFormatOptions | polskie.We_Intl_DateTimeFormatOptions)): string;
       wartość: Date['valueOf'];
       pobierzDzień: Date['getDate'];
       pobierzDzieńTygodnia: Date['getDay'];
@@ -376,8 +399,14 @@ declare global {
       naISO: Date['toISOString'];
       naUTC: Date['toUTCString'];
       naJSON: Date['toJSON'];
-      naDatęLokalną: Date['toLocaleDateString'];
-      naCzasLokalny: Date['toLocaleTimeString'];
+      // @tłumaczy toLocaleDateString
+      naDatęLokalną(): string;
+      naDatęLokalną(locales?: string | string[], options?: (Intl.DateTimeFormatOptions | polskie.We_Intl_DateTimeFormatOptions)): string;
+      naDatęLokalną(locales?: Intl.LocalesArgument, options?: (Intl.DateTimeFormatOptions | polskie.We_Intl_DateTimeFormatOptions)): string;
+      // @tłumaczy toLocaleTimeString
+      naCzasLokalny(): string;
+      naCzasLokalny(locales?: string | string[], options?: (Intl.DateTimeFormatOptions | polskie.We_Intl_DateTimeFormatOptions)): string;
+      naCzasLokalny(locales?: Intl.LocalesArgument, options?: (Intl.DateTimeFormatOptions | polskie.We_Intl_DateTimeFormatOptions)): string;
     }
 
     interface DateConstructor {
@@ -387,7 +416,8 @@ declare global {
 
     interface RegExp {
       naCiąg: RegExp['toString'];
-      wykonaj: RegExp['exec'];
+      // @tłumaczy exec
+      wykonaj(string: string): (RegExpExecArray & polskie.Wy_RegExpExecArray) | null;
       testuj: RegExp['test'];
       readonly źródło: RegExp['source'];
       readonly flagi: RegExp['flags'];
@@ -424,9 +454,12 @@ declare global {
     }
 
     interface Generator<T, TReturn, TNext> {
-      dalej: Generator<T, TReturn, TNext>['next'];
-      zakończ: Generator<T, TReturn, TNext>['return'];
-      rzuć: Generator<T, TReturn, TNext>['throw'];
+      // @tłumaczy next
+      dalej(...[value]: [] | [TNext]): ZPolami<IteratorResult<T, TReturn>, { gotowe: 'done'; wartość: 'value' }>;
+      // @tłumaczy return
+      zakończ(value: TReturn): ZPolami<IteratorResult<T, TReturn>, { gotowe: 'done'; wartość: 'value' }>;
+      // @tłumaczy throw
+      rzuć(e: any): ZPolami<IteratorResult<T, TReturn>, { gotowe: 'done'; wartość: 'value' }>;
     }
 
     interface Console {

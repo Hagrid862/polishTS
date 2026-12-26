@@ -1,11 +1,14 @@
 /** Polskie nazwy dla `EventEmitter` i `Buffer`. Pliki, ścieżki i proces są w `@polishts/node`. */
 import './typy-node.js';
 import './gen-typy-node.js';
+import { GLOBALNE_OPCJE, KSZTAŁTY, RĘCZNE_OPCJE, SKŁADOWE_OPCJI } from './gen-opcje-node.js';
 import { CELE, ZMIENNE } from './gen-tabele-node.js';
 import { Buffer } from 'node:buffer';
 import { EventEmitter } from 'node:events';
-import { zainstaluj, zainstalujMetodę, zainstalujWygenerowane } from './instalacja.js';
-import { TABELE_NODE } from './tabele-node.js';
+import { Duplex } from 'node:stream';
+import { zainstaluj, zainstalujMetodę, zainstalujOpakowania, zainstalujWygenerowane } from './instalacja.js';
+import { zainstalujRęczne, zarejestrujGlobalne, zarejestrujKształty } from './opcje.js';
+import { TABELE_NODE, TABELE_STRUMIENI } from './tabele-node.js';
 import { przełóżZdarzenie, ZDARZENIA_NODE } from './zdarzenia.js';
 
 export * from './index.js';
@@ -21,7 +24,32 @@ for (const polska of zNazwąZdarzenia) {
     return this[angielska](...argumenty);
   });
 }
-for (const tabela of Object.values(TABELE_NODE)) zainstaluj(tabela.obiekt(), tabela.aliasy);
+zarejestrujKształty(KSZTAŁTY);
+zarejestrujGlobalne(GLOBALNE_OPCJE);
+for (const tabela of [...Object.values(TABELE_NODE), ...Object.values(TABELE_STRUMIENI)]) {
+  zainstalujRęczne(tabela.obiekt(), tabela.aliasy, tabela.typ, RĘCZNE_OPCJE);
+  zainstaluj(tabela.obiekt(), tabela.aliasy);
+}
+zainstalujOpakowania(SKŁADOWE_OPCJI);
+zainstaluj(Duplex.prototype, TABELE_STRUMIENI['strumieńZapisu']!.aliasy);
+
+// Pola błędów systemowych Node.js. Na `Error.prototype`, bo te błędy nie mają własnej klasy.
+const BŁĄD_SYSTEMOWY = { numerBłędu: 'errno', kod: 'code', ścieżkaPliku: 'path', wywołanieSystemowe: 'syscall' };
+for (const [polska, angielska] of Object.entries(BŁĄD_SYSTEMOWY)) {
+  if (Object.hasOwn(Error.prototype, polska)) continue;
+  Object.defineProperty(Error.prototype, polska, {
+    configurable: true,
+    enumerable: false,
+    get(this: Record<string, unknown>) {
+      return this[angielska];
+    },
+    set(this: Record<string, unknown>, wartość: unknown) {
+      // Własna klasa błędu przypisująca `ścieżkaPliku` dostaje pole o tej nazwie, nie `path`.
+      if (Object.hasOwn(this, angielska)) this[angielska] = wartość;
+      else Object.defineProperty(this, polska, { configurable: true, enumerable: true, writable: true, value: wartość });
+    },
+  });
+}
 zainstalujWygenerowane(CELE, ZMIENNE);
 
 export const Bufor = Buffer;

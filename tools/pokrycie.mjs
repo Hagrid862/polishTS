@@ -11,6 +11,7 @@ import ts from 'typescript';
 import { eksporty as eksportyWejść, pary, wejścia } from './nazwy.mjs';
 import { BEZ_POWIERZCHNI, DODATKOWE_ŹRÓDŁA, POWIERZCHNIE } from './powierzchnie.mjs';
 import { globalne, podział } from './lib-globalne.mjs';
+import { biblioteki, czyKształt, nazywanie, polaKształtu, przodkowie } from './lib-slowniki.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { TYPE_NAMES } = await import(pathToFileURL(path.join(ROOT, 'packages/core/dist/index.js')).href);
@@ -34,6 +35,8 @@ export function nazwyPowierzchni(paczka) {
 
   return new Map(powierzchnie.map((p, i) => {
     if (p.globalne) return [p.id, nazwyGlobalne(p.globalne)];
+    if (p.zdarzenia) return [p.id, nazwyZdarzeń()];
+    if (p.kształty) return [p.id, [...polaKształtów().keys()].sort()];
     if (p.lista) return [p.id, p.lista.split(' ').sort()];
     const moduł = checker.getSymbolAtLocation(importy[i].moduleSpecifier);
     if (!moduł) throw new Error(`${paczka}: nie znaleziono modułu ${p.moduł}`);
@@ -86,7 +89,11 @@ export function nazwyPowierzchni(paczka) {
 function szczegóły(checker, eksporty, powierzchnie) {
   const wynik = new Set();
   const obca = /\/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?(?:typescript\/lib|@types\/node|undici-types|csstype)\/|\/typescript\/lib\//;
-  const własna = (s) => (s.declarations ?? []).some((d) => !obca.test(d.getSourceFile().fileName));
+  // W paczkach PolishTS (`własna`) prywatne składowe nie są API, a klasy z powierzchnią `typ` są mierzone tam.
+  const nasza = powierzchnie.some((p) => p.własna);
+  const prywatna = (s) => (s.declarations ?? []).every((d) => ts.getCombinedModifierFlags(d) & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected));
+  const własna = (s) => (s.declarations ?? []).some((d) => !obca.test(d.getSourceFile().fileName)) && !(nasza && prywatna(s));
+  const mierzonaOsobno = (o) => nasza && o.symbol?.flags & ts.SymbolFlags.Class && powierzchnie.some((p) => p.typ === o.symbol.name);
   const rozwiń = (s) => (s.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(s) : s);
   const funkcjami = (t) => checker.getSignaturesOfType(t, ts.SignatureKind.Call).length > 0;
   const obiekty = (t, widziane = new Set()) => {
@@ -108,6 +115,7 @@ function szczegóły(checker, eksporty, powierzchnie) {
       }
       const zwracany = checker.getReturnTypeOfSignature(sygnatura);
       for (const o of obiekty(checker.getAwaitedType(zwracany) ?? zwracany)) {
+        if (mierzonaOsobno(o)) continue;
         for (const s of checker.getPropertiesOfType(o)) if (własna(s) && s.valueDeclaration) wynik.add(s.name);
       }
     }
@@ -140,6 +148,48 @@ function nazwyGlobalne(rodzaj) {
   return [...new Set(nazwy)].sort();
 }
 
+/** Nazwy zdarzeń ze wszystkich interfejsów `*EventMap` z `lib.dom`. */
+function nazwyZdarzeń() {
+  const { checker, deklaracje } = biblioteki();
+  const nazwy = [...deklaracje].filter(([n]) => /^[A-Z]\w*EventMap$/.test(n)).flatMap(([, węzły]) => węzły
+    .filter((w) => ts.isInterfaceDeclaration(w) && /lib\.dom/.test(w.getSourceFile().fileName))
+    .flatMap((w) => w.members.map((m) => m.name?.text).filter(Boolean)));
+  if (!checker) throw new Error('brak bibliotek');
+  return [...new Set(nazwy)].sort();
+}
+
+/**
+ * `Kształt.pole` każdego słownika opcji i literału wyniku → czy opakowania z `@polishts/wbudowane`
+ * naprawdę je obsługują (`polska`), czy nazwa jest po polsku taka sama (`toSamo`).
+ */
+function polaKształtów() {
+  // Tabele, których używa program, a nie to, co dałoby się wyprowadzić ze słowników.
+  const obsługiwane = new Map();
+  for (const g of ['es', 'dom', 'node']) {
+    const tekst = readFileSync(path.join(ROOT, `packages/wbudowane/src/gen-opcje-${g}.ts`), 'utf8');
+    for (const [, nazwa, wpis] of tekst.slice(0, tekst.indexOf('export const SKŁADOWE_OPCJI')).matchAll(/^  ("[^"]+"): (\[.*\]),$/gm)) {
+      const [klucze] = JSON.parse(wpis);
+      const angielskie = klucze.replace(/^!/, '').split(' ').filter(Boolean).map((para) => para.slice(para.indexOf(':') + 1));
+      for (const k of [JSON.parse(nazwa), ...przodkowie(JSON.parse(nazwa))]) {
+        const zbiór = obsługiwane.get(k) ?? obsługiwane.set(k, new Set()).get(k);
+        angielskie.forEach((a) => zbiór.add(a));
+      }
+    }
+  }
+  const nazwij = nazywanie(new Map());
+  const wynik = new Map();
+  for (const nazwa of globalne().keys()) {
+    if (!czyKształt(nazwa)) continue;
+    for (const [angielska] of polaKształtu(nazwa)) {
+      wynik.set(`${nazwa}.${angielska}`, {
+        polska: obsługiwane.get(nazwa)?.has(angielska) ?? false,
+        toSamo: nazwij(nazwa, angielska) === angielska,
+      });
+    }
+  }
+  return wynik;
+}
+
 /** Nazwy modułów CommonJS i słowo kluczowe: nie są właściwościami `globalThis`. */
 const NIE_W_GLOBALTHIS = new Set(['require', 'module', 'exports', '__dirname', '__filename', 'undefined']);
 
@@ -159,8 +209,11 @@ function pokryte(powierzchnia, wszystkie) {
   const tylkoEksporty = !powierzchnia.typ && !powierzchnia.wyrażenie && !powierzchnia.lista && !powierzchnia.globalne && !powierzchnia.szczegóły;
   const globalnaNazwa = powierzchnia.globalne === 'typy' || powierzchnia.globalne === 'wartości';
   const dozwolone = globalnaNazwa ? ['eksport', 'globalne'] : tylkoEksporty ? ['eksport', ...(powierzchnia.tabele ?? [])] : powierzchnia.tabele;
+  // Nazwy zdarzeń to argumenty, nie składowe.
+  const zdarzeniowa = (tabela) => /^ZDARZENIA_/.test(tabela);
   return new Set(wszystkie
     .filter(([, , tabela]) => !dozwolone || tabela === 'adnotacja' || dozwolone.includes(tabela))
+    .filter(([, , tabela]) => !zdarzeniowa(tabela) || dozwolone?.includes(tabela))
     .map(([angielskie]) => angielskie));
 }
 
@@ -174,6 +227,7 @@ export async function pokrycie(paczka) {
   // Typ, który po polsku nazywa się tak samo, ma w tools/typy.json tę samą nazwę po obu stronach.
   const toSamoTypy = new Set(Object.entries(JSON.parse(readFileSync(path.join(ROOT, 'tools/typy.json'), 'utf8'))).filter(([a, b]) => a === b).map(([a]) => a));
   const identyczne = (plik) => new Set(Object.entries(JSON.parse(readFileSync(path.join(ROOT, 'tools', plik), 'utf8'))).filter(([a, b]) => a === b).map(([a]) => a));
+  const toSamoZdarzenia = new Set(['start', 'stop']);
   const toSamoGlobalne = { typy: identyczne('globalne.json'), wartości: identyczne('globalne.json'), składowe: identyczne('skladowe.json') };
   const opisane = new Set(zostaje.flatMap((z) => z.nazwy));
   const zbędne = new Set(opisane);
@@ -184,15 +238,19 @@ export async function pokrycie(paczka) {
       const aliasy = new Set([...wszystkiePary.map(([, polskie]) => polskie), ...(p.polskie?.split(' ') ?? [])]);
       lista = lista.filter((n) => !aliasy.has(n));
     }
-    const polskie = pokryte(p, wszystkiePary);
-    const toSame = (n) => (Boolean(p.typy) && toSamoTypy.has(n)) || Boolean(p.globalne && toSamoGlobalne[p.globalne].has(n));
-    for (const n of lista) if (!polskie.has(n)) zbędne.delete(n);
+    const pola = p.kształty ? polaKształtów() : undefined;
+    const polskie = pola ? new Set(lista.filter((n) => pola.get(n).polska)) : pokryte(p, wszystkiePary);
+    const toSame = (n) => (Boolean(p.typy) && toSamoTypy.has(n)) || Boolean(p.globalne && toSamoGlobalne[p.globalne].has(n))
+      || Boolean(pola?.get(n).toSamo) || Boolean(p.zdarzenia && toSamoZdarzenia.has(n));
+    // `Kształt.*` opisuje wszystkie pola kształtu.
+    const wpis = (n) => (opisane.has(n) ? n : pola && opisane.has(`${n.slice(0, n.lastIndexOf('.'))}.*`) ? `${n.slice(0, n.lastIndexOf('.'))}.*` : undefined);
+    for (const n of lista) if (!polskie.has(n) && wpis(n)) zbędne.delete(wpis(n));
     return {
       id: p.id,
       wszystkie: lista.length,
       przetłumaczone: lista.filter((n) => polskie.has(n)).length,
-      opisane: lista.filter((n) => !polskie.has(n) && (opisane.has(n) || toSame(n))).length,
-      braki: lista.filter((n) => !polskie.has(n) && !opisane.has(n) && !toSame(n)),
+      opisane: lista.filter((n) => !polskie.has(n) && (wpis(n) || toSame(n))).length,
+      braki: lista.filter((n) => !polskie.has(n) && !wpis(n) && !toSame(n)),
     };
   });
   return { paczka, powierzchnie, zbędne: [...zbędne], zostaje };

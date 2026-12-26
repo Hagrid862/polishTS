@@ -31,6 +31,7 @@ import type {
 } from 'redis';
 import { przełóż, spolszcz as dodajPola, zKluczami, type Przełożone, type Schemat, type ZPolskimi } from '@polishts/klucze';
 import { KLIENT, MODUŁY, POLA, POLECENIA, TRANSAKCJA } from './polecenia.js';
+import { OPCJE_METOD, OPCJE_MODUŁÓW, TABELE_NAZW, type Kształt, type PolskieKlucze } from './opcje-polecen.js';
 
 /** Polskie nazwy zdarzeń klienta. */
 const ZDARZENIA = {
@@ -139,7 +140,71 @@ const OPCJE_SKRYPTU = {
   niestabilnyResp3: 'unstableResp3',
 } as const;
 
-const SCHEMAT_KLIENTA: Schemat = { klucze: OPCJE, wewnątrz: { clientSideCache: { klucze: OPCJE_PAMIĘCI } } };
+/** Klucze opcji gniazda (`gniazdo`); `host`, `port`, `tls` i `ca` brzmią tak samo po polsku. */
+const OPCJE_GNIAZDA = {
+  ścieżka: 'path',
+  limitPołączenia: 'connectTimeout',
+  limitGniazda: 'socketTimeout',
+  strategiaPonawiania: 'reconnectStrategy',
+  podtrzymuj: 'keepAlive',
+  opóźnieniePodtrzymania: 'keepAliveInitialDelay',
+  bezOpóźnienia: 'noDelay',
+  certyfikat: 'cert',
+  kluczPrywatny: 'key',
+  hasłoKlucza: 'passphrase',
+  odrzucajNieuprawnione: 'rejectUnauthorized',
+  nazwaSerwera: 'servername',
+} as const;
+
+const SCHEMAT_KLIENTA: Schemat = { klucze: OPCJE, wewnątrz: { clientSideCache: { klucze: OPCJE_PAMIĘCI }, socket: { klucze: OPCJE_GNIAZDA } } };
+
+/** Angielski klucz opcji polecenia → polski. */
+const PO_POLSKU = new Map<string, string>(TABELE_NAZW.flatMap((tabela) => Object.entries(tabela).map(([polska, angielska]): [string, string] => [angielska, polska])));
+const ODWROTNE = new WeakMap<Kształt, Map<string, string>>();
+
+const zwykły = (wartość: unknown): wartość is Record<string, unknown> => {
+  if (!wartość || typeof wartość !== 'object') return false;
+  const prototyp = Object.getPrototypeOf(wartość);
+  return prototyp === Object.prototype || prototyp === null;
+};
+
+/** Argument z angielskimi kluczami. Schodzi tylko tam, gdzie kształt opisuje obiekt opcji. */
+function przełóżOpcje(wartość: unknown, kształt: Kształt): unknown {
+  if (Array.isArray(wartość)) return wartość.map((e) => przełóżOpcje(e, kształt));
+  if (!zwykły(wartość)) return wartość;
+  let nazwy = ODWROTNE.get(kształt);
+  if (!nazwy) {
+    nazwy = new Map(kształt[0].split(' ').flatMap((k) => (PO_POLSKU.has(k) ? [[PO_POLSKU.get(k)!, k] as const] : [])));
+    ODWROTNE.set(kształt, nazwy);
+  }
+  const wynik: Record<string, unknown> = {};
+  for (const [klucz, w] of Object.entries(wartość)) {
+    const angielski = nazwy.get(klucz) ?? klucz;
+    // Klucz angielski podany wprost ma pierwszeństwo przed polskim.
+    if (angielski !== klucz && Object.hasOwn(wartość, angielski)) continue;
+    const głębiej = kształt[1]?.[angielski] ?? kształt[1]?.['*'];
+    wynik[angielski] = głębiej ? przełóżOpcje(w, głębiej) : w;
+  }
+  return wynik;
+}
+
+type OpcjeArgumentów = Readonly<Record<string, Readonly<Record<number, Kształt>>>>;
+
+/** Typ argumentu z polskimi kluczami opcji. */
+type Polskie<T> = T extends string | number | boolean | bigint | symbol | null | undefined | Uint8Array | Date | ((...argumenty: any[]) => unknown)
+  ? T
+  : T extends readonly unknown[]
+    ? { [I in keyof T]: Polskie<T[I]> }
+    : { [K in keyof T as K extends keyof PolskieKlucze ? PolskieKlucze[K] : K]: Polskie<T[K]> };
+
+/**
+ * Argumenty, z których te na pozycjach z `P` przyjmują też polskie klucze. Tylko te: dane (np. JSON)
+ * mają typy rekurencyjne i nie wolno ich przekształcać.
+ */
+type ArgumentyPolskie<A, P> = { [I in keyof A]: I extends `${keyof P & number}` ? A[I] | Polskie<A[I]> : A[I] };
+
+/** Metoda, która przyjmuje też polskie klucze opcji. */
+type ZOpcjami<F, P> = F extends (...argumenty: infer A) => infer R ? F & ((...argumenty: ArgumentyPolskie<A, P>) => R) : F;
 
 /** Pola i metody pamięci po stronie klienta. */
 const SKŁADOWE_PAMIĘCI = {
@@ -188,22 +253,28 @@ type PoPolsku<K, T extends Readonly<Record<string, string>>> = {
   [N in keyof T as T[N] extends keyof K ? N : never]: K[T[N] & keyof K];
 };
 
+/** Jak `PoPolsku`, ale polecenia z opcjami (nazwy w `Z`) przyjmują też polskie klucze. */
+type Polecenia<K, T extends Readonly<Record<string, string>>, Z> = {
+  [N in keyof T as T[N] extends keyof K ? N : never]: T[N] extends keyof Z ? ZOpcjami<K[T[N] & keyof K], Z[T[N] & keyof Z]> : K[T[N] & keyof K];
+};
+
 type Moduły = typeof MODUŁY;
+type OpcjeModułu<M> = M extends keyof typeof OPCJE_MODUŁÓW ? (typeof OPCJE_MODUŁÓW)[M] : Record<never, never>;
 
 /** `json`, `ft`, `ts`, … z polskimi nazwami poleceń. */
 type ModułyPoPolsku<K> = {
-  [M in keyof Moduły as M extends keyof K ? M : never]: K[M & keyof K] & PoPolsku<K[M & keyof K], Moduły[M]>;
+  [M in keyof Moduły as M extends keyof K ? M : never]: K[M & keyof K] & Polecenia<K[M & keyof K], Moduły[M], OpcjeModułu<M>>;
 };
 
-type PoleceniaTransakcji<K, P, T extends Readonly<Record<string, string>>, O extends unknown[]> = {
+type PoleceniaTransakcji<K, P, T extends Readonly<Record<string, string>>, O extends unknown[], Z> = {
   [N in keyof T as T[N] extends keyof P ? N : never]: (
-    ...argumenty: Argumenty<P[T[N] & keyof P]>
+    ...argumenty: T[N] extends keyof Z ? Extract<ArgumentyPolskie<Argumenty<P[T[N] & keyof P]>, Z[T[N] & keyof Z]>, unknown[]> : Argumenty<P[T[N] & keyof P]>
   ) => Transakcja<K, [...O, Odpowiedź<P[T[N] & keyof P]>]>;
 };
 
 /** Transakcja (MULTI/EXEC). `wykonaj` zwraca odpowiedzi w kolejności poleceń, z typami. */
-export type Transakcja<K, Odpowiedzi extends unknown[] = []> = PoleceniaTransakcji<K, K, typeof POLECENIA, Odpowiedzi> & {
-  [M in keyof Moduły as M extends keyof K ? M : never]: PoleceniaTransakcji<K, K[M & keyof K], Moduły[M], Odpowiedzi>;
+export type Transakcja<K, Odpowiedzi extends unknown[] = []> = PoleceniaTransakcji<K, K, typeof POLECENIA, Odpowiedzi, typeof OPCJE_METOD> & {
+  [M in keyof Moduły as M extends keyof K ? M : never]: PoleceniaTransakcji<K, K[M & keyof K], Moduły[M], Odpowiedzi, OpcjeModułu<M>>;
 } & {
   wykonaj(): Promise<Odpowiedzi>;
   wykonajJakoPotok(): Promise<Odpowiedzi>;
@@ -216,7 +287,7 @@ type OpcjePolecenia = { asap?: boolean; abortSignal?: AbortSignal; timeout?: num
 
 /** Klient node-redis (także klaster, strażnik i pula) z polskimi nazwami. */
 export type ZPolskimiNazwami<K> = K &
-  PoPolsku<K, typeof POLECENIA> &
+  Polecenia<K, typeof POLECENIA, typeof OPCJE_METOD> &
   PoPolsku<K, Omit<typeof KLIENT, 'jakNajszybciej' | 'zSygnałemPrzerwania' | 'zOpcjamiPoleceń'>> & {
     // Te zwracają klienta tego samego typu, więc polskie nazwy zostają w łańcuchu. Po zmianie
     // `typeMapping` typ jest jak w node-redis, bez polskich nazw (`spolszcz` je doda).
@@ -230,7 +301,7 @@ export type ZPolskimiNazwami<K> = K &
   ModułyPoPolsku<K> & {
     gdy: ((zdarzenie: keyof typeof ZDARZENIA, obsługa: (...argumenty: any[]) => void) => unknown) & ('on' extends keyof K ? K['on'] : never);
     połączSię(): Promise<ZPolskimiNazwami<K>>;
-    powiel(): ZPolskimiNazwami<K>;
+    powiel(opcje?: ZPolskimi<Partial<RedisClientOptions>, typeof OPCJE>): ZPolskimiNazwami<K>;
     utwórzPulę(opcje?: OpcjePuli): ZPolskimiNazwami<RedisClientPoolType>;
     transakcja(): Transakcja<K>;
   };
@@ -243,12 +314,14 @@ function nazwij(cel: object, nazwa: string, wartość: Metoda): void {
  * Metody pod polskimi nazwami. Wołają angielską metodę na tym samym obiekcie (`this`), więc
  * działają też na pośrednikach (`withCommandOptions`); wyjęte z obiektu trafiają w `cel`.
  */
-function przelotki(cel: object, tabela: Readonly<Record<string, string>>): void {
+function przelotki(cel: object, tabela: Readonly<Record<string, string>>, opcje: OpcjeArgumentów = OPCJE_METOD): void {
   const metody = cel as Record<string, unknown>;
   for (const [polska, angielska] of Object.entries(tabela)) {
     if (polska === angielska || typeof metody[angielska] !== 'function') continue;
+    const kształty = Object.hasOwn(opcje, angielska) ? opcje[angielska] : undefined;
     nazwij(cel, polska, function (this: unknown, ...argumenty: unknown[]) {
-      return ((this ?? cel) as Record<string, Metoda>)[angielska]!(...argumenty);
+      const przełożone = kształty ? argumenty.map((a, i) => (kształty[i] ? przełóżOpcje(a, kształty[i]!) : a)) : argumenty;
+      return ((this ?? cel) as Record<string, Metoda>)[angielska]!(...przełożone);
     });
   }
 }
@@ -284,7 +357,7 @@ function przestrzeńModułu(klient: object, nazwa: string): object | undefined {
 function moduły(klient: object): void {
   for (const [nazwa, tabela] of Object.entries(MODUŁY)) {
     const przestrzeń = przestrzeńModułu(klient, nazwa);
-    if (przestrzeń) przelotki(przestrzeń, tabela);
+    if (przestrzeń) przelotki(przestrzeń, tabela, (OPCJE_MODUŁÓW as Record<string, OpcjeArgumentów>)[nazwa] ?? {});
   }
 }
 
@@ -323,7 +396,7 @@ export function spolszcz<K extends object>(klient: K): ZPolskimiNazwami<K> {
     return ten;
   });
   nazwij(spód, 'powiel', function (this: any, ...argumenty: unknown[]) {
-    return spolszcz((this ?? klient).duplicate(...argumenty) as object);
+    return spolszcz((this ?? klient).duplicate(...argumenty.map((a) => przełóż(a, SCHEMAT_KLIENTA))) as object);
   });
   nazwij(spód, 'utwórzPulę', function (this: any, opcje?: OpcjePuli) {
     return spolszcz((this ?? klient).createPool(przełóż(opcje, OPCJE_PULI)) as object);
@@ -339,11 +412,15 @@ export function spolszcz<K extends object>(klient: K): ZPolskimiNazwami<K> {
 /** Rozszerzenia klienta (moduły, funkcje, skrypty) pod polskimi kluczami, z wnioskowaniem typów. */
 type Rozszerzenia<M, F, S> = { moduły?: M; funkcje?: F; skrypty?: S };
 
+type ZPolskimiWUnii<T> = T extends unknown ? ZPolskimi<T, typeof OPCJE_GNIAZDA> : never;
+/** Opcje gniazda z kluczami po angielsku lub po polsku. */
+export type OpcjeGniazda = ZPolskimiWUnii<NonNullable<RedisClientOptions['socket']>>;
+
 type OpcjeKlienta<M extends RedisModules, F extends RedisFunctions, S extends RedisScripts, RESP extends RespVersions, T extends TypeMapping> = Omit<
   ZPolskimi<RedisClientOptions<M, F, S, RESP, T>, typeof OPCJE>,
-  'moduły' | 'funkcje' | 'skrypty' | 'pamięćPoStronieKlienta'
+  'moduły' | 'funkcje' | 'skrypty' | 'pamięćPoStronieKlienta' | 'socket' | 'gniazdo'
 > &
-  Rozszerzenia<M, F, S> & { pamięćPoStronieKlienta?: RedisClientOptions['clientSideCache'] | OpcjePamięci };
+  Rozszerzenia<M, F, S> & { pamięćPoStronieKlienta?: RedisClientOptions['clientSideCache'] | OpcjePamięci; socket?: OpcjeGniazda; gniazdo?: OpcjeGniazda };
 
 /** Ustawienia pamięci po stronie klienta z kluczami po angielsku lub po polsku. */
 export type OpcjePamięci = ZPolskimi<NonNullable<ConstructorParameters<typeof BasicClientSideCache>[0]>, typeof OPCJE_PAMIĘCI>;

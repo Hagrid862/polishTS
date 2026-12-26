@@ -9,16 +9,27 @@ export { ustawJęzykDiagnostyki } from './language.js';
 
 // Polskie nazwy publicznego API. Angielskie zostają, bo używa ich rozszerzenie i inne narzędzia.
 export { createProject as utwórzProjekt, PltsProject as ProjektPlts } from './project.js';
-export type {
-  Completion as Podpowiedź,
-  CompletionResult as ListaPodpowiedzi,
-  Hover as Dymek,
-  Location as Położenie,
-  PltsDiagnostic as DiagnostykaPlts,
-  ProjectOptions as OpcjeProjektu,
+import type {
+  AnyProjectOptions,
+  PolishCompletion,
+  PolishCompletionResult,
+  PolishDiagnostic,
+  PolishHover,
+  PolishLocation,
 } from './project.js';
+// @tłumaczy Completion CompletionResult Hover Location PltsDiagnostic ProjectOptions
+export type Podpowiedź = PolishCompletion;
+export type ListaPodpowiedzi = PolishCompletionResult;
+export type Dymek = PolishHover;
+export type Położenie = PolishLocation;
+export type DiagnostykaPlts = PolishDiagnostic;
+export type OpcjeProjektu = AnyProjectOptions;
 export { formatDiagnostic as sformatujDiagnostykę } from './frame.js';
 export { watch as obserwuj } from './watch.js';
 export { POLISH_KEYWORDS as POLSKIE_SŁOWA_KLUCZOWE } from './keywords.js';
 export { Mapping as Mapowanie, offsetToPosition as pozycjaZPrzesunięcia, positionToOffset as przesunięcieZPozycji } from './mapping.js';
-export { translateText as przetłumaczTekst, type Translation as Tłumaczenie, type TranslationFailure as NieudaneTłumaczenie } from './translate.js';
+export { translateText as przetłumaczTekst } from './translate.js';
+import type { PolishTranslation, PolishTranslationFailure } from './translate.js';
+// @tłumaczy Translation TranslationFailure
+export type Tłumaczenie = PolishTranslation;
+export type NieudaneTłumaczenie = PolishTranslationFailure;

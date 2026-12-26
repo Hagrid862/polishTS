@@ -2,7 +2,19 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import * as z from 'zod';
 import {
+  BłądNieobsługiwanejKompilacji,
+  dodatnia,
   doSchematuJson,
+  formatCiągu,
+  kodek,
+  minimalnaDługość,
+  parsujSchematemBezpiecznie,
+  sprawdźSzczegółowo,
+  sprawdźWarunek,
+  większyNiż,
+  właściwość,
+  wstępniePrzetwórz,
+  zakoduj,
   konfigurujZoda,
   rejestr,
   rejestrGlobalny,
@@ -103,5 +115,55 @@ describe('polskie nazwy błędów, schematów i narzędzi', () => {
     } finally {
       konfigurujZoda({ customError: błądNiestandardowy });
     }
+  });
+});
+
+describe('eksportowane funkcje i kontekst sprawdzeń', () => {
+  const komunikaty = (s: z.ZodType, dane: unknown) => s.safeParse(dane).error!.issues.map((p) => p.message);
+
+  it('funkcje sprawdzeń przyjmują parametry po polsku', () => {
+    assert.deepEqual(komunikaty(z.string().check(minimalnaDługość(2, { komunikat: 'krótko' })), 'a'), ['krótko']);
+    assert.deepEqual(komunikaty(z.number().check(większyNiż(5, { komunikat: 'mało' }), dodatnia({ błąd: 'ujemne' })), -1), ['mało', 'ujemne']);
+    assert.deepEqual(komunikaty(z.string().check(sprawdźWarunek<string>((t) => t === 'x', { komunikat: 'nie x', przerwij: true })), 'y'), ['nie x']);
+    assert.equal(komunikaty(z.object({ a: z.string() }).check(właściwość('a', z.string().min(2), { przerwij: true })), { a: 'x' }).length, 1);
+    assert.deepEqual(komunikaty(formatCiągu('kod', /^k/, { komunikat: 'od k' }), 'x'), ['od k']);
+    assert.equal(parsujSchematemBezpiecznie(z.string(), 1, { błąd: () => 'tekst!' }).error!.issues[0]!.message, 'tekst!');
+  });
+
+  it('błąd kompilacji ma polską nazwę pola', () => {
+    assert.equal(new BłądNieobsługiwanejKompilacji('x', true).czyMożnaWydzielić, true);
+  });
+
+  it('kodek i sprawdzenie nazywa kierunki po polsku', () => {
+    const liczba = kodek(z.string(), z.number(), { odkoduj: (t) => Number(t), zakoduj: (n) => String(n) });
+    assert.equal(liczba.parsuj('2'), 2);
+    assert.equal(zakoduj(liczba, 3, { bezKompilacji: true }), '3');
+  });
+
+  it('dodajProblem rozumie polskie klucze, także w funkcjach asynchronicznych', async () => {
+    const hasło = schemat.ciąg().sprawdźSzczegółowo((t, kontekst) => {
+      if (t.length < 3) kontekst.dodajProblem({ kod: 'custom', komunikat: 'za krótkie', ścieżka: ['hasło'] });
+      if (t === 'a') kontekst.addIssue('angielskie');
+    });
+    const problemy = hasło.parsujBezpiecznie('a').błąd!.problemy;
+    assert.deepEqual(problemy.map((p) => p.komunikat), ['za krótkie', 'angielskie']);
+    assert.deepEqual(problemy[0]!.ścieżka, ['hasło']);
+
+    const liczba = schemat.ciąg().przekształć(async (t, kontekst) => {
+      if (Number.isNaN(Number(t))) kontekst.dodajProblem('nie liczba');
+      return Number(t);
+    });
+    assert.equal(await liczba.parsujAsynchronicznie('4'), 4);
+    assert.equal((await liczba.parsujBezpiecznieAsynchronicznie('x')).błąd!.problemy[0]!.komunikat, 'nie liczba');
+
+    const przezFunkcję = z.string().check(sprawdźSzczegółowo<string>((_t, kontekst) => kontekst.dodajProblem({ kod: 'custom', komunikat: 'z funkcji' })));
+    assert.deepEqual(komunikaty(przezFunkcję, 'x'), ['z funkcji']);
+    const budowniczy = schemat.przekształć((w: number, kontekst) => (kontekst.dodajProblem('z budowniczego'), w));
+    assert.deepEqual(komunikaty(budowniczy, 1), ['z budowniczego']);
+    const wstępnie = wstępniePrzetwórz((w, kontekst) => (kontekst.dodajProblem('z przetworzenia'), w), z.string());
+    assert.deepEqual(komunikaty(wstępnie, 'x'), ['z przetworzenia']);
+    const wstępnie2 = schemat.wstępniePrzetwórz((w) => String(w), schemat.ciąg());
+    potwierdź<Równe<Wywnioskuj<typeof wstępnie2>, string>>();
+    assert.equal(wstępnie2.parsuj(1), '1');
   });
 });

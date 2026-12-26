@@ -1,9 +1,10 @@
 # @polishts/socket-io
 
-Serwer Socket.IO 4 z polskimi nazwami. To te same klasy i typy zdarzeń, więc klienci, adaptery i middleware działają bez zmian. Klienta (`socket.io-client`) paczka nie obejmuje.
+Serwer i klient Socket.IO 4 z polskimi nazwami. To te same klasy i typy zdarzeń, więc zwykli klienci, adaptery i middleware działają bez zmian.
 
 ```bash
 npm install @polishts/socket-io socket.io
+npm install socket.io-client   # tylko dla klienta
 ```
 
 ```ts
@@ -39,10 +40,32 @@ Opcje serwera i silnika można pisać po polsku w `utwórzSerwer`, `nasłuchuj`,
 
 Uruchomienie: `pltsn serwer.plts` z paczki `@polishts/node`.
 
+## Klient
+
+```ts
+importuj { połącz } z "@polishts/socket-io/klient";
+
+stała gniazdo = połącz("http://localhost:3000", { ponawiajPołączenie: fałsz });
+
+gniazdo.na("połączenie", () => gniazdo.emituj("wiadomosc", "cześć"));
+gniazdo.na("błądPołączenia", (błąd) => konsola.błąd(błąd.message));
+```
+
+| PolishTS | socket.io-client |
+|---|---|
+| `połącz`, `new Zarządca`, `Gniazdo` | `io`, `new Manager`, `Socket` |
+| `na`, `raz`, `wyłącz`, `emituj`, `emitujZPotwierdzeniem`, `limitCzasu` | `on`, `once`, `off`, `emit`, `emitWithAck`, `timeout` |
+| `połącz`, `rozłącz`, `połączone`, `odzyskane`, `zarządca` | `connect`, `disconnect`, `connected`, `recovered`, `io` |
+| `zarządca.gniazdo`, `zarządca.ponawiajPołączenie` | `manager.socket`, `manager.reconnection` |
+
+Zdarzenia `połączenie`, `rozłączenie` i `błądPołączenia` działają w `na`, `raz` i `wyłącz`. `połącz`, `new Zarządca` i `zarządca.gniazdo` przyjmują polskie klucze opcji: `uwierzytelnienie`, `ścieżka`, `transporty`, `ponawiajPołączenie`, `próbyPonownegoPołączenia`, `łączAutomatycznie`, `limitCzasu`, `dodatkoweNagłówki`, `zPoświadczeniami` i pozostałe.
+
+Własny transport piszesz przez dziedziczenie po `WebSocket`, `NodeWebSocket`, `XHR` lub `Fetch` i nadpisujesz metody po polsku (`utwórzGniazdo`, `wykonajOtwarcie`, `przyPakiecie`, `wykonajZapis`); `nadklasa` (`super`) daje oryginał. W TypeScript nadpisanie metody chronionej pod polską nazwą jest publiczne.
+
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 193 z 230 nazw publicznego API (mierzone: `Server`, `Namespace`, `Socket`, `BroadcastOperator`, `typy socket.io`, `opcje i wyniki socket.io`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 360 z 442 nazw publicznego API (mierzone: `Server`, `Namespace`, `Socket`, `BroadcastOperator`, `socket.io-client`, `klient Socket`, `klient Manager`, `typy socket.io`, `typy socket.io-client`, `opcje i wyniki socket.io`, `opcje i wyniki socket.io-client`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -50,12 +73,20 @@ Polską nazwę ma 193 z 230 nazw publicznego API (mierzone: `Server`, `Namespace
 | `Namespace` | 24 | 1 | 25 |
 | `Socket` | 37 | 1 | 38 |
 | `BroadcastOperator` | 14 | 0 | 14 |
+| `socket.io-client` | 5 | 6 | 11 |
+| `klient Socket` | 33 | 1 | 34 |
+| `klient Manager` | 19 | 0 | 19 |
 | `typy socket.io` | 5 | 0 | 5 |
-| `opcje i wyniki socket.io` | 79 | 34 | 113 |
+| `typy socket.io-client` | 6 | 0 | 6 |
+| `opcje i wyniki socket.io` | 83 | 30 | 113 |
+| `opcje i wyniki socket.io-client` | 100 | 42 | 142 |
 
-- to samo słowo lub skrót po polsku: `adapter`, `id`, `parser`
+- to samo słowo lub skrót po polsku: `adapter`, `agent`, `ca`, `host`, `id`, `parser`, `port`, `uri`
+- nazwy formatów i standardów bez polskiego odpowiednika (UUID, JWT, IPv4, JSON, HTML…): `Fetch`, `NodeWebSocket`, `NodeXHR`, `WebSocket`, `WebTransport`, `XHR`, `pfx`
 - nazwa standardu przekazywana dosłownie (CORS): `cors`
-- pola i metody prywatne lub chronione klas Socket.IO; nie są częścią publicznego API: `attachServe`, `eio`, `extractFilename`, `initEngine`, `onconnection`, `opts`, `parentNamespacesFromRegExp`, `parentNsps`, `serve`, `emitReserved`, `emitUntyped`, `run`, `exceptRooms`, `flags`, `ack`, `acks`, `buildHandshake`, `dispatch`, `fns`, `leaveAll`, `newBroadcastOperator`, `notifyOutgoingListeners`, `onack`, `ondisconnect`, `onevent`, `packet`, `pid`, `registerAckCallback`
-- pola pakietu protokołu Socket.IO przyjmowane przez wewnętrzne `_onpacket`: `attachments`, `type`
-- Dane zdarzeń i opcje klienta `socket.io-client` zostają po angielsku.
+- prywatna składowa klas Socket.IO po stronie serwera: `attachServe`, `eio`, `extractFilename`, `initEngine`, `onconnection`, `parentNamespacesFromRegExp`, `parentNsps`, `serve`, `run`, `exceptRooms`, `flags`, `ack`, `acks`, `buildHandshake`, `dispatch`, `fns`, `leaveAll`, `newBroadcastOperator`, `notifyOutgoingListeners`, `onack`, `ondisconnect`, `onevent`, `pid`, `registerAckCallback`
+- prywatna składowa klas `socket.io-client`: `addEventListeners`, `backoff`, `cleanup`, `clearTimeoutFn`, `decoder`, `emitBuffered`, `emitEvent`, `ids`, `maybeReconnectOnOpen`, `nsps`, `onclose`, `onconnect`, `ondata`, `ondecoded`, `onerror`, `onopen`, `onpacket`, `onping`, `onreconnect`, `pollXhr`, `skipReconnect`, `subEvents`, `subs`
+- metoda dekodera własnego parsera, którą Socket.IO woła pod tą nazwą (`Socket.destroy` jest prywatna): `destroy`
+- pola pakietu przyjmowane przez wewnętrzne `_packet` i `_onpacket`: `attachments`, `options`, `type`
+- Dane zdarzeń i klucze wewnątrz `cors` i `ciasteczko` zostają po angielsku. Polskie nazwy klienta daje `@polishts/socket-io/klient` (`połącz`, `Zarządca`); `io()` z `socket.io-client` chce kluczy angielskich. Nadpisanie metody chronionej pod polską nazwą (`przyPakiecie`, `emitujZastrzeżone`) jest w TypeScript publiczne.
 <!-- /po-angielsku -->

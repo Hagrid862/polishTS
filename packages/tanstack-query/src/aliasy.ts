@@ -1,5 +1,6 @@
 /** Polskie metody i pola na prototypach klas TanStack Query. */
-import { przełóż, type Schemat, type Tabela } from '@polishts/klucze';
+import type { Schemat, Tabela } from '@polishts/klucze';
+import { przełóż } from './kontekst.js';
 
 /** Jak przełożyć argumenty polskiej metody i co zrobić z jej wynikiem. */
 export interface Przekład {

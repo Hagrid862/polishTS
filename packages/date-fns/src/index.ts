@@ -1,4 +1,26 @@
 /** date-fns z polskimi nazwami. Import włącza polską lokalizację (`wyłączPolskąLokalizację` ją cofa). */
+import * as d from 'date-fns';
+import { zOpcjami } from './klucze.js';
+// Opakowania, których licznik nazw nie odczyta ze składni:
+// @tłumaczy intlFormat setDefaultOptions
+// @tłumaczy formatISO9075 parseJSON fromUnixTime addMilliseconds addSeconds addMinutes
+// @tłumaczy addHours addDays addBusinessDays addWeeks addMonths addQuarters
+// @tłumaczy addYears subMilliseconds subSeconds subMinutes subHours subDays
+// @tłumaczy subBusinessDays subWeeks subMonths subQuarters subYears differenceInSeconds
+// @tłumaczy differenceInMinutes differenceInHours differenceInDays differenceInCalendarDays differenceInBusinessDays differenceInWeeks
+// @tłumaczy differenceInMonths differenceInCalendarMonths differenceInQuarters differenceInYears startOfSecond startOfMinute
+// @tłumaczy startOfHour startOfDay startOfMonth startOfQuarter startOfYear startOfToday
+// @tłumaczy endOfSecond endOfMinute endOfHour endOfDay endOfMonth endOfQuarter
+// @tłumaczy endOfYear endOfToday lastDayOfMonth min max closestTo
+// @tłumaczy isSameHour isSameDay isSameMonth isSameQuarter isSameYear isToday
+// @tłumaczy isTomorrow isYesterday isThisMonth isThisYear isWeekend isLeapYear
+// @tłumaczy isFirstDayOfMonth isLastDayOfMonth isMonday isTuesday isWednesday isThursday
+// @tłumaczy isFriday isSaturday isSunday getMinutes getHours getDate
+// @tłumaczy getDay getISODay getDayOfYear getISOWeek getMonth getQuarter
+// @tłumaczy getYear getDaysInMonth getDaysInYear setMilliseconds setSeconds setMinutes
+// @tłumaczy setHours setDate setMonth setQuarter setYear nextDay
+// @tłumaczy nextMonday nextFriday nextSaturday nextSunday previousDay previousMonday
+// @tłumaczy previousFriday
 export {
   formatuj,
   opiszOdstęp,
@@ -29,77 +51,72 @@ export { pl as polskaLokalizacja } from 'date-fns/locale/pl';
 // Formatowanie i parsowanie
 export {
   lightFormat as formatujProsto,
-  formatISO9075 as formatujIso9075,
   formatRFC7231 as formatujRfc7231,
   formatISODuration as formatujCzasTrwaniaIso,
-  intlFormat as formatujIntl,
-  parseJSON as parsujJson,
   toDate as naDatę,
-  fromUnixTime as zCzasuUniksa,
   getUnixTime as pobierzCzasUniksa,
   getTime as pobierzZnacznikCzasu,
 } from 'date-fns';
+export const formatujIso9075 = /* @__PURE__ */ zOpcjami(d.formatISO9075);
+export const parsujJson = /* @__PURE__ */ zOpcjami(d.parseJSON);
+export const zCzasuUniksa = /* @__PURE__ */ zOpcjami(d.fromUnixTime);
 
 // Dodawanie i odejmowanie
-export {
-  addMilliseconds as dodajMilisekundy,
-  addSeconds as dodajSekundy,
-  addMinutes as dodajMinuty,
-  addHours as dodajGodziny,
-  addDays as dodajDni,
-  addBusinessDays as dodajDniRobocze,
-  addWeeks as dodajTygodnie,
-  addMonths as dodajMiesiące,
-  addQuarters as dodajKwartały,
-  addYears as dodajLata,
-  subMilliseconds as odejmijMilisekundy,
-  subSeconds as odejmijSekundy,
-  subMinutes as odejmijMinuty,
-  subHours as odejmijGodziny,
-  subDays as odejmijDni,
-  subBusinessDays as odejmijDniRobocze,
-  subWeeks as odejmijTygodnie,
-  subMonths as odejmijMiesiące,
-  subQuarters as odejmijKwartały,
-  subYears as odejmijLata,
-} from 'date-fns';
+export const dodajMilisekundy = /* @__PURE__ */ zOpcjami(d.addMilliseconds);
+export const dodajSekundy = /* @__PURE__ */ zOpcjami(d.addSeconds);
+export const dodajMinuty = /* @__PURE__ */ zOpcjami(d.addMinutes);
+export const dodajGodziny = /* @__PURE__ */ zOpcjami(d.addHours);
+export const dodajDni = /* @__PURE__ */ zOpcjami(d.addDays);
+export const dodajDniRobocze = /* @__PURE__ */ zOpcjami(d.addBusinessDays);
+export const dodajTygodnie = /* @__PURE__ */ zOpcjami(d.addWeeks);
+export const dodajMiesiące = /* @__PURE__ */ zOpcjami(d.addMonths);
+export const dodajKwartały = /* @__PURE__ */ zOpcjami(d.addQuarters);
+export const dodajLata = /* @__PURE__ */ zOpcjami(d.addYears);
+export const odejmijMilisekundy = /* @__PURE__ */ zOpcjami(d.subMilliseconds);
+export const odejmijSekundy = /* @__PURE__ */ zOpcjami(d.subSeconds);
+export const odejmijMinuty = /* @__PURE__ */ zOpcjami(d.subMinutes);
+export const odejmijGodziny = /* @__PURE__ */ zOpcjami(d.subHours);
+export const odejmijDni = /* @__PURE__ */ zOpcjami(d.subDays);
+export const odejmijDniRobocze = /* @__PURE__ */ zOpcjami(d.subBusinessDays);
+export const odejmijTygodnie = /* @__PURE__ */ zOpcjami(d.subWeeks);
+export const odejmijMiesiące = /* @__PURE__ */ zOpcjami(d.subMonths);
+export const odejmijKwartały = /* @__PURE__ */ zOpcjami(d.subQuarters);
+export const odejmijLata = /* @__PURE__ */ zOpcjami(d.subYears);
 
 // Różnice
 export {
   differenceInMilliseconds as różnicaWMilisekundach,
-  differenceInSeconds as różnicaWSekundach,
-  differenceInMinutes as różnicaWMinutach,
-  differenceInHours as różnicaWGodzinach,
-  differenceInDays as różnicaWDniach,
-  differenceInCalendarDays as różnicaWDniachKalendarzowych,
-  differenceInBusinessDays as różnicaWDniachRoboczych,
-  differenceInWeeks as różnicaWTygodniach,
-  differenceInMonths as różnicaWMiesiącach,
-  differenceInCalendarMonths as różnicaWMiesiącachKalendarzowych,
-  differenceInQuarters as różnicaWKwartałach,
-  differenceInYears as różnicaWLatach,
 } from 'date-fns';
+export const różnicaWSekundach = /* @__PURE__ */ zOpcjami(d.differenceInSeconds);
+export const różnicaWMinutach = /* @__PURE__ */ zOpcjami(d.differenceInMinutes);
+export const różnicaWGodzinach = /* @__PURE__ */ zOpcjami(d.differenceInHours);
+export const różnicaWDniach = /* @__PURE__ */ zOpcjami(d.differenceInDays);
+export const różnicaWDniachKalendarzowych = /* @__PURE__ */ zOpcjami(d.differenceInCalendarDays);
+export const różnicaWDniachRoboczych = /* @__PURE__ */ zOpcjami(d.differenceInBusinessDays);
+export const różnicaWTygodniach = /* @__PURE__ */ zOpcjami(d.differenceInWeeks);
+export const różnicaWMiesiącach = /* @__PURE__ */ zOpcjami(d.differenceInMonths);
+export const różnicaWMiesiącachKalendarzowych = /* @__PURE__ */ zOpcjami(d.differenceInCalendarMonths);
+export const różnicaWKwartałach = /* @__PURE__ */ zOpcjami(d.differenceInQuarters);
+export const różnicaWLatach = /* @__PURE__ */ zOpcjami(d.differenceInYears);
 
 // Początki i końce
-export {
-  startOfSecond as początekSekundy,
-  startOfMinute as początekMinuty,
-  startOfHour as początekGodziny,
-  startOfDay as początekDnia,
-  startOfMonth as początekMiesiąca,
-  startOfQuarter as początekKwartału,
-  startOfYear as początekRoku,
-  startOfToday as początekDzisiaj,
-  endOfSecond as koniecSekundy,
-  endOfMinute as koniecMinuty,
-  endOfHour as koniecGodziny,
-  endOfDay as koniecDnia,
-  endOfMonth as koniecMiesiąca,
-  endOfQuarter as koniecKwartału,
-  endOfYear as koniecRoku,
-  endOfToday as koniecDzisiaj,
-  lastDayOfMonth as ostatniDzieńMiesiąca,
-} from 'date-fns';
+export const początekSekundy = /* @__PURE__ */ zOpcjami(d.startOfSecond);
+export const początekMinuty = /* @__PURE__ */ zOpcjami(d.startOfMinute);
+export const początekGodziny = /* @__PURE__ */ zOpcjami(d.startOfHour);
+export const początekDnia = /* @__PURE__ */ zOpcjami(d.startOfDay);
+export const początekMiesiąca = /* @__PURE__ */ zOpcjami(d.startOfMonth);
+export const początekKwartału = /* @__PURE__ */ zOpcjami(d.startOfQuarter);
+export const początekRoku = /* @__PURE__ */ zOpcjami(d.startOfYear);
+export const początekDzisiaj = /* @__PURE__ */ zOpcjami(d.startOfToday);
+export const koniecSekundy = /* @__PURE__ */ zOpcjami(d.endOfSecond);
+export const koniecMinuty = /* @__PURE__ */ zOpcjami(d.endOfMinute);
+export const koniecGodziny = /* @__PURE__ */ zOpcjami(d.endOfHour);
+export const koniecDnia = /* @__PURE__ */ zOpcjami(d.endOfDay);
+export const koniecMiesiąca = /* @__PURE__ */ zOpcjami(d.endOfMonth);
+export const koniecKwartału = /* @__PURE__ */ zOpcjami(d.endOfQuarter);
+export const koniecRoku = /* @__PURE__ */ zOpcjami(d.endOfYear);
+export const koniecDzisiaj = /* @__PURE__ */ zOpcjami(d.endOfToday);
+export const ostatniDzieńMiesiąca = /* @__PURE__ */ zOpcjami(d.lastDayOfMonth);
 
 // Porównania
 export {
@@ -108,18 +125,18 @@ export {
   isEqual as czyRówne,
   compareAsc as porównajRosnąco,
   compareDesc as porównajMalejąco,
-  min as minimum,
-  max as maksimum,
-  closestTo as najbliższa,
   closestIndexTo as indeksNajbliższej,
   isSameSecond as czyTaSamaSekunda,
   isSameMinute as czyTaSamaMinuta,
-  isSameHour as czyTaSamaGodzina,
-  isSameDay as czyTenSamDzień,
-  isSameMonth as czyTenSamMiesiąc,
-  isSameQuarter as czyTenSamKwartał,
-  isSameYear as czyTenSamRok,
 } from 'date-fns';
+export const minimum = /* @__PURE__ */ zOpcjami(d.min);
+export const maksimum = /* @__PURE__ */ zOpcjami(d.max);
+export const najbliższa = /* @__PURE__ */ zOpcjami(d.closestTo);
+export const czyTaSamaGodzina = /* @__PURE__ */ zOpcjami(d.isSameHour);
+export const czyTenSamDzień = /* @__PURE__ */ zOpcjami(d.isSameDay);
+export const czyTenSamMiesiąc = /* @__PURE__ */ zOpcjami(d.isSameMonth);
+export const czyTenSamKwartał = /* @__PURE__ */ zOpcjami(d.isSameQuarter);
+export const czyTenSamRok = /* @__PURE__ */ zOpcjami(d.isSameYear);
 
 // Pytania o datę
 export {
@@ -128,61 +145,59 @@ export {
   isExists as czyIstnieje,
   isPast as czyWPrzeszłości,
   isFuture as czyWPrzyszłości,
-  isToday as czyDzisiaj,
-  isTomorrow as czyJutro,
-  isYesterday as czyWczoraj,
-  isThisMonth as czyWTymMiesiącu,
-  isThisYear as czyWTymRoku,
-  isWeekend as czyWeekend,
-  isLeapYear as czyRokPrzestępny,
-  isFirstDayOfMonth as czyPierwszyDzieńMiesiąca,
-  isLastDayOfMonth as czyOstatniDzieńMiesiąca,
-  isMonday as czyPoniedziałek,
-  isTuesday as czyWtorek,
-  isWednesday as czyŚroda,
-  isThursday as czyCzwartek,
-  isFriday as czyPiątek,
-  isSaturday as czySobota,
-  isSunday as czyNiedziela,
 } from 'date-fns';
+export const czyDzisiaj = /* @__PURE__ */ zOpcjami(d.isToday);
+export const czyJutro = /* @__PURE__ */ zOpcjami(d.isTomorrow);
+export const czyWczoraj = /* @__PURE__ */ zOpcjami(d.isYesterday);
+export const czyWTymMiesiącu = /* @__PURE__ */ zOpcjami(d.isThisMonth);
+export const czyWTymRoku = /* @__PURE__ */ zOpcjami(d.isThisYear);
+export const czyWeekend = /* @__PURE__ */ zOpcjami(d.isWeekend);
+export const czyRokPrzestępny = /* @__PURE__ */ zOpcjami(d.isLeapYear);
+export const czyPierwszyDzieńMiesiąca = /* @__PURE__ */ zOpcjami(d.isFirstDayOfMonth);
+export const czyOstatniDzieńMiesiąca = /* @__PURE__ */ zOpcjami(d.isLastDayOfMonth);
+export const czyPoniedziałek = /* @__PURE__ */ zOpcjami(d.isMonday);
+export const czyWtorek = /* @__PURE__ */ zOpcjami(d.isTuesday);
+export const czyŚroda = /* @__PURE__ */ zOpcjami(d.isWednesday);
+export const czyCzwartek = /* @__PURE__ */ zOpcjami(d.isThursday);
+export const czyPiątek = /* @__PURE__ */ zOpcjami(d.isFriday);
+export const czySobota = /* @__PURE__ */ zOpcjami(d.isSaturday);
+export const czyNiedziela = /* @__PURE__ */ zOpcjami(d.isSunday);
 
 // Odczyt i ustawianie pól
 export {
   getMilliseconds as pobierzMilisekundy,
   getSeconds as pobierzSekundy,
-  getMinutes as pobierzMinuty,
-  getHours as pobierzGodzinę,
-  getDate as pobierzDzieńMiesiąca,
-  getDay as pobierzDzieńTygodnia,
-  getISODay as pobierzDzieńTygodniaIso,
-  getDayOfYear as pobierzDzieńRoku,
-  getISOWeek as pobierzTydzieńIso,
-  getMonth as pobierzMiesiąc,
-  getQuarter as pobierzKwartał,
-  getYear as pobierzRok,
-  getDaysInMonth as pobierzLiczbęDniMiesiąca,
-  getDaysInYear as pobierzLiczbęDniRoku,
-  setMilliseconds as ustawMilisekundy,
-  setSeconds as ustawSekundy,
-  setMinutes as ustawMinuty,
-  setHours as ustawGodzinę,
-  setDate as ustawDzieńMiesiąca,
-  setMonth as ustawMiesiąc,
-  setQuarter as ustawKwartał,
-  setYear as ustawRok,
 } from 'date-fns';
+export const pobierzMinuty = /* @__PURE__ */ zOpcjami(d.getMinutes);
+export const pobierzGodzinę = /* @__PURE__ */ zOpcjami(d.getHours);
+export const pobierzDzieńMiesiąca = /* @__PURE__ */ zOpcjami(d.getDate);
+export const pobierzDzieńTygodnia = /* @__PURE__ */ zOpcjami(d.getDay);
+export const pobierzDzieńTygodniaIso = /* @__PURE__ */ zOpcjami(d.getISODay);
+export const pobierzDzieńRoku = /* @__PURE__ */ zOpcjami(d.getDayOfYear);
+export const pobierzTydzieńIso = /* @__PURE__ */ zOpcjami(d.getISOWeek);
+export const pobierzMiesiąc = /* @__PURE__ */ zOpcjami(d.getMonth);
+export const pobierzKwartał = /* @__PURE__ */ zOpcjami(d.getQuarter);
+export const pobierzRok = /* @__PURE__ */ zOpcjami(d.getYear);
+export const pobierzLiczbęDniMiesiąca = /* @__PURE__ */ zOpcjami(d.getDaysInMonth);
+export const pobierzLiczbęDniRoku = /* @__PURE__ */ zOpcjami(d.getDaysInYear);
+export const ustawMilisekundy = /* @__PURE__ */ zOpcjami(d.setMilliseconds);
+export const ustawSekundy = /* @__PURE__ */ zOpcjami(d.setSeconds);
+export const ustawMinuty = /* @__PURE__ */ zOpcjami(d.setMinutes);
+export const ustawGodzinę = /* @__PURE__ */ zOpcjami(d.setHours);
+export const ustawDzieńMiesiąca = /* @__PURE__ */ zOpcjami(d.setDate);
+export const ustawMiesiąc = /* @__PURE__ */ zOpcjami(d.setMonth);
+export const ustawKwartał = /* @__PURE__ */ zOpcjami(d.setQuarter);
+export const ustawRok = /* @__PURE__ */ zOpcjami(d.setYear);
 
 // Następne i poprzednie
-export {
-  nextDay as następnyDzień,
-  nextMonday as następnyPoniedziałek,
-  nextFriday as następnyPiątek,
-  nextSaturday as następnaSobota,
-  nextSunday as następnaNiedziela,
-  previousDay as poprzedniDzień,
-  previousMonday as poprzedniPoniedziałek,
-  previousFriday as poprzedniPiątek,
-} from 'date-fns';
+export const następnyDzień = /* @__PURE__ */ zOpcjami(d.nextDay);
+export const następnyPoniedziałek = /* @__PURE__ */ zOpcjami(d.nextMonday);
+export const następnyPiątek = /* @__PURE__ */ zOpcjami(d.nextFriday);
+export const następnaSobota = /* @__PURE__ */ zOpcjami(d.nextSaturday);
+export const następnaNiedziela = /* @__PURE__ */ zOpcjami(d.nextSunday);
+export const poprzedniDzień = /* @__PURE__ */ zOpcjami(d.previousDay);
+export const poprzedniPoniedziałek = /* @__PURE__ */ zOpcjami(d.previousMonday);
+export const poprzedniPiątek = /* @__PURE__ */ zOpcjami(d.previousFriday);
 
 // Przedziały, wartości daty i inne funkcje z polskimi kluczami
 export {
@@ -198,12 +213,13 @@ export {
   każdyWeekendPrzedziału,
   ustaw,
   formatujRfc3339,
+  formatujIntl,
+  ustawOpcjeDomyślne,
 } from './przedzialy.js';
 export type { PrzedziałPoPolsku, DowolnyPrzedział, WartościDaty } from './przedzialy.js';
 
 // Ustawienia
 export {
-  setDefaultOptions as ustawOpcjeDomyślne,
   getDefaultOptions as pobierzOpcjeDomyślne,
 } from 'date-fns';
 

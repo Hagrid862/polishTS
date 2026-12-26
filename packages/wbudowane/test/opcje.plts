@@ -1,0 +1,11 @@
+importuj { Błąd, konsola, pobierz } z "../dist/dom.js";
+
+// Przykład z README: polskie klucze opcji i polskie pola wyników w kodzie PolishTS.
+eksportuj asynchroniczna funkcja przykład(przycisk: ElementHTML, tekst: ciąg) {
+  stała odpowiedź = oczekuj pobierz("/api", { metoda: "POST", treść: "a", nagłówki: { "x-a": "1" } });
+  stała cena = (1234.5).naCiągLokalny("pl-PL", { styl: "currency", waluta: "PLN" });
+  dla (stała trafienie spośród tekst.dopasujWszystkie(/\d+/g)) konsola.wypisz(trafienie.pozycjaDopasowania);
+  przycisk.dodajNasłuch("kliknięcie", (zdarzenie) => zdarzenie.pozycjaX, { raz: prawda });
+  jeżeli (odpowiedź.status > 299) rzuć nowy Błąd("nie udało się", { przyczyna: odpowiedź.status });
+  zwróć cena;
+}

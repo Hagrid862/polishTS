@@ -19,7 +19,15 @@ stała [licznik, odczyt] = oczekuj klient.transakcja().zwiększ("licznik").pobie
 oczekuj klient.zamknij();
 ```
 
-Istniejącego klienta lub klaster spolszczysz przez `spolszcz(klient)`. Opcje poleceń (`EX`, `NX`, `MATCH`) zostają angielskie, tak jak w protokole Redis.
+Istniejącego klienta lub klaster spolszczysz przez `spolszcz(klient)`. Opcje poleceń i gniazda też mają polskie klucze (angielskie dalej działają):
+
+```ts
+oczekuj klient.ustaw("sesja", "abc", { wygasaZa: 60, tylkoGdyBrak: prawda }); // SET sesja abc EX 60 NX
+oczekuj klient.przejrzyj("0", { wzorzec: "użytkownik:*", ile: 100 });           // SCAN 0 MATCH … COUNT 100
+stała k = utwórzKlienta({ gniazdo: { host: "localhost", port: 6379, limitPołączenia: 2000 } });
+```
+
+Przekładane są tylko obiekty opcji. Twoje dane (pola haszy i strumieni, dokumenty JSON, `PARAMS`, nazwy pól w schemacie) i wartości (`'EX'`, `'NX'`, `'TEXT'`) zostają bez zmian. Polskie klucze przyjmują polskie nazwy metod (`ustaw`, nie `set`).
 
 Polską nazwę ma każde polecenie klienta i modułów (`klient.json.pobierz`, `klient.ft.szukaj`, `klient.ts.dodaj`, `klient.bf.dodaj` itd.), także w transakcji; pełna tabela jest w `src/polecenia.ts`. Opcje fabryk (`utwórzKlienta`, `utwórzKlaster`, `utwórzStrażnika`, `utwórzPulęKlientów`, `zdefiniujSkrypt`, `PamięćPoStronieKlienta`) można pisać po polsku:
 
@@ -54,7 +62,7 @@ Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 1176 z 1215 nazw publicznego API (mierzone: `redis`, `klient redis`, `redis createClient().multi()`, `redis createClient().json`, `redis createClient().ft`, `redis createClient().ts`, `redis createClient().bf`, `redis createClient().cf`, `redis createClient().cms`, `redis createClient().topK`, `redis createClient().tDigest`, `typy redis`, `opcje i wyniki redis`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 1444 z 1495 nazw publicznego API (mierzone: `redis`, `klient redis`, `redis createClient().multi()`, `redis createClient().json`, `redis createClient().ft`, `redis createClient().ts`, `redis createClient().bf`, `redis createClient().cf`, `redis createClient().cms`, `redis createClient().topK`, `redis createClient().tDigest`, `opcje poleceń`, `opcje gniazda`, `typy redis`, `opcje i wyniki redis`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -69,11 +77,14 @@ Polską nazwę ma 1176 z 1215 nazw publicznego API (mierzone: `redis`, `klient r
 | `redis createClient().cms` | 6 | 0 | 6 |
 | `redis createClient().topK` | 8 | 0 | 8 |
 | `redis createClient().tDigest` | 14 | 0 | 14 |
+| `opcje poleceń` | 256 | 8 | 264 |
+| `opcje gniazda` | 12 | 4 | 16 |
 | `typy redis` | 48 | 1 | 49 |
 | `opcje i wyniki redis` | 155 | 17 | 172 |
 
-- to samo słowo lub skrót po polsku: `echo`, `format`, `json`, `lru`, `minimum`, `ping`
+- to samo słowo lub skrót po polsku: `echo`, `format`, `json`, `lru`, `minimum`, `ping`, `host`, `port`, `tls`, `ca`, `limit`, `LIMIT`, `EPSILON`, `SEPARATOR`, `BETA`
+- nazwy parametrów algorytmów (HNSW `M`, `EF`; `K` najbliższych sąsiadów) przekazywane dosłownie: `EF`, `M`, `K`
 - nazwy formatów i standardów bez polskiego odpowiednika (UUID, JWT, IPv4, JSON, HTML…): `OpenTelemetry`, `SHA1`, `tDigest`, `topK`
 - nazwy protokołu Redis przekazywane dosłownie (prefiksy poleceń modułów, polecenia zapisane wielkimi literami, wersja protokołu RESP): `bf`, `cf`, `cms`, `ft`, `ts`, `RESP`, `MONITOR`, `MULTI`, `PSUBSCRIBE`, `PUNSUBSCRIBE`, `QUIT`, `SELECT`, `SSUBSCRIBE`, `SUBSCRIBE`, `SUNSUBSCRIBE`, `UNSUBSCRIBE`, `UNWATCH`, `WATCH`
-- Polecenia zapisane wielkimi literami (`HSET`) nie są mierzone: tę samą metodę w zapisie camelCase nazywa po polsku `src/polecenia.ts`. Opcje poleceń (`EX`, `NX`, `MATCH`) i zagnieżdżone opcje gniazda (`host`, `port`) zostają po angielsku.
+- Polecenia zapisane wielkimi literami (`HSET`) nie są mierzone: tę samą metodę w zapisie camelCase nazywa po polsku `src/polecenia.ts`. Polskie klucze opcji przyjmują polskie nazwy poleceń (`ustaw`, `przejrzyj`), nie `set` i `scan`. Wartości (`'EX'`, `'NX'`) i pola odpowiedzi modułów zostają.
 <!-- /po-angielsku -->

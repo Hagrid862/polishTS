@@ -191,6 +191,26 @@ describe('polskie klucze opcji i pola wyników', () => {
     posprzątaj();
   });
 
+  it('przekazuje do <form> atrybuty i zdarzenia pisane po polsku', async () => {
+    const kliknięcia: string[] = [];
+    function Widok() {
+      const formularz = useFormularz<Dane>();
+      return createElement(FormularzWysyłany<Dane>, {
+        kontrolka: formularz.kontrolka,
+        klasa: 'logowanie',
+        tytuł: 'Logowanie',
+        przyKliknięciu: () => void kliknięcia.push('form'),
+      }) as ReactNode;
+    }
+    const { element, posprzątaj } = await renderuj(Widok);
+    const form = element.querySelector('form')!;
+    assert.equal(form.className, 'logowanie');
+    assert.equal(form.title, 'Logowanie');
+    await act(async () => form.click());
+    assert.deepEqual(kliknięcia, ['form']);
+    posprzątaj();
+  });
+
   it('zachowuje typy przy polskich kluczach', () => {
     const sprawdzTypy = (formularz: Formularz<Dane>) => {
       // @ts-expect-error nie ma takiego pola

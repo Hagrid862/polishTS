@@ -6,7 +6,8 @@ import { przełóż, type Tabela } from '@polishts/klucze';
 import * as z from 'zod';
 import type * as core from 'zod/v4/core';
 import type { ParametryJson } from './dodatki.js';
-import { PARAMETRY_JSON, PARSOWANIE, przełóżArgument, type PoPolsku } from './parametry.js';
+import { zKontekstem, type KontekstSprawdzenia } from './sprawdzenia.js';
+import { PARAMETRY, PARAMETRY_JSON, PARSOWANIE, przełóżArgument, type PoPolsku } from './parametry.js';
 
 export type Wynik<T> = { sukces: true; dane: T; błąd?: never } | { sukces: false; dane?: never; błąd: z.ZodError<T> };
 
@@ -30,7 +31,7 @@ declare module 'zod' {
     tablica(): z.ZodArray<this>;
     lub<T extends core.SomeType>(opcja: T): z.ZodUnion<[this, T]>;
     oraz<T extends core.SomeType>(drugi: T): z.ZodIntersection<this, T>;
-    przekształć<Nowy>(funkcja: (wartość: core.output<this>, kontekst: core.$RefinementCtx<core.output<this>>) => Nowy | Promise<Nowy>): z.ZodPipe<this, z.ZodTransform<Awaited<Nowy>, core.output<this>>>;
+    przekształć<Nowy>(funkcja: (wartość: core.output<this>, kontekst: KontekstSprawdzenia<core.output<this>>) => Nowy | Promise<Nowy>): z.ZodPipe<this, z.ZodTransform<Awaited<Nowy>, core.output<this>>>;
     potok<T extends core.$ZodType<any, core.output<this>>>(cel: T | core.$ZodType<any, core.output<this>>): z.ZodPipe<this, T>;
     domyślnie(wartość: Exclude<core.output<this>, undefined>): z.ZodDefault<this>;
     domyślnie(wartość: () => Exclude<core.output<this>, undefined>): z.ZodDefault<this>;
@@ -39,7 +40,7 @@ declare module 'zod' {
     tylkoDoOdczytu(): z.ZodReadonly<this>;
     opisz(opis: string): this;
     sprawdź<W extends (wartość: core.output<this>) => unknown>(warunek: W, params?: Parametry<core.$ZodCustomParams>): W extends (wartość: any) => wartość is infer R ? this & z.ZodType<R, core.input<this>> : this;
-    sprawdźSzczegółowo(funkcja: (wartość: core.output<this>, kontekst: core.$RefinementCtx<core.output<this>>) => void | Promise<void>): this;
+    sprawdźSzczegółowo(funkcja: (wartość: core.output<this>, kontekst: KontekstSprawdzenia<core.output<this>>) => void | Promise<void>, params?: PoPolsku<core.$ZodSuperRefineParams>): this;
     zastosuj<Wynik>(funkcja: (schemat: this) => Wynik): Wynik;
     oznacz<Znak extends PropertyKey = PropertyKey, Kierunek extends 'in' | 'out' | 'inout' = 'out'>(wartość?: Znak): PropertyKey extends Znak ? this : core.$ZodBranded<this, Znak, Kierunek>;
     dołączSprawdzenia(...sprawdzenia: (core.CheckFn<core.output<this>> | core.$ZodCheck<core.output<this>>)[]): this;
@@ -410,14 +411,14 @@ export function zainstalujMetody(): void {
     tablica() { return this.array(); },
     lub(...a) { return this.or(...a); },
     oraz(...a) { return this.and(...a); },
-    przekształć(...a) { return this.transform(...a); },
+    przekształć(funkcja) { return this.transform(zKontekstem(funkcja)); },
     potok(...a) { return this.pipe(...a); },
     domyślnie(...a) { return this.default(...a); },
     przyBłędzie(...a) { return this.catch(...a); },
     tylkoDoOdczytu() { return this.readonly(); },
     opisz(...a) { return this.describe(...a); },
     sprawdź(...a) { return this.refine(...a); },
-    sprawdźSzczegółowo(...a) { return this.superRefine(...a); },
+    sprawdźSzczegółowo(funkcja, params) { return this.superRefine(zKontekstem(funkcja), przełóż(params, PARAMETRY)); },
   });
   dodajMetody(klasy['_ZodString'], {
     minimum(...a) { return this.min(...a); },

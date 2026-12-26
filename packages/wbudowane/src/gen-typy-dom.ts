@@ -2,6 +2,7 @@
 /// <reference lib="dom" preserve="true" />
 /// <reference lib="dom.iterable" preserve="true" />
 /// <reference lib="dom.asynciterable" preserve="true" />
+import type { ZPolami } from '@polishts/klucze';
 
 declare global {
 type OpcjeDodawaniaNasłuchuZdarzeń = AddEventListenerOptions;
@@ -1537,39 +1538,86 @@ type IteratorAsynchronicznyCzytelnegoStrumienia<T> = ReadableStreamAsyncIterator
 var FiltrWęzłów: typeof NodeFilter;
 var SygnałPrzerwania: typeof AbortSignal;
 var ZakresAbstrakcyjny: typeof AbstractRange;
-var WęzełAnalizatora: typeof AnalyserNode;
+// @tłumaczy AnalyserNode
+var WęzełAnalizatora: {
+    new(context: BaseAudioContext, options?: (AnalyserOptions | polskie.We_AnalyserOptions)): AnalyserNode;
+  } & typeof AnalyserNode;
 var Animacja: typeof Animation;
 var EfektAnimacji: typeof AnimationEffect;
-var ZdarzenieAnimacji: typeof AnimationEvent;
-var ZdarzenieOdtwarzaniaAnimacji: typeof AnimationPlaybackEvent;
+// @tłumaczy AnimationEvent
+var ZdarzenieAnimacji: {
+    new(type: string, animationEventInitDict?: (AnimationEventInit | polskie.We_AnimationEventInit)): AnimationEvent;
+  } & typeof AnimationEvent;
+// @tłumaczy AnimationPlaybackEvent
+var ZdarzenieOdtwarzaniaAnimacji: {
+    new(type: string, eventInitDict?: (AnimationPlaybackEventInit | polskie.We_AnimationPlaybackEventInit)): AnimationPlaybackEvent;
+  } & typeof AnimationPlaybackEvent;
 var OśCzasuAnimacji: typeof AnimationTimeline;
 var AtrybutDOM: typeof Attr;
-var BuforDźwięku: typeof AudioBuffer;
-var WęzełŹródłaBuforaDźwięku: typeof AudioBufferSourceNode;
-var KontekstDźwięku: typeof AudioContext;
-var DaneDźwiękowe: typeof AudioData;
-var DekoderDźwięku: typeof AudioDecoder;
+// @tłumaczy AudioBuffer
+var BuforDźwięku: {
+    new(options: (AudioBufferOptions | polskie.We_AudioBufferOptions)): AudioBuffer;
+  } & typeof AudioBuffer;
+// @tłumaczy AudioBufferSourceNode
+var WęzełŹródłaBuforaDźwięku: {
+    new(context: BaseAudioContext, options?: (AudioBufferSourceOptions | polskie.We_AudioBufferSourceOptions)): AudioBufferSourceNode;
+  } & typeof AudioBufferSourceNode;
+// @tłumaczy AudioContext
+var KontekstDźwięku: {
+    new(contextOptions?: (AudioContextOptions | polskie.We_AudioContextOptions)): AudioContext;
+  } & typeof AudioContext;
+// @tłumaczy AudioData
+var DaneDźwiękowe: {
+    new(init: (AudioDataInit | polskie.We_AudioDataInit)): AudioData;
+  } & typeof AudioData;
+// @tłumaczy AudioDecoder
+var DekoderDźwięku: {
+    new(init: (AudioDecoderInit | polskie.We_AudioDecoderInit)): AudioDecoder;
+    isConfigSupported(config: (AudioDecoderConfig | polskie.We_AudioDecoderConfig)): Promise<(AudioDecoderSupport & polskie.Wy_AudioDecoderSupport)>;
+  } & typeof AudioDecoder;
 var WęzełDocelowyDźwięku: typeof AudioDestinationNode;
-var KoderDźwięku: typeof AudioEncoder;
+// @tłumaczy AudioEncoder
+var KoderDźwięku: {
+    new(init: (AudioEncoderInit | polskie.We_AudioEncoderInit)): AudioEncoder;
+    isConfigSupported(config: (AudioEncoderConfig | polskie.We_AudioEncoderConfig)): Promise<(AudioEncoderSupport & polskie.Wy_AudioEncoderSupport)>;
+  } & typeof AudioEncoder;
 var SłuchaczDźwięku: typeof AudioListener;
 var WęzełDźwięku: typeof AudioNode;
 var ParametrDźwięku: typeof AudioParam;
 var MapaParametrówDźwięku: typeof AudioParamMap;
-var ZdarzeniePrzetwarzaniaDźwięku: typeof AudioProcessingEvent;
+// @tłumaczy AudioProcessingEvent
+var ZdarzeniePrzetwarzaniaDźwięku: {
+    new(type: string, eventInitDict: (AudioProcessingEventInit | polskie.We_AudioProcessingEventInit)): AudioProcessingEvent;
+  } & typeof AudioProcessingEvent;
 var WęzełZaplanowanegoŹródłaDźwięku: typeof AudioScheduledSourceNode;
 var MiniRobotnikDźwięku: typeof AudioWorklet;
-var WęzełMiniRobotnikaDźwięku: typeof AudioWorkletNode;
+// @tłumaczy AudioWorkletNode
+var WęzełMiniRobotnikaDźwięku: {
+    new(context: BaseAudioContext, name: string, options?: (AudioWorkletNodeOptions | polskie.We_AudioWorkletNodeOptions)): AudioWorkletNode;
+  } & typeof AudioWorkletNode;
 var OdpowiedźAsercjiUwierzytelniacza: typeof AuthenticatorAssertionResponse;
 var OdpowiedźAtestacjiUwierzytelniacza: typeof AuthenticatorAttestationResponse;
 var OdpowiedźUwierzytelniacza: typeof AuthenticatorResponse;
 var WłaściwośćPaska: typeof BarProp;
 var BazowyKontekstDźwięku: typeof BaseAudioContext;
 var ZdarzeniePrzedOpuszczeniemStrony: typeof BeforeUnloadEvent;
-var WęzełFiltruBikwadratowego: typeof BiquadFilterNode;
-var DaneBinarne: typeof Blob;
-var ZdarzenieDanychBinarnych: typeof BlobEvent;
+// @tłumaczy BiquadFilterNode
+var WęzełFiltruBikwadratowego: {
+    new(context: BaseAudioContext, options?: (BiquadFilterOptions | polskie.We_BiquadFilterOptions)): BiquadFilterNode;
+  } & typeof BiquadFilterNode;
+// @tłumaczy Blob
+var DaneBinarne: {
+    new(blobParts?: BlobPart[], options?: (BlobPropertyBag | polskie.We_BlobPropertyBag)): Blob;
+  } & typeof Blob;
+// @tłumaczy BlobEvent
+var ZdarzenieDanychBinarnych: {
+    new(type: string, eventInitDict: (BlobEventInit | polskie.We_BlobEventInit)): BlobEvent;
+  } & typeof BlobEvent;
 var KanałRozgłoszeniowy: typeof BroadcastChannel;
-var StrategiaKolejkowaniaWgDługościBajtów: typeof ByteLengthQueuingStrategy;
+// @tłumaczy ByteLengthQueuingStrategy
+var StrategiaKolejkowaniaWgDługościBajtów: {
+    new(init: (QueuingStrategyInit | polskie.We_QueuingStrategyInit)): ByteLengthQueuingStrategy;
+  } & typeof ByteLengthQueuingStrategy;
 var SekcjaCDATA: typeof CDATASection;
 var TreśćRaportuNaruszeniaCSP: typeof CSPViolationReportBody;
 var AnimacjaCSS: typeof CSSAnimation;
@@ -1595,7 +1643,10 @@ var MatematycznaNegacjaCSS: typeof CSSMathNegate;
 var IloczynMatematycznyCSS: typeof CSSMathProduct;
 var SumaMatematycznaCSS: typeof CSSMathSum;
 var WartośćMatematycznaCSS: typeof CSSMathValue;
-var SkładnikMacierzyCSS: typeof CSSMatrixComponent;
+// @tłumaczy CSSMatrixComponent
+var SkładnikMacierzyCSS: {
+    new(matrix: DOMMatrixReadOnly, options?: (CSSMatrixComponentOptions | polskie.We_CSSMatrixComponentOptions)): CSSMatrixComponent;
+  } & typeof CSSMatrixComponent;
 var RegułaMediówCSS: typeof CSSMediaRule;
 var RegułaPrzestrzeniNazwCSS: typeof CSSNamespaceRule;
 var ZagnieżdżoneDeklaracjeCSS: typeof CSSNestedDeclarations;
@@ -1615,7 +1666,10 @@ var PochylenieCSSwY: typeof CSSSkewY;
 var RegułaStylówPoczątkowychCSS: typeof CSSStartingStyleRule;
 var DeklaracjaStyluCSS: typeof CSSStyleDeclaration;
 var RegułaStyluCSS: typeof CSSStyleRule;
-var ArkuszStylówCSS: typeof CSSStyleSheet;
+// @tłumaczy CSSStyleSheet
+var ArkuszStylówCSS: {
+    new(options?: (CSSStyleSheetInit | polskie.We_CSSStyleSheetInit)): CSSStyleSheet;
+  } & typeof CSSStyleSheet;
 var WartośćStyluCSS: typeof CSSStyleValue;
 var RegułaObsługiwaniaCSS: typeof CSSSupportsRule;
 var SkładnikPrzekształceniaCSS: typeof CSSTransformComponent;
@@ -1633,45 +1687,104 @@ var GradientPłótna: typeof CanvasGradient;
 var WzórPłótna: typeof CanvasPattern;
 var KontekstRenderowaniaPłótna2D: typeof CanvasRenderingContext2D;
 var PozycjaKursoraTekstowego: typeof CaretPosition;
-var WęzełScalaniaKanałów: typeof ChannelMergerNode;
-var WęzełRozdzielaniaKanałów: typeof ChannelSplitterNode;
+// @tłumaczy ChannelMergerNode
+var WęzełScalaniaKanałów: {
+    new(context: BaseAudioContext, options?: (ChannelMergerOptions | polskie.We_ChannelMergerOptions)): ChannelMergerNode;
+  } & typeof ChannelMergerNode;
+// @tłumaczy ChannelSplitterNode
+var WęzełRozdzielaniaKanałów: {
+    new(context: BaseAudioContext, options?: (ChannelSplitterOptions | polskie.We_ChannelSplitterOptions)): ChannelSplitterNode;
+  } & typeof ChannelSplitterNode;
 var DaneZnakowe: typeof CharacterData;
 var Schowek: typeof Clipboard;
-var ZdarzenieSchowka: typeof ClipboardEvent;
-var ElementSchowka: typeof ClipboardItem;
-var ZdarzenieZamknięcia: typeof CloseEvent;
+// @tłumaczy ClipboardEvent
+var ZdarzenieSchowka: {
+    new(type: string, eventInitDict?: (ClipboardEventInit | polskie.We_ClipboardEventInit)): ClipboardEvent;
+  } & typeof ClipboardEvent;
+// @tłumaczy ClipboardItem
+var ElementSchowka: {
+    new(items: Record<string, string | Blob | PromiseLike<string | Blob>>, options?: (ClipboardItemOptions | polskie.We_ClipboardItemOptions)): ClipboardItem;
+  } & typeof ClipboardItem;
+// @tłumaczy CloseEvent
+var ZdarzenieZamknięcia: {
+    new(type: string, eventInitDict?: (CloseEventInit | polskie.We_CloseEventInit)): CloseEvent;
+  } & typeof CloseEvent;
 var Komentarz: typeof Comment;
-var ZdarzenieKompozycji: typeof CompositionEvent;
+// @tłumaczy CompositionEvent
+var ZdarzenieKompozycji: {
+    new(type: string, eventInitDict?: (CompositionEventInit | polskie.We_CompositionEventInit)): CompositionEvent;
+  } & typeof CompositionEvent;
 var StrumieńKompresji: typeof CompressionStream;
-var WęzełStałegoŹródła: typeof ConstantSourceNode;
-var ZdarzenieZmianyStanuAutomatycznejWidocznościTreści: typeof ContentVisibilityAutoStateChangeEvent;
-var WęzełSplotu: typeof ConvolverNode;
-var ZdarzenieZmianyCiasteczek: typeof CookieChangeEvent;
+// @tłumaczy ConstantSourceNode
+var WęzełStałegoŹródła: {
+    new(context: BaseAudioContext, options?: (ConstantSourceOptions | polskie.We_ConstantSourceOptions)): ConstantSourceNode;
+  } & typeof ConstantSourceNode;
+// @tłumaczy ContentVisibilityAutoStateChangeEvent
+var ZdarzenieZmianyStanuAutomatycznejWidocznościTreści: {
+    new(type: string, eventInitDict?: (ContentVisibilityAutoStateChangeEventInit | polskie.We_ContentVisibilityAutoStateChangeEventInit)): ContentVisibilityAutoStateChangeEvent;
+  } & typeof ContentVisibilityAutoStateChangeEvent;
+// @tłumaczy ConvolverNode
+var WęzełSplotu: {
+    new(context: BaseAudioContext, options?: (ConvolverOptions | polskie.We_ConvolverOptions)): ConvolverNode;
+  } & typeof ConvolverNode;
+// @tłumaczy CookieChangeEvent
+var ZdarzenieZmianyCiasteczek: {
+    new(type: string, eventInitDict?: (CookieChangeEventInit | polskie.We_CookieChangeEventInit)): CookieChangeEvent;
+  } & typeof CookieChangeEvent;
 var MagazynCiasteczek: typeof CookieStore;
 var MenedżerMagazynuCiasteczek: typeof CookieStoreManager;
-var StrategiaKolejkowaniaWgLiczby: typeof CountQueuingStrategy;
+// @tłumaczy CountQueuingStrategy
+var StrategiaKolejkowaniaWgLiczby: {
+    new(init: (QueuingStrategyInit | polskie.We_QueuingStrategyInit)): CountQueuingStrategy;
+  } & typeof CountQueuingStrategy;
 var Poświadczenie: typeof Credential;
 var KontenerPoświadczeń: typeof CredentialsContainer;
 var Kryptografia: typeof Crypto;
 var KluczKryptograficzny: typeof CryptoKey;
 var RejestrWłasnychElementów: typeof CustomElementRegistry;
-var WłasneZdarzenie: typeof CustomEvent;
+// @tłumaczy CustomEvent
+var WłasneZdarzenie: {
+    new<T>(type: string, eventInitDict?: (CustomEventInit<T> | polskie.We_CustomEventInit<T>)): CustomEvent<T>;
+  } & typeof CustomEvent;
 var ZbiórWłasnychStanów: typeof CustomStateSet;
 var WyjątekDOM: typeof DOMException;
 var ImplementacjaDOM: typeof DOMImplementation;
-var MacierzDOM: typeof DOMMatrix;
+// @tłumaczy DOMMatrix
+var MacierzDOM: {
+    fromMatrix(other?: (DOMMatrixInit | polskie.We_DOMMatrixInit)): DOMMatrix;
+  } & typeof DOMMatrix;
 var MacierzSVG: typeof SVGMatrix;
 var MacierzCSSWebKit: typeof WebKitCSSMatrix;
-var MacierzDOMTylkoDoOdczytu: typeof DOMMatrixReadOnly;
+// @tłumaczy DOMMatrixReadOnly
+var MacierzDOMTylkoDoOdczytu: {
+    fromMatrix(other?: (DOMMatrixInit | polskie.We_DOMMatrixInit)): DOMMatrixReadOnly;
+  } & typeof DOMMatrixReadOnly;
 var ParserDOM: typeof DOMParser;
-var PunktDOM: typeof DOMPoint;
+// @tłumaczy DOMPoint
+var PunktDOM: {
+    fromPoint(other?: (DOMPointInit | polskie.We_DOMPointInit)): DOMPoint;
+  } & typeof DOMPoint;
 var PunktSVG: typeof SVGPoint;
-var PunktDOMTylkoDoOdczytu: typeof DOMPointReadOnly;
-var CzworokątDOM: typeof DOMQuad;
-var ProstokątDOM: typeof DOMRect;
+// @tłumaczy DOMPointReadOnly
+var PunktDOMTylkoDoOdczytu: {
+    fromPoint(other?: (DOMPointInit | polskie.We_DOMPointInit)): DOMPointReadOnly;
+  } & typeof DOMPointReadOnly;
+// @tłumaczy DOMQuad
+var CzworokątDOM: {
+    new(p1?: (DOMPointInit | polskie.We_DOMPointInit), p2?: (DOMPointInit | polskie.We_DOMPointInit), p3?: (DOMPointInit | polskie.We_DOMPointInit), p4?: (DOMPointInit | polskie.We_DOMPointInit)): DOMQuad;
+    fromQuad(other?: (DOMQuadInit | polskie.We_DOMQuadInit)): DOMQuad;
+    fromRect(other?: (DOMRectInit | polskie.We_DOMRectInit)): DOMQuad;
+  } & typeof DOMQuad;
+// @tłumaczy DOMRect
+var ProstokątDOM: {
+    fromRect(other?: (DOMRectInit | polskie.We_DOMRectInit)): DOMRect;
+  } & typeof DOMRect;
 var ProstokątSVG: typeof SVGRect;
 var ListaProstokątówDOM: typeof DOMRectList;
-var ProstokątDOMTylkoDoOdczytu: typeof DOMRectReadOnly;
+// @tłumaczy DOMRectReadOnly
+var ProstokątDOMTylkoDoOdczytu: {
+    fromRect(other?: (DOMRectInit | polskie.We_DOMRectInit)): DOMRectReadOnly;
+  } & typeof DOMRectReadOnly;
 var ListaCiągówDOM: typeof DOMStringList;
 var MapaCiągówDOM: typeof DOMStringMap;
 var ListaŻetonówDOM: typeof DOMTokenList;
@@ -1679,25 +1792,61 @@ var PrzesyłDanych: typeof DataTransfer;
 var ElementPrzesyłuDanych: typeof DataTransferItem;
 var ListaElementówPrzesyłuDanych: typeof DataTransferItemList;
 var StrumieńDekompresji: typeof DecompressionStream;
-var WęzełOpóźnienia: typeof DelayNode;
-var ZdarzenieRuchuUrządzenia: typeof DeviceMotionEvent;
-var ZdarzenieOrientacjiUrządzenia: typeof DeviceOrientationEvent;
+// @tłumaczy DelayNode
+var WęzełOpóźnienia: {
+    new(context: BaseAudioContext, options?: (DelayOptions | polskie.We_DelayOptions)): DelayNode;
+  } & typeof DelayNode;
+// @tłumaczy DeviceMotionEvent
+var ZdarzenieRuchuUrządzenia: {
+    new(type: string, eventInitDict?: (DeviceMotionEventInit | polskie.We_DeviceMotionEventInit)): DeviceMotionEvent;
+  } & typeof DeviceMotionEvent;
+// @tłumaczy DeviceOrientationEvent
+var ZdarzenieOrientacjiUrządzenia: {
+    new(type: string, eventInitDict?: (DeviceOrientationEventInit | polskie.We_DeviceOrientationEventInit)): DeviceOrientationEvent;
+  } & typeof DeviceOrientationEvent;
 var Dokument: typeof Document;
 var FragmentDokumentu: typeof DocumentFragment;
-var OśCzasuDokumentu: typeof DocumentTimeline;
+// @tłumaczy DocumentTimeline
+var OśCzasuDokumentu: {
+    new(options?: (DocumentTimelineOptions | polskie.We_DocumentTimelineOptions)): DocumentTimeline;
+  } & typeof DocumentTimeline;
 var TypDokumentu: typeof DocumentType;
-var ZdarzeniePrzeciągania: typeof DragEvent;
-var WęzełKompresoraDynamiki: typeof DynamicsCompressorNode;
+// @tłumaczy DragEvent
+var ZdarzeniePrzeciągania: {
+    new(type: string, eventInitDict?: (DragEventInit | polskie.We_DragEventInit)): DragEvent;
+  } & typeof DragEvent;
+// @tłumaczy DynamicsCompressorNode
+var WęzełKompresoraDynamiki: {
+    new(context: BaseAudioContext, options?: (DynamicsCompressorOptions | polskie.We_DynamicsCompressorOptions)): DynamicsCompressorNode;
+  } & typeof DynamicsCompressorNode;
 var WnętrzeElementu: typeof ElementInternals;
-var ZakodowanyFragmentDźwięku: typeof EncodedAudioChunk;
-var ZakodowanyFragmentWideo: typeof EncodedVideoChunk;
-var ZdarzenieBłędu: typeof ErrorEvent;
-var Zdarzenie: typeof Event;
+// @tłumaczy EncodedAudioChunk
+var ZakodowanyFragmentDźwięku: {
+    new(init: (EncodedAudioChunkInit | polskie.We_EncodedAudioChunkInit)): EncodedAudioChunk;
+  } & typeof EncodedAudioChunk;
+// @tłumaczy EncodedVideoChunk
+var ZakodowanyFragmentWideo: {
+    new(init: (EncodedVideoChunkInit | polskie.We_EncodedVideoChunkInit)): EncodedVideoChunk;
+  } & typeof EncodedVideoChunk;
+// @tłumaczy ErrorEvent
+var ZdarzenieBłędu: {
+    new(type: string, eventInitDict?: (ErrorEventInit | polskie.We_ErrorEventInit)): ErrorEvent;
+  } & typeof ErrorEvent;
+// @tłumaczy Event
+var Zdarzenie: {
+    new(type: string, eventInitDict?: (EventInit | polskie.We_EventInit)): Event;
+  } & typeof Event;
 var LicznikiZdarzeń: typeof EventCounts;
-var ŹródłoZdarzeń: typeof EventSource;
+// @tłumaczy EventSource
+var ŹródłoZdarzeń: {
+    new(url: string | URL, eventSourceInitDict?: (EventSourceInit | polskie.We_EventSourceInit)): EventSource;
+  } & typeof EventSource;
 var CelZdarzeń: typeof EventTarget;
 var Zewnętrzny: typeof External;
-var Plik: typeof File;
+// @tłumaczy File
+var Plik: {
+    new(fileBits: BlobPart[], fileName: string, options?: (FilePropertyBag | polskie.We_FilePropertyBag)): File;
+  } & typeof File;
 var ListaPlików: typeof FileList;
 var CzytnikPlików: typeof FileReader;
 var SystemPlików: typeof FileSystem;
@@ -1709,17 +1858,35 @@ var WpisPlikuSystemuPlików: typeof FileSystemFileEntry;
 var UchwytPlikuSystemuPlików: typeof FileSystemFileHandle;
 var UchwytSystemuPlików: typeof FileSystemHandle;
 var ZapisywalnyStrumieńPlikuSystemuPlików: typeof FileSystemWritableFileStream;
-var ZdarzenieFokusu: typeof FocusEvent;
-var KrójCzcionki: typeof FontFace;
+// @tłumaczy FocusEvent
+var ZdarzenieFokusu: {
+    new(type: string, eventInitDict?: (FocusEventInit | polskie.We_FocusEventInit)): FocusEvent;
+  } & typeof FocusEvent;
+// @tłumaczy FontFace
+var KrójCzcionki: {
+    new(family: string, source: string | BufferSource, descriptors?: (FontFaceDescriptors | polskie.We_FontFaceDescriptors)): FontFace;
+  } & typeof FontFace;
 var ZbiórKrojówCzcionek: typeof FontFaceSet;
-var ZdarzenieŁadowaniaZbioruKrojówCzcionek: typeof FontFaceSetLoadEvent;
+// @tłumaczy FontFaceSetLoadEvent
+var ZdarzenieŁadowaniaZbioruKrojówCzcionek: {
+    new(type: string, eventInitDict?: (FontFaceSetLoadEventInit | polskie.We_FontFaceSetLoadEventInit)): FontFaceSetLoadEvent;
+  } & typeof FontFaceSetLoadEvent;
 var DaneFormularza: typeof FormData;
-var ZdarzenieDanychFormularza: typeof FormDataEvent;
+// @tłumaczy FormDataEvent
+var ZdarzenieDanychFormularza: {
+    new(type: string, eventInitDict: (FormDataEventInit | polskie.We_FormDataEventInit)): FormDataEvent;
+  } & typeof FormDataEvent;
 var DyrektywaFragmentu: typeof FragmentDirective;
-var WęzełWzmocnienia: typeof GainNode;
+// @tłumaczy GainNode
+var WęzełWzmocnienia: {
+    new(context: BaseAudioContext, options?: (GainOptions | polskie.We_GainOptions)): GainNode;
+  } & typeof GainNode;
 var PadDoGier: typeof Gamepad;
 var PrzyciskPada: typeof GamepadButton;
-var ZdarzeniePada: typeof GamepadEvent;
+// @tłumaczy GamepadEvent
+var ZdarzeniePada: {
+    new(type: string, eventInitDict: (GamepadEventInit | polskie.We_GamepadEventInit)): GamepadEvent;
+  } & typeof GamepadEvent;
 var SiłownikHaptycznyPada: typeof GamepadHapticActuator;
 var Geolokalizacja: typeof Geolocation;
 var WspółrzędneGeolokalizacji: typeof GeolocationCoordinates;
@@ -1801,7 +1968,10 @@ var ElementŚcieżkiHTML: typeof HTMLTrackElement;
 var ElementListyPunktowanejHTML: typeof HTMLUListElement;
 var ElementNieznanyHTML: typeof HTMLUnknownElement;
 var ElementWideoHTML: typeof HTMLVideoElement;
-var ZdarzenieZmianyFragmentuAdresu: typeof HashChangeEvent;
+// @tłumaczy HashChangeEvent
+var ZdarzenieZmianyFragmentuAdresu: {
+    new(type: string, eventInitDict?: (HashChangeEventInit | polskie.We_HashChangeEventInit)): HashChangeEvent;
+  } & typeof HashChangeEvent;
 var Nagłówki: typeof Headers;
 var Wyróżnienie: typeof Highlight;
 var RejestrWyróżnień: typeof HighlightRegistry;
@@ -1816,31 +1986,63 @@ var MagazynObiektówIDB: typeof IDBObjectStore;
 var ŻądanieOtwarciaBazyIDB: typeof IDBOpenDBRequest;
 var ŻądanieIDB: typeof IDBRequest;
 var TransakcjaIDB: typeof IDBTransaction;
-var ZdarzenieZmianyWersjiIDB: typeof IDBVersionChangeEvent;
-var WęzełFiltruIIR: typeof IIRFilterNode;
+// @tłumaczy IDBVersionChangeEvent
+var ZdarzenieZmianyWersjiIDB: {
+    new(type: string, eventInitDict?: (IDBVersionChangeEventInit | polskie.We_IDBVersionChangeEventInit)): IDBVersionChangeEvent;
+  } & typeof IDBVersionChangeEvent;
+// @tłumaczy IIRFilterNode
+var WęzełFiltruIIR: {
+    new(context: BaseAudioContext, options: (IIRFilterOptions | polskie.We_IIRFilterOptions)): IIRFilterNode;
+  } & typeof IIRFilterNode;
 var TerminBezczynności: typeof IdleDeadline;
 var BitmapaObrazu: typeof ImageBitmap;
 var KontekstRenderowaniaBitmapyObrazu: typeof ImageBitmapRenderingContext;
 var PrzechwytywanieObrazu: typeof ImageCapture;
-var DaneObrazu: typeof ImageData;
-var DekoderObrazu: typeof ImageDecoder;
+// @tłumaczy ImageData
+var DaneObrazu: {
+    new(sw: number, sh: number, settings?: (ImageDataSettings | polskie.We_ImageDataSettings)): ImageData;
+    new(data: ImageDataArray, sw: number, sh?: number, settings?: (ImageDataSettings | polskie.We_ImageDataSettings)): ImageData;
+  } & typeof ImageData;
+// @tłumaczy ImageDecoder
+var DekoderObrazu: {
+    new(init: (ImageDecoderInit | polskie.We_ImageDecoderInit)): ImageDecoder;
+  } & typeof ImageDecoder;
 var ŚcieżkaObrazu: typeof ImageTrack;
 var ListaŚcieżekObrazu: typeof ImageTrackList;
 var InformacjeOUrządzeniuWejściowym: typeof InputDeviceInfo;
-var ZdarzenieWejścia: typeof InputEvent;
-var ObserwatorPrzecięć: typeof IntersectionObserver;
+// @tłumaczy InputEvent
+var ZdarzenieWejścia: {
+    new(type: string, eventInitDict?: (InputEventInit | polskie.We_InputEventInit)): InputEvent;
+  } & typeof InputEvent;
+// @tłumaczy IntersectionObserver
+var ObserwatorPrzecięć: {
+    new(callback: IntersectionObserverCallback, options?: (IntersectionObserverInit | polskie.We_IntersectionObserverInit)): IntersectionObserver;
+  } & typeof IntersectionObserver;
 var WpisObserwatoraPrzecięć: typeof IntersectionObserverEntry;
-var ZdarzenieKlawiatury: typeof KeyboardEvent;
-var EfektKlatekKluczowych: typeof KeyframeEffect;
+// @tłumaczy KeyboardEvent
+var ZdarzenieKlawiatury: {
+    new(type: string, eventInitDict?: (KeyboardEventInit | polskie.We_KeyboardEventInit)): KeyboardEvent;
+  } & typeof KeyboardEvent;
+// @tłumaczy KeyframeEffect
+var EfektKlatekKluczowych: {
+    new(target: Element | null, keyframes: (Keyframe | polskie.We_Keyframe)[] | (PropertyIndexedKeyframes | polskie.We_PropertyIndexedKeyframes) | null, options?: number | (KeyframeEffectOptions | polskie.We_KeyframeEffectOptions)): KeyframeEffect;
+    new(source: KeyframeEffect): KeyframeEffect;
+  } & typeof KeyframeEffect;
 var NajwiększeWyrenderowanieTreści: typeof LargestContentfulPaint;
 var Lokalizacja: typeof Location;
 var Blokada: typeof Lock;
 var MenedżerBlokad: typeof LockManager;
 var DostępMIDI: typeof MIDIAccess;
-var ZdarzeniePołączeniaMIDI: typeof MIDIConnectionEvent;
+// @tłumaczy MIDIConnectionEvent
+var ZdarzeniePołączeniaMIDI: {
+    new(type: string, eventInitDict?: (MIDIConnectionEventInit | polskie.We_MIDIConnectionEventInit)): MIDIConnectionEvent;
+  } & typeof MIDIConnectionEvent;
 var WejścieMIDI: typeof MIDIInput;
 var MapaWejśćMIDI: typeof MIDIInputMap;
-var ZdarzenieWiadomościMIDI: typeof MIDIMessageEvent;
+// @tłumaczy MIDIMessageEvent
+var ZdarzenieWiadomościMIDI: {
+    new(type: string, eventInitDict?: (MIDIMessageEventInit | polskie.We_MIDIMessageEventInit)): MIDIMessageEvent;
+  } & typeof MIDIMessageEvent;
 var WyjścieMIDI: typeof MIDIOutput;
 var MapaWyjśćMIDI: typeof MIDIOutputMap;
 var PortMIDI: typeof MIDIPort;
@@ -1848,33 +2050,66 @@ var ElementMathML: typeof MathMLElement;
 var MożliwościMediów: typeof MediaCapabilities;
 var InformacjeOUrządzeniuMedialnym: typeof MediaDeviceInfo;
 var UrządzeniaMedialne: typeof MediaDevices;
-var WęzełŹródłaDźwiękuElementuMediów: typeof MediaElementAudioSourceNode;
-var ZdarzenieZaszyfrowanychMediów: typeof MediaEncryptedEvent;
+// @tłumaczy MediaElementAudioSourceNode
+var WęzełŹródłaDźwiękuElementuMediów: {
+    new(context: AudioContext, options: (MediaElementAudioSourceOptions | polskie.We_MediaElementAudioSourceOptions)): MediaElementAudioSourceNode;
+  } & typeof MediaElementAudioSourceNode;
+// @tłumaczy MediaEncryptedEvent
+var ZdarzenieZaszyfrowanychMediów: {
+    new(type: string, eventInitDict?: (MediaEncryptedEventInit | polskie.We_MediaEncryptedEventInit)): MediaEncryptedEvent;
+  } & typeof MediaEncryptedEvent;
 var BłądMediów: typeof MediaError;
-var ZdarzenieWiadomościKluczaMediów: typeof MediaKeyMessageEvent;
+// @tłumaczy MediaKeyMessageEvent
+var ZdarzenieWiadomościKluczaMediów: {
+    new(type: string, eventInitDict: (MediaKeyMessageEventInit | polskie.We_MediaKeyMessageEventInit)): MediaKeyMessageEvent;
+  } & typeof MediaKeyMessageEvent;
 var SesjaKluczaMediów: typeof MediaKeySession;
 var MapaStatusówKluczyMediów: typeof MediaKeyStatusMap;
 var DostępDoSystemuKluczyMediów: typeof MediaKeySystemAccess;
 var KluczeMediów: typeof MediaKeys;
 var ListaMediów: typeof MediaList;
-var MetadaneMediów: typeof MediaMetadata;
+// @tłumaczy MediaMetadata
+var MetadaneMediów: {
+    new(init?: (MediaMetadataInit | polskie.We_MediaMetadataInit)): MediaMetadata;
+  } & typeof MediaMetadata;
 var ListaZapytańOMedia: typeof MediaQueryList;
-var ZdarzenieListyZapytańOMedia: typeof MediaQueryListEvent;
-var RejestratorMediów: typeof MediaRecorder;
+// @tłumaczy MediaQueryListEvent
+var ZdarzenieListyZapytańOMedia: {
+    new(type: string, eventInitDict?: (MediaQueryListEventInit | polskie.We_MediaQueryListEventInit)): MediaQueryListEvent;
+  } & typeof MediaQueryListEvent;
+// @tłumaczy MediaRecorder
+var RejestratorMediów: {
+    new(stream: MediaStream, options?: (MediaRecorderOptions | polskie.We_MediaRecorderOptions)): MediaRecorder;
+  } & typeof MediaRecorder;
 var SesjaMediów: typeof MediaSession;
 var ŹródłoMediów: typeof MediaSource;
 var UchwytŹródłaMediów: typeof MediaSourceHandle;
 var StrumieńMediów: typeof MediaStream;
-var WęzełDocelowyDźwiękuStrumieniaMediów: typeof MediaStreamAudioDestinationNode;
-var WęzełŹródłaDźwiękuStrumieniaMediów: typeof MediaStreamAudioSourceNode;
+// @tłumaczy MediaStreamAudioDestinationNode
+var WęzełDocelowyDźwiękuStrumieniaMediów: {
+    new(context: AudioContext, options?: (AudioNodeOptions | polskie.We_AudioNodeOptions)): MediaStreamAudioDestinationNode;
+  } & typeof MediaStreamAudioDestinationNode;
+// @tłumaczy MediaStreamAudioSourceNode
+var WęzełŹródłaDźwiękuStrumieniaMediów: {
+    new(context: AudioContext, options: (MediaStreamAudioSourceOptions | polskie.We_MediaStreamAudioSourceOptions)): MediaStreamAudioSourceNode;
+  } & typeof MediaStreamAudioSourceNode;
 var ŚcieżkaStrumieniaMediów: typeof MediaStreamTrack;
-var ZdarzenieŚcieżkiStrumieniaMediów: typeof MediaStreamTrackEvent;
+// @tłumaczy MediaStreamTrackEvent
+var ZdarzenieŚcieżkiStrumieniaMediów: {
+    new(type: string, eventInitDict: (MediaStreamTrackEventInit | polskie.We_MediaStreamTrackEventInit)): MediaStreamTrackEvent;
+  } & typeof MediaStreamTrackEvent;
 var KanałWiadomości: typeof MessageChannel;
-var ZdarzenieWiadomości: typeof MessageEvent;
+// @tłumaczy MessageEvent
+var ZdarzenieWiadomości: {
+    new<T>(type: string, eventInitDict?: (MessageEventInit<T> | polskie.We_MessageEventInit<T>)): MessageEvent<T>;
+  } & typeof MessageEvent;
 var PortWiadomości: typeof MessagePort;
 var TypMime: typeof MimeType;
 var TablicaTypówMime: typeof MimeTypeArray;
-var ZdarzenieMyszy: typeof MouseEvent;
+// @tłumaczy MouseEvent
+var ZdarzenieMyszy: {
+    new(type: string, eventInitDict?: (MouseEventInit | polskie.We_MouseEventInit)): MouseEvent;
+  } & typeof MouseEvent;
 var ObserwatorMutacji: typeof MutationObserver;
 var RekordMutacji: typeof MutationRecord;
 var MapaNazwanychWęzłów: typeof NamedNodeMap;
@@ -1886,27 +2121,64 @@ var LogowanieNawigatora: typeof NavigatorLogin;
 var Węzeł: typeof Node;
 var IteratorWęzłów: typeof NodeIterator;
 var ListaWęzłów: typeof NodeList;
-var Powiadomienie: typeof Notification;
-var ZdarzenieZakończeniaDźwiękuOffline: typeof OfflineAudioCompletionEvent;
-var KontekstDźwiękuOffline: typeof OfflineAudioContext;
+// @tłumaczy Notification
+var Powiadomienie: {
+    new(title: string, options?: (NotificationOptions | polskie.We_NotificationOptions)): Notification;
+  } & typeof Notification;
+// @tłumaczy OfflineAudioCompletionEvent
+var ZdarzenieZakończeniaDźwiękuOffline: {
+    new(type: string, eventInitDict: (OfflineAudioCompletionEventInit | polskie.We_OfflineAudioCompletionEventInit)): OfflineAudioCompletionEvent;
+  } & typeof OfflineAudioCompletionEvent;
+// @tłumaczy OfflineAudioContext
+var KontekstDźwiękuOffline: {
+    new(contextOptions: (OfflineAudioContextOptions | polskie.We_OfflineAudioContextOptions)): OfflineAudioContext;
+    new(numberOfChannels: number, length: number, sampleRate: number): OfflineAudioContext;
+  } & typeof OfflineAudioContext;
 var PłótnoPozaEkranem: typeof OffscreenCanvas;
 var KontekstRenderowaniaPłótnaPozaEkranem2D: typeof OffscreenCanvasRenderingContext2D;
-var WęzełOscylatora: typeof OscillatorNode;
+// @tłumaczy OscillatorNode
+var WęzełOscylatora: {
+    new(context: BaseAudioContext, options?: (OscillatorOptions | polskie.We_OscillatorOptions)): OscillatorNode;
+  } & typeof OscillatorNode;
 var BłądNadmiernychOgraniczeń: typeof OverconstrainedError;
-var ZdarzenieOdsłonięciaStrony: typeof PageRevealEvent;
-var ZdarzeniePodmianyStrony: typeof PageSwapEvent;
-var ZdarzeniePrzejściaStrony: typeof PageTransitionEvent;
-var WęzełPanoramowania: typeof PannerNode;
+// @tłumaczy PageRevealEvent
+var ZdarzenieOdsłonięciaStrony: {
+    new(type: string, eventInitDict?: (PageRevealEventInit | polskie.We_PageRevealEventInit)): PageRevealEvent;
+  } & typeof PageRevealEvent;
+// @tłumaczy PageSwapEvent
+var ZdarzeniePodmianyStrony: {
+    new(type: string, eventInitDict?: (PageSwapEventInit | polskie.We_PageSwapEventInit)): PageSwapEvent;
+  } & typeof PageSwapEvent;
+// @tłumaczy PageTransitionEvent
+var ZdarzeniePrzejściaStrony: {
+    new(type: string, eventInitDict?: (PageTransitionEventInit | polskie.We_PageTransitionEventInit)): PageTransitionEvent;
+  } & typeof PageTransitionEvent;
+// @tłumaczy PannerNode
+var WęzełPanoramowania: {
+    new(context: BaseAudioContext, options?: (PannerOptions | polskie.We_PannerOptions)): PannerNode;
+  } & typeof PannerNode;
 var Ścieżka2D: typeof Path2D;
 var AdresPłatności: typeof PaymentAddress;
-var ZdarzenieZmianyMetodyPłatności: typeof PaymentMethodChangeEvent;
-var ŻądaniePłatności: typeof PaymentRequest;
-var ZdarzenieAktualizacjiŻądaniaPłatności: typeof PaymentRequestUpdateEvent;
+// @tłumaczy PaymentMethodChangeEvent
+var ZdarzenieZmianyMetodyPłatności: {
+    new(type: string, eventInitDict?: (PaymentMethodChangeEventInit | polskie.We_PaymentMethodChangeEventInit)): PaymentMethodChangeEvent;
+  } & typeof PaymentMethodChangeEvent;
+// @tłumaczy PaymentRequest
+var ŻądaniePłatności: {
+    new(methodData: (PaymentMethodData | polskie.We_PaymentMethodData)[], details: (PaymentDetailsInit | polskie.We_PaymentDetailsInit), options?: (PaymentOptions | polskie.We_PaymentOptions)): PaymentRequest;
+  } & typeof PaymentRequest;
+// @tłumaczy PaymentRequestUpdateEvent
+var ZdarzenieAktualizacjiŻądaniaPłatności: {
+    new(type: string, eventInitDict?: (PaymentRequestUpdateEventInit | polskie.We_PaymentRequestUpdateEventInit)): PaymentRequestUpdateEvent;
+  } & typeof PaymentRequestUpdateEvent;
 var OdpowiedźPłatności: typeof PaymentResponse;
 var Wydajność: typeof Performance;
 var WpisWydajności: typeof PerformanceEntry;
 var PomiarCzasuZdarzeniaWydajności: typeof PerformanceEventTiming;
-var ZnacznikWydajności: typeof PerformanceMark;
+// @tłumaczy PerformanceMark
+var ZnacznikWydajności: {
+    new(markName: string, markOptions?: (PerformanceMarkOptions | polskie.We_PerformanceMarkOptions)): PerformanceMark;
+  } & typeof PerformanceMark;
 var MiaraWydajności: typeof PerformanceMeasure;
 var NawigacjaWydajności: typeof PerformanceNavigation;
 var PomiarCzasuNawigacjiWydajności: typeof PerformanceNavigationTiming;
@@ -1916,49 +2188,113 @@ var PomiarCzasuRysowaniaWydajności: typeof PerformancePaintTiming;
 var PomiarCzasuZasobuWydajności: typeof PerformanceResourceTiming;
 var PomiarCzasuSerweraWydajności: typeof PerformanceServerTiming;
 var PomiarCzasuWydajności: typeof PerformanceTiming;
-var FalaOkresowa: typeof PeriodicWave;
+// @tłumaczy PeriodicWave
+var FalaOkresowa: {
+    new(context: BaseAudioContext, options?: (PeriodicWaveOptions | polskie.We_PeriodicWaveOptions)): PeriodicWave;
+  } & typeof PeriodicWave;
 var StatusUprawnienia: typeof PermissionStatus;
 var Uprawnienia: typeof Permissions;
-var ZdarzenieObrazuWObrazie: typeof PictureInPictureEvent;
+// @tłumaczy PictureInPictureEvent
+var ZdarzenieObrazuWObrazie: {
+    new(type: string, eventInitDict: (PictureInPictureEventInit | polskie.We_PictureInPictureEventInit)): PictureInPictureEvent;
+  } & typeof PictureInPictureEvent;
 var OknoObrazuWObrazie: typeof PictureInPictureWindow;
 var Wtyczka: typeof Plugin;
 var TablicaWtyczek: typeof PluginArray;
-var ZdarzenieWskaźnika: typeof PointerEvent;
-var ZdarzenieZmianyStanuHistorii: typeof PopStateEvent;
+// @tłumaczy PointerEvent
+var ZdarzenieWskaźnika: {
+    new(type: string, eventInitDict?: (PointerEventInit | polskie.We_PointerEventInit)): PointerEvent;
+  } & typeof PointerEvent;
+// @tłumaczy PopStateEvent
+var ZdarzenieZmianyStanuHistorii: {
+    new(type: string, eventInitDict?: (PopStateEventInit | polskie.We_PopStateEventInit)): PopStateEvent;
+  } & typeof PopStateEvent;
 var InstrukcjaPrzetwarzania: typeof ProcessingInstruction;
-var ZdarzeniePostępu: typeof ProgressEvent;
-var ZdarzenieOdrzuceniaObietnicy: typeof PromiseRejectionEvent;
-var PoświadczenieKluczaPublicznego: typeof PublicKeyCredential;
+// @tłumaczy ProgressEvent
+var ZdarzeniePostępu: {
+    new(type: string, eventInitDict?: (ProgressEventInit | polskie.We_ProgressEventInit)): ProgressEvent;
+  } & typeof ProgressEvent;
+// @tłumaczy PromiseRejectionEvent
+var ZdarzenieOdrzuceniaObietnicy: {
+    new(type: string, eventInitDict: (PromiseRejectionEventInit | polskie.We_PromiseRejectionEventInit)): PromiseRejectionEvent;
+  } & typeof PromiseRejectionEvent;
+// @tłumaczy PublicKeyCredential
+var PoświadczenieKluczaPublicznego: {
+    parseCreationOptionsFromJSON(options: PublicKeyCredentialCreationOptionsJSON): (PublicKeyCredentialCreationOptions & polskie.Wy_PublicKeyCredentialCreationOptions);
+    parseRequestOptionsFromJSON(options: PublicKeyCredentialRequestOptionsJSON): (PublicKeyCredentialRequestOptions & polskie.Wy_PublicKeyCredentialRequestOptions);
+  } & typeof PublicKeyCredential;
 var MenedżerPowiadomieńPush: typeof PushManager;
 var SubskrypcjaPush: typeof PushSubscription;
 var OpcjeSubskrypcjiPush: typeof PushSubscriptionOptions;
 var CertyfikatRTC: typeof RTCCertificate;
 var NadawcaDTMFRTC: typeof RTCDTMFSender;
-var ZdarzenieZmianyTonuDTMFRTC: typeof RTCDTMFToneChangeEvent;
+// @tłumaczy RTCDTMFToneChangeEvent
+var ZdarzenieZmianyTonuDTMFRTC: {
+    new(type: string, eventInitDict?: (RTCDTMFToneChangeEventInit | polskie.We_RTCDTMFToneChangeEventInit)): RTCDTMFToneChangeEvent;
+  } & typeof RTCDTMFToneChangeEvent;
 var KanałDanychRTC: typeof RTCDataChannel;
-var ZdarzenieKanałuDanychRTC: typeof RTCDataChannelEvent;
+// @tłumaczy RTCDataChannelEvent
+var ZdarzenieKanałuDanychRTC: {
+    new(type: string, eventInitDict: (RTCDataChannelEventInit | polskie.We_RTCDataChannelEventInit)): RTCDataChannelEvent;
+  } & typeof RTCDataChannelEvent;
 var TransportDtlsRTC: typeof RTCDtlsTransport;
 var ZakodowanaRamkaDźwiękuRTC: typeof RTCEncodedAudioFrame;
 var ZakodowanaRamkaWideoRTC: typeof RTCEncodedVideoFrame;
-var BłądRTC: typeof RTCError;
-var ZdarzenieBłęduRTC: typeof RTCErrorEvent;
-var KandydatIceRTC: typeof RTCIceCandidate;
+// @tłumaczy RTCError
+var BłądRTC: {
+    new(init: (RTCErrorInit | polskie.We_RTCErrorInit), message?: string): RTCError;
+  } & typeof RTCError;
+// @tłumaczy RTCErrorEvent
+var ZdarzenieBłęduRTC: {
+    new(type: string, eventInitDict: (RTCErrorEventInit | polskie.We_RTCErrorEventInit)): RTCErrorEvent;
+  } & typeof RTCErrorEvent;
+// @tłumaczy RTCIceCandidate
+var KandydatIceRTC: {
+    new(candidateInitDict?: (RTCLocalIceCandidateInit | polskie.We_RTCLocalIceCandidateInit)): RTCIceCandidate;
+  } & typeof RTCIceCandidate;
 var TransportIceRTC: typeof RTCIceTransport;
-var PołączenieRównorzędneRTC: typeof RTCPeerConnection;
-var ZdarzenieBłęduIcePołączeniaRównorzędnegoRTC: typeof RTCPeerConnectionIceErrorEvent;
-var ZdarzenieIcePołączeniaRównorzędnegoRTC: typeof RTCPeerConnectionIceEvent;
-var OdbiornikRtpRTC: typeof RTCRtpReceiver;
+// @tłumaczy RTCPeerConnection
+var PołączenieRównorzędneRTC: {
+    new(configuration?: (RTCConfiguration | polskie.We_RTCConfiguration)): RTCPeerConnection;
+    generateCertificate(keygenAlgorithm: (AlgorithmIdentifier | polskie.We_Algorithm)): Promise<RTCCertificate>;
+  } & typeof RTCPeerConnection;
+// @tłumaczy RTCPeerConnectionIceErrorEvent
+var ZdarzenieBłęduIcePołączeniaRównorzędnegoRTC: {
+    new(type: string, eventInitDict: (RTCPeerConnectionIceErrorEventInit | polskie.We_RTCPeerConnectionIceErrorEventInit)): RTCPeerConnectionIceErrorEvent;
+  } & typeof RTCPeerConnectionIceErrorEvent;
+// @tłumaczy RTCPeerConnectionIceEvent
+var ZdarzenieIcePołączeniaRównorzędnegoRTC: {
+    new(type: string, eventInitDict?: (RTCPeerConnectionIceEventInit | polskie.We_RTCPeerConnectionIceEventInit)): RTCPeerConnectionIceEvent;
+  } & typeof RTCPeerConnectionIceEvent;
+// @tłumaczy RTCRtpReceiver
+var OdbiornikRtpRTC: {
+    getCapabilities(kind: string): (RTCRtpCapabilities & polskie.Wy_RTCRtpCapabilities) | null;
+  } & typeof RTCRtpReceiver;
 var SkryptowePrzekształcenieRtpRTC: typeof RTCRtpScriptTransform;
-var NadawcaRtpRTC: typeof RTCRtpSender;
+// @tłumaczy RTCRtpSender
+var NadawcaRtpRTC: {
+    getCapabilities(kind: string): (RTCRtpCapabilities & polskie.Wy_RTCRtpCapabilities) | null;
+  } & typeof RTCRtpSender;
 var NadajnikOdbiornikRtpRTC: typeof RTCRtpTransceiver;
 var TransportSctpRTC: typeof RTCSctpTransport;
-var OpisSesjiRTC: typeof RTCSessionDescription;
+// @tłumaczy RTCSessionDescription
+var OpisSesjiRTC: {
+    new(descriptionInitDict: (RTCSessionDescriptionInit | polskie.We_RTCSessionDescriptionInit)): RTCSessionDescription;
+  } & typeof RTCSessionDescription;
 var RaportStatystykRTC: typeof RTCStatsReport;
-var ZdarzenieŚcieżkiRTC: typeof RTCTrackEvent;
+// @tłumaczy RTCTrackEvent
+var ZdarzenieŚcieżkiRTC: {
+    new(type: string, eventInitDict: (RTCTrackEventInit | polskie.We_RTCTrackEventInit)): RTCTrackEvent;
+  } & typeof RTCTrackEvent;
 var ListaWęzłówRadiowych: typeof RadioNodeList;
 var Zakres: typeof Range;
 var KontrolerCzytelnegoStrumieniaBajtów: typeof ReadableByteStreamController;
-var CzytelnyStrumień: typeof ReadableStream;
+// @tłumaczy ReadableStream
+var CzytelnyStrumień: {
+    new(underlyingSource: (UnderlyingByteSource | polskie.We_UnderlyingByteSource), strategy?: { highWaterMark?: number }): ReadableStream<Uint8Array<ArrayBuffer>>;
+    new<R = any>(underlyingSource: (UnderlyingDefaultSource<R> | polskie.We_UnderlyingDefaultSource<R>), strategy?: QueuingStrategy<R>): ReadableStream<R>;
+    new<R = any>(underlyingSource?: (UnderlyingSource<R> | polskie.We_UnderlyingSource<R>), strategy?: QueuingStrategy<R>): ReadableStream<R>;
+  } & typeof ReadableStream;
 var CzytnikBYOBCzytelnegoStrumienia: typeof ReadableStreamBYOBReader;
 var ŻądanieBYOBCzytelnegoStrumienia: typeof ReadableStreamBYOBRequest;
 var DomyślnyKontrolerCzytelnegoStrumienia: typeof ReadableStreamDefaultController;
@@ -1966,12 +2302,22 @@ var DomyślnyCzytnikCzytelnegoStrumienia: typeof ReadableStreamDefaultReader;
 var OdtwarzanieZdalne: typeof RemotePlayback;
 var Raport: typeof Report;
 var TreśćRaportu: typeof ReportBody;
-var ObserwatorRaportowania: typeof ReportingObserver;
-var ŻądanieHttp: typeof Request;
+// @tłumaczy ReportingObserver
+var ObserwatorRaportowania: {
+    new(callback: ReportingObserverCallback, options?: (ReportingObserverOptions | polskie.We_ReportingObserverOptions)): ReportingObserver;
+  } & typeof ReportingObserver;
+// @tłumaczy Request
+var ŻądanieHttp: {
+    new(input: RequestInfo | URL, init?: (RequestInit | polskie.We_RequestInit)): Request;
+  } & typeof Request;
 var ObserwatorRozmiaru: typeof ResizeObserver;
 var WpisObserwatoraRozmiaru: typeof ResizeObserverEntry;
 var RozmiarObserwatoraRozmiaru: typeof ResizeObserverSize;
-var OdpowiedźHttp: typeof Response;
+// @tłumaczy Response
+var OdpowiedźHttp: {
+    new(body?: BodyInit | null, init?: (ResponseInit | polskie.We_ResponseInit)): Response;
+    json(data: any, init?: (ResponseInit | polskie.We_ResponseInit)): Response;
+  } & typeof Response;
 var ElementKotwicySVG: typeof SVGAElement;
 var KątSVG: typeof SVGAngle;
 var ElementAnimowaniaSVG: typeof SVGAnimateElement;
@@ -2069,37 +2415,67 @@ var ElementWidokuSVG: typeof SVGViewElement;
 var Ekran: typeof Screen;
 var OrientacjaEkranu: typeof ScreenOrientation;
 var WęzełProcesoraSkryptowego: typeof ScriptProcessorNode;
-var ZdarzenieNaruszeniaPolitykiBezpieczeństwa: typeof SecurityPolicyViolationEvent;
+// @tłumaczy SecurityPolicyViolationEvent
+var ZdarzenieNaruszeniaPolitykiBezpieczeństwa: {
+    new(type: string, eventInitDict?: (SecurityPolicyViolationEventInit | polskie.We_SecurityPolicyViolationEventInit)): SecurityPolicyViolationEvent;
+  } & typeof SecurityPolicyViolationEvent;
 var Zaznaczenie: typeof Selection;
 var RobotnikUsługowy: typeof ServiceWorker;
 var KontenerRobotnikówUsługowych: typeof ServiceWorkerContainer;
 var RejestracjaRobotnikaUsługowego: typeof ServiceWorkerRegistration;
 var KorzeńCienia: typeof ShadowRoot;
-var WspółdzielonyRobotnik: typeof SharedWorker;
+// @tłumaczy SharedWorker
+var WspółdzielonyRobotnik: {
+    new(scriptURL: string | URL, options?: string | (WorkerOptions | polskie.We_WorkerOptions)): SharedWorker;
+  } & typeof SharedWorker;
 var BuforŹródłowy: typeof SourceBuffer;
 var ListaBuforówŹródłowych: typeof SourceBufferList;
 var AlternatywaRozpoznawaniaMowy: typeof SpeechRecognitionAlternative;
 var WynikRozpoznawaniaMowy: typeof SpeechRecognitionResult;
 var ListaWynikówRozpoznawaniaMowy: typeof SpeechRecognitionResultList;
 var SyntezaMowy: typeof SpeechSynthesis;
-var ZdarzenieBłęduSyntezyMowy: typeof SpeechSynthesisErrorEvent;
-var ZdarzenieSyntezyMowy: typeof SpeechSynthesisEvent;
+// @tłumaczy SpeechSynthesisErrorEvent
+var ZdarzenieBłęduSyntezyMowy: {
+    new(type: string, eventInitDict: (SpeechSynthesisErrorEventInit | polskie.We_SpeechSynthesisErrorEventInit)): SpeechSynthesisErrorEvent;
+  } & typeof SpeechSynthesisErrorEvent;
+// @tłumaczy SpeechSynthesisEvent
+var ZdarzenieSyntezyMowy: {
+    new(type: string, eventInitDict: (SpeechSynthesisEventInit | polskie.We_SpeechSynthesisEventInit)): SpeechSynthesisEvent;
+  } & typeof SpeechSynthesisEvent;
 var WypowiedźSyntezyMowy: typeof SpeechSynthesisUtterance;
 var GłosSyntezyMowy: typeof SpeechSynthesisVoice;
-var ZakresStatyczny: typeof StaticRange;
-var WęzełPanoramowaniaStereo: typeof StereoPannerNode;
+// @tłumaczy StaticRange
+var ZakresStatyczny: {
+    new(init: (StaticRangeInit | polskie.We_StaticRangeInit)): StaticRange;
+  } & typeof StaticRange;
+// @tłumaczy StereoPannerNode
+var WęzełPanoramowaniaStereo: {
+    new(context: BaseAudioContext, options?: (StereoPannerOptions | polskie.We_StereoPannerOptions)): StereoPannerNode;
+  } & typeof StereoPannerNode;
 var Magazyn: typeof Storage;
-var ZdarzenieMagazynu: typeof StorageEvent;
+// @tłumaczy StorageEvent
+var ZdarzenieMagazynu: {
+    new(type: string, eventInitDict?: (StorageEventInit | polskie.We_StorageEventInit)): StorageEvent;
+  } & typeof StorageEvent;
 var MenedżerMagazynu: typeof StorageManager;
 var MapaWłaściwościStylu: typeof StylePropertyMap;
 var MapaWłaściwościStyluTylkoDoOdczytu: typeof StylePropertyMapReadOnly;
 var ArkuszStylów: typeof StyleSheet;
 var ListaArkuszyStylów: typeof StyleSheetList;
-var ZdarzenieWysłania: typeof SubmitEvent;
+// @tłumaczy SubmitEvent
+var ZdarzenieWysłania: {
+    new(type: string, eventInitDict?: (SubmitEventInit | polskie.We_SubmitEventInit)): SubmitEvent;
+  } & typeof SubmitEvent;
 var NiskopoziomowaKryptografia: typeof SubtleCrypto;
 var WęzełTekstowy: typeof Text;
-var DekoderTekstu: typeof TextDecoder;
-var StrumieńDekoderaTekstu: typeof TextDecoderStream;
+// @tłumaczy TextDecoder
+var DekoderTekstu: {
+    new(label?: string, options?: (TextDecoderOptions | polskie.We_TextDecoderOptions)): TextDecoder;
+  } & typeof TextDecoder;
+// @tłumaczy TextDecoderStream
+var StrumieńDekoderaTekstu: {
+    new(label?: string, options?: (TextDecoderOptions | polskie.We_TextDecoderOptions)): TextDecoderStream;
+  } & typeof TextDecoderStream;
 var KoderTekstu: typeof TextEncoder;
 var StrumieńKoderaTekstu: typeof TextEncoderStream;
 var ZdarzenieTekstowe: typeof TextEvent;
@@ -2109,36 +2485,78 @@ var NapisŚcieżkiNapisów: typeof TextTrackCue;
 var ListaNapisówŚcieżkiNapisów: typeof TextTrackCueList;
 var ListaŚcieżekNapisów: typeof TextTrackList;
 var ZakresyCzasu: typeof TimeRanges;
-var ZdarzeniePrzełączenia: typeof ToggleEvent;
-var Dotyk: typeof Touch;
-var ZdarzenieDotyku: typeof TouchEvent;
+// @tłumaczy ToggleEvent
+var ZdarzeniePrzełączenia: {
+    new(type: string, eventInitDict?: (ToggleEventInit | polskie.We_ToggleEventInit)): ToggleEvent;
+  } & typeof ToggleEvent;
+// @tłumaczy Touch
+var Dotyk: {
+    new(touchInitDict: (TouchInit | polskie.We_TouchInit)): Touch;
+  } & typeof Touch;
+// @tłumaczy TouchEvent
+var ZdarzenieDotyku: {
+    new(type: string, eventInitDict?: (TouchEventInit | polskie.We_TouchEventInit)): TouchEvent;
+  } & typeof TouchEvent;
 var ListaDotyków: typeof TouchList;
-var ZdarzenieŚcieżki: typeof TrackEvent;
-var StrumieńPrzekształcający: typeof TransformStream;
+// @tłumaczy TrackEvent
+var ZdarzenieŚcieżki: {
+    new(type: string, eventInitDict?: (TrackEventInit | polskie.We_TrackEventInit)): TrackEvent;
+  } & typeof TrackEvent;
+// @tłumaczy TransformStream
+var StrumieńPrzekształcający: {
+    new<I = any, O = any>(transformer?: (Transformer<I, O> | polskie.We_Transformer<I, O>), writableStrategy?: QueuingStrategy<I>, readableStrategy?: QueuingStrategy<O>): TransformStream<I, O>;
+  } & typeof TransformStream;
 var DomyślnyKontrolerStrumieniaPrzekształcającego: typeof TransformStreamDefaultController;
-var ZdarzeniePrzejścia: typeof TransitionEvent;
+// @tłumaczy TransitionEvent
+var ZdarzeniePrzejścia: {
+    new(type: string, transitionEventInitDict?: (TransitionEventInit | polskie.We_TransitionEventInit)): TransitionEvent;
+  } & typeof TransitionEvent;
 var WędrowiecDrzewa: typeof TreeWalker;
-var ZdarzenieUI: typeof UIEvent;
+// @tłumaczy UIEvent
+var ZdarzenieUI: {
+    new(type: string, eventInitDict?: (UIEventInit | polskie.We_UIEventInit)): UIEvent;
+  } & typeof UIEvent;
 var adresUrlWebKit: typeof webkitURL;
 var AktywacjaUżytkownika: typeof UserActivation;
 var NapisVTT: typeof VTTCue;
 var RegionVTT: typeof VTTRegion;
 var StanPoprawności: typeof ValidityState;
-var PrzestrzeńBarwWideo: typeof VideoColorSpace;
-var DekoderWideo: typeof VideoDecoder;
-var KoderWideo: typeof VideoEncoder;
-var KlatkaWideo: typeof VideoFrame;
+// @tłumaczy VideoColorSpace
+var PrzestrzeńBarwWideo: {
+    new(init?: (VideoColorSpaceInit | polskie.We_VideoColorSpaceInit)): VideoColorSpace;
+  } & typeof VideoColorSpace;
+// @tłumaczy VideoDecoder
+var DekoderWideo: {
+    new(init: (VideoDecoderInit | polskie.We_VideoDecoderInit)): VideoDecoder;
+    isConfigSupported(config: (VideoDecoderConfig | polskie.We_VideoDecoderConfig)): Promise<(VideoDecoderSupport & polskie.Wy_VideoDecoderSupport)>;
+  } & typeof VideoDecoder;
+// @tłumaczy VideoEncoder
+var KoderWideo: {
+    new(init: (VideoEncoderInit | polskie.We_VideoEncoderInit)): VideoEncoder;
+    isConfigSupported(config: (VideoEncoderConfig | polskie.We_VideoEncoderConfig)): Promise<(VideoEncoderSupport & polskie.Wy_VideoEncoderSupport)>;
+  } & typeof VideoEncoder;
+// @tłumaczy VideoFrame
+var KlatkaWideo: {
+    new(image: CanvasImageSource, init?: (VideoFrameInit | polskie.We_VideoFrameInit)): VideoFrame;
+    new(data: AllowSharedBufferSource, init: (VideoFrameBufferInit | polskie.We_VideoFrameBufferInit)): VideoFrame;
+  } & typeof VideoFrame;
 var JakośćOdtwarzaniaWideo: typeof VideoPlaybackQuality;
 var PrzejścieWidoku: typeof ViewTransition;
 var ZbiórTypówPrzejściaWidoku: typeof ViewTransitionTypeSet;
 var WidocznyObszar: typeof VisualViewport;
 var BlokadaWygaszania: typeof WakeLock;
 var StrażnikBlokadyWygaszania: typeof WakeLockSentinel;
-var WęzełKształtowaniaFali: typeof WaveShaperNode;
+// @tłumaczy WaveShaperNode
+var WęzełKształtowaniaFali: {
+    new(context: BaseAudioContext, options?: (WaveShaperOptions | polskie.We_WaveShaperOptions)): WaveShaperNode;
+  } & typeof WaveShaperNode;
 var KontekstRenderowaniaWebGL2: typeof WebGL2RenderingContext;
 var InformacjeOAktywnejZmiennejWebGL: typeof WebGLActiveInfo;
 var BuforWebGL: typeof WebGLBuffer;
-var ZdarzenieKontekstuWebGL: typeof WebGLContextEvent;
+// @tłumaczy WebGLContextEvent
+var ZdarzenieKontekstuWebGL: {
+    new(type: string, eventInit?: (WebGLContextEventInit | polskie.We_WebGLContextEventInit)): WebGLContextEvent;
+  } & typeof WebGLContextEvent;
 var BuforRamkiWebGL: typeof WebGLFramebuffer;
 var ProgramWebGL: typeof WebGLProgram;
 var ZapytanieWebGL: typeof WebGLQuery;
@@ -2152,16 +2570,34 @@ var TeksturaWebGL: typeof WebGLTexture;
 var SprzężeniePrzekształceniaWebGL: typeof WebGLTransformFeedback;
 var PołożenieZmiennejJednorodnejWebGL: typeof WebGLUniformLocation;
 var ObiektTablicyWierzchołkówWebGL: typeof WebGLVertexArrayObject;
-var GniazdoSieciowe: typeof WebSocket;
-var TransportSieciowy: typeof WebTransport;
+// @tłumaczy WebSocket
+var GniazdoSieciowe: {
+    new(url: string | URL, protocols?: string | string[]): WebSocket;
+  } & typeof WebSocket;
+// @tłumaczy WebTransport
+var TransportSieciowy: {
+    new(url: string | URL, options?: (WebTransportOptions | polskie.We_WebTransportOptions)): WebTransport;
+  } & typeof WebTransport;
 var DwukierunkowyStrumieńTransportuSieciowego: typeof WebTransportBidirectionalStream;
 var DupleksowyStrumieńDatagramówTransportuSieciowego: typeof WebTransportDatagramDuplexStream;
-var BłądTransportuSieciowego: typeof WebTransportError;
-var ZdarzenieKółka: typeof WheelEvent;
+// @tłumaczy WebTransportError
+var BłądTransportuSieciowego: {
+    new(message?: string, options?: (WebTransportErrorOptions | polskie.We_WebTransportErrorOptions)): WebTransportError;
+  } & typeof WebTransportError;
+// @tłumaczy WheelEvent
+var ZdarzenieKółka: {
+    new(type: string, eventInitDict?: (WheelEventInit | polskie.We_WheelEventInit)): WheelEvent;
+  } & typeof WheelEvent;
 var Okno: typeof Window;
-var Robotnik: typeof Worker;
+// @tłumaczy Worker
+var Robotnik: {
+    new(scriptURL: string | URL, options?: (WorkerOptions | polskie.We_WorkerOptions)): Worker;
+  } & typeof Worker;
 var MiniRobotnik: typeof Worklet;
-var ZapisywalnyStrumień: typeof WritableStream;
+// @tłumaczy WritableStream
+var ZapisywalnyStrumień: {
+    new<W = any>(underlyingSink?: (UnderlyingSink<W> | polskie.We_UnderlyingSink<W>), strategy?: QueuingStrategy<W>): WritableStream<W>;
+  } & typeof WritableStream;
 var DomyślnyKontrolerZapisywalnegoStrumienia: typeof WritableStreamDefaultController;
 var DomyślnyPisarzZapisywalnegoStrumienia: typeof WritableStreamDefaultWriter;
 var DokumentXML: typeof XMLDocument;
@@ -2234,16 +2670,35 @@ var dopasujMedia: typeof matchMedia;
 var przesuńO: typeof moveBy;
 var przesuńDo: typeof moveTo;
 var otwórz: typeof open;
-var wyślijWiadomość: typeof postMessage;
+// @tłumaczy postMessage
+var wyślijWiadomość: {
+    (message: any, targetOrigin: string, transfer?: Transferable[]): void;
+    (message: any, options?: (WindowPostMessageOptions | polskie.We_WindowPostMessageOptions)): void;
+  } & typeof postMessage;
 var drukuj: typeof print;
 var zapytaj: typeof prompt;
 var zwolnijZdarzenia: typeof releaseEvents;
-var zaplanujWBezczynności: typeof requestIdleCallback;
+// @tłumaczy requestIdleCallback
+var zaplanujWBezczynności: {
+    (callback: IdleRequestCallback, options?: (IdleRequestOptions | polskie.We_IdleRequestOptions)): number;
+  } & typeof requestIdleCallback;
 var zmieńRozmiarO: typeof resizeBy;
 var zmieńRozmiarDo: typeof resizeTo;
-var przewiń: typeof scroll;
-var przewińO: typeof scrollBy;
-var przewińDo: typeof scrollTo;
+// @tłumaczy scroll
+var przewiń: {
+    (options?: (ScrollToOptions | polskie.We_ScrollToOptions)): void;
+    (x: number, y: number): void;
+  } & typeof scroll;
+// @tłumaczy scrollBy
+var przewińO: {
+    (options?: (ScrollToOptions | polskie.We_ScrollToOptions)): void;
+    (x: number, y: number): void;
+  } & typeof scrollBy;
+// @tłumaczy scrollTo
+var przewińDo: {
+    (options?: (ScrollToOptions | polskie.We_ScrollToOptions)): void;
+    (x: number, y: number): void;
+  } & typeof scrollTo;
 var zatrzymaj: typeof stop;
 var naCiąg: typeof toString;
 var wyślijZdarzenie: typeof dispatchEvent;
@@ -2377,11 +2832,23 @@ var indeksowanaBazaDanych: typeof indexedDB;
 var jestBezpiecznymKontekstem: typeof isSecureContext;
 var pochodzenie: typeof origin;
 var wydajność: typeof performance;
-var utwórzBitmapęObrazu: typeof createImageBitmap;
+// @tłumaczy createImageBitmap
+var utwórzBitmapęObrazu: {
+    (image: ImageBitmapSource, options?: (ImageBitmapOptions | polskie.We_ImageBitmapOptions)): Promise<ImageBitmap>;
+    (image: ImageBitmapSource, sx: number, sy: number, sw: number, sh: number, options?: (ImageBitmapOptions | polskie.We_ImageBitmapOptions)): Promise<ImageBitmap>;
+  } & typeof createImageBitmap;
 var zgłośBłąd: typeof reportError;
 var pamięćSesji: typeof sessionStorage;
-var dodajNasłuch: typeof addEventListener;
-var usuńNasłuch: typeof removeEventListener;
+// @tłumaczy addEventListener
+var dodajNasłuch: {
+    <K extends keyof WindowEventMap>(type: K, listener: (this: Window, ev: WindowEventMap[K]) => any, options?: boolean | (AddEventListenerOptions | polskie.We_AddEventListenerOptions)): void;
+    (type: string, listener: EventListenerOrEventListenerObject, options?: boolean | (AddEventListenerOptions | polskie.We_AddEventListenerOptions)): void;
+  } & typeof addEventListener;
+// @tłumaczy removeEventListener
+var usuńNasłuch: {
+    <K extends keyof WindowEventMap>(type: K, listener: (this: Window, ev: WindowEventMap[K]) => any, options?: boolean | (EventListenerOptions | polskie.We_EventListenerOptions)): void;
+    (type: string, listener: EventListenerOrEventListenerObject, options?: boolean | (EventListenerOptions | polskie.We_EventListenerOptions)): void;
+  } & typeof removeEventListener;
 interface QueuingStrategy<T = any> {
   limitZapełnienia: QueuingStrategy<T>['highWaterMark'];
   rozmiar: QueuingStrategy<T>['size'];
@@ -2462,8 +2929,10 @@ interface AnalyserNode {
   pobierzZmiennoprzecinkoweDaneDziedzinyCzasu: AnalyserNode['getFloatTimeDomainData'];
 }
 interface Animatable {
-  animuj: Animatable['animate'];
-  pobierzAnimacje: Animatable['getAnimations'];
+  // @tłumaczy animate
+  animuj(keyframes: (Keyframe | polskie.We_Keyframe)[] | (PropertyIndexedKeyframes | polskie.We_PropertyIndexedKeyframes) | null, options?: number | (KeyframeAnimationOptions | polskie.We_KeyframeAnimationOptions)): Animation;
+  // @tłumaczy getAnimations
+  pobierzAnimacje(options?: (GetAnimationsOptions | polskie.We_GetAnimationsOptions)): Animation[];
 }
 interface Animation {
   bieżącyCzas: Animation['currentTime'];
@@ -2489,9 +2958,12 @@ interface Animation {
   zaktualizujPrędkośćOdtwarzania: Animation['updatePlaybackRate'];
 }
 interface AnimationEffect {
-  pobierzObliczoneUstawieniaCzasowe: AnimationEffect['getComputedTiming'];
-  pobierzUstawieniaCzasowe: AnimationEffect['getTiming'];
-  zaktualizujUstawieniaCzasowe: AnimationEffect['updateTiming'];
+  // @tłumaczy getComputedTiming
+  pobierzObliczoneUstawieniaCzasowe(): (ComputedEffectTiming & polskie.Wy_ComputedEffectTiming);
+  // @tłumaczy getTiming
+  pobierzUstawieniaCzasowe(): (EffectTiming & polskie.Wy_EffectTiming);
+  // @tłumaczy updateTiming
+  zaktualizujUstawieniaCzasowe(timing?: (OptionalEffectTiming | polskie.We_OptionalEffectTiming)): void;
 }
 interface AnimationEvent {
   readonly nazwaAnimacji: AnimationEvent['animationName'];
@@ -2545,7 +3017,8 @@ interface AudioContext {
   utwórzŹródłoZElementuMediów: AudioContext['createMediaElementSource'];
   utwórzCelStrumieniaMediów: AudioContext['createMediaStreamDestination'];
   utwórzŹródłoStrumieniaMediów: AudioContext['createMediaStreamSource'];
-  pobierzWyjściowyZnacznikCzasu: AudioContext['getOutputTimestamp'];
+  // @tłumaczy getOutputTimestamp
+  pobierzWyjściowyZnacznikCzasu(): (AudioTimestamp & polskie.Wy_AudioTimestamp);
   wznów: AudioContext['resume'];
   zawieś: AudioContext['suspend'];
 }
@@ -2556,17 +3029,20 @@ interface AudioData {
   readonly liczbaRamekDźwięku: AudioData['numberOfFrames'];
   readonly częstotliwośćPróbkowania: AudioData['sampleRate'];
   readonly sygnaturaCzasowa: AudioData['timestamp'];
-  rozmiarAlokacji: AudioData['allocationSize'];
+  // @tłumaczy allocationSize
+  rozmiarAlokacji(options: (AudioDataCopyToOptions | polskie.We_AudioDataCopyToOptions)): number;
   klonuj: AudioData['clone'];
   zamknij: AudioData['close'];
-  kopiujDo: AudioData['copyTo'];
+  // @tłumaczy copyTo
+  kopiujDo(destination: AllowSharedBufferSource, options: (AudioDataCopyToOptions | polskie.We_AudioDataCopyToOptions)): void;
 }
 interface AudioDecoder {
   readonly rozmiarKolejkiDekodowania: AudioDecoder['decodeQueueSize'];
   przyZdjęciuZKolejki: AudioDecoder['ondequeue'];
   readonly stan: AudioDecoder['state'];
   zamknij: AudioDecoder['close'];
-  skonfiguruj: AudioDecoder['configure'];
+  // @tłumaczy configure
+  skonfiguruj(config: (AudioDecoderConfig | polskie.We_AudioDecoderConfig)): void;
   zdekoduj: AudioDecoder['decode'];
   opróżnijKolejkęPoleceń: AudioDecoder['flush'];
   zresetuj: AudioDecoder['reset'];
@@ -2579,7 +3055,8 @@ interface AudioEncoder {
   przyZdjęciuZKolejki: AudioEncoder['ondequeue'];
   readonly stan: AudioEncoder['state'];
   zamknij: AudioEncoder['close'];
-  skonfiguruj: AudioEncoder['configure'];
+  // @tłumaczy configure
+  skonfiguruj(config: (AudioEncoderConfig | polskie.We_AudioEncoderConfig)): void;
   zakoduj: AudioEncoder['encode'];
   opróżnijKolejkęPoleceń: AudioEncoder['flush'];
   zresetuj: AudioEncoder['reset'];
@@ -2678,7 +3155,9 @@ interface BaseAudioContext {
   utwórzFiltrIIR: BaseAudioContext['createIIRFilter'];
   utwórzOscylator: BaseAudioContext['createOscillator'];
   utwórzPanoramowanie: BaseAudioContext['createPanner'];
-  utwórzFalęOkresową: BaseAudioContext['createPeriodicWave'];
+  // @tłumaczy createPeriodicWave
+  utwórzFalęOkresową(real: number[] | Float32Array, imag: number[] | Float32Array, constraints?: (PeriodicWaveConstraints | polskie.We_PeriodicWaveConstraints)): PeriodicWave;
+  utwórzFalęOkresową(real: Iterable<number>, imag: Iterable<number>, constraints?: (PeriodicWaveConstraints | polskie.We_PeriodicWaveConstraints)): PeriodicWave;
   utwórzProcesorSkryptowy: BaseAudioContext['createScriptProcessor'];
   utwórzPanoramowanieStereo: BaseAudioContext['createStereoPanner'];
   utwórzKształtownikFali: BaseAudioContext['createWaveShaper'];
@@ -2701,7 +3180,7 @@ interface Blob {
   bajty: Blob['bytes'];
   wytnij: Blob['slice'];
   strumień: Blob['stream'];
-  tekstSVG: Blob['text'];
+  jakoTekst: Blob['text'];
 }
 interface BlobEvent {
   readonly zawartośćDanych: BlobEvent['data'];
@@ -2715,7 +3194,7 @@ interface Body {
   bajty: Body['bytes'];
   daneFormularza: Body['formData'];
   odczytajJSON: Body['json'];
-  tekstSVG: Body['text'];
+  jakoTekst: Body['text'];
 }
 interface BroadcastChannel {
   readonly nazwa: BroadcastChannel['name'];
@@ -2859,7 +3338,8 @@ interface CSSNumericValue {
   odejmij: CSSNumericValue['sub'];
   przeliczNa: CSSNumericValue['to'];
   naSumę: CSSNumericValue['toSum'];
-  rodzajZdarzenia: CSSNumericValue['type'];
+  // @tłumaczy type
+  rodzajZdarzenia(): (CSSNumericType & polskie.Wy_CSSNumericType);
 }
 interface CSSPageRule {
   tekstSelektora: CSSPageRule['selectorText'];
@@ -3476,17 +3956,22 @@ interface CSSViewTransitionRule {
 interface Cache {
   dodaj: Cache['add'];
   dodajWszystkie: Cache['addAll'];
-  skasuj: Cache['delete'];
-  klucze: Cache['keys'];
-  dopasuj: Cache['match'];
-  dopasujWszystkie: Cache['matchAll'];
+  // @tłumaczy delete
+  skasuj(request: RequestInfo | URL, options?: (CacheQueryOptions | polskie.We_CacheQueryOptions)): Promise<boolean>;
+  // @tłumaczy keys
+  klucze(request?: RequestInfo | URL, options?: (CacheQueryOptions | polskie.We_CacheQueryOptions)): Promise<ReadonlyArray<Request>>;
+  // @tłumaczy match
+  dopasuj(request: RequestInfo | URL, options?: (CacheQueryOptions | polskie.We_CacheQueryOptions)): Promise<Response | undefined>;
+  // @tłumaczy matchAll
+  dopasujWszystkie(request?: RequestInfo | URL, options?: (CacheQueryOptions | polskie.We_CacheQueryOptions)): Promise<ReadonlyArray<Response>>;
   włóż: Cache['put'];
 }
 interface CacheStorage {
   skasuj: CacheStorage['delete'];
   ma: CacheStorage['has'];
   klucze: CacheStorage['keys'];
-  dopasuj: CacheStorage['match'];
+  // @tłumaczy match
+  dopasuj(request: RequestInfo | URL, options?: (MultiCacheQueryOptions | polskie.We_MultiCacheQueryOptions)): Promise<Response | undefined>;
   otwórz: CacheStorage['open'];
 }
 interface CanvasCaptureMediaStreamTrack {
@@ -3523,8 +4008,11 @@ interface CanvasGradient {
   dodajPunktKoloru: CanvasGradient['addColorStop'];
 }
 interface CanvasImageData {
-  utwórzDaneObrazu: CanvasImageData['createImageData'];
-  pobierzDaneObrazu: CanvasImageData['getImageData'];
+  // @tłumaczy createImageData
+  utwórzDaneObrazu(sw: number, sh: number, settings?: (ImageDataSettings | polskie.We_ImageDataSettings)): ImageData;
+  utwórzDaneObrazu(imageData: ImageData): ImageData;
+  // @tłumaczy getImageData
+  pobierzDaneObrazu(sx: number, sy: number, sw: number, sh: number, settings?: (ImageDataSettings | polskie.We_ImageDataSettings)): ImageData;
   wstawDaneObrazu: CanvasImageData['putImageData'];
 }
 interface CanvasImageSmoothing {
@@ -3541,7 +4029,9 @@ interface CanvasPath {
   przesuńDo: CanvasPath['moveTo'];
   krzywaKwadratowaDo: CanvasPath['quadraticCurveTo'];
   kształtProstokąta: CanvasPath['rect'];
-  zaokrąglonyProstokąt: CanvasPath['roundRect'];
+  // @tłumaczy roundRect
+  zaokrąglonyProstokąt(x: number, y: number, w: number, h: number, radii?: number | (DOMPointInit | polskie.We_DOMPointInit) | (number | (DOMPointInit | polskie.We_DOMPointInit))[]): void;
+  zaokrąglonyProstokąt(x: number, y: number, w: number, h: number, radii?: number | (DOMPointInit | polskie.We_DOMPointInit) | Iterable<number | (DOMPointInit | polskie.We_DOMPointInit)>): void;
 }
 interface CanvasPathDrawingStyles {
   zakończenieLinii: CanvasPathDrawingStyles['lineCap'];
@@ -3553,7 +4043,8 @@ interface CanvasPathDrawingStyles {
   ustawWzórKreskowania: CanvasPathDrawingStyles['setLineDash'];
 }
 interface CanvasPattern {
-  ustawPrzekształcenie: CanvasPattern['setTransform'];
+  // @tłumaczy setTransform
+  ustawPrzekształcenie(transform?: (DOMMatrix2DInit | polskie.We_DOMMatrix2DInit)): void;
 }
 interface CanvasRect {
   wyczyśćProstokąt: CanvasRect['clearRect'];
@@ -3562,6 +4053,10 @@ interface CanvasRect {
 }
 interface CanvasRenderingContext2D {
   readonly płótno: CanvasRenderingContext2D['canvas'];
+}
+interface CanvasSettings {
+  // @tłumaczy getContextAttributes
+  pobierzAtrybutyKontekstu(): (CanvasRenderingContext2DSettings & polskie.Wy_CanvasRenderingContext2DSettings);
 }
 interface CanvasShadowStyles {
   rozmycieCienia: CanvasShadowStyles['shadowBlur'];
@@ -3597,7 +4092,9 @@ interface CanvasTransform {
   zresetujPrzekształcenie: CanvasTransform['resetTransform'];
   obróć: CanvasTransform['rotate'];
   skala: CanvasTransform['scale'];
-  ustawPrzekształcenie: CanvasTransform['setTransform'];
+  // @tłumaczy setTransform
+  ustawPrzekształcenie(a: number, b: number, c: number, d: number, e: number, f: number): void;
+  ustawPrzekształcenie(transform?: (DOMMatrix2DInit | polskie.We_DOMMatrix2DInit)): void;
   przekształcenie: CanvasTransform['transform'];
   przesuń: CanvasTransform['translate'];
 }
@@ -3664,20 +4161,35 @@ interface ConvolverNode {
   znormalizuj: ConvolverNode['normalize'];
 }
 interface CookieChangeEvent {
-  readonly zmienione: CookieChangeEvent['changed'];
-  readonly skasowane: CookieChangeEvent['deleted'];
+  // @tłumaczy changed
+  readonly zmienione: ReadonlyArray<(CookieListItem & polskie.Wy_CookieListItem)>;
+  // @tłumaczy deleted
+  readonly skasowane: ReadonlyArray<(CookieListItem & polskie.Wy_CookieListItem)>;
 }
 interface CookieStore {
   przyZmianie: CookieStore['onchange'];
-  skasuj: CookieStore['delete'];
-  pobierz: CookieStore['get'];
-  pobierzWszystkie: CookieStore['getAll'];
-  ustaw: CookieStore['set'];
+  // @tłumaczy delete
+  skasuj(name: string): Promise<void>;
+  skasuj(options: (CookieStoreDeleteOptions | polskie.We_CookieStoreDeleteOptions)): Promise<void>;
+  // @tłumaczy get
+  pobierz(name: string): Promise<(CookieListItem & polskie.Wy_CookieListItem) | null>;
+  pobierz(options?: (CookieStoreGetOptions | polskie.We_CookieStoreGetOptions)): Promise<(CookieListItem & polskie.Wy_CookieListItem) | null>;
+  // @tłumaczy getAll
+  pobierzWszystkie(name: string): Promise<CookieList>;
+  pobierzWszystkie(options?: (CookieStoreGetOptions | polskie.We_CookieStoreGetOptions)): Promise<CookieList>;
+  // @tłumaczy set
+  ustaw(name: string, value: string): Promise<void>;
+  ustaw(options: (CookieInit | polskie.We_CookieInit)): Promise<void>;
 }
 interface CookieStoreManager {
-  pobierzSubskrypcje: CookieStoreManager['getSubscriptions'];
-  zasubskrybuj: CookieStoreManager['subscribe'];
-  anulujSubskrypcję: CookieStoreManager['unsubscribe'];
+  // @tłumaczy getSubscriptions
+  pobierzSubskrypcje(): Promise<(CookieStoreGetOptions & polskie.Wy_CookieStoreGetOptions)[]>;
+  // @tłumaczy subscribe
+  zasubskrybuj(subscriptions: (CookieStoreGetOptions | polskie.We_CookieStoreGetOptions)[]): Promise<void>;
+  zasubskrybuj(subscriptions: Iterable<(CookieStoreGetOptions | polskie.We_CookieStoreGetOptions)>): Promise<void>;
+  // @tłumaczy unsubscribe
+  anulujSubskrypcję(subscriptions: (CookieStoreGetOptions | polskie.We_CookieStoreGetOptions)[]): Promise<void>;
+  anulujSubskrypcję(subscriptions: Iterable<(CookieStoreGetOptions | polskie.We_CookieStoreGetOptions)>): Promise<void>;
 }
 interface CountQueuingStrategy {
   readonly limitZapełnienia: CountQueuingStrategy['highWaterMark'];
@@ -3687,8 +4199,10 @@ interface Credential {
   readonly rodzajZdarzenia: Credential['type'];
 }
 interface CredentialsContainer {
-  utwórz: CredentialsContainer['create'];
-  pobierz: CredentialsContainer['get'];
+  // @tłumaczy create
+  utwórz(options?: (CredentialCreationOptions | polskie.We_CredentialCreationOptions)): Promise<Credential | null>;
+  // @tłumaczy get
+  pobierz(options?: (CredentialRequestOptions | polskie.We_CredentialRequestOptions)): Promise<Credential | null>;
   zablokujCichyDostęp: CredentialsContainer['preventSilentAccess'];
   zapiszAtomowo: CredentialsContainer['store'];
 }
@@ -3698,13 +4212,15 @@ interface Crypto {
   losowyUUID: Crypto['randomUUID'];
 }
 interface CryptoKey {
-  readonly algorytm: CryptoKey['algorithm'];
+  // @tłumaczy algorithm
+  readonly algorytm: (KeyAlgorithm & polskie.Wy_KeyAlgorithm);
   readonly możnaWyodrębnić: CryptoKey['extractable'];
   readonly rodzajZdarzenia: CryptoKey['type'];
   readonly zastosowania: CryptoKey['usages'];
 }
 interface CustomElementRegistry {
-  zdefiniuj: CustomElementRegistry['define'];
+  // @tłumaczy define
+  zdefiniuj(name: string, constructor: CustomElementConstructor, options?: (ElementDefinitionOptions | polskie.We_ElementDefinitionOptions)): void;
   pobierz: CustomElementRegistry['get'];
   pobierzNazwę: CustomElementRegistry['getName'];
   uaktualnij: CustomElementRegistry['upgrade'];
@@ -3755,8 +4271,10 @@ interface DOMImplementation {
 }
 interface DOMMatrix {
   odwróćWMiejscu: DOMMatrix['invertSelf'];
-  pomnóżWMiejscu: DOMMatrix['multiplySelf'];
-  pomnóżZLewejWMiejscu: DOMMatrix['preMultiplySelf'];
+  // @tłumaczy multiplySelf
+  pomnóżWMiejscu(other?: (DOMMatrixInit | polskie.We_DOMMatrixInit)): DOMMatrix;
+  // @tłumaczy preMultiplySelf
+  pomnóżZLewejWMiejscu(other?: (DOMMatrixInit | polskie.We_DOMMatrixInit)): DOMMatrix;
   obróćWokółOsiWMiejscu: DOMMatrix['rotateAxisAngleSelf'];
   obróćWedługWektoraWMiejscu: DOMMatrix['rotateFromVectorSelf'];
   obróćWMiejscu: DOMMatrix['rotateSelf'];
@@ -3773,7 +4291,8 @@ interface DOMMatrixReadOnly {
   odbijWPoziomie: DOMMatrixReadOnly['flipX'];
   odbijWPionie: DOMMatrixReadOnly['flipY'];
   odwrotność: DOMMatrixReadOnly['inverse'];
-  pomnóżMacierz: DOMMatrixReadOnly['multiply'];
+  // @tłumaczy multiply
+  pomnóżMacierz(other?: (DOMMatrixInit | polskie.We_DOMMatrixInit)): DOMMatrix;
   obróć: DOMMatrixReadOnly['rotate'];
   obróćWokółOsi: DOMMatrixReadOnly['rotateAxisAngle'];
   obróćWedługWektora: DOMMatrixReadOnly['rotateFromVector'];
@@ -3785,7 +4304,8 @@ interface DOMMatrixReadOnly {
   naTablicęFloat32: DOMMatrixReadOnly['toFloat32Array'];
   naTablicęFloat64: DOMMatrixReadOnly['toFloat64Array'];
   naJSON: DOMMatrixReadOnly['toJSON'];
-  przekształćPunkt: DOMMatrixReadOnly['transformPoint'];
+  // @tłumaczy transformPoint
+  przekształćPunkt(point?: (DOMPointInit | polskie.We_DOMPointInit)): DOMPoint;
   przesuń: DOMMatrixReadOnly['translate'];
   naCiąg: DOMMatrixReadOnly['toString'];
 }
@@ -3797,7 +4317,8 @@ interface DOMPoint {
 }
 interface DOMPointReadOnly {
   readonly współrzędnaZ: DOMPointReadOnly['z'];
-  przekształćMacierzą: DOMPointReadOnly['matrixTransform'];
+  // @tłumaczy matrixTransform
+  przekształćMacierzą(matrix?: (DOMMatrixInit | polskie.We_DOMMatrixInit)): DOMPoint;
   naJSON: DOMPointReadOnly['toJSON'];
 }
 interface DOMQuad {
@@ -3868,10 +4389,13 @@ interface DelayNode {
   readonly czasOpóźnienia: DelayNode['delayTime'];
 }
 interface DeviceMotionEvent {
-  readonly przyspieszenie: DeviceMotionEvent['acceleration'];
-  readonly przyspieszenieZGrawitacją: DeviceMotionEvent['accelerationIncludingGravity'];
+  // @tłumaczy acceleration
+  readonly przyspieszenie: (DeviceMotionEventAcceleration & polskie.Wy_DeviceMotionEventAcceleration) | null;
+  // @tłumaczy accelerationIncludingGravity
+  readonly przyspieszenieZGrawitacją: (DeviceMotionEventAcceleration & polskie.Wy_DeviceMotionEventAcceleration) | null;
   readonly odstępCzasu: DeviceMotionEvent['interval'];
-  readonly szybkośćObrotu: DeviceMotionEvent['rotationRate'];
+  // @tłumaczy rotationRate
+  readonly szybkośćObrotu: (DeviceMotionEventRotationRate & polskie.Wy_DeviceMotionEventRotationRate) | null;
 }
 interface DeviceOrientationEvent {
   readonly bezwzględny: DeviceOrientationEvent['absolute'];
@@ -3927,7 +4451,8 @@ interface Document {
   kolorOdwiedzonychOdnośników: Document['vlinkColor'];
   przyjmijWęzeł: Document['adoptNode'];
   przechwytujZdarzenia: Document['captureEvents'];
-  pozycjaKursoraZPunktu: Document['caretPositionFromPoint'];
+  // @tłumaczy caretPositionFromPoint
+  pozycjaKursoraZPunktu(x: number, y: number, options?: (CaretPositionFromPointOptions | polskie.We_CaretPositionFromPointOptions)): CaretPosition | null;
   zakresKursoraZPunktu: Document['caretRangeFromPoint'];
   wyczyść: Document['clear'];
   zamknij: Document['close'];
@@ -3949,7 +4474,8 @@ interface Document {
   pobierzZaznaczenie: Document['getSelection'];
   maFokus: Document['hasFocus'];
   maDostępDoPamięci: Document['hasStorageAccess'];
-  zaimportujWęzeł: Document['importNode'];
+  // @tłumaczy importNode
+  zaimportujWęzeł<T extends Node>(node: T, options?: boolean | (ImportNodeOptions | polskie.We_ImportNodeOptions)): T;
   otwórz: Document['open'];
   czyPolecenieDostępne: Document['queryCommandEnabled'];
   czyPolecenieNieokreślone: Document['queryCommandIndeterm'];
@@ -3958,7 +4484,8 @@ interface Document {
   wartośćPolecenia: Document['queryCommandValue'];
   zwolnijZdarzenia: Document['releaseEvents'];
   poprośODostępDoPamięci: Document['requestStorageAccess'];
-  rozpocznijPrzejścieWidoku: Document['startViewTransition'];
+  // @tłumaczy startViewTransition
+  rozpocznijPrzejścieWidoku(callbackOptions?: ViewTransitionUpdateCallback | (StartViewTransitionOptions | polskie.We_StartViewTransitionOptions)): ViewTransition;
   zapisz: Document['write'];
   zapiszWiersz: Document['writeln'];
   readonly tekst: Document['textContent'];
@@ -3994,7 +4521,7 @@ interface DynamicsCompressorNode {
   readonly kolanoCharakterystyki: DynamicsCompressorNode['knee'];
   readonly współczynnik: DynamicsCompressorNode['ratio'];
   readonly redukcja: DynamicsCompressorNode['reduction'];
-  readonly zwolnijBlokadę: DynamicsCompressorNode['release'];
+  readonly wybrzmiewanie: DynamicsCompressorNode['release'];
   readonly próg: DynamicsCompressorNode['threshold'];
 }
 interface Element {
@@ -4010,8 +4537,10 @@ interface Element {
   readonly przedrostek: Element['prefix'];
   readonly korzeńCienia: Element['shadowRoot'];
   szczelina: Element['slot'];
-  dołączDrzewoCienia: Element['attachShadow'];
-  sprawdźWidoczność: Element['checkVisibility'];
+  // @tłumaczy attachShadow
+  dołączDrzewoCienia(init: (ShadowRootInit | polskie.We_ShadowRootInit)): ShadowRoot;
+  // @tłumaczy checkVisibility
+  sprawdźWidoczność(options?: (CheckVisibilityOptions | polskie.We_CheckVisibilityOptions)): boolean;
   obliczonaMapaStylów: Element['computedStyleMap'];
   pobierzAtrybutNS: Element['getAttributeNS'];
   pobierzNazwyAtrybutów: Element['getAttributeNames'];
@@ -4019,7 +4548,8 @@ interface Element {
   pobierzWęzełAtrybutuNS: Element['getAttributeNodeNS'];
   pobierzProstokątyKlienta: Element['getClientRects'];
   znajdźPoZnacznikuNS: Element['getElementsByTagNameNS'];
-  pobierzHTML: Element['getHTML'];
+  // @tłumaczy getHTML
+  pobierzHTML(options?: (GetHTMLOptions | polskie.We_GetHTMLOptions)): string;
   maAtrybutNS: Element['hasAttributeNS'];
   maAtrybuty: Element['hasAttributes'];
   maPrzechwycenieWskaźnika: Element['hasPointerCapture'];
@@ -4027,8 +4557,10 @@ interface Element {
   zwolnijPrzechwycenieWskaźnika: Element['releasePointerCapture'];
   usuńAtrybutNS: Element['removeAttributeNS'];
   usuńWęzełAtrybutu: Element['removeAttributeNode'];
-  włączPełnyEkran: Element['requestFullscreen'];
-  zablokujWskaźnik: Element['requestPointerLock'];
+  // @tłumaczy requestFullscreen
+  włączPełnyEkran(options?: (FullscreenOptions | polskie.We_FullscreenOptions)): Promise<void>;
+  // @tłumaczy requestPointerLock
+  zablokujWskaźnik(options?: (PointerLockOptions | polskie.We_PointerLockOptions)): Promise<void>;
   ustawAtrybutNS: Element['setAttributeNS'];
   ustawWęzełAtrybutu: Element['setAttributeNode'];
   ustawWęzełAtrybutuNS: Element['setAttributeNodeNS'];
@@ -4058,7 +4590,8 @@ interface ElementInternals {
   sprawdźPoprawność: ElementInternals['checkValidity'];
   zgłośPoprawność: ElementInternals['reportValidity'];
   ustawWartośćFormularza: ElementInternals['setFormValue'];
-  ustawPoprawność: ElementInternals['setValidity'];
+  // @tłumaczy setValidity
+  ustawPoprawność(flags?: (ValidityStateFlags | polskie.We_ValidityStateFlags), message?: string, anchor?: HTMLElement): void;
 }
 interface EncodedAudioChunk {
   readonly długośćBajtów: EncodedAudioChunk['byteLength'];
@@ -4150,14 +4683,19 @@ interface FileSystem {
 }
 interface FileSystemDirectoryEntry {
   utwórzCzytnik: FileSystemDirectoryEntry['createReader'];
-  pobierzKatalog: FileSystemDirectoryEntry['getDirectory'];
-  pobierzPlik: FileSystemDirectoryEntry['getFile'];
+  // @tłumaczy getDirectory
+  pobierzKatalog(path?: string | null, options?: (FileSystemFlags | polskie.We_FileSystemFlags), successCallback?: FileSystemEntryCallback, errorCallback?: ErrorCallback): void;
+  // @tłumaczy getFile
+  pobierzPlik(path?: string | null, options?: (FileSystemFlags | polskie.We_FileSystemFlags), successCallback?: FileSystemEntryCallback, errorCallback?: ErrorCallback): void;
 }
 interface FileSystemDirectoryHandle {
   readonly rodzaj: FileSystemDirectoryHandle['kind'];
-  pobierzUchwytKatalogu: FileSystemDirectoryHandle['getDirectoryHandle'];
-  pobierzUchwytPliku: FileSystemDirectoryHandle['getFileHandle'];
-  usuńWpis: FileSystemDirectoryHandle['removeEntry'];
+  // @tłumaczy getDirectoryHandle
+  pobierzUchwytKatalogu(name: string, options?: (FileSystemGetDirectoryOptions | polskie.We_FileSystemGetDirectoryOptions)): Promise<FileSystemDirectoryHandle>;
+  // @tłumaczy getFileHandle
+  pobierzUchwytPliku(name: string, options?: (FileSystemGetFileOptions | polskie.We_FileSystemGetFileOptions)): Promise<FileSystemFileHandle>;
+  // @tłumaczy removeEntry
+  usuńWpis(name: string, options?: (FileSystemRemoveOptions | polskie.We_FileSystemRemoveOptions)): Promise<void>;
   spełniona: FileSystemDirectoryHandle['resolve'];
   pary: FileSystemDirectoryHandle['entries'];
   klucze: FileSystemDirectoryHandle['keys'];
@@ -4179,7 +4717,8 @@ interface FileSystemFileEntry {
 }
 interface FileSystemFileHandle {
   readonly rodzaj: FileSystemFileHandle['kind'];
-  utwórzStrumieńZapisu: FileSystemFileHandle['createWritable'];
+  // @tłumaczy createWritable
+  utwórzStrumieńZapisu(options?: (FileSystemCreateWritableOptions | polskie.We_FileSystemCreateWritableOptions)): Promise<FileSystemWritableFileStream>;
   pobierzPlik: FileSystemFileHandle['getFile'];
 }
 interface FileSystemHandle {
@@ -4190,7 +4729,8 @@ interface FileSystemHandle {
 interface FileSystemWritableFileStream {
   przeskocz: FileSystemWritableFileStream['seek'];
   skróć: FileSystemWritableFileStream['truncate'];
-  zapisz: FileSystemWritableFileStream['write'];
+  // @tłumaczy write
+  zapisz(data: (FileSystemWriteChunkType | polskie.We_WriteParams)): Promise<void>;
 }
 interface FocusEvent {
   readonly powiązanyCel: FocusEvent['relatedTarget'];
@@ -4239,6 +4779,9 @@ interface FormData {
 interface FormDataEvent {
   readonly daneFormularza: FormDataEvent['formData'];
 }
+interface GPUError {
+  readonly komunikat: GPUError['message'];
+}
 interface GainNode {
   readonly wzmocnienie: GainNode['gain'];
 }
@@ -4260,7 +4803,8 @@ interface GamepadEvent {
   readonly kontrolerGier: GamepadEvent['gamepad'];
 }
 interface GamepadHapticActuator {
-  odtwórzEfekt: GamepadHapticActuator['playEffect'];
+  // @tłumaczy playEffect
+  odtwórzEfekt(type: GamepadHapticEffectType, params?: (GamepadEffectParameters | polskie.We_GamepadEffectParameters)): Promise<GamepadHapticsResult>;
   zresetuj: GamepadHapticActuator['reset'];
 }
 interface GenericTransformStream {
@@ -4269,8 +4813,10 @@ interface GenericTransformStream {
 }
 interface Geolocation {
   przestańŚledzić: Geolocation['clearWatch'];
-  pobierzBieżącąPozycję: Geolocation['getCurrentPosition'];
-  śledźPozycję: Geolocation['watchPosition'];
+  // @tłumaczy getCurrentPosition
+  pobierzBieżącąPozycję(successCallback: PositionCallback, errorCallback?: PositionErrorCallback | null, options?: (PositionOptions | polskie.We_PositionOptions)): void;
+  // @tłumaczy watchPosition
+  śledźPozycję(successCallback: PositionCallback, errorCallback?: PositionErrorCallback | null, options?: (PositionOptions | polskie.We_PositionOptions)): number;
 }
 interface GeolocationCoordinates {
   readonly dokładność: GeolocationCoordinates['accuracy'];
@@ -4414,7 +4960,7 @@ interface HTMLAnchorElement {
   relacjaOdwrotna: HTMLAnchorElement['rev'];
   kształt: HTMLAnchorElement['shape'];
   cel: HTMLAnchorElement['target'];
-  tekstSVG: HTMLAnchorElement['text'];
+  jakoTekst: HTMLAnchorElement['text'];
   rodzajZdarzenia: HTMLAnchorElement['type'];
 }
 interface HTMLAreaElement {
@@ -4441,7 +4987,7 @@ interface HTMLBodyElement {
   tło: HTMLBodyElement['background'];
   kolorTłaHTML: HTMLBodyElement['bgColor'];
   odnośnik: HTMLBodyElement['link'];
-  tekstSVG: HTMLBodyElement['text'];
+  jakoTekst: HTMLBodyElement['text'];
   kolorOdwiedzonegoOdnośnika: HTMLBodyElement['vLink'];
 }
 interface HTMLButtonElement {
@@ -4465,7 +5011,12 @@ interface HTMLCanvasElement {
   wysokośćWłasna: HTMLCanvasElement['height'];
   szerokośćWłasna: HTMLCanvasElement['width'];
   przechwyćStrumień: HTMLCanvasElement['captureStream'];
-  pobierzKontekst: HTMLCanvasElement['getContext'];
+  // @tłumaczy getContext
+  pobierzKontekst(contextId: "2d", options?: (CanvasRenderingContext2DSettings | polskie.We_CanvasRenderingContext2DSettings)): CanvasRenderingContext2D | null;
+  pobierzKontekst(contextId: "bitmaprenderer", options?: (ImageBitmapRenderingContextSettings | polskie.We_ImageBitmapRenderingContextSettings)): ImageBitmapRenderingContext | null;
+  pobierzKontekst(contextId: "webgl", options?: (WebGLContextAttributes | polskie.We_WebGLContextAttributes)): WebGLRenderingContext | null;
+  pobierzKontekst(contextId: "webgl2", options?: (WebGLContextAttributes | polskie.We_WebGLContextAttributes)): WebGL2RenderingContext | null;
+  pobierzKontekst(contextId: string, options?: any): RenderingContext | null;
   naBlob: HTMLCanvasElement['toBlob'];
   naURLDanych: HTMLCanvasElement['toDataURL'];
   przekażSterowaniePozaEkran: HTMLCanvasElement['transferControlToOffscreen'];
@@ -4883,7 +5434,7 @@ interface HTMLOptionElement {
   readonly numerIndeksu: HTMLOptionElement['index'];
   etykieta: HTMLOptionElement['label'];
   wybrany: HTMLOptionElement['selected'];
-  tekstSVG: HTMLOptionElement['text'];
+  jakoTekst: HTMLOptionElement['text'];
   wartość: HTMLOptionElement['value'];
 }
 interface HTMLOptionsCollection {
@@ -4897,7 +5448,8 @@ interface HTMLOrSVGElement {
   readonly dane: HTMLOrSVGElement['dataset'];
   kolejnośćTabulacji: HTMLOrSVGElement['tabIndex'];
   usuńFokus: HTMLOrSVGElement['blur'];
-  ustawFokus: HTMLOrSVGElement['focus'];
+  // @tłumaczy focus
+  ustawFokus(options?: (FocusOptions | polskie.We_FocusOptions)): void;
 }
 interface HTMLOutputElement {
   wartośćDomyślna: HTMLOutputElement['defaultValue'];
@@ -4948,7 +5500,7 @@ interface HTMLScriptElement {
   bezModułów: HTMLScriptElement['noModule'];
   politykaOdsyłacza: HTMLScriptElement['referrerPolicy'];
   źródło: HTMLScriptElement['src'];
-  tekstSVG: HTMLScriptElement['text'];
+  jakoTekst: HTMLScriptElement['text'];
   rodzajZdarzenia: HTMLScriptElement['type'];
 }
 interface HTMLSelectElement {
@@ -4975,8 +5527,10 @@ interface HTMLSelectElement {
 interface HTMLSlotElement {
   nazwa: HTMLSlotElement['name'];
   przypisz: HTMLSlotElement['assign'];
-  przypisaneElementy: HTMLSlotElement['assignedElements'];
-  przypisaneWęzły: HTMLSlotElement['assignedNodes'];
+  // @tłumaczy assignedElements
+  przypisaneElementy(options?: (AssignedNodesOptions | polskie.We_AssignedNodesOptions)): Element[];
+  // @tłumaczy assignedNodes
+  przypisaneWęzły(options?: (AssignedNodesOptions | polskie.We_AssignedNodesOptions)): Node[];
 }
 interface HTMLSourceElement {
   wysokośćWłasna: HTMLSourceElement['height'];
@@ -5094,7 +5648,7 @@ interface HTMLTimeElement {
   dataICzas: HTMLTimeElement['dateTime'];
 }
 interface HTMLTitleElement {
-  tekstSVG: HTMLTitleElement['text'];
+  jakoTekst: HTMLTitleElement['text'];
 }
 interface HTMLTrackElement {
   domyślny: HTMLTrackElement['default'];
@@ -5126,7 +5680,8 @@ interface HTMLVideoElement {
   anulujZwrotnąKlatkiWideo: HTMLVideoElement['cancelVideoFrameCallback'];
   pobierzJakośćOdtwarzaniaWideo: HTMLVideoElement['getVideoPlaybackQuality'];
   włączObrazWObrazie: HTMLVideoElement['requestPictureInPicture'];
-  zażądajZwrotnejKlatkiWideo: HTMLVideoElement['requestVideoFrameCallback'];
+  // @tłumaczy requestVideoFrameCallback
+  zażądajZwrotnejKlatkiWideo(callback: VideoFrameRequestCallback): number;
 }
 interface HashChangeEvent {
   readonly nowyURL: HashChangeEvent['newURL'];
@@ -5186,13 +5741,17 @@ interface IDBDatabase {
   przyZmianieWersji: IDBDatabase['onversionchange'];
   readonly wersja: IDBDatabase['version'];
   zamknij: IDBDatabase['close'];
-  utwórzMagazynObiektów: IDBDatabase['createObjectStore'];
+  // @tłumaczy createObjectStore
+  utwórzMagazynObiektów(name: string, options?: (IDBObjectStoreParameters | polskie.We_IDBObjectStoreParameters)): IDBObjectStore;
   skasujMagazynObiektów: IDBDatabase['deleteObjectStore'];
-  transakcja: IDBDatabase['transaction'];
+  // @tłumaczy transaction
+  transakcja(storeNames: string | string[], mode?: IDBTransactionMode, options?: (IDBTransactionOptions | polskie.We_IDBTransactionOptions)): IDBTransaction;
+  transakcja(storeNames: string | Iterable<string>, mode?: IDBTransactionMode, options?: (IDBTransactionOptions | polskie.We_IDBTransactionOptions)): IDBTransaction;
 }
 interface IDBFactory {
   porównajKlucze: IDBFactory['cmp'];
-  bazyDanych: IDBFactory['databases'];
+  // @tłumaczy databases
+  bazyDanych(): Promise<(IDBDatabaseInfo & polskie.Wy_IDBDatabaseInfo)[]>;
   skasujBazęDanych: IDBFactory['deleteDatabase'];
   otwórz: IDBFactory['open'];
 }
@@ -5226,7 +5785,9 @@ interface IDBObjectStore {
   dodaj: IDBObjectStore['add'];
   wyczyść: IDBObjectStore['clear'];
   licz: IDBObjectStore['count'];
-  utwórzIndeks: IDBObjectStore['createIndex'];
+  // @tłumaczy createIndex
+  utwórzIndeks(name: string, keyPath: string | string[], options?: (IDBIndexParameters | polskie.We_IDBIndexParameters)): IDBIndex;
+  utwórzIndeks(name: string, keyPath: string | Iterable<string>, options?: (IDBIndexParameters | polskie.We_IDBIndexParameters)): IDBIndex;
   skasuj: IDBObjectStore['delete'];
   skasujIndeks: IDBObjectStore['deleteIndex'];
   pobierz: IDBObjectStore['get'];
@@ -5286,9 +5847,12 @@ interface ImageBitmapRenderingContext {
 }
 interface ImageCapture {
   readonly ścieżkaMediów: ImageCapture['track'];
-  pobierzMożliwościZdjęć: ImageCapture['getPhotoCapabilities'];
-  pobierzUstawieniaZdjęć: ImageCapture['getPhotoSettings'];
-  zróbZdjęcie: ImageCapture['takePhoto'];
+  // @tłumaczy getPhotoCapabilities
+  pobierzMożliwościZdjęć(): Promise<(PhotoCapabilities & polskie.Wy_PhotoCapabilities)>;
+  // @tłumaczy getPhotoSettings
+  pobierzUstawieniaZdjęć(): Promise<(PhotoSettings & polskie.Wy_PhotoSettings)>;
+  // @tłumaczy takePhoto
+  zróbZdjęcie(photoSettings?: (PhotoSettings | polskie.We_PhotoSettings)): Promise<Blob>;
 }
 interface ImageData {
   readonly przestrzeńKolorów: ImageData['colorSpace'];
@@ -5302,7 +5866,8 @@ interface ImageDecoder {
   readonly listaŚcieżek: ImageDecoder['tracks'];
   readonly rodzajZdarzenia: ImageDecoder['type'];
   zamknij: ImageDecoder['close'];
-  zdekoduj: ImageDecoder['decode'];
+  // @tłumaczy decode
+  zdekoduj(options?: (ImageDecodeOptions | polskie.We_ImageDecodeOptions)): Promise<(ImageDecodeResult & polskie.Wy_ImageDecodeResult)>;
   zresetuj: ImageDecoder['reset'];
 }
 interface ImageTrack {
@@ -5318,7 +5883,8 @@ interface ImageTrackList {
   readonly wybranaŚcieżka: ImageTrackList['selectedTrack'];
 }
 interface InputDeviceInfo {
-  pobierzMożliwości: InputDeviceInfo['getCapabilities'];
+  // @tłumaczy getCapabilities
+  pobierzMożliwości(): (MediaTrackCapabilities & polskie.Wy_MediaTrackCapabilities);
 }
 interface InputEvent {
   readonly zawartośćDanych: InputEvent['data'];
@@ -5362,8 +5928,10 @@ interface KeyframeEffect {
   składaniePowtórzeń: KeyframeEffect['iterationComposite'];
   pseudoelement: KeyframeEffect['pseudoElement'];
   cel: KeyframeEffect['target'];
-  pobierzKlatkiKluczowe: KeyframeEffect['getKeyframes'];
-  ustawKlatkiKluczowe: KeyframeEffect['setKeyframes'];
+  // @tłumaczy getKeyframes
+  pobierzKlatkiKluczowe(): (ComputedKeyframe & polskie.Wy_ComputedKeyframe)[];
+  // @tłumaczy setKeyframes
+  ustawKlatkiKluczowe(keyframes: (Keyframe | polskie.We_Keyframe)[] | (PropertyIndexedKeyframes | polskie.We_PropertyIndexedKeyframes) | null): void;
 }
 interface LargestContentfulPaint {
   readonly czasZaładowania: LargestContentfulPaint['loadTime'];
@@ -5394,8 +5962,11 @@ interface Lock {
   readonly nazwa: Lock['name'];
 }
 interface LockManager {
-  odpytaj: LockManager['query'];
-  żądanie: LockManager['request'];
+  // @tłumaczy query
+  odpytaj(): Promise<(LockManagerSnapshot & polskie.Wy_LockManagerSnapshot)>;
+  // @tłumaczy request
+  żądanie<T>(name: string, callback: LockGrantedCallback<T>): Promise<T>;
+  żądanie<T>(name: string, options: (LockOptions | polskie.We_LockOptions), callback: LockGrantedCallback<T>): Promise<T>;
 }
 interface MIDIAccess {
   readonly wejścia: MIDIAccess['inputs'];
@@ -5430,8 +6001,10 @@ interface MIDIPort {
   otwórz: MIDIPort['open'];
 }
 interface MediaCapabilities {
-  informacjeODekodowaniu: MediaCapabilities['decodingInfo'];
-  informacjeOKodowaniu: MediaCapabilities['encodingInfo'];
+  // @tłumaczy decodingInfo
+  informacjeODekodowaniu(configuration: (MediaDecodingConfiguration | polskie.We_MediaDecodingConfiguration)): Promise<(MediaCapabilitiesDecodingInfo & polskie.Wy_MediaCapabilitiesDecodingInfo)>;
+  // @tłumaczy encodingInfo
+  informacjeOKodowaniu(configuration: (MediaEncodingConfiguration | polskie.We_MediaEncodingConfiguration)): Promise<(MediaCapabilitiesEncodingInfo & polskie.Wy_MediaCapabilitiesEncodingInfo)>;
 }
 interface MediaDeviceInfo {
   readonly identyfikatorUrządzenia: MediaDeviceInfo['deviceId'];
@@ -5443,9 +6016,12 @@ interface MediaDeviceInfo {
 interface MediaDevices {
   przyZmianieUrządzeń: MediaDevices['ondevicechange'];
   wyliczUrządzenia: MediaDevices['enumerateDevices'];
-  pobierzObrazEkranu: MediaDevices['getDisplayMedia'];
-  pobierzObsługiwaneOgraniczenia: MediaDevices['getSupportedConstraints'];
-  pobierzMediaUżytkownika: MediaDevices['getUserMedia'];
+  // @tłumaczy getDisplayMedia
+  pobierzObrazEkranu(options?: (DisplayMediaStreamOptions | polskie.We_DisplayMediaStreamOptions)): Promise<MediaStream>;
+  // @tłumaczy getSupportedConstraints
+  pobierzObsługiwaneOgraniczenia(): (MediaTrackSupportedConstraints & polskie.Wy_MediaTrackSupportedConstraints);
+  // @tłumaczy getUserMedia
+  pobierzMediaUżytkownika(constraints?: (MediaStreamConstraints | polskie.We_MediaStreamConstraints)): Promise<MediaStream>;
 }
 interface MediaElementAudioSourceNode {
   readonly elementMediów: MediaElementAudioSourceNode['mediaElement'];
@@ -5491,11 +6067,13 @@ interface MediaKeyStatusMap {
 interface MediaKeySystemAccess {
   readonly systemKluczy: MediaKeySystemAccess['keySystem'];
   utwórzKluczeMediów: MediaKeySystemAccess['createMediaKeys'];
-  pobierzKonfigurację: MediaKeySystemAccess['getConfiguration'];
+  // @tłumaczy getConfiguration
+  pobierzKonfigurację(): (MediaKeySystemConfiguration & polskie.Wy_MediaKeySystemConfiguration);
 }
 interface MediaKeys {
   utwórzSesję: MediaKeys['createSession'];
-  pobierzStatusDlaPolityki: MediaKeys['getStatusForPolicy'];
+  // @tłumaczy getStatusForPolicy
+  pobierzStatusDlaPolityki(policy?: (MediaKeysPolicy | polskie.We_MediaKeysPolicy)): Promise<MediaKeyStatus>;
   ustawCertyfikatSerwera: MediaKeys['setServerCertificate'];
 }
 interface MediaList {
@@ -5508,7 +6086,8 @@ interface MediaList {
 }
 interface MediaMetadata {
   wykonawca: MediaMetadata['artist'];
-  okładka: MediaMetadata['artwork'];
+  // @tłumaczy artwork
+  okładka: ReadonlyArray<(MediaImage & polskie.Wy_MediaImage)>;
   tytuł: MediaMetadata['title'];
 }
 interface MediaQueryList {
@@ -5539,10 +6118,12 @@ interface MediaRecorder {
 interface MediaSession {
   metadane: MediaSession['metadata'];
   stanOdtwarzania: MediaSession['playbackState'];
-  ustawObsługęAkcji: MediaSession['setActionHandler'];
+  // @tłumaczy setActionHandler
+  ustawObsługęAkcji(action: MediaSessionAction, handler: MediaSessionActionHandler | null): void;
   ustawAktywnośćKamery: MediaSession['setCameraActive'];
   ustawAktywnośćMikrofonu: MediaSession['setMicrophoneActive'];
-  ustawStanPozycji: MediaSession['setPositionState'];
+  // @tłumaczy setPositionState
+  ustawStanPozycji(state?: (MediaPositionState | polskie.We_MediaPositionState)): void;
 }
 interface MediaSource {
   readonly aktywneBuforyŹródłowe: MediaSource['activeSourceBuffers'];
@@ -5586,11 +6167,15 @@ interface MediaStreamTrack {
   przyWyciszeniu: MediaStreamTrack['onmute'];
   przyWyłączeniuWyciszenia: MediaStreamTrack['onunmute'];
   readonly stanGotowości: MediaStreamTrack['readyState'];
-  zastosujOgraniczenia: MediaStreamTrack['applyConstraints'];
+  // @tłumaczy applyConstraints
+  zastosujOgraniczenia(constraints?: (MediaTrackConstraints | polskie.We_MediaTrackConstraints)): Promise<void>;
   klonuj: MediaStreamTrack['clone'];
-  pobierzMożliwości: MediaStreamTrack['getCapabilities'];
-  pobierzOgraniczenia: MediaStreamTrack['getConstraints'];
-  pobierzUstawienia: MediaStreamTrack['getSettings'];
+  // @tłumaczy getCapabilities
+  pobierzMożliwości(): (MediaTrackCapabilities & polskie.Wy_MediaTrackCapabilities);
+  // @tłumaczy getConstraints
+  pobierzOgraniczenia(): (MediaTrackConstraints & polskie.Wy_MediaTrackConstraints);
+  // @tłumaczy getSettings
+  pobierzUstawienia(): (MediaTrackSettings & polskie.Wy_MediaTrackSettings);
   zatrzymaj: MediaStreamTrack['stop'];
 }
 interface MediaStreamTrackEvent {
@@ -5610,7 +6195,9 @@ interface MessageEventTarget<T> {
 }
 interface MessagePort {
   zamknij: MessagePort['close'];
-  wyślijWiadomość: MessagePort['postMessage'];
+  // @tłumaczy postMessage
+  wyślijWiadomość(message: any, transfer: Transferable[]): void;
+  wyślijWiadomość(message: any, options?: (StructuredSerializeOptions | polskie.We_StructuredSerializeOptions)): void;
   rozpocznij: MessagePort['start'];
 }
 interface MimeType {
@@ -5646,7 +6233,8 @@ interface MouseEvent {
 }
 interface MutationObserver {
   rozłącz: MutationObserver['disconnect'];
-  obserwuj: MutationObserver['observe'];
+  // @tłumaczy observe
+  obserwuj(target: Node, options?: (MutationObserverInit | polskie.We_MutationObserverInit)): void;
   pobierzZaległeRekordy: MutationObserver['takeRecords'];
 }
 interface MutationRecord {
@@ -5685,7 +6273,8 @@ interface NavigationHistoryEntry {
 interface NavigationPreloadManager {
   dezaktywuj: NavigationPreloadManager['disable'];
   aktywuj: NavigationPreloadManager['enable'];
-  pobierzStan: NavigationPreloadManager['getState'];
+  // @tłumaczy getState
+  pobierzStan(): Promise<(NavigationPreloadState & polskie.Wy_NavigationPreloadState)>;
   ustawWartośćNagłówka: NavigationPreloadManager['setHeaderValue'];
 }
 interface Navigator {
@@ -5702,12 +6291,17 @@ interface Navigator {
   readonly pracownikUsługi: Navigator['serviceWorker'];
   readonly aktywacjaUżytkownika: Navigator['userActivation'];
   readonly blokadaWybudzenia: Navigator['wakeLock'];
-  czyMożnaUdostępnić: Navigator['canShare'];
+  // @tłumaczy canShare
+  czyMożnaUdostępnić(data?: (ShareData | polskie.We_ShareData)): boolean;
   pobierzKontroleryGier: Navigator['getGamepads'];
-  zażądajDostępuMIDI: Navigator['requestMIDIAccess'];
-  zażądajDostępuDoSystemuKluczyMediów: Navigator['requestMediaKeySystemAccess'];
+  // @tłumaczy requestMIDIAccess
+  zażądajDostępuMIDI(options?: (MIDIOptions | polskie.We_MIDIOptions)): Promise<MIDIAccess>;
+  // @tłumaczy requestMediaKeySystemAccess
+  zażądajDostępuDoSystemuKluczyMediów(keySystem: string, supportedConfigurations: (MediaKeySystemConfiguration | polskie.We_MediaKeySystemConfiguration)[]): Promise<MediaKeySystemAccess>;
+  zażądajDostępuDoSystemuKluczyMediów(keySystem: string, supportedConfigurations: Iterable<(MediaKeySystemConfiguration | polskie.We_MediaKeySystemConfiguration)>): Promise<MediaKeySystemAccess>;
   wyślijSygnalizator: Navigator['sendBeacon'];
-  udostępnij: Navigator['share'];
+  // @tłumaczy share
+  udostępnij(data?: (ShareData | polskie.We_ShareData)): Promise<void>;
   wibruj: Navigator['vibrate'];
 }
 interface NavigatorAutomationInformation {
@@ -5762,7 +6356,8 @@ interface NavigatorStorage {
 interface Node {
   readonly bazowyURI: Node['baseURI'];
   porównajPozycjęWDokumencie: Node['compareDocumentPosition'];
-  pobierzWęzełGłówny: Node['getRootNode'];
+  // @tłumaczy getRootNode
+  pobierzWęzełGłówny(options?: (GetRootNodeOptions | polskie.We_GetRootNodeOptions)): Node;
   czyDomyślnaPrzestrzeńNazw: Node['isDefaultNamespace'];
   znajdźURIPrzestrzeniNazw: Node['lookupNamespaceURI'];
   znajdźPrzedrostek: Node['lookupPrefix'];
@@ -5849,7 +6444,8 @@ interface OffscreenCanvas {
   przyUtracieKontekstu: OffscreenCanvas['oncontextlost'];
   przyPrzywróceniuKontekstu: OffscreenCanvas['oncontextrestored'];
   szerokośćWłasna: OffscreenCanvas['width'];
-  przekształćNaBlob: OffscreenCanvas['convertToBlob'];
+  // @tłumaczy convertToBlob
+  przekształćNaBlob(options?: (ImageEncodeOptions | polskie.We_ImageEncodeOptions)): Promise<Blob>;
   pobierzKontekst: OffscreenCanvas['getContext'];
   przenieśDoBitmapyObrazu: OffscreenCanvas['transferToImageBitmap'];
 }
@@ -5905,7 +6501,8 @@ interface ParentNode {
   zastąpDzieci: ParentNode['replaceChildren'];
 }
 interface Path2D {
-  dodajŚcieżkęRysunku: Path2D['addPath'];
+  // @tłumaczy addPath
+  dodajŚcieżkęRysunku(path: Path2D, transform?: (DOMMatrix2DInit | polskie.We_DOMMatrix2DInit)): void;
 }
 interface PaymentAddress {
   readonly liniaAdresu: PaymentAddress['addressLine'];
@@ -5932,10 +6529,12 @@ interface PaymentRequest {
   readonly typDostawy: PaymentRequest['shippingType'];
   przerwij: PaymentRequest['abort'];
   możeDokonaćPłatności: PaymentRequest['canMakePayment'];
-  pokaż: PaymentRequest['show'];
+  // @tłumaczy show
+  pokaż(detailsPromise?: (PaymentDetailsUpdate | polskie.We_PaymentDetailsUpdate) | PromiseLike<(PaymentDetailsUpdate | polskie.We_PaymentDetailsUpdate)>): Promise<PaymentResponse>;
 }
 interface PaymentRequestUpdateEvent {
-  zaktualizujDanymi: PaymentRequestUpdateEvent['updateWith'];
+  // @tłumaczy updateWith
+  zaktualizujDanymi(detailsPromise: (PaymentDetailsUpdate | polskie.We_PaymentDetailsUpdate) | PromiseLike<(PaymentDetailsUpdate | polskie.We_PaymentDetailsUpdate)>): void;
 }
 interface PaymentResponse {
   readonly szczegóły: PaymentResponse['details'];
@@ -5948,7 +6547,8 @@ interface PaymentResponse {
   readonly adresDostawy: PaymentResponse['shippingAddress'];
   readonly opcjaDostawy: PaymentResponse['shippingOption'];
   kompletny: PaymentResponse['complete'];
-  spróbujPonownie: PaymentResponse['retry'];
+  // @tłumaczy retry
+  spróbujPonownie(errorFields?: (PaymentValidationErrors | polskie.We_PaymentValidationErrors)): Promise<void>;
   naJSON: PaymentResponse['toJSON'];
 }
 interface Performance {
@@ -5963,8 +6563,10 @@ interface Performance {
   pobierzWpisy: Performance['getEntries'];
   pobierzWpisyPoNazwie: Performance['getEntriesByName'];
   pobierzWpisyPoTypie: Performance['getEntriesByType'];
-  oznacz: Performance['mark'];
-  zmierz: Performance['measure'];
+  // @tłumaczy mark
+  oznacz(markName: string, markOptions?: (PerformanceMarkOptions | polskie.We_PerformanceMarkOptions)): PerformanceMark;
+  // @tłumaczy measure
+  zmierz(measureName: string, startOrMeasureOptions?: string | (PerformanceMeasureOptions | polskie.We_PerformanceMeasureOptions), endMark?: string): PerformanceMeasure;
   teraz: Performance['now'];
   ustawRozmiarBuforaCzasówZasobów: Performance['setResourceTimingBufferSize'];
   naJSON: Performance['toJSON'];
@@ -6013,7 +6615,8 @@ interface PerformanceNavigationTiming {
 }
 interface PerformanceObserver {
   rozłącz: PerformanceObserver['disconnect'];
-  obserwuj: PerformanceObserver['observe'];
+  // @tłumaczy observe
+  obserwuj(options?: (PerformanceObserverInit | polskie.We_PerformanceObserverInit)): void;
   pobierzZaległeRekordy: PerformanceObserver['takeRecords'];
 }
 interface PerformanceObserverEntryList {
@@ -6079,7 +6682,8 @@ interface PermissionStatus {
   readonly stan: PermissionStatus['state'];
 }
 interface Permissions {
-  odpytaj: Permissions['query'];
+  // @tłumaczy query
+  odpytaj(permissionDesc: (PermissionDescriptor | polskie.We_PermissionDescriptor)): Promise<PermissionStatus>;
 }
 interface PictureInPictureEvent {
   readonly oknoObrazuWObrazie: PictureInPictureEvent['pictureInPictureWindow'];
@@ -6145,13 +6749,16 @@ interface PublicKeyCredential {
   readonly sposóbPrzyłączeniaUwierzytelniacza: PublicKeyCredential['authenticatorAttachment'];
   readonly suroweId: PublicKeyCredential['rawId'];
   readonly odpowiedź: PublicKeyCredential['response'];
-  pobierzWynikiRozszerzeńKlienta: PublicKeyCredential['getClientExtensionResults'];
+  // @tłumaczy getClientExtensionResults
+  pobierzWynikiRozszerzeńKlienta(): (AuthenticationExtensionsClientOutputs & polskie.Wy_AuthenticationExtensionsClientOutputs);
   naJSON: PublicKeyCredential['toJSON'];
 }
 interface PushManager {
   pobierzSubskrypcję: PushManager['getSubscription'];
-  stanUprawnienia: PushManager['permissionState'];
-  zasubskrybuj: PushManager['subscribe'];
+  // @tłumaczy permissionState
+  stanUprawnienia(options?: (PushSubscriptionOptionsInit | polskie.We_PushSubscriptionOptionsInit)): Promise<PermissionState>;
+  // @tłumaczy subscribe
+  zasubskrybuj(options?: (PushSubscriptionOptionsInit | polskie.We_PushSubscriptionOptionsInit)): Promise<PushSubscription>;
 }
 interface PushSubscription {
   readonly punktKońcowy: PushSubscription['endpoint'];
@@ -6167,7 +6774,8 @@ interface PushSubscriptionOptions {
 }
 interface RTCCertificate {
   readonly wygasa: RTCCertificate['expires'];
-  pobierzOdciskiPalców: RTCCertificate['getFingerprints'];
+  // @tłumaczy getFingerprints
+  pobierzOdciskiPalców(): (RTCDtlsFingerprint & polskie.Wy_RTCDtlsFingerprint)[];
 }
 interface RTCDTMFSender {
   readonly możeWstawićDTMF: RTCDTMFSender['canInsertDTMF'];
@@ -6211,13 +6819,15 @@ interface RTCDtlsTransport {
 interface RTCEncodedAudioFrame {
   zawartośćDanych: RTCEncodedAudioFrame['data'];
   readonly sygnaturaCzasowa: RTCEncodedAudioFrame['timestamp'];
-  pobierzMetadane: RTCEncodedAudioFrame['getMetadata'];
+  // @tłumaczy getMetadata
+  pobierzMetadane(): (RTCEncodedAudioFrameMetadata & polskie.Wy_RTCEncodedAudioFrameMetadata);
 }
 interface RTCEncodedVideoFrame {
   zawartośćDanych: RTCEncodedVideoFrame['data'];
   readonly sygnaturaCzasowa: RTCEncodedVideoFrame['timestamp'];
   readonly rodzajZdarzenia: RTCEncodedVideoFrame['type'];
-  pobierzMetadane: RTCEncodedVideoFrame['getMetadata'];
+  // @tłumaczy getMetadata
+  pobierzMetadane(): (RTCEncodedVideoFrameMetadata & polskie.Wy_RTCEncodedVideoFrameMetadata);
 }
 interface RTCError {
   readonly szczegółBłędu: RTCError['errorDetail'];
@@ -6243,7 +6853,8 @@ interface RTCIceCandidate {
   readonly typTCP: RTCIceCandidate['tcpType'];
   readonly rodzajZdarzenia: RTCIceCandidate['type'];
   readonly fragmentNazwyUżytkownika: RTCIceCandidate['usernameFragment'];
-  naJSON: RTCIceCandidate['toJSON'];
+  // @tłumaczy toJSON
+  naJSON(): (RTCIceCandidateInit & polskie.Wy_RTCIceCandidateInit);
 }
 interface RTCIceTransport {
   readonly stanZbierania: RTCIceTransport['gatheringState'];
@@ -6251,7 +6862,8 @@ interface RTCIceTransport {
   przyZmianieWybranejParyKandydatów: RTCIceTransport['onselectedcandidatepairchange'];
   przyZmianieStanu: RTCIceTransport['onstatechange'];
   readonly stan: RTCIceTransport['state'];
-  pobierzWybranąParęKandydatów: RTCIceTransport['getSelectedCandidatePair'];
+  // @tłumaczy getSelectedCandidatePair
+  pobierzWybranąParęKandydatów(): (RTCIceCandidatePair & polskie.Wy_RTCIceCandidatePair) | null;
 }
 interface RTCPeerConnection {
   readonly obsługujeStopnioweKandydatyICE: RTCPeerConnection['canTrickleIceCandidates'];
@@ -6274,23 +6886,37 @@ interface RTCPeerConnection {
   readonly oczekującyOpisZdalny: RTCPeerConnection['pendingRemoteDescription'];
   readonly opisZdalny: RTCPeerConnection['remoteDescription'];
   readonly stanSygnalizacji: RTCPeerConnection['signalingState'];
-  dodajKandydataICE: RTCPeerConnection['addIceCandidate'];
+  // @tłumaczy addIceCandidate
+  dodajKandydataICE(candidate?: (RTCIceCandidateInit | polskie.We_RTCIceCandidateInit) | null): Promise<void>;
+  dodajKandydataICE(candidate: (RTCIceCandidateInit | polskie.We_RTCIceCandidateInit) | null, successCallback: VoidFunction, failureCallback: RTCPeerConnectionErrorCallback): Promise<void>;
   dodajŚcieżkę: RTCPeerConnection['addTrack'];
-  dodajNadajnikOdbiornik: RTCPeerConnection['addTransceiver'];
+  // @tłumaczy addTransceiver
+  dodajNadajnikOdbiornik(trackOrKind: MediaStreamTrack | string, init?: (RTCRtpTransceiverInit | polskie.We_RTCRtpTransceiverInit)): RTCRtpTransceiver;
   zamknij: RTCPeerConnection['close'];
-  utwórzOdpowiedźSDP: RTCPeerConnection['createAnswer'];
-  utwórzKanałDanych: RTCPeerConnection['createDataChannel'];
-  utwórzOfertę: RTCPeerConnection['createOffer'];
-  pobierzKonfigurację: RTCPeerConnection['getConfiguration'];
+  // @tłumaczy createAnswer
+  utwórzOdpowiedźSDP(options?: (RTCAnswerOptions | polskie.We_RTCAnswerOptions)): Promise<(RTCSessionDescriptionInit & polskie.Wy_RTCSessionDescriptionInit)>;
+  utwórzOdpowiedźSDP(successCallback: RTCSessionDescriptionCallback, failureCallback: RTCPeerConnectionErrorCallback): Promise<void>;
+  // @tłumaczy createDataChannel
+  utwórzKanałDanych(label: string, dataChannelDict?: (RTCDataChannelInit | polskie.We_RTCDataChannelInit)): RTCDataChannel;
+  // @tłumaczy createOffer
+  utwórzOfertę(options?: (RTCOfferOptions | polskie.We_RTCOfferOptions)): Promise<(RTCSessionDescriptionInit & polskie.Wy_RTCSessionDescriptionInit)>;
+  utwórzOfertę(successCallback: RTCSessionDescriptionCallback, failureCallback: RTCPeerConnectionErrorCallback, options?: (RTCOfferOptions | polskie.We_RTCOfferOptions)): Promise<void>;
+  // @tłumaczy getConfiguration
+  pobierzKonfigurację(): (RTCConfiguration & polskie.Wy_RTCConfiguration);
   pobierzOdbiorniki: RTCPeerConnection['getReceivers'];
   pobierzNadajniki: RTCPeerConnection['getSenders'];
   pobierzStatystyki: RTCPeerConnection['getStats'];
   pobierzNadajnikiOdbiorniki: RTCPeerConnection['getTransceivers'];
   usuńŚcieżkę: RTCPeerConnection['removeTrack'];
   uruchomPonownieICE: RTCPeerConnection['restartIce'];
-  ustawKonfigurację: RTCPeerConnection['setConfiguration'];
-  ustawOpisLokalny: RTCPeerConnection['setLocalDescription'];
-  ustawOpisZdalny: RTCPeerConnection['setRemoteDescription'];
+  // @tłumaczy setConfiguration
+  ustawKonfigurację(configuration?: (RTCConfiguration | polskie.We_RTCConfiguration)): void;
+  // @tłumaczy setLocalDescription
+  ustawOpisLokalny(description?: (RTCLocalSessionDescriptionInit | polskie.We_RTCLocalSessionDescriptionInit)): Promise<void>;
+  ustawOpisLokalny(description: (RTCLocalSessionDescriptionInit | polskie.We_RTCLocalSessionDescriptionInit), successCallback: VoidFunction, failureCallback: RTCPeerConnectionErrorCallback): Promise<void>;
+  // @tłumaczy setRemoteDescription
+  ustawOpisZdalny(description: (RTCSessionDescriptionInit | polskie.We_RTCSessionDescriptionInit)): Promise<void>;
+  ustawOpisZdalny(description: (RTCSessionDescriptionInit | polskie.We_RTCSessionDescriptionInit), successCallback: VoidFunction, failureCallback: RTCPeerConnectionErrorCallback): Promise<void>;
 }
 interface RTCPeerConnectionIceErrorEvent {
   readonly adresKontaktowy: RTCPeerConnectionIceErrorEvent['address'];
@@ -6304,18 +6930,23 @@ interface RTCRtpReceiver {
   docelowaWartośćBuforaFluktuacji: RTCRtpReceiver['jitterBufferTarget'];
   readonly ścieżkaMediów: RTCRtpReceiver['track'];
   przekształcenie: RTCRtpReceiver['transform'];
-  pobierzŹródłaSkładowe: RTCRtpReceiver['getContributingSources'];
-  pobierzParametry: RTCRtpReceiver['getParameters'];
+  // @tłumaczy getContributingSources
+  pobierzŹródłaSkładowe(): (RTCRtpContributingSource & polskie.Wy_RTCRtpContributingSource)[];
+  // @tłumaczy getParameters
+  pobierzParametry(): (RTCRtpReceiveParameters & polskie.Wy_RTCRtpReceiveParameters);
   pobierzStatystyki: RTCRtpReceiver['getStats'];
-  pobierzŹródłaSynchronizacji: RTCRtpReceiver['getSynchronizationSources'];
+  // @tłumaczy getSynchronizationSources
+  pobierzŹródłaSynchronizacji(): (RTCRtpSynchronizationSource & polskie.Wy_RTCRtpSynchronizationSource)[];
 }
 interface RTCRtpSender {
   readonly ścieżkaMediów: RTCRtpSender['track'];
   przekształcenie: RTCRtpSender['transform'];
-  pobierzParametry: RTCRtpSender['getParameters'];
+  // @tłumaczy getParameters
+  pobierzParametry(): (RTCRtpSendParameters & polskie.Wy_RTCRtpSendParameters);
   pobierzStatystyki: RTCRtpSender['getStats'];
   zastąpŚcieżkę: RTCRtpSender['replaceTrack'];
-  ustawParametry: RTCRtpSender['setParameters'];
+  // @tłumaczy setParameters
+  ustawParametry(parameters: (RTCRtpSendParameters | polskie.We_RTCRtpSendParameters), setParameterOptions?: RTCSetParameterOptions): Promise<void>;
   ustawStrumienie: RTCRtpSender['setStreams'];
 }
 interface RTCRtpTransceiver {
@@ -6324,7 +6955,9 @@ interface RTCRtpTransceiver {
   readonly identyfikatorŚcieżkiSDP: RTCRtpTransceiver['mid'];
   readonly odbiornik: RTCRtpTransceiver['receiver'];
   readonly nadajnik: RTCRtpTransceiver['sender'];
-  ustawPreferencjeKodeków: RTCRtpTransceiver['setCodecPreferences'];
+  // @tłumaczy setCodecPreferences
+  ustawPreferencjeKodeków(codecs: (RTCRtpCodec | polskie.We_RTCRtpCodec)[]): void;
+  ustawPreferencjeKodeków(codecs: Iterable<(RTCRtpCodec | polskie.We_RTCRtpCodec)>): void;
   zatrzymaj: RTCRtpTransceiver['stop'];
 }
 interface RTCSctpTransport {
@@ -6335,7 +6968,8 @@ interface RTCSctpTransport {
 }
 interface RTCSessionDescription {
   readonly rodzajZdarzenia: RTCSessionDescription['type'];
-  naJSON: RTCSessionDescription['toJSON'];
+  // @tłumaczy toJSON
+  naJSON(): (RTCSessionDescriptionInit & polskie.Wy_RTCSessionDescriptionInit);
 }
 interface RTCStatsReport {
   dlaKażdego: RTCStatsReport['forEach'];
@@ -6390,14 +7024,21 @@ interface ReadableByteStreamController {
 interface ReadableStream<R = any> {
   readonly zajęty: ReadableStream<R>['locked'];
   anuluj: ReadableStream<R>['cancel'];
-  pobierzCzytnik: ReadableStream<R>['getReader'];
-  przepuśćPrzez: ReadableStream<R>['pipeThrough'];
-  skierujDo: ReadableStream<R>['pipeTo'];
+  // @tłumaczy getReader
+  pobierzCzytnik(options: { mode: "byob" }): ReadableStreamBYOBReader;
+  pobierzCzytnik(): ReadableStreamDefaultReader<R>;
+  pobierzCzytnik(options?: (ReadableStreamGetReaderOptions | polskie.We_ReadableStreamGetReaderOptions)): ReadableStreamReader<R>;
+  // @tłumaczy pipeThrough
+  przepuśćPrzez<T>(transform: (ReadableWritablePair<T, R> | polskie.We_ReadableWritablePair<T, R>), options?: (StreamPipeOptions | polskie.We_StreamPipeOptions)): ReadableStream<T>;
+  // @tłumaczy pipeTo
+  skierujDo(destination: WritableStream<R>, options?: (StreamPipeOptions | polskie.We_StreamPipeOptions)): Promise<void>;
   rozdwój: ReadableStream<R>['tee'];
-  wartości: ReadableStream<R>['values'];
+  // @tłumaczy values
+  wartości(options?: (ReadableStreamIteratorOptions | polskie.We_ReadableStreamIteratorOptions)): ReadableStreamAsyncIterator<R>;
 }
 interface ReadableStreamBYOBReader {
-  odczytaj: ReadableStreamBYOBReader['read'];
+  // @tłumaczy read
+  odczytaj<T extends ArrayBufferView>(view: T): Promise<ZPolami<ReadableStreamReadResult<T>, { gotowe: 'done'; wartość: 'value' }>>;
   oddajBlokadę: ReadableStreamBYOBReader['releaseLock'];
 }
 interface ReadableStreamBYOBRequest {
@@ -6412,7 +7053,8 @@ interface ReadableStreamDefaultController<R = any> {
   błąd: ReadableStreamDefaultController<R>['error'];
 }
 interface ReadableStreamDefaultReader<R = any> {
-  odczytaj: ReadableStreamDefaultReader<R>['read'];
+  // @tłumaczy read
+  odczytaj(): Promise<ZPolami<ReadableStreamReadResult<R>, { gotowe: 'done'; wartość: 'value' }>>;
   oddajBlokadę: ReadableStreamDefaultReader<R>['releaseLock'];
 }
 interface ReadableStreamGenericReader {
@@ -6458,7 +7100,8 @@ interface Request {
 }
 interface ResizeObserver {
   rozłącz: ResizeObserver['disconnect'];
-  obserwuj: ResizeObserver['observe'];
+  // @tłumaczy observe
+  obserwuj(target: Element, options?: (ResizeObserverOptions | polskie.We_ResizeObserverOptions)): void;
   przestańObserwować: ResizeObserver['unobserve'];
 }
 interface ResizeObserverEntry {
@@ -6757,8 +7400,10 @@ interface SVGGeometryElement {
   readonly długośćŚcieżki: SVGGeometryElement['pathLength'];
   pobierzPunktNaDługości: SVGGeometryElement['getPointAtLength'];
   pobierzCałkowitąDługość: SVGGeometryElement['getTotalLength'];
-  czyPunktWWypełnieniu: SVGGeometryElement['isPointInFill'];
-  czyPunktWObrysie: SVGGeometryElement['isPointInStroke'];
+  // @tłumaczy isPointInFill
+  czyPunktWWypełnieniu(point?: (DOMPointInit | polskie.We_DOMPointInit)): boolean;
+  // @tłumaczy isPointInStroke
+  czyPunktWObrysie(point?: (DOMPointInit | polskie.We_DOMPointInit)): boolean;
 }
 interface SVGGradientElement {
   readonly przekształcenieGradientu: SVGGradientElement['gradientTransform'];
@@ -6771,7 +7416,8 @@ interface SVGGradientElement {
 }
 interface SVGGraphicsElement {
   readonly przekształcenie: SVGGraphicsElement['transform'];
-  pobierzRamkęOtaczającą: SVGGraphicsElement['getBBox'];
+  // @tłumaczy getBBox
+  pobierzRamkęOtaczającą(options?: (SVGBoundingBoxOptions | polskie.We_SVGBoundingBoxOptions)): DOMRect;
   pobierzMacierzTransformacji: SVGGraphicsElement['getCTM'];
   pobierzMacierzTransformacjiEkranu: SVGGraphicsElement['getScreenCTM'];
 }
@@ -6908,7 +7554,8 @@ interface SVGSVGElement {
   utwórzPunktSVG: SVGSVGElement['createSVGPoint'];
   utwórzProstokątSVG: SVGSVGElement['createSVGRect'];
   utwórzPrzekształcenieSVG: SVGSVGElement['createSVGTransform'];
-  utwórzPrzekształcenieSVGZMacierzy: SVGSVGElement['createSVGTransformFromMatrix'];
+  // @tłumaczy createSVGTransformFromMatrix
+  utwórzPrzekształcenieSVGZMacierzy(matrix?: (DOMMatrix2DInit | polskie.We_DOMMatrix2DInit)): SVGTransform;
   odznaczWszystko: SVGSVGElement['deselectAll'];
   wymuśPrzerysowanie: SVGSVGElement['forceRedraw'];
   pobierzBieżącyCzas: SVGSVGElement['getCurrentTime'];
@@ -6951,7 +7598,8 @@ interface SVGTests {
 interface SVGTextContentElement {
   readonly dopasowanieDługości: SVGTextContentElement['lengthAdjust'];
   readonly długośćTekstu: SVGTextContentElement['textLength'];
-  pobierzNumerZnakuNaPozycji: SVGTextContentElement['getCharNumAtPosition'];
+  // @tłumaczy getCharNumAtPosition
+  pobierzNumerZnakuNaPozycji(point?: (DOMPointInit | polskie.We_DOMPointInit)): number;
   pobierzObliczonąDługośćTekstu: SVGTextContentElement['getComputedTextLength'];
   pobierzPozycjęKońcaZnaku: SVGTextContentElement['getEndPositionOfChar'];
   pobierzObszarZnaku: SVGTextContentElement['getExtentOfChar'];
@@ -6982,7 +7630,8 @@ interface SVGTransform {
   readonly kąt: SVGTransform['angle'];
   readonly macierz: SVGTransform['matrix'];
   readonly rodzajZdarzenia: SVGTransform['type'];
-  ustawMacierz: SVGTransform['setMatrix'];
+  // @tłumaczy setMatrix
+  ustawMacierz(matrix?: (DOMMatrix2DInit | polskie.We_DOMMatrix2DInit)): void;
   ustawObrót: SVGTransform['setRotate'];
   ustawSkalę: SVGTransform['setScale'];
   ustawPochylenieX: SVGTransform['setSkewX'];
@@ -7002,7 +7651,8 @@ interface SVGTransformList {
   dołączElement: SVGTransformList['appendItem'];
   wyczyść: SVGTransformList['clear'];
   skonsoliduj: SVGTransformList['consolidate'];
-  utwórzPrzekształcenieSVGZMacierzy: SVGTransformList['createSVGTransformFromMatrix'];
+  // @tłumaczy createSVGTransformFromMatrix
+  utwórzPrzekształcenieSVGZMacierzy(matrix?: (DOMMatrix2DInit | polskie.We_DOMMatrix2DInit)): SVGTransform;
   pobierz: SVGTransformList['getItem'];
   zainicjalizuj: SVGTransformList['initialize'];
   wstawElementPrzed: SVGTransformList['insertItemBefore'];
@@ -7071,7 +7721,8 @@ interface Selection {
   skasujZDokumentu: Selection['deleteFromDocument'];
   opróżnij: Selection['empty'];
   rozszerz: Selection['extend'];
-  pobierzZłożoneZakresy: Selection['getComposedRanges'];
+  // @tłumaczy getComposedRanges
+  pobierzZłożoneZakresy(options?: (GetComposedRangesOptions | polskie.We_GetComposedRangesOptions)): StaticRange[];
   pobierzZakresNaPozycji: Selection['getRangeAt'];
   zmodyfikujZaznaczenie: Selection['modify'];
   usuńWszystkieZakresy: Selection['removeAllRanges'];
@@ -7085,7 +7736,9 @@ interface ServiceWorker {
   przyZmianieStanu: ServiceWorker['onstatechange'];
   readonly urlSkryptu: ServiceWorker['scriptURL'];
   readonly stan: ServiceWorker['state'];
-  wyślijWiadomość: ServiceWorker['postMessage'];
+  // @tłumaczy postMessage
+  wyślijWiadomość(message: any, transfer: Transferable[]): void;
+  wyślijWiadomość(message: any, options?: (StructuredSerializeOptions | polskie.We_StructuredSerializeOptions)): void;
 }
 interface ServiceWorkerContainer {
   readonly kontroler: ServiceWorkerContainer['controller'];
@@ -7095,7 +7748,8 @@ interface ServiceWorkerContainer {
   readonly gotowość: ServiceWorkerContainer['ready'];
   pobierzRejestrację: ServiceWorkerContainer['getRegistration'];
   pobierzRejestracje: ServiceWorkerContainer['getRegistrations'];
-  zarejestruj: ServiceWorkerContainer['register'];
+  // @tłumaczy register
+  zarejestruj(scriptURL: string | URL, options?: (RegistrationOptions | polskie.We_RegistrationOptions)): Promise<ServiceWorkerRegistration>;
   rozpocznijWiadomości: ServiceWorkerContainer['startMessages'];
 }
 interface ServiceWorkerRegistration {
@@ -7108,8 +7762,10 @@ interface ServiceWorkerRegistration {
   readonly zakresDziałania: ServiceWorkerRegistration['scope'];
   readonly aktualizacjaPrzezPamięćPodręczną: ServiceWorkerRegistration['updateViaCache'];
   readonly oczekiwanie: ServiceWorkerRegistration['waiting'];
-  pobierzPowiadomienia: ServiceWorkerRegistration['getNotifications'];
-  pokażPowiadomienie: ServiceWorkerRegistration['showNotification'];
+  // @tłumaczy getNotifications
+  pobierzPowiadomienia(filter?: (GetNotificationOptions | polskie.We_GetNotificationOptions)): Promise<Notification[]>;
+  // @tłumaczy showNotification
+  pokażPowiadomienie(title: string, options?: (NotificationOptions | polskie.We_NotificationOptions)): Promise<void>;
   wyrejestruj: ServiceWorkerRegistration['unregister'];
   zaktualizuj: ServiceWorkerRegistration['update'];
 }
@@ -7122,7 +7778,8 @@ interface ShadowRoot {
   przyZmianieSzczeliny: ShadowRoot['onslotchange'];
   readonly serializowalny: ShadowRoot['serializable'];
   readonly przydziałSzczelin: ShadowRoot['slotAssignment'];
-  pobierzHTML: ShadowRoot['getHTML'];
+  // @tłumaczy getHTML
+  pobierzHTML(options?: (GetHTMLOptions | polskie.We_GetHTMLOptions)): string;
   ustawHTMLBezOchrony: ShadowRoot['setHTMLUnsafe'];
 }
 interface Slottable {
@@ -7195,7 +7852,7 @@ interface SpeechSynthesisUtterance {
   przyRozpoczęciu: SpeechSynthesisUtterance['onstart'];
   wysokośćTonu: SpeechSynthesisUtterance['pitch'];
   tempoMowy: SpeechSynthesisUtterance['rate'];
-  tekstSVG: SpeechSynthesisUtterance['text'];
+  jakoTekst: SpeechSynthesisUtterance['text'];
   głos: SpeechSynthesisUtterance['voice'];
   głośność: SpeechSynthesisUtterance['volume'];
 }
@@ -7217,7 +7874,8 @@ interface StorageEvent {
   zainicjujZdarzeniePamięci: StorageEvent['initStorageEvent'];
 }
 interface StorageManager {
-  oszacuj: StorageManager['estimate'];
+  // @tłumaczy estimate
+  oszacuj(): Promise<(StorageEstimate & polskie.Wy_StorageEstimate)>;
   pobierzKatalog: StorageManager['getDirectory'];
   utrwal: StorageManager['persist'];
   czyUtrwalone: StorageManager['persisted'];
@@ -7254,25 +7912,49 @@ interface SubmitEvent {
   readonly przyciskWysyłający: SubmitEvent['submitter'];
 }
 interface SubtleCrypto {
-  odszyfruj: SubtleCrypto['decrypt'];
-  wyprowadźBity: SubtleCrypto['deriveBits'];
-  wyprowadźKlucz: SubtleCrypto['deriveKey'];
-  skrótKryptograficzny: SubtleCrypto['digest'];
-  zaszyfruj: SubtleCrypto['encrypt'];
+  // @tłumaczy decrypt
+  odszyfruj(algorithm: (AlgorithmIdentifier | polskie.We_Algorithm) | (RsaOaepParams | polskie.We_RsaOaepParams) | (AesCtrParams | polskie.We_AesCtrParams) | (AesCbcParams | polskie.We_AesCbcParams) | (AesGcmParams | polskie.We_AesGcmParams), key: CryptoKey, data: BufferSource): Promise<ArrayBuffer>;
+  // @tłumaczy deriveBits
+  wyprowadźBity(algorithm: (AlgorithmIdentifier | polskie.We_Algorithm) | (EcdhKeyDeriveParams | polskie.We_EcdhKeyDeriveParams) | (HkdfParams | polskie.We_HkdfParams) | (Pbkdf2Params | polskie.We_Pbkdf2Params), baseKey: CryptoKey, length?: number | null): Promise<ArrayBuffer>;
+  // @tłumaczy deriveKey
+  wyprowadźKlucz(algorithm: (AlgorithmIdentifier | polskie.We_Algorithm) | (EcdhKeyDeriveParams | polskie.We_EcdhKeyDeriveParams) | (HkdfParams | polskie.We_HkdfParams) | (Pbkdf2Params | polskie.We_Pbkdf2Params), baseKey: CryptoKey, derivedKeyType: (AlgorithmIdentifier | polskie.We_Algorithm) | (AesDerivedKeyParams | polskie.We_AesDerivedKeyParams) | (HmacImportParams | polskie.We_HmacImportParams) | (HkdfParams | polskie.We_HkdfParams) | (Pbkdf2Params | polskie.We_Pbkdf2Params), extractable: boolean, keyUsages: KeyUsage[]): Promise<CryptoKey>;
+  wyprowadźKlucz(algorithm: (AlgorithmIdentifier | polskie.We_Algorithm) | (EcdhKeyDeriveParams | polskie.We_EcdhKeyDeriveParams) | (HkdfParams | polskie.We_HkdfParams) | (Pbkdf2Params | polskie.We_Pbkdf2Params), baseKey: CryptoKey, derivedKeyType: (AlgorithmIdentifier | polskie.We_Algorithm) | (AesDerivedKeyParams | polskie.We_AesDerivedKeyParams) | (HmacImportParams | polskie.We_HmacImportParams) | (HkdfParams | polskie.We_HkdfParams) | (Pbkdf2Params | polskie.We_Pbkdf2Params), extractable: boolean, keyUsages: Iterable<KeyUsage>): Promise<CryptoKey>;
+  // @tłumaczy digest
+  skrótKryptograficzny(algorithm: (AlgorithmIdentifier | polskie.We_Algorithm), data: BufferSource): Promise<ArrayBuffer>;
+  // @tłumaczy encrypt
+  zaszyfruj(algorithm: (AlgorithmIdentifier | polskie.We_Algorithm) | (RsaOaepParams | polskie.We_RsaOaepParams) | (AesCtrParams | polskie.We_AesCtrParams) | (AesCbcParams | polskie.We_AesCbcParams) | (AesGcmParams | polskie.We_AesGcmParams), key: CryptoKey, data: BufferSource): Promise<ArrayBuffer>;
   wyeksportujKlucz: SubtleCrypto['exportKey'];
-  wygenerujKlucz: SubtleCrypto['generateKey'];
-  zaimportujKlucz: SubtleCrypto['importKey'];
-  znak: SubtleCrypto['sign'];
-  rozpakujKlucz: SubtleCrypto['unwrapKey'];
-  zweryfikuj: SubtleCrypto['verify'];
-  opakujKlucz: SubtleCrypto['wrapKey'];
+  // @tłumaczy generateKey
+  wygenerujKlucz(algorithm: "Ed25519" | { name: "Ed25519" }, extractable: boolean, keyUsages: ReadonlyArray<"sign" | "verify">): Promise<(CryptoKeyPair & polskie.Wy_CryptoKeyPair)>;
+  wygenerujKlucz(algorithm: (RsaHashedKeyGenParams | polskie.We_RsaHashedKeyGenParams) | (EcKeyGenParams | polskie.We_EcKeyGenParams), extractable: boolean, keyUsages: ReadonlyArray<KeyUsage>): Promise<(CryptoKeyPair & polskie.Wy_CryptoKeyPair)>;
+  wygenerujKlucz(algorithm: (AesKeyGenParams | polskie.We_AesKeyGenParams) | (HmacKeyGenParams | polskie.We_HmacKeyGenParams) | (Pbkdf2Params | polskie.We_Pbkdf2Params), extractable: boolean, keyUsages: ReadonlyArray<KeyUsage>): Promise<CryptoKey>;
+  wygenerujKlucz(algorithm: (AlgorithmIdentifier | polskie.We_Algorithm), extractable: boolean, keyUsages: KeyUsage[]): Promise<(CryptoKeyPair & polskie.Wy_CryptoKeyPair) | CryptoKey>;
+  wygenerujKlucz(algorithm: "Ed25519" | { name: "Ed25519" }, extractable: boolean, keyUsages: ReadonlyArray<"sign" | "verify">): Promise<(CryptoKeyPair & polskie.Wy_CryptoKeyPair)>;
+  wygenerujKlucz(algorithm: (RsaHashedKeyGenParams | polskie.We_RsaHashedKeyGenParams) | (EcKeyGenParams | polskie.We_EcKeyGenParams), extractable: boolean, keyUsages: ReadonlyArray<KeyUsage>): Promise<(CryptoKeyPair & polskie.Wy_CryptoKeyPair)>;
+  wygenerujKlucz(algorithm: (AesKeyGenParams | polskie.We_AesKeyGenParams) | (HmacKeyGenParams | polskie.We_HmacKeyGenParams) | (Pbkdf2Params | polskie.We_Pbkdf2Params), extractable: boolean, keyUsages: ReadonlyArray<KeyUsage>): Promise<CryptoKey>;
+  wygenerujKlucz(algorithm: (AlgorithmIdentifier | polskie.We_Algorithm), extractable: boolean, keyUsages: Iterable<KeyUsage>): Promise<(CryptoKeyPair & polskie.Wy_CryptoKeyPair) | CryptoKey>;
+  // @tłumaczy importKey
+  zaimportujKlucz(format: "jwk", keyData: JsonWebKey, algorithm: (AlgorithmIdentifier | polskie.We_Algorithm) | (RsaHashedImportParams | polskie.We_RsaHashedImportParams) | (EcKeyImportParams | polskie.We_EcKeyImportParams) | (HmacImportParams | polskie.We_HmacImportParams) | (AesKeyAlgorithm | polskie.We_AesKeyAlgorithm), extractable: boolean, keyUsages: ReadonlyArray<KeyUsage>): Promise<CryptoKey>;
+  zaimportujKlucz(format: Exclude<KeyFormat, "jwk">, keyData: BufferSource, algorithm: (AlgorithmIdentifier | polskie.We_Algorithm) | (RsaHashedImportParams | polskie.We_RsaHashedImportParams) | (EcKeyImportParams | polskie.We_EcKeyImportParams) | (HmacImportParams | polskie.We_HmacImportParams) | (AesKeyAlgorithm | polskie.We_AesKeyAlgorithm), extractable: boolean, keyUsages: KeyUsage[]): Promise<CryptoKey>;
+  zaimportujKlucz(format: "jwk", keyData: JsonWebKey, algorithm: (AlgorithmIdentifier | polskie.We_Algorithm) | (RsaHashedImportParams | polskie.We_RsaHashedImportParams) | (EcKeyImportParams | polskie.We_EcKeyImportParams) | (HmacImportParams | polskie.We_HmacImportParams) | (AesKeyAlgorithm | polskie.We_AesKeyAlgorithm), extractable: boolean, keyUsages: ReadonlyArray<KeyUsage>): Promise<CryptoKey>;
+  zaimportujKlucz(format: Exclude<KeyFormat, "jwk">, keyData: BufferSource, algorithm: (AlgorithmIdentifier | polskie.We_Algorithm) | (RsaHashedImportParams | polskie.We_RsaHashedImportParams) | (EcKeyImportParams | polskie.We_EcKeyImportParams) | (HmacImportParams | polskie.We_HmacImportParams) | (AesKeyAlgorithm | polskie.We_AesKeyAlgorithm), extractable: boolean, keyUsages: Iterable<KeyUsage>): Promise<CryptoKey>;
+  // @tłumaczy sign
+  znak(algorithm: (AlgorithmIdentifier | polskie.We_Algorithm) | (RsaPssParams | polskie.We_RsaPssParams) | (EcdsaParams | polskie.We_EcdsaParams), key: CryptoKey, data: BufferSource): Promise<ArrayBuffer>;
+  // @tłumaczy unwrapKey
+  rozpakujKlucz(format: KeyFormat, wrappedKey: BufferSource, unwrappingKey: CryptoKey, unwrapAlgorithm: (AlgorithmIdentifier | polskie.We_Algorithm) | (RsaOaepParams | polskie.We_RsaOaepParams) | (AesCtrParams | polskie.We_AesCtrParams) | (AesCbcParams | polskie.We_AesCbcParams) | (AesGcmParams | polskie.We_AesGcmParams), unwrappedKeyAlgorithm: (AlgorithmIdentifier | polskie.We_Algorithm) | (RsaHashedImportParams | polskie.We_RsaHashedImportParams) | (EcKeyImportParams | polskie.We_EcKeyImportParams) | (HmacImportParams | polskie.We_HmacImportParams) | (AesKeyAlgorithm | polskie.We_AesKeyAlgorithm), extractable: boolean, keyUsages: KeyUsage[]): Promise<CryptoKey>;
+  rozpakujKlucz(format: KeyFormat, wrappedKey: BufferSource, unwrappingKey: CryptoKey, unwrapAlgorithm: (AlgorithmIdentifier | polskie.We_Algorithm) | (RsaOaepParams | polskie.We_RsaOaepParams) | (AesCtrParams | polskie.We_AesCtrParams) | (AesCbcParams | polskie.We_AesCbcParams) | (AesGcmParams | polskie.We_AesGcmParams), unwrappedKeyAlgorithm: (AlgorithmIdentifier | polskie.We_Algorithm) | (RsaHashedImportParams | polskie.We_RsaHashedImportParams) | (EcKeyImportParams | polskie.We_EcKeyImportParams) | (HmacImportParams | polskie.We_HmacImportParams) | (AesKeyAlgorithm | polskie.We_AesKeyAlgorithm), extractable: boolean, keyUsages: Iterable<KeyUsage>): Promise<CryptoKey>;
+  // @tłumaczy verify
+  zweryfikuj(algorithm: (AlgorithmIdentifier | polskie.We_Algorithm) | (RsaPssParams | polskie.We_RsaPssParams) | (EcdsaParams | polskie.We_EcdsaParams), key: CryptoKey, signature: BufferSource, data: BufferSource): Promise<boolean>;
+  // @tłumaczy wrapKey
+  opakujKlucz(format: KeyFormat, key: CryptoKey, wrappingKey: CryptoKey, wrapAlgorithm: (AlgorithmIdentifier | polskie.We_Algorithm) | (RsaOaepParams | polskie.We_RsaOaepParams) | (AesCtrParams | polskie.We_AesCtrParams) | (AesCbcParams | polskie.We_AesCbcParams) | (AesGcmParams | polskie.We_AesGcmParams)): Promise<ArrayBuffer>;
 }
 interface Text {
   readonly całyTekst: Text['wholeText'];
   podzielTekst: Text['splitText'];
 }
 interface TextDecoder {
-  zdekoduj: TextDecoder['decode'];
+  // @tłumaczy decode
+  zdekoduj(input?: AllowSharedBufferSource, options?: (TextDecodeOptions | polskie.We_TextDecodeOptions)): string;
 }
 interface TextDecoderCommon {
   readonly kodowanie: TextDecoderCommon['encoding'];
@@ -7285,7 +7967,8 @@ interface TextDecoderStream {
 }
 interface TextEncoder {
   zakoduj: TextEncoder['encode'];
-  zakodujDo: TextEncoder['encodeInto'];
+  // @tłumaczy encodeInto
+  zakodujDo(source: string, destination: Uint8Array<ArrayBufferLike>): (TextEncoderEncodeIntoResult & polskie.Wy_TextEncoderEncodeIntoResult);
 }
 interface TextEncoderCommon {
   readonly kodowanie: TextEncoderCommon['encoding'];
@@ -7428,7 +8111,7 @@ interface VTTCue {
   wyrównaniePozycji: VTTCue['positionAlign'];
   rozmiar: VTTCue['size'];
   przyciągajDoWierszy: VTTCue['snapToLines'];
-  tekstSVG: VTTCue['text'];
+  jakoTekst: VTTCue['text'];
   kierunekPionowy: VTTCue['vertical'];
   pobierzNapisJakoHTML: VTTCue['getCueAsHTML'];
 }
@@ -7459,14 +8142,16 @@ interface VideoColorSpace {
   readonly macierz: VideoColorSpace['matrix'];
   readonly barwyPodstawowe: VideoColorSpace['primaries'];
   readonly przenieśWłasność: VideoColorSpace['transfer'];
-  naJSON: VideoColorSpace['toJSON'];
+  // @tłumaczy toJSON
+  naJSON(): (VideoColorSpaceInit & polskie.Wy_VideoColorSpaceInit);
 }
 interface VideoDecoder {
   readonly rozmiarKolejkiDekodowania: VideoDecoder['decodeQueueSize'];
   przyZdjęciuZKolejki: VideoDecoder['ondequeue'];
   readonly stan: VideoDecoder['state'];
   zamknij: VideoDecoder['close'];
-  skonfiguruj: VideoDecoder['configure'];
+  // @tłumaczy configure
+  skonfiguruj(config: (VideoDecoderConfig | polskie.We_VideoDecoderConfig)): void;
   zdekoduj: VideoDecoder['decode'];
   opróżnijKolejkęPoleceń: VideoDecoder['flush'];
   zresetuj: VideoDecoder['reset'];
@@ -7476,8 +8161,10 @@ interface VideoEncoder {
   przyZdjęciuZKolejki: VideoEncoder['ondequeue'];
   readonly stan: VideoEncoder['state'];
   zamknij: VideoEncoder['close'];
-  skonfiguruj: VideoEncoder['configure'];
-  zakoduj: VideoEncoder['encode'];
+  // @tłumaczy configure
+  skonfiguruj(config: (VideoEncoderConfig | polskie.We_VideoEncoderConfig)): void;
+  // @tłumaczy encode
+  zakoduj(frame: VideoFrame, options?: (VideoEncoderEncodeOptions | polskie.We_VideoEncoderEncodeOptions)): void;
   opróżnijKolejkęPoleceń: VideoEncoder['flush'];
   zresetuj: VideoEncoder['reset'];
 }
@@ -7492,10 +8179,12 @@ interface VideoFrame {
   readonly sformatuj: VideoFrame['format'];
   readonly sygnaturaCzasowa: VideoFrame['timestamp'];
   readonly widocznyProstokąt: VideoFrame['visibleRect'];
-  rozmiarAlokacji: VideoFrame['allocationSize'];
+  // @tłumaczy allocationSize
+  rozmiarAlokacji(options?: (VideoFrameCopyToOptions | polskie.We_VideoFrameCopyToOptions)): number;
   klonuj: VideoFrame['clone'];
   zamknij: VideoFrame['close'];
-  kopiujDo: VideoFrame['copyTo'];
+  // @tłumaczy copyTo
+  kopiujDo(destination: AllowSharedBufferSource, options?: (VideoFrameCopyToOptions | polskie.We_VideoFrameCopyToOptions)): Promise<(PlaneLayout & polskie.Wy_PlaneLayout)[]>;
 }
 interface VideoPlaybackQuality {
   readonly uszkodzoneKlatkiWideo: VideoPlaybackQuality['corruptedVideoFrames'];
@@ -7932,7 +8621,8 @@ interface WebGLRenderingContextBase {
   pobierzDołączoneShadery: WebGLRenderingContextBase['getAttachedShaders'];
   pobierzLokalizacjęAtrybutu: WebGLRenderingContextBase['getAttribLocation'];
   pobierzParametrBufora: WebGLRenderingContextBase['getBufferParameter'];
-  pobierzAtrybutyKontekstu: WebGLRenderingContextBase['getContextAttributes'];
+  // @tłumaczy getContextAttributes
+  pobierzAtrybutyKontekstu(): (WebGLContextAttributes & polskie.Wy_WebGLContextAttributes) | null;
   pobierzBłąd: WebGLRenderingContextBase['getError'];
   pobierzRozszerzenie: WebGLRenderingContextBase['getExtension'];
   pobierzParametrZałącznikaBuforaRamki: WebGLRenderingContextBase['getFramebufferAttachmentParameter'];
@@ -8328,14 +9018,18 @@ interface WebSocket {
   readonly ZAMKNIĘTE: WebSocket['CLOSED'];
 }
 interface WebTransport {
-  readonly zamknięty: WebTransport['closed'];
+  // @tłumaczy closed
+  readonly zamknięty: Promise<(WebTransportCloseInfo & polskie.Wy_WebTransportCloseInfo)>;
   readonly datagramy: WebTransport['datagrams'];
   readonly przychodząceStrumienieDwukierunkowe: WebTransport['incomingBidirectionalStreams'];
   readonly przychodząceStrumienieJednokierunkowe: WebTransport['incomingUnidirectionalStreams'];
   readonly gotowość: WebTransport['ready'];
-  zamknij: WebTransport['close'];
-  utwórzStrumieńDwukierunkowy: WebTransport['createBidirectionalStream'];
-  utwórzStrumieńJednokierunkowy: WebTransport['createUnidirectionalStream'];
+  // @tłumaczy close
+  zamknij(closeInfo?: (WebTransportCloseInfo | polskie.We_WebTransportCloseInfo)): void;
+  // @tłumaczy createBidirectionalStream
+  utwórzStrumieńDwukierunkowy(options?: (WebTransportSendStreamOptions | polskie.We_WebTransportSendStreamOptions)): Promise<WebTransportBidirectionalStream>;
+  // @tłumaczy createUnidirectionalStream
+  utwórzStrumieńJednokierunkowy(options?: (WebTransportSendStreamOptions | polskie.We_WebTransportSendStreamOptions)): Promise<WritableStream>;
 }
 interface WebTransportBidirectionalStream {
   readonly czytelny: WebTransportBidirectionalStream['readable'];
@@ -8411,13 +9105,18 @@ interface Window {
   dopasujZapytanieMedialne: Window['matchMedia'];
   przesuńOkienkoO: Window['moveBy'];
   przesuńDo: Window['moveTo'];
-  wyślijWiadomość: Window['postMessage'];
+  // @tłumaczy postMessage
+  wyślijWiadomość(message: any, targetOrigin: string, transfer?: Transferable[]): void;
+  wyślijWiadomość(message: any, options?: (WindowPostMessageOptions | polskie.We_WindowPostMessageOptions)): void;
   drukuj: Window['print'];
   zwolnijZdarzenia: Window['releaseEvents'];
-  zaplanujNaCzasBezczynności: Window['requestIdleCallback'];
+  // @tłumaczy requestIdleCallback
+  zaplanujNaCzasBezczynności(callback: IdleRequestCallback, options?: (IdleRequestOptions | polskie.We_IdleRequestOptions)): number;
   zmieńRozmiarO: Window['resizeBy'];
   zmieńRozmiarDo: Window['resizeTo'];
-  przewiń: Window['scroll'];
+  // @tłumaczy scroll
+  przewiń(options?: (ScrollToOptions | polskie.We_ScrollToOptions)): void;
+  przewiń(x: number, y: number): void;
   zatrzymaj: Window['stop'];
 }
 interface WindowEventHandlers {
@@ -8457,23 +9156,30 @@ interface WindowOrWorkerGlobalScope {
   naBase64: WindowOrWorkerGlobalScope['btoa'];
   wyczyśćInterwał: WindowOrWorkerGlobalScope['clearInterval'];
   wyczyśćLimitCzasu: WindowOrWorkerGlobalScope['clearTimeout'];
-  utwórzBitmapęObrazu: WindowOrWorkerGlobalScope['createImageBitmap'];
-  pobierzZasób: WindowOrWorkerGlobalScope['fetch'];
+  // @tłumaczy createImageBitmap
+  utwórzBitmapęObrazu(image: ImageBitmapSource, options?: (ImageBitmapOptions | polskie.We_ImageBitmapOptions)): Promise<ImageBitmap>;
+  utwórzBitmapęObrazu(image: ImageBitmapSource, sx: number, sy: number, sw: number, sh: number, options?: (ImageBitmapOptions | polskie.We_ImageBitmapOptions)): Promise<ImageBitmap>;
+  // @tłumaczy fetch
+  pobierzZasób(input: RequestInfo | URL, init?: (RequestInit | polskie.We_RequestInit)): Promise<Response>;
   dodajMikrozadanie: WindowOrWorkerGlobalScope['queueMicrotask'];
   zgłośBłąd: WindowOrWorkerGlobalScope['reportError'];
   ustawInterwał: WindowOrWorkerGlobalScope['setInterval'];
   ustawLimitCzasu: WindowOrWorkerGlobalScope['setTimeout'];
-  sklonujStrukturę: WindowOrWorkerGlobalScope['structuredClone'];
+  // @tłumaczy structuredClone
+  sklonujStrukturę<T = any>(value: T, options?: (StructuredSerializeOptions | polskie.We_StructuredSerializeOptions)): T;
 }
 interface WindowSessionStorage {
   readonly pamięćSesji: WindowSessionStorage['sessionStorage'];
 }
 interface Worker {
-  wyślijWiadomość: Worker['postMessage'];
+  // @tłumaczy postMessage
+  wyślijWiadomość(message: any, transfer: Transferable[]): void;
+  wyślijWiadomość(message: any, options?: (StructuredSerializeOptions | polskie.We_StructuredSerializeOptions)): void;
   zakończDziałanie: Worker['terminate'];
 }
 interface Worklet {
-  dodajModuł: Worklet['addModule'];
+  // @tłumaczy addModule
+  dodajModuł(moduleURL: string | URL, options?: (WorkletOptions | polskie.We_WorkletOptions)): Promise<void>;
 }
 interface WritableStream<W = any> {
   readonly zajęty: WritableStream<W>['locked'];
@@ -8597,24 +9303,2666 @@ const wyróżnienia: typeof CSS.highlights;
 const ucieknij: typeof CSS.escape;
 const bezJednostki: typeof CSS.number;
 const procent: typeof CSS.percent;
-const zarejestrujWłaściwość: typeof CSS.registerProperty;
+// @tłumaczy registerProperty
+const zarejestrujWłaściwość: {
+    (definition: (PropertyDefinition | polskie.We_PropertyDefinition)): void;
+  } & typeof CSS.registerProperty;
 const obsługuje: typeof CSS.supports;
 const obrót: typeof CSS.turn;
 }
 namespace WebAssembly {
 const BłądKompilacji: typeof WebAssembly.CompileError;
-const GlobalnaWebAssembly: typeof WebAssembly.Global;
+// @tłumaczy Global
+const GlobalnaWebAssembly: {
+    new<T extends WebAssembly.ValueType = WebAssembly.ValueType>(descriptor: (WebAssembly.GlobalDescriptor<T> | polskie.We_WebAssembly_GlobalDescriptor<T>), v?: WebAssembly.ValueTypeMap[T]): WebAssembly.Global<T>;
+  } & typeof WebAssembly.Global;
 const Instancja: typeof WebAssembly.Instance;
 const BłądKonsolidacji: typeof WebAssembly.LinkError;
-const PamięćWebAssembly: typeof WebAssembly.Memory;
-const Moduł: typeof WebAssembly.Module;
+// @tłumaczy Memory
+const PamięćWebAssembly: {
+    new(descriptor: (WebAssembly.MemoryDescriptor | polskie.We_WebAssembly_MemoryDescriptor)): WebAssembly.Memory;
+  } & typeof WebAssembly.Memory;
+// @tłumaczy Module
+const Moduł: {
+    exports(moduleObject: WebAssembly.Module): (WebAssembly.ModuleExportDescriptor & polskie.Wy_WebAssembly_ModuleExportDescriptor)[];
+    imports(moduleObject: WebAssembly.Module): (WebAssembly.ModuleImportDescriptor & polskie.Wy_WebAssembly_ModuleImportDescriptor)[];
+  } & typeof WebAssembly.Module;
 const BłądWykonania: typeof WebAssembly.RuntimeError;
-const TabelaWebAssembly: typeof WebAssembly.Table;
+// @tłumaczy Table
+const TabelaWebAssembly: {
+    new(descriptor: (WebAssembly.TableDescriptor | polskie.We_WebAssembly_TableDescriptor), value?: any): WebAssembly.Table;
+  } & typeof WebAssembly.Table;
 const skompiluj: typeof WebAssembly.compile;
 const skompilujStrumieniowo: typeof WebAssembly.compileStreaming;
-const utwórzInstancję: typeof WebAssembly.instantiate;
-const utwórzInstancjęStrumieniowo: typeof WebAssembly.instantiateStreaming;
+// @tłumaczy instantiate
+const utwórzInstancję: {
+    (bytes: BufferSource, importObject?: WebAssembly.Imports): Promise<(WebAssembly.WebAssemblyInstantiatedSource & polskie.Wy_WebAssembly_WebAssemblyInstantiatedSource)>;
+    (moduleObject: WebAssembly.Module, importObject?: WebAssembly.Imports): Promise<WebAssembly.Instance>;
+  } & typeof WebAssembly.instantiate;
+// @tłumaczy instantiateStreaming
+const utwórzInstancjęStrumieniowo: {
+    (source: Response | PromiseLike<Response>, importObject?: WebAssembly.Imports): Promise<(WebAssembly.WebAssemblyInstantiatedSource & polskie.Wy_WebAssembly_WebAssemblyInstantiatedSource)>;
+  } & typeof WebAssembly.instantiateStreaming;
 const zwaliduj: typeof WebAssembly.validate;
+}
+namespace polskie {
+interface We_Keyframe {
+  sposóbSkładania?: Keyframe['composite'];
+  wygładzanieRuchu?: Keyframe['easing'];
+  przesunięcie?: Keyframe['offset'];
+  [klucz: string]: any;
+}
+interface We_PropertyIndexedKeyframes {
+  sposóbSkładania?: PropertyIndexedKeyframes['composite'];
+  wygładzanieRuchu?: PropertyIndexedKeyframes['easing'];
+  przesunięcie?: PropertyIndexedKeyframes['offset'];
+  [klucz: string]: any;
+}
+interface We_KeyframeAnimationOptions {
+  id?: KeyframeAnimationOptions['id'];
+  ośCzasu?: KeyframeAnimationOptions['timeline'];
+  sposóbSkładania?: KeyframeAnimationOptions['composite'];
+  składaniePowtórzeń?: KeyframeAnimationOptions['iterationComposite'];
+  pseudoelement?: KeyframeAnimationOptions['pseudoElement'];
+  opóźnienie?: KeyframeAnimationOptions['delay'];
+  kierunek?: KeyframeAnimationOptions['direction'];
+  czasTrwania?: KeyframeAnimationOptions['duration'];
+  wygładzanieRuchu?: KeyframeAnimationOptions['easing'];
+  opóźnienieKońcowe?: KeyframeAnimationOptions['endDelay'];
+  wypełnij?: KeyframeAnimationOptions['fill'];
+  początekPowtórzeń?: KeyframeAnimationOptions['iterationStart'];
+  liczbaPowtórzeń?: KeyframeAnimationOptions['iterations'];
+  prędkośćOdtwarzania?: KeyframeAnimationOptions['playbackRate'];
+}
+interface We_GetAnimationsOptions {
+  poddrzewo?: GetAnimationsOptions['subtree'];
+}
+interface Wy_ComputedEffectTiming {
+  readonly aktywnyCzasTrwania?: ComputedEffectTiming['activeDuration'];
+  readonly bieżącePowtórzenie?: ComputedEffectTiming['currentIteration'];
+  readonly czasKońcowy?: ComputedEffectTiming['endTime'];
+  readonly czasLokalny?: ComputedEffectTiming['localTime'];
+  readonly postęp?: ComputedEffectTiming['progress'];
+  readonly czasPoczątkowy?: ComputedEffectTiming['startTime'];
+  readonly opóźnienie?: ComputedEffectTiming['delay'];
+  readonly kierunek?: ComputedEffectTiming['direction'];
+  readonly czasTrwania?: ComputedEffectTiming['duration'];
+  readonly wygładzanieRuchu?: ComputedEffectTiming['easing'];
+  readonly opóźnienieKońcowe?: ComputedEffectTiming['endDelay'];
+  readonly wypełnij?: ComputedEffectTiming['fill'];
+  readonly początekPowtórzeń?: ComputedEffectTiming['iterationStart'];
+  readonly liczbaPowtórzeń?: ComputedEffectTiming['iterations'];
+  readonly prędkośćOdtwarzania?: ComputedEffectTiming['playbackRate'];
+}
+interface Wy_EffectTiming {
+  readonly opóźnienie?: EffectTiming['delay'];
+  readonly kierunek?: EffectTiming['direction'];
+  readonly czasTrwania?: EffectTiming['duration'];
+  readonly wygładzanieRuchu?: EffectTiming['easing'];
+  readonly opóźnienieKońcowe?: EffectTiming['endDelay'];
+  readonly wypełnij?: EffectTiming['fill'];
+  readonly początekPowtórzeń?: EffectTiming['iterationStart'];
+  readonly liczbaPowtórzeń?: EffectTiming['iterations'];
+  readonly prędkośćOdtwarzania?: EffectTiming['playbackRate'];
+}
+interface We_OptionalEffectTiming {
+  opóźnienie?: OptionalEffectTiming['delay'];
+  kierunek?: OptionalEffectTiming['direction'];
+  czasTrwania?: OptionalEffectTiming['duration'];
+  wygładzanieRuchu?: OptionalEffectTiming['easing'];
+  opóźnienieKońcowe?: OptionalEffectTiming['endDelay'];
+  wypełnij?: OptionalEffectTiming['fill'];
+  początekPowtórzeń?: OptionalEffectTiming['iterationStart'];
+  liczbaPowtórzeń?: OptionalEffectTiming['iterations'];
+  prędkośćOdtwarzania?: OptionalEffectTiming['playbackRate'];
+}
+interface Wy_AudioTimestamp {
+  readonly czasKontekstu?: AudioTimestamp['contextTime'];
+  readonly czasWydajności?: AudioTimestamp['performanceTime'];
+}
+interface We_AudioDataCopyToOptions {
+  format?: AudioDataCopyToOptions['format'];
+  liczbaKlatek?: AudioDataCopyToOptions['frameCount'];
+  przesunięcieKlatki?: AudioDataCopyToOptions['frameOffset'];
+  indeksPłaszczyzny: AudioDataCopyToOptions['planeIndex'];
+}
+interface We_AudioDecoderConfig {
+  kodek: AudioDecoderConfig['codec'];
+  opis?: AudioDecoderConfig['description'];
+  ilośćKanałów: AudioDecoderConfig['numberOfChannels'];
+  częstotliwośćPróbkowania: AudioDecoderConfig['sampleRate'];
+}
+interface Wy_AudioDecoderConfig {
+  readonly kodek: AudioDecoderConfig['codec'];
+  readonly opis?: AudioDecoderConfig['description'];
+  readonly ilośćKanałów: AudioDecoderConfig['numberOfChannels'];
+  readonly częstotliwośćPróbkowania: AudioDecoderConfig['sampleRate'];
+}
+interface We_AudioEncoderConfig {
+  przepływność?: AudioEncoderConfig['bitrate'];
+  trybPrzepływności?: AudioEncoderConfig['bitrateMode'];
+  kodek: AudioEncoderConfig['codec'];
+  ilośćKanałów: AudioEncoderConfig['numberOfChannels'];
+  opus?: (OpusEncoderConfig | polskie.We_OpusEncoderConfig);
+  częstotliwośćPróbkowania: AudioEncoderConfig['sampleRate'];
+}
+interface Wy_AudioEncoderConfig {
+  readonly przepływność?: AudioEncoderConfig['bitrate'];
+  readonly trybPrzepływności?: AudioEncoderConfig['bitrateMode'];
+  readonly kodek: AudioEncoderConfig['codec'];
+  readonly ilośćKanałów: AudioEncoderConfig['numberOfChannels'];
+  readonly częstotliwośćPróbkowania: AudioEncoderConfig['sampleRate'];
+}
+interface We_PeriodicWaveConstraints {
+  wyłączNormalizację?: PeriodicWaveConstraints['disableNormalization'];
+}
+interface Wy_CSSNumericType {
+  readonly kąt?: CSSNumericType['angle'];
+  readonly elastyczność?: CSSNumericType['flex'];
+  readonly częstotliwość?: CSSNumericType['frequency'];
+  readonly długość?: CSSNumericType['length'];
+  readonly procent?: CSSNumericType['percent'];
+  readonly wskazówkaProcentu?: CSSNumericType['percentHint'];
+  readonly rozdzielczość?: CSSNumericType['resolution'];
+  readonly czas?: CSSNumericType['time'];
+}
+interface We_CacheQueryOptions {
+  ignorujMetodę?: CacheQueryOptions['ignoreMethod'];
+  ignorujZapytanie?: CacheQueryOptions['ignoreSearch'];
+  ignorujVary?: CacheQueryOptions['ignoreVary'];
+}
+interface We_MultiCacheQueryOptions {
+  nazwaPamięci?: MultiCacheQueryOptions['cacheName'];
+  ignorujMetodę?: MultiCacheQueryOptions['ignoreMethod'];
+  ignorujZapytanie?: MultiCacheQueryOptions['ignoreSearch'];
+  ignorujVary?: MultiCacheQueryOptions['ignoreVary'];
+}
+interface We_ImageDataSettings {
+  przestrzeńKolorów?: ImageDataSettings['colorSpace'];
+}
+interface We_DOMPointInit {
+  w?: DOMPointInit['w'];
+  x?: DOMPointInit['x'];
+  y?: DOMPointInit['y'];
+  współrzędnaZ?: DOMPointInit['z'];
+}
+interface We_DOMMatrix2DInit {
+  a?: DOMMatrix2DInit['a'];
+  b?: DOMMatrix2DInit['b'];
+  c?: DOMMatrix2DInit['c'];
+  d?: DOMMatrix2DInit['d'];
+  e?: DOMMatrix2DInit['e'];
+  f?: DOMMatrix2DInit['f'];
+  m11?: DOMMatrix2DInit['m11'];
+  m12?: DOMMatrix2DInit['m12'];
+  m21?: DOMMatrix2DInit['m21'];
+  m22?: DOMMatrix2DInit['m22'];
+  m41?: DOMMatrix2DInit['m41'];
+  m42?: DOMMatrix2DInit['m42'];
+}
+interface We_CanvasRenderingContext2DSettings {
+  alfa?: CanvasRenderingContext2DSettings['alpha'];
+  przestrzeńKolorów?: CanvasRenderingContext2DSettings['colorSpace'];
+  zdesynchronizowany?: CanvasRenderingContext2DSettings['desynchronized'];
+  częstyOdczyt?: CanvasRenderingContext2DSettings['willReadFrequently'];
+}
+interface Wy_CanvasRenderingContext2DSettings {
+  readonly alfa?: CanvasRenderingContext2DSettings['alpha'];
+  readonly przestrzeńKolorów?: CanvasRenderingContext2DSettings['colorSpace'];
+  readonly zdesynchronizowany?: CanvasRenderingContext2DSettings['desynchronized'];
+  readonly częstyOdczyt?: CanvasRenderingContext2DSettings['willReadFrequently'];
+}
+interface We_CookieListItem {
+  nazwa?: CookieListItem['name'];
+  wartość?: CookieListItem['value'];
+}
+interface Wy_CookieListItem {
+  readonly nazwa?: CookieListItem['name'];
+  readonly wartość?: CookieListItem['value'];
+}
+interface We_CookieStoreDeleteOptions {
+  domena?: CookieStoreDeleteOptions['domain'];
+  nazwa: CookieStoreDeleteOptions['name'];
+  partycjonowane?: CookieStoreDeleteOptions['partitioned'];
+  ścieżka?: CookieStoreDeleteOptions['path'];
+}
+interface We_CookieStoreGetOptions {
+  nazwa?: CookieStoreGetOptions['name'];
+  adres?: CookieStoreGetOptions['url'];
+}
+interface Wy_CookieStoreGetOptions {
+  readonly nazwa?: CookieStoreGetOptions['name'];
+  readonly adres?: CookieStoreGetOptions['url'];
+}
+interface We_CookieInit {
+  domena?: CookieInit['domain'];
+  wygasa?: CookieInit['expires'];
+  nazwa: CookieInit['name'];
+  partycjonowane?: CookieInit['partitioned'];
+  ścieżka?: CookieInit['path'];
+  taSamaWitryna?: CookieInit['sameSite'];
+  wartość: CookieInit['value'];
+}
+interface We_CredentialCreationOptions {
+  kluczPubliczny?: (PublicKeyCredentialCreationOptions | polskie.We_PublicKeyCredentialCreationOptions);
+  sygnał?: CredentialCreationOptions['signal'];
+}
+interface We_CredentialRequestOptions {
+  pośredniczenie?: CredentialRequestOptions['mediation'];
+  kluczPubliczny?: (PublicKeyCredentialRequestOptions | polskie.We_PublicKeyCredentialRequestOptions);
+  sygnał?: CredentialRequestOptions['signal'];
+}
+interface We_AesKeyAlgorithm {
+  długość: AesKeyAlgorithm['length'];
+  nazwa: AesKeyAlgorithm['name'];
+}
+interface Wy_AesKeyAlgorithm {
+  readonly długość: AesKeyAlgorithm['length'];
+  readonly nazwa: AesKeyAlgorithm['name'];
+}
+interface Wy_EcKeyAlgorithm {
+  readonly nazwanaKrzywa: EcKeyAlgorithm['namedCurve'];
+  readonly nazwa: EcKeyAlgorithm['name'];
+}
+interface Wy_HmacKeyAlgorithm {
+  readonly skrót: (KeyAlgorithm & polskie.Wy_KeyAlgorithm);
+  readonly długość: HmacKeyAlgorithm['length'];
+  readonly nazwa: HmacKeyAlgorithm['name'];
+}
+interface Wy_RsaHashedKeyAlgorithm {
+  readonly skrót: (KeyAlgorithm & polskie.Wy_KeyAlgorithm);
+  readonly długośćModułu: RsaHashedKeyAlgorithm['modulusLength'];
+  readonly wykładnikPubliczny: RsaHashedKeyAlgorithm['publicExponent'];
+  readonly nazwa: RsaHashedKeyAlgorithm['name'];
+}
+interface Wy_RsaKeyAlgorithm {
+  readonly długośćModułu: RsaKeyAlgorithm['modulusLength'];
+  readonly wykładnikPubliczny: RsaKeyAlgorithm['publicExponent'];
+  readonly nazwa: RsaKeyAlgorithm['name'];
+}
+interface Wy_KeyAlgorithm {
+  readonly nazwa: KeyAlgorithm['name'];
+}
+interface We_ElementDefinitionOptions {
+  rozszerza?: ElementDefinitionOptions['extends'];
+}
+interface We_DOMMatrixInit {
+  czy2D?: DOMMatrixInit['is2D'];
+  m13?: DOMMatrixInit['m13'];
+  m14?: DOMMatrixInit['m14'];
+  m23?: DOMMatrixInit['m23'];
+  m24?: DOMMatrixInit['m24'];
+  m31?: DOMMatrixInit['m31'];
+  m32?: DOMMatrixInit['m32'];
+  m33?: DOMMatrixInit['m33'];
+  m34?: DOMMatrixInit['m34'];
+  m43?: DOMMatrixInit['m43'];
+  m44?: DOMMatrixInit['m44'];
+  a?: DOMMatrixInit['a'];
+  b?: DOMMatrixInit['b'];
+  c?: DOMMatrixInit['c'];
+  d?: DOMMatrixInit['d'];
+  e?: DOMMatrixInit['e'];
+  f?: DOMMatrixInit['f'];
+  m11?: DOMMatrixInit['m11'];
+  m12?: DOMMatrixInit['m12'];
+  m21?: DOMMatrixInit['m21'];
+  m22?: DOMMatrixInit['m22'];
+  m41?: DOMMatrixInit['m41'];
+  m42?: DOMMatrixInit['m42'];
+}
+interface Wy_DeviceMotionEventAcceleration {
+  readonly współrzędnaZ: DeviceMotionEventAcceleration['z'];
+}
+interface Wy_DeviceMotionEventRotationRate {
+  readonly alfa: DeviceMotionEventRotationRate['alpha'];
+}
+interface We_CaretPositionFromPointOptions {
+  korzenieCienia?: CaretPositionFromPointOptions['shadowRoots'];
+}
+interface We_ElementCreationOptions {
+  rejestrElementówNiestandardowych?: ElementCreationOptions['customElementRegistry'];
+  takiSam?: ElementCreationOptions['is'];
+}
+interface We_ImportNodeOptions {
+  rejestrElementówNiestandardowych?: ImportNodeOptions['customElementRegistry'];
+  tylkoSam?: ImportNodeOptions['selfOnly'];
+}
+interface We_StartViewTransitionOptions {
+  typy?: StartViewTransitionOptions['types'];
+  zaktualizuj?: StartViewTransitionOptions['update'];
+}
+interface We_ShadowRootInit {
+  możnaKlonować?: ShadowRootInit['clonable'];
+  rejestrElementówNiestandardowych?: ShadowRootInit['customElementRegistry'];
+  delegujeFokus?: ShadowRootInit['delegatesFocus'];
+  tryb: ShadowRootInit['mode'];
+  serializowalny?: ShadowRootInit['serializable'];
+  przydziałSzczelin?: ShadowRootInit['slotAssignment'];
+}
+interface We_CheckVisibilityOptions {
+  sprawdźKrycie?: CheckVisibilityOptions['checkOpacity'];
+  sprawdźWidocznośćCSS?: CheckVisibilityOptions['checkVisibilityCSS'];
+  automatycznaWidocznośćTreści?: CheckVisibilityOptions['contentVisibilityAuto'];
+  właściwośćKrycia?: CheckVisibilityOptions['opacityProperty'];
+  właściwośćWidoczności?: CheckVisibilityOptions['visibilityProperty'];
+}
+interface We_GetHTMLOptions {
+  serializowalneKorzenieCienia?: GetHTMLOptions['serializableShadowRoots'];
+  korzenieCienia?: GetHTMLOptions['shadowRoots'];
+}
+interface We_FullscreenOptions {
+  interfejsNawigacji?: FullscreenOptions['navigationUI'];
+}
+interface We_PointerLockOptions {
+  ruchBezKorekty?: PointerLockOptions['unadjustedMovement'];
+}
+interface We_ScrollToOptions {
+  lewo?: ScrollToOptions['left'];
+  góra?: ScrollToOptions['top'];
+  zachowanie?: ScrollToOptions['behavior'];
+}
+interface We_ScrollIntoViewOptions {
+  wBloku?: ScrollIntoViewOptions['block'];
+  wWierszu?: ScrollIntoViewOptions['inline'];
+  zachowanie?: ScrollIntoViewOptions['behavior'];
+}
+interface We_ValidityStateFlags {
+  błędneDaneWejściowe?: ValidityStateFlags['badInput'];
+  błądNiestandardowy?: ValidityStateFlags['customError'];
+  niezgodnyZWzorcem?: ValidityStateFlags['patternMismatch'];
+  powyżejZakresu?: ValidityStateFlags['rangeOverflow'];
+  poniżejZakresu?: ValidityStateFlags['rangeUnderflow'];
+  niezgodnyZKrokiem?: ValidityStateFlags['stepMismatch'];
+  zbytDługi?: ValidityStateFlags['tooLong'];
+  zbytKrótki?: ValidityStateFlags['tooShort'];
+  niezgodnyTyp?: ValidityStateFlags['typeMismatch'];
+  brakWartości?: ValidityStateFlags['valueMissing'];
+}
+interface We_FileSystemFlags {
+  utwórz?: FileSystemFlags['create'];
+  wyłączność?: FileSystemFlags['exclusive'];
+}
+interface We_FileSystemGetDirectoryOptions {
+  utwórz?: FileSystemGetDirectoryOptions['create'];
+}
+interface We_FileSystemGetFileOptions {
+  utwórz?: FileSystemGetFileOptions['create'];
+}
+interface We_FileSystemRemoveOptions {
+  rekurencyjnie?: FileSystemRemoveOptions['recursive'];
+}
+interface We_FileSystemCreateWritableOptions {
+  zachowajIstniejąceDane?: FileSystemCreateWritableOptions['keepExistingData'];
+}
+interface We_WriteParams {
+  dane?: WriteParams['data'];
+  pozycja?: WriteParams['position'];
+  rozmiar?: WriteParams['size'];
+  typ: WriteParams['type'];
+}
+interface We_GamepadEffectParameters {
+  czasTrwania?: GamepadEffectParameters['duration'];
+  lewySpust?: GamepadEffectParameters['leftTrigger'];
+  prawySpust?: GamepadEffectParameters['rightTrigger'];
+  opóźnienieStartu?: GamepadEffectParameters['startDelay'];
+  siłaMocna?: GamepadEffectParameters['strongMagnitude'];
+  siłaSłaba?: GamepadEffectParameters['weakMagnitude'];
+}
+interface We_PositionOptions {
+  wysokaDokładność?: PositionOptions['enableHighAccuracy'];
+  maksWiek?: PositionOptions['maximumAge'];
+  limitCzasu?: PositionOptions['timeout'];
+}
+interface We_ImageBitmapRenderingContextSettings {
+  alfa?: ImageBitmapRenderingContextSettings['alpha'];
+}
+interface We_WebGLContextAttributes {
+  alfa?: WebGLContextAttributes['alpha'];
+  wygładzanieKrawędzi?: WebGLContextAttributes['antialias'];
+  głębia?: WebGLContextAttributes['depth'];
+  zdesynchronizowany?: WebGLContextAttributes['desynchronized'];
+  niepowodzeniePrzyDużejUtracieWydajności?: WebGLContextAttributes['failIfMajorPerformanceCaveat'];
+  preferencjaZużyciaEnergii?: WebGLContextAttributes['powerPreference'];
+  alfaWstępniePomnożona?: WebGLContextAttributes['premultipliedAlpha'];
+  zachowajBuforRysowania?: WebGLContextAttributes['preserveDrawingBuffer'];
+  szablonowanie?: WebGLContextAttributes['stencil'];
+}
+interface Wy_WebGLContextAttributes {
+  readonly alfa?: WebGLContextAttributes['alpha'];
+  readonly wygładzanieKrawędzi?: WebGLContextAttributes['antialias'];
+  readonly głębia?: WebGLContextAttributes['depth'];
+  readonly zdesynchronizowany?: WebGLContextAttributes['desynchronized'];
+  readonly niepowodzeniePrzyDużejUtracieWydajności?: WebGLContextAttributes['failIfMajorPerformanceCaveat'];
+  readonly preferencjaZużyciaEnergii?: WebGLContextAttributes['powerPreference'];
+  readonly alfaWstępniePomnożona?: WebGLContextAttributes['premultipliedAlpha'];
+  readonly zachowajBuforRysowania?: WebGLContextAttributes['preserveDrawingBuffer'];
+  readonly szablonowanie?: WebGLContextAttributes['stencil'];
+}
+interface We_FocusOptions {
+  bezPrzewijania?: FocusOptions['preventScroll'];
+}
+interface We_AssignedNodesOptions {
+  spłaszcz?: AssignedNodesOptions['flatten'];
+}
+interface Wy_VideoFrameCallbackMetadata {
+  readonly czasPrzechwycenia?: VideoFrameCallbackMetadata['captureTime'];
+  readonly oczekiwanyCzasWyświetlenia: VideoFrameCallbackMetadata['expectedDisplayTime'];
+  readonly wysokość: VideoFrameCallbackMetadata['height'];
+  readonly czasMediów: VideoFrameCallbackMetadata['mediaTime'];
+  readonly czasPrezentacji: VideoFrameCallbackMetadata['presentationTime'];
+  readonly wyświetloneKlatki: VideoFrameCallbackMetadata['presentedFrames'];
+  readonly czasTrwaniaPrzetwarzania?: VideoFrameCallbackMetadata['processingDuration'];
+  readonly czasOdebrania?: VideoFrameCallbackMetadata['receiveTime'];
+  readonly znacznikCzasuRTP?: VideoFrameCallbackMetadata['rtpTimestamp'];
+  readonly szerokość: VideoFrameCallbackMetadata['width'];
+}
+interface We_IDBObjectStoreParameters {
+  autoinkrementacja?: IDBObjectStoreParameters['autoIncrement'];
+  ścieżkaKlucza?: IDBObjectStoreParameters['keyPath'];
+}
+interface We_IDBTransactionOptions {
+  trwałość?: IDBTransactionOptions['durability'];
+}
+interface Wy_IDBDatabaseInfo {
+  readonly nazwa?: IDBDatabaseInfo['name'];
+  readonly wersja?: IDBDatabaseInfo['version'];
+}
+interface We_IDBIndexParameters {
+  wieloWpisowy?: IDBIndexParameters['multiEntry'];
+  unikalny?: IDBIndexParameters['unique'];
+}
+interface Wy_PhotoCapabilities {
+  readonly trybDoświetlenia?: PhotoCapabilities['fillLightMode'];
+  readonly wysokośćObrazu?: (MediaSettingsRange & polskie.Wy_MediaSettingsRange);
+  readonly szerokośćObrazu?: (MediaSettingsRange & polskie.Wy_MediaSettingsRange);
+  readonly redukcjaCzerwonychOczu?: PhotoCapabilities['redEyeReduction'];
+}
+interface We_PhotoSettings {
+  trybDoświetlenia?: PhotoSettings['fillLightMode'];
+  wysokośćObrazu?: PhotoSettings['imageHeight'];
+  szerokośćObrazu?: PhotoSettings['imageWidth'];
+  redukcjaCzerwonychOczu?: PhotoSettings['redEyeReduction'];
+}
+interface Wy_PhotoSettings {
+  readonly trybDoświetlenia?: PhotoSettings['fillLightMode'];
+  readonly wysokośćObrazu?: PhotoSettings['imageHeight'];
+  readonly szerokośćObrazu?: PhotoSettings['imageWidth'];
+  readonly redukcjaCzerwonychOczu?: PhotoSettings['redEyeReduction'];
+}
+interface We_ImageDecodeOptions {
+  tylkoPełneKlatki?: ImageDecodeOptions['completeFramesOnly'];
+  indeksKlatki?: ImageDecodeOptions['frameIndex'];
+}
+interface Wy_ImageDecodeResult {
+  readonly kompletny: ImageDecodeResult['complete'];
+  readonly obraz: ImageDecodeResult['image'];
+}
+interface Wy_MediaTrackCapabilities {
+  readonly proporcje?: (DoubleRange & polskie.Wy_DoubleRange);
+  readonly automatycznaRegulacjaWzmocnienia?: MediaTrackCapabilities['autoGainControl'];
+  readonly rozmycieTła?: MediaTrackCapabilities['backgroundBlur'];
+  readonly liczbaKanałów?: (ULongRange & polskie.Wy_ULongRange);
+  readonly identyfikatorUrządzenia?: MediaTrackCapabilities['deviceId'];
+  readonly powierzchniaWyświetlania?: MediaTrackCapabilities['displaySurface'];
+  readonly usuwanieEcha?: MediaTrackCapabilities['echoCancellation'];
+  readonly trybSkierowaniaKamery?: MediaTrackCapabilities['facingMode'];
+  readonly częstotliwośćKlatek?: (DoubleRange & polskie.Wy_DoubleRange);
+  readonly identyfikatorGrupy?: MediaTrackCapabilities['groupId'];
+  readonly wysokość?: (ULongRange & polskie.Wy_ULongRange);
+  readonly tłumienieSzumów?: MediaTrackCapabilities['noiseSuppression'];
+  readonly częstotliwośćPróbkowania?: (ULongRange & polskie.Wy_ULongRange);
+  readonly rozmiarPróbki?: (ULongRange & polskie.Wy_ULongRange);
+  readonly szerokość?: (ULongRange & polskie.Wy_ULongRange);
+}
+interface Wy_ComputedKeyframe {
+  readonly sposóbSkładania: ComputedKeyframe['composite'];
+  readonly obliczonePrzesunięcie: ComputedKeyframe['computedOffset'];
+  readonly wygładzanieRuchu: ComputedKeyframe['easing'];
+  readonly przesunięcie: ComputedKeyframe['offset'];
+  [klucz: string]: any;
+}
+interface Wy_LockManagerSnapshot {
+  readonly przytrzymywane?: (LockInfo & polskie.Wy_LockInfo)[];
+  readonly oczekujące?: (LockInfo & polskie.Wy_LockInfo)[];
+}
+interface We_LockOptions {
+  jeśliDostępna?: LockOptions['ifAvailable'];
+  tryb?: LockOptions['mode'];
+  sygnał?: LockOptions['signal'];
+  przejmij?: LockOptions['steal'];
+}
+interface We_MediaDecodingConfiguration {
+  konfiguracjaSystemuKluczy?: (MediaCapabilitiesKeySystemConfiguration | polskie.We_MediaCapabilitiesKeySystemConfiguration);
+  typ: MediaDecodingConfiguration['type'];
+  dźwięk?: (AudioConfiguration | polskie.We_AudioConfiguration);
+  wideo?: (VideoConfiguration | polskie.We_VideoConfiguration);
+}
+interface Wy_MediaCapabilitiesDecodingInfo {
+  readonly dostępDoSystemuKluczy: MediaCapabilitiesDecodingInfo['keySystemAccess'];
+  readonly energooszczędne: MediaCapabilitiesDecodingInfo['powerEfficient'];
+  readonly płynne: MediaCapabilitiesDecodingInfo['smooth'];
+  readonly czyObsługiwane: MediaCapabilitiesDecodingInfo['supported'];
+}
+interface We_MediaEncodingConfiguration {
+  typ: MediaEncodingConfiguration['type'];
+  dźwięk?: (AudioConfiguration | polskie.We_AudioConfiguration);
+  wideo?: (VideoConfiguration | polskie.We_VideoConfiguration);
+}
+interface Wy_MediaCapabilitiesEncodingInfo {
+  readonly energooszczędne: MediaCapabilitiesEncodingInfo['powerEfficient'];
+  readonly płynne: MediaCapabilitiesEncodingInfo['smooth'];
+  readonly czyObsługiwane: MediaCapabilitiesEncodingInfo['supported'];
+}
+interface We_DisplayMediaStreamOptions {
+  dźwięk?: boolean | (MediaTrackConstraints | polskie.We_MediaTrackConstraints);
+  wideo?: boolean | (MediaTrackConstraints | polskie.We_MediaTrackConstraints);
+}
+interface Wy_MediaTrackSupportedConstraints {
+  readonly proporcje?: MediaTrackSupportedConstraints['aspectRatio'];
+  readonly automatycznaRegulacjaWzmocnienia?: MediaTrackSupportedConstraints['autoGainControl'];
+  readonly rozmycieTła?: MediaTrackSupportedConstraints['backgroundBlur'];
+  readonly liczbaKanałów?: MediaTrackSupportedConstraints['channelCount'];
+  readonly identyfikatorUrządzenia?: MediaTrackSupportedConstraints['deviceId'];
+  readonly powierzchniaWyświetlania?: MediaTrackSupportedConstraints['displaySurface'];
+  readonly usuwanieEcha?: MediaTrackSupportedConstraints['echoCancellation'];
+  readonly trybSkierowaniaKamery?: MediaTrackSupportedConstraints['facingMode'];
+  readonly częstotliwośćKlatek?: MediaTrackSupportedConstraints['frameRate'];
+  readonly identyfikatorGrupy?: MediaTrackSupportedConstraints['groupId'];
+  readonly wysokość?: MediaTrackSupportedConstraints['height'];
+  readonly tłumienieSzumów?: MediaTrackSupportedConstraints['noiseSuppression'];
+  readonly częstotliwośćPróbkowania?: MediaTrackSupportedConstraints['sampleRate'];
+  readonly rozmiarPróbki?: MediaTrackSupportedConstraints['sampleSize'];
+  readonly szerokość?: MediaTrackSupportedConstraints['width'];
+}
+interface We_MediaStreamConstraints {
+  dźwięk?: boolean | (MediaTrackConstraints | polskie.We_MediaTrackConstraints);
+  tożsamośćRozmówcy?: MediaStreamConstraints['peerIdentity'];
+  preferujBieżącąKartę?: MediaStreamConstraints['preferCurrentTab'];
+  wideo?: boolean | (MediaTrackConstraints | polskie.We_MediaTrackConstraints);
+}
+interface We_MediaKeySystemConfiguration {
+  możliwościDźwięku?: (MediaKeySystemMediaCapability | polskie.We_MediaKeySystemMediaCapability)[];
+  identyfikatorWyróżniający?: MediaKeySystemConfiguration['distinctiveIdentifier'];
+  typyDanychInicjalizacji?: MediaKeySystemConfiguration['initDataTypes'];
+  etykieta?: MediaKeySystemConfiguration['label'];
+  trwałyStan?: MediaKeySystemConfiguration['persistentState'];
+  typySesji?: MediaKeySystemConfiguration['sessionTypes'];
+  możliwościWideo?: (MediaKeySystemMediaCapability | polskie.We_MediaKeySystemMediaCapability)[];
+}
+interface Wy_MediaKeySystemConfiguration {
+  readonly możliwościDźwięku?: (MediaKeySystemMediaCapability & polskie.Wy_MediaKeySystemMediaCapability)[];
+  readonly identyfikatorWyróżniający?: MediaKeySystemConfiguration['distinctiveIdentifier'];
+  readonly typyDanychInicjalizacji?: MediaKeySystemConfiguration['initDataTypes'];
+  readonly etykieta?: MediaKeySystemConfiguration['label'];
+  readonly trwałyStan?: MediaKeySystemConfiguration['persistentState'];
+  readonly typySesji?: MediaKeySystemConfiguration['sessionTypes'];
+  readonly możliwościWideo?: (MediaKeySystemMediaCapability & polskie.Wy_MediaKeySystemMediaCapability)[];
+}
+interface We_MediaKeysPolicy {
+  minWersjaHDCP?: MediaKeysPolicy['minHdcpVersion'];
+}
+interface We_MediaImage {
+  rozmiary?: MediaImage['sizes'];
+  źródło: MediaImage['src'];
+  typ?: MediaImage['type'];
+}
+interface Wy_MediaImage {
+  readonly rozmiary?: MediaImage['sizes'];
+  readonly źródło: MediaImage['src'];
+  readonly typ?: MediaImage['type'];
+}
+interface Wy_MediaSessionActionDetails {
+  readonly akcja: MediaSessionActionDetails['action'];
+  readonly szybkoPrzewiń?: MediaSessionActionDetails['fastSeek'];
+  readonly przesunięciePrzewijania?: MediaSessionActionDetails['seekOffset'];
+  readonly czasPrzewinięcia?: MediaSessionActionDetails['seekTime'];
+}
+interface We_MediaPositionState {
+  czasTrwania?: MediaPositionState['duration'];
+  prędkośćOdtwarzania?: MediaPositionState['playbackRate'];
+  pozycja?: MediaPositionState['position'];
+}
+interface We_MediaTrackConstraints {
+  zaawansowane?: (MediaTrackConstraintSet | polskie.We_MediaTrackConstraintSet)[];
+  proporcje?: (ConstrainDouble | polskie.We_ConstrainDoubleRange);
+  automatycznaRegulacjaWzmocnienia?: (ConstrainBoolean | polskie.We_ConstrainBooleanParameters);
+  rozmycieTła?: (ConstrainBoolean | polskie.We_ConstrainBooleanParameters);
+  liczbaKanałów?: (ConstrainULong | polskie.We_ConstrainULongRange);
+  identyfikatorUrządzenia?: (ConstrainDOMString | polskie.We_ConstrainDOMStringParameters);
+  powierzchniaWyświetlania?: (ConstrainDOMString | polskie.We_ConstrainDOMStringParameters);
+  usuwanieEcha?: (ConstrainBoolean | polskie.We_ConstrainBooleanParameters);
+  trybSkierowaniaKamery?: (ConstrainDOMString | polskie.We_ConstrainDOMStringParameters);
+  częstotliwośćKlatek?: (ConstrainDouble | polskie.We_ConstrainDoubleRange);
+  identyfikatorGrupy?: (ConstrainDOMString | polskie.We_ConstrainDOMStringParameters);
+  wysokość?: (ConstrainULong | polskie.We_ConstrainULongRange);
+  tłumienieSzumów?: (ConstrainBoolean | polskie.We_ConstrainBooleanParameters);
+  częstotliwośćPróbkowania?: (ConstrainULong | polskie.We_ConstrainULongRange);
+  rozmiarPróbki?: (ConstrainULong | polskie.We_ConstrainULongRange);
+  szerokość?: (ConstrainULong | polskie.We_ConstrainULongRange);
+}
+interface Wy_MediaTrackConstraints {
+  readonly zaawansowane?: (MediaTrackConstraintSet & polskie.Wy_MediaTrackConstraintSet)[];
+  readonly proporcje?: ZPolami<ConstrainDouble, { dokładnie: 'exact'; idealnie: 'ideal'; maksimum: 'max'; minimum: 'min' }>;
+  readonly automatycznaRegulacjaWzmocnienia?: ZPolami<ConstrainBoolean, { dokładnie: 'exact'; idealnie: 'ideal' }>;
+  readonly rozmycieTła?: ZPolami<ConstrainBoolean, { dokładnie: 'exact'; idealnie: 'ideal' }>;
+  readonly liczbaKanałów?: ZPolami<ConstrainULong, { dokładnie: 'exact'; idealnie: 'ideal'; maksimum: 'max'; minimum: 'min' }>;
+  readonly identyfikatorUrządzenia?: ZPolami<ConstrainDOMString, { dokładnie: 'exact'; idealnie: 'ideal' }>;
+  readonly powierzchniaWyświetlania?: ZPolami<ConstrainDOMString, { dokładnie: 'exact'; idealnie: 'ideal' }>;
+  readonly usuwanieEcha?: ZPolami<ConstrainBoolean, { dokładnie: 'exact'; idealnie: 'ideal' }>;
+  readonly trybSkierowaniaKamery?: ZPolami<ConstrainDOMString, { dokładnie: 'exact'; idealnie: 'ideal' }>;
+  readonly częstotliwośćKlatek?: ZPolami<ConstrainDouble, { dokładnie: 'exact'; idealnie: 'ideal'; maksimum: 'max'; minimum: 'min' }>;
+  readonly identyfikatorGrupy?: ZPolami<ConstrainDOMString, { dokładnie: 'exact'; idealnie: 'ideal' }>;
+  readonly wysokość?: ZPolami<ConstrainULong, { dokładnie: 'exact'; idealnie: 'ideal'; maksimum: 'max'; minimum: 'min' }>;
+  readonly tłumienieSzumów?: ZPolami<ConstrainBoolean, { dokładnie: 'exact'; idealnie: 'ideal' }>;
+  readonly częstotliwośćPróbkowania?: ZPolami<ConstrainULong, { dokładnie: 'exact'; idealnie: 'ideal'; maksimum: 'max'; minimum: 'min' }>;
+  readonly rozmiarPróbki?: ZPolami<ConstrainULong, { dokładnie: 'exact'; idealnie: 'ideal'; maksimum: 'max'; minimum: 'min' }>;
+  readonly szerokość?: ZPolami<ConstrainULong, { dokładnie: 'exact'; idealnie: 'ideal'; maksimum: 'max'; minimum: 'min' }>;
+}
+interface Wy_MediaTrackSettings {
+  readonly proporcje?: MediaTrackSettings['aspectRatio'];
+  readonly automatycznaRegulacjaWzmocnienia?: MediaTrackSettings['autoGainControl'];
+  readonly rozmycieTła?: MediaTrackSettings['backgroundBlur'];
+  readonly liczbaKanałów?: MediaTrackSettings['channelCount'];
+  readonly identyfikatorUrządzenia?: MediaTrackSettings['deviceId'];
+  readonly powierzchniaWyświetlania?: MediaTrackSettings['displaySurface'];
+  readonly usuwanieEcha?: MediaTrackSettings['echoCancellation'];
+  readonly trybSkierowaniaKamery?: MediaTrackSettings['facingMode'];
+  readonly częstotliwośćKlatek?: MediaTrackSettings['frameRate'];
+  readonly identyfikatorGrupy?: MediaTrackSettings['groupId'];
+  readonly wysokość?: MediaTrackSettings['height'];
+  readonly tłumienieSzumów?: MediaTrackSettings['noiseSuppression'];
+  readonly częstotliwośćPróbkowania?: MediaTrackSettings['sampleRate'];
+  readonly rozmiarPróbki?: MediaTrackSettings['sampleSize'];
+  readonly latarka?: MediaTrackSettings['torch'];
+  readonly trybBalansuBieli?: MediaTrackSettings['whiteBalanceMode'];
+  readonly szerokość?: MediaTrackSettings['width'];
+  readonly powiększenie?: MediaTrackSettings['zoom'];
+}
+interface We_StructuredSerializeOptions {
+  przenoszone?: StructuredSerializeOptions['transfer'];
+}
+interface We_MutationObserverInit {
+  filtrAtrybutów?: MutationObserverInit['attributeFilter'];
+  poprzedniaWartośćAtrybutu?: MutationObserverInit['attributeOldValue'];
+  atrybuty?: MutationObserverInit['attributes'];
+  daneZnakowe?: MutationObserverInit['characterData'];
+  poprzednieDaneZnakowe?: MutationObserverInit['characterDataOldValue'];
+  listaDzieci?: MutationObserverInit['childList'];
+  poddrzewo?: MutationObserverInit['subtree'];
+}
+interface Wy_NavigationPreloadState {
+  readonly włączony?: NavigationPreloadState['enabled'];
+  readonly wartośćNagłówka?: NavigationPreloadState['headerValue'];
+}
+interface We_ShareData {
+  pliki?: ShareData['files'];
+  tekst?: ShareData['text'];
+  tytuł?: ShareData['title'];
+  adres?: ShareData['url'];
+}
+interface We_MIDIOptions {
+  programowe?: MIDIOptions['software'];
+  sysex?: MIDIOptions['sysex'];
+}
+interface We_GetRootNodeOptions {
+  przekraczaGraniceCienia?: GetRootNodeOptions['composed'];
+}
+interface We_ImageEncodeOptions {
+  jakość?: ImageEncodeOptions['quality'];
+  typ?: ImageEncodeOptions['type'];
+}
+interface We_PaymentDetailsUpdate {
+  błąd?: PaymentDetailsUpdate['error'];
+  błędyMetodyPłatności?: PaymentDetailsUpdate['paymentMethodErrors'];
+  błędyAdresuDostawy?: (AddressErrors | polskie.We_AddressErrors);
+  łącznie?: (PaymentItem | polskie.We_PaymentItem);
+  pozycjeWyświetlane?: (PaymentItem | polskie.We_PaymentItem)[];
+  modyfikatory?: (PaymentDetailsModifier | polskie.We_PaymentDetailsModifier)[];
+  opcjeDostawy?: (PaymentShippingOption | polskie.We_PaymentShippingOption)[];
+}
+interface We_PaymentValidationErrors {
+  błąd?: PaymentValidationErrors['error'];
+  płatnik?: (PayerErrors | polskie.We_PayerErrors);
+  adresDostawy?: (AddressErrors | polskie.We_AddressErrors);
+}
+interface We_PerformanceMarkOptions {
+  szczegół?: PerformanceMarkOptions['detail'];
+  czasPoczątkowy?: PerformanceMarkOptions['startTime'];
+}
+interface We_PerformanceMeasureOptions {
+  szczegół?: PerformanceMeasureOptions['detail'];
+  czasTrwania?: PerformanceMeasureOptions['duration'];
+  koniec?: PerformanceMeasureOptions['end'];
+  początek?: PerformanceMeasureOptions['start'];
+}
+interface We_PerformanceObserverInit {
+  zbuforowane?: PerformanceObserverInit['buffered'];
+  typyWpisów?: PerformanceObserverInit['entryTypes'];
+  typ?: PerformanceObserverInit['type'];
+}
+interface We_PermissionDescriptor {
+  nazwa: PermissionDescriptor['name'];
+}
+interface Wy_AuthenticationExtensionsClientOutputs {
+  readonly identyfikatorAplikacji?: AuthenticationExtensionsClientOutputs['appid'];
+  readonly właściwościPoświadczenia?: AuthenticationExtensionsClientOutputs['credProps'];
+  readonly utwórzSekretHMAC?: AuthenticationExtensionsClientOutputs['hmacCreateSecret'];
+  readonly dużyBlob?: (AuthenticationExtensionsLargeBlobOutputs & polskie.Wy_AuthenticationExtensionsLargeBlobOutputs);
+}
+interface We_PushSubscriptionOptionsInit {
+  kluczSerweraAplikacji?: PushSubscriptionOptionsInit['applicationServerKey'];
+  tylkoWidoczneDlaUżytkownika?: PushSubscriptionOptionsInit['userVisibleOnly'];
+}
+interface Wy_RTCDtlsFingerprint {
+  readonly algorytm?: RTCDtlsFingerprint['algorithm'];
+  readonly wartość?: RTCDtlsFingerprint['value'];
+}
+interface Wy_RTCEncodedAudioFrameMetadata {
+  readonly numerSekwencyjny?: RTCEncodedAudioFrameMetadata['sequenceNumber'];
+  readonly źródłaSkładowe?: RTCEncodedAudioFrameMetadata['contributingSources'];
+  readonly typMIME?: RTCEncodedAudioFrameMetadata['mimeType'];
+  readonly typŁadunku?: RTCEncodedAudioFrameMetadata['payloadType'];
+  readonly znacznikCzasuRTP?: RTCEncodedAudioFrameMetadata['rtpTimestamp'];
+  readonly źródłoSynchronizacji?: RTCEncodedAudioFrameMetadata['synchronizationSource'];
+}
+interface Wy_RTCEncodedVideoFrameMetadata {
+  readonly zależności?: RTCEncodedVideoFrameMetadata['dependencies'];
+  readonly identyfikatorKlatki?: RTCEncodedVideoFrameMetadata['frameId'];
+  readonly wysokość?: RTCEncodedVideoFrameMetadata['height'];
+  readonly indeksPrzestrzenny?: RTCEncodedVideoFrameMetadata['spatialIndex'];
+  readonly indeksCzasowy?: RTCEncodedVideoFrameMetadata['temporalIndex'];
+  readonly sygnaturaCzasowa?: RTCEncodedVideoFrameMetadata['timestamp'];
+  readonly szerokość?: RTCEncodedVideoFrameMetadata['width'];
+  readonly źródłaSkładowe?: RTCEncodedVideoFrameMetadata['contributingSources'];
+  readonly typMIME?: RTCEncodedVideoFrameMetadata['mimeType'];
+  readonly typŁadunku?: RTCEncodedVideoFrameMetadata['payloadType'];
+  readonly znacznikCzasuRTP?: RTCEncodedVideoFrameMetadata['rtpTimestamp'];
+  readonly źródłoSynchronizacji?: RTCEncodedVideoFrameMetadata['synchronizationSource'];
+}
+interface We_RTCIceCandidateInit {
+  kandydat?: RTCIceCandidateInit['candidate'];
+  indeksLiniiMediówSDP?: RTCIceCandidateInit['sdpMLineIndex'];
+  identyfikatorMediówSDP?: RTCIceCandidateInit['sdpMid'];
+  fragmentNazwyUżytkownika?: RTCIceCandidateInit['usernameFragment'];
+}
+interface Wy_RTCIceCandidateInit {
+  readonly kandydat?: RTCIceCandidateInit['candidate'];
+  readonly indeksLiniiMediówSDP?: RTCIceCandidateInit['sdpMLineIndex'];
+  readonly identyfikatorMediówSDP?: RTCIceCandidateInit['sdpMid'];
+  readonly fragmentNazwyUżytkownika?: RTCIceCandidateInit['usernameFragment'];
+}
+interface Wy_RTCIceCandidatePair {
+  readonly lokalny: RTCIceCandidatePair['local'];
+  readonly zdalny: RTCIceCandidatePair['remote'];
+}
+interface We_RTCRtpTransceiverInit {
+  kierunek?: RTCRtpTransceiverInit['direction'];
+  kodowaniaWysyłki?: (RTCRtpEncodingParameters | polskie.We_RTCRtpEncodingParameters)[];
+  strumienie?: RTCRtpTransceiverInit['streams'];
+}
+interface We_RTCAnswerOptions {
+  
+}
+interface We_RTCSessionDescriptionInit {
+  sdp?: RTCSessionDescriptionInit['sdp'];
+  typ: RTCSessionDescriptionInit['type'];
+}
+interface Wy_RTCSessionDescriptionInit {
+  readonly typ: RTCSessionDescriptionInit['type'];
+}
+interface We_RTCDataChannelInit {
+  id?: RTCDataChannelInit['id'];
+  maksCzasŻyciaPakietu?: RTCDataChannelInit['maxPacketLifeTime'];
+  maksLiczbaRetransmisji?: RTCDataChannelInit['maxRetransmits'];
+  wynegocjowany?: RTCDataChannelInit['negotiated'];
+  uporządkowany?: RTCDataChannelInit['ordered'];
+  protokół?: RTCDataChannelInit['protocol'];
+}
+interface We_RTCOfferOptions {
+  restartIce?: RTCOfferOptions['iceRestart'];
+  proponujOdbiórDźwięku?: RTCOfferOptions['offerToReceiveAudio'];
+  proponujOdbiórObrazu?: RTCOfferOptions['offerToReceiveVideo'];
+}
+interface We_RTCConfiguration {
+  politykaŁączeniaStrumieni?: RTCConfiguration['bundlePolicy'];
+  certyfikaty?: RTCConfiguration['certificates'];
+  rozmiarPuliKandydatówICE?: RTCConfiguration['iceCandidatePoolSize'];
+  serweryICE?: (RTCIceServer | polskie.We_RTCIceServer)[];
+  politykaTransportuICE?: RTCConfiguration['iceTransportPolicy'];
+  politykaMultipleksowaniaRTCP?: RTCConfiguration['rtcpMuxPolicy'];
+}
+interface Wy_RTCConfiguration {
+  readonly politykaŁączeniaStrumieni?: RTCConfiguration['bundlePolicy'];
+  readonly certyfikaty?: RTCConfiguration['certificates'];
+  readonly rozmiarPuliKandydatówICE?: RTCConfiguration['iceCandidatePoolSize'];
+  readonly serweryICE?: (RTCIceServer & polskie.Wy_RTCIceServer)[];
+  readonly politykaTransportuICE?: RTCConfiguration['iceTransportPolicy'];
+  readonly politykaMultipleksowaniaRTCP?: RTCConfiguration['rtcpMuxPolicy'];
+}
+interface We_RTCLocalSessionDescriptionInit {
+  sdp?: RTCLocalSessionDescriptionInit['sdp'];
+  typ?: RTCLocalSessionDescriptionInit['type'];
+}
+interface Wy_RTCRtpContributingSource {
+  readonly poziomDźwięku?: RTCRtpContributingSource['audioLevel'];
+  readonly znacznikCzasuRTP: RTCRtpContributingSource['rtpTimestamp'];
+  readonly źródło: RTCRtpContributingSource['source'];
+  readonly sygnaturaCzasowa: RTCRtpContributingSource['timestamp'];
+}
+interface Wy_RTCRtpReceiveParameters {
+  readonly kodeki: (RTCRtpCodecParameters & polskie.Wy_RTCRtpCodecParameters)[];
+  readonly rozszerzeniaNagłówków: (RTCRtpHeaderExtensionParameters & polskie.Wy_RTCRtpHeaderExtensionParameters)[];
+}
+interface Wy_RTCRtpSynchronizationSource {
+  readonly poziomDźwięku?: RTCRtpSynchronizationSource['audioLevel'];
+  readonly znacznikCzasuRTP: RTCRtpSynchronizationSource['rtpTimestamp'];
+  readonly źródło: RTCRtpSynchronizationSource['source'];
+  readonly sygnaturaCzasowa: RTCRtpSynchronizationSource['timestamp'];
+}
+interface We_RTCRtpSendParameters {
+  preferencjaDegradacji?: RTCRtpSendParameters['degradationPreference'];
+  kodowania: (RTCRtpEncodingParameters | polskie.We_RTCRtpEncodingParameters)[];
+  identyfikatorTransakcji: RTCRtpSendParameters['transactionId'];
+  kodeki: (RTCRtpCodecParameters | polskie.We_RTCRtpCodecParameters)[];
+  rozszerzeniaNagłówków: (RTCRtpHeaderExtensionParameters | polskie.We_RTCRtpHeaderExtensionParameters)[];
+  rtcp: (RTCRtcpParameters | polskie.We_RTCRtcpParameters);
+}
+interface Wy_RTCRtpSendParameters {
+  readonly preferencjaDegradacji?: RTCRtpSendParameters['degradationPreference'];
+  readonly kodowania: (RTCRtpEncodingParameters & polskie.Wy_RTCRtpEncodingParameters)[];
+  readonly identyfikatorTransakcji: RTCRtpSendParameters['transactionId'];
+  readonly kodeki: (RTCRtpCodecParameters & polskie.Wy_RTCRtpCodecParameters)[];
+  readonly rozszerzeniaNagłówków: (RTCRtpHeaderExtensionParameters & polskie.Wy_RTCRtpHeaderExtensionParameters)[];
+}
+interface We_RTCRtpCodec {
+  kanały?: RTCRtpCodec['channels'];
+  częstotliwośćZegara: RTCRtpCodec['clockRate'];
+  typMIME: RTCRtpCodec['mimeType'];
+  liniaFmtpSDP?: RTCRtpCodec['sdpFmtpLine'];
+}
+interface Wy_RTCRtpCodec {
+  readonly kanały?: RTCRtpCodec['channels'];
+  readonly częstotliwośćZegara: RTCRtpCodec['clockRate'];
+  readonly typMIME: RTCRtpCodec['mimeType'];
+  readonly liniaFmtpSDP?: RTCRtpCodec['sdpFmtpLine'];
+}
+interface We_ReadableStreamGetReaderOptions {
+  tryb?: ReadableStreamGetReaderOptions['mode'];
+}
+interface We_ReadableWritablePair<R = any, W = any> {
+  czytelny: ReadableWritablePair<R, W>['readable'];
+  zapisywalne: ReadableWritablePair<R, W>['writable'];
+}
+interface We_StreamPipeOptions {
+  niePrzerywaj?: StreamPipeOptions['preventAbort'];
+  nieAnuluj?: StreamPipeOptions['preventCancel'];
+  nieZamykaj?: StreamPipeOptions['preventClose'];
+  sygnał?: StreamPipeOptions['signal'];
+}
+interface We_ReadableStreamIteratorOptions {
+  nieAnuluj?: ReadableStreamIteratorOptions['preventCancel'];
+}
+interface Wy_ReadableStreamReadValueResult<T> {
+  readonly gotowe: ReadableStreamReadValueResult<T>['done'];
+  readonly wartość: ReadableStreamReadValueResult<T>['value'];
+}
+interface Wy_ReadableStreamReadDoneResult<T> {
+  readonly gotowe: ReadableStreamReadDoneResult<T>['done'];
+  readonly wartość: ReadableStreamReadDoneResult<T>['value'];
+}
+interface We_ResizeObserverOptions {
+  pudełko?: ResizeObserverOptions['box'];
+}
+interface We_SVGBoundingBoxOptions {
+  przycięte?: SVGBoundingBoxOptions['clipped'];
+  wypełnij?: SVGBoundingBoxOptions['fill'];
+  znaczniki?: SVGBoundingBoxOptions['markers'];
+  obrys?: SVGBoundingBoxOptions['stroke'];
+}
+interface We_GetComposedRangesOptions {
+  korzenieCienia?: GetComposedRangesOptions['shadowRoots'];
+}
+interface We_RegistrationOptions {
+  zakresDziałania?: RegistrationOptions['scope'];
+  typ?: RegistrationOptions['type'];
+  aktualizacjaPrzezPamięćPodręczną?: RegistrationOptions['updateViaCache'];
+}
+interface We_GetNotificationOptions {
+  etykietaGrupująca?: GetNotificationOptions['tag'];
+}
+interface We_NotificationOptions {
+  odznaka?: NotificationOptions['badge'];
+  treść?: NotificationOptions['body'];
+  dane?: NotificationOptions['data'];
+  obejrzyj?: NotificationOptions['dir'];
+  ikona?: NotificationOptions['icon'];
+  kodJęzyka?: NotificationOptions['lang'];
+  wymagaInterakcji?: NotificationOptions['requireInteraction'];
+  cichy?: NotificationOptions['silent'];
+  etykietaGrupująca?: NotificationOptions['tag'];
+}
+interface Wy_StorageEstimate {
+  readonly limitMiejsca?: StorageEstimate['quota'];
+  readonly zajęteMiejsce?: StorageEstimate['usage'];
+}
+interface We_RTCCertificateExpiration {
+  wygasa?: RTCCertificateExpiration['expires'];
+}
+interface We_Algorithm {
+  nazwa: Algorithm['name'];
+}
+interface We_RsaOaepParams {
+  etykieta?: RsaOaepParams['label'];
+  nazwa: RsaOaepParams['name'];
+}
+interface We_AesCtrParams {
+  licznik: AesCtrParams['counter'];
+  długość: AesCtrParams['length'];
+  nazwa: AesCtrParams['name'];
+}
+interface We_AesCbcParams {
+  wektorPoczątkowy: AesCbcParams['iv'];
+  nazwa: AesCbcParams['name'];
+}
+interface We_AesGcmParams {
+  daneDodatkowe?: AesGcmParams['additionalData'];
+  wektorPoczątkowy: AesGcmParams['iv'];
+  długośćZnacznika?: AesGcmParams['tagLength'];
+  nazwa: AesGcmParams['name'];
+}
+interface We_EcdhKeyDeriveParams {
+  publiczny: EcdhKeyDeriveParams['public'];
+  nazwa: EcdhKeyDeriveParams['name'];
+}
+interface We_HkdfParams {
+  skrót: (HashAlgorithmIdentifier | polskie.We_Algorithm);
+  informuj: HkdfParams['info'];
+  sól: HkdfParams['salt'];
+  nazwa: HkdfParams['name'];
+}
+interface We_Pbkdf2Params {
+  skrót: (HashAlgorithmIdentifier | polskie.We_Algorithm);
+  liczbaPowtórzeń: Pbkdf2Params['iterations'];
+  sól: Pbkdf2Params['salt'];
+  nazwa: Pbkdf2Params['name'];
+}
+interface We_AesDerivedKeyParams {
+  długość: AesDerivedKeyParams['length'];
+  nazwa: AesDerivedKeyParams['name'];
+}
+interface We_HmacImportParams {
+  skrót: (HashAlgorithmIdentifier | polskie.We_Algorithm);
+  długość?: HmacImportParams['length'];
+  nazwa: HmacImportParams['name'];
+}
+interface We_RsaHashedKeyGenParams {
+  skrót: (HashAlgorithmIdentifier | polskie.We_Algorithm);
+  długośćModułu: RsaHashedKeyGenParams['modulusLength'];
+  wykładnikPubliczny: RsaHashedKeyGenParams['publicExponent'];
+  nazwa: RsaHashedKeyGenParams['name'];
+}
+interface We_EcKeyGenParams {
+  nazwanaKrzywa: EcKeyGenParams['namedCurve'];
+  nazwa: EcKeyGenParams['name'];
+}
+interface We_AesKeyGenParams {
+  długość: AesKeyGenParams['length'];
+  nazwa: AesKeyGenParams['name'];
+}
+interface We_HmacKeyGenParams {
+  skrót: (HashAlgorithmIdentifier | polskie.We_Algorithm);
+  długość?: HmacKeyGenParams['length'];
+  nazwa: HmacKeyGenParams['name'];
+}
+interface Wy_CryptoKeyPair {
+  readonly kluczPrywatny: CryptoKeyPair['privateKey'];
+  readonly kluczPubliczny: CryptoKeyPair['publicKey'];
+}
+interface We_RsaHashedImportParams {
+  skrót: (HashAlgorithmIdentifier | polskie.We_Algorithm);
+  nazwa: RsaHashedImportParams['name'];
+}
+interface We_EcKeyImportParams {
+  nazwanaKrzywa: EcKeyImportParams['namedCurve'];
+  nazwa: EcKeyImportParams['name'];
+}
+interface We_RsaPssParams {
+  długośćSoli: RsaPssParams['saltLength'];
+  nazwa: RsaPssParams['name'];
+}
+interface We_EcdsaParams {
+  skrót: (HashAlgorithmIdentifier | polskie.We_Algorithm);
+  nazwa: EcdsaParams['name'];
+}
+interface We_TextDecodeOptions {
+  strumień?: TextDecodeOptions['stream'];
+}
+interface Wy_TextEncoderEncodeIntoResult {
+  readonly liczbaOdczytanychZnaków: TextEncoderEncodeIntoResult['read'];
+  readonly liczbaZapisanychBajtów: TextEncoderEncodeIntoResult['written'];
+}
+interface We_VideoColorSpaceInit {
+  pełnyZakres?: VideoColorSpaceInit['fullRange'];
+  macierz?: VideoColorSpaceInit['matrix'];
+  barwyPodstawowe?: VideoColorSpaceInit['primaries'];
+  przenoszone?: VideoColorSpaceInit['transfer'];
+}
+interface Wy_VideoColorSpaceInit {
+  readonly pełnyZakres?: VideoColorSpaceInit['fullRange'];
+  readonly macierz?: VideoColorSpaceInit['matrix'];
+  readonly barwyPodstawowe?: VideoColorSpaceInit['primaries'];
+  readonly przenoszone?: VideoColorSpaceInit['transfer'];
+}
+interface We_VideoDecoderConfig {
+  kodek: VideoDecoderConfig['codec'];
+  zakodowanaWysokość?: VideoDecoderConfig['codedHeight'];
+  zakodowanaSzerokość?: VideoDecoderConfig['codedWidth'];
+  przestrzeńKolorów?: (VideoColorSpaceInit | polskie.We_VideoColorSpaceInit);
+  opis?: VideoDecoderConfig['description'];
+  wysokośćProporcjiWyświetlania?: VideoDecoderConfig['displayAspectHeight'];
+  szerokośćProporcjiWyświetlania?: VideoDecoderConfig['displayAspectWidth'];
+  akceleracjaSprzętowa?: VideoDecoderConfig['hardwareAcceleration'];
+  optymalizujPodOpóźnienie?: VideoDecoderConfig['optimizeForLatency'];
+}
+interface Wy_VideoDecoderConfig {
+  readonly kodek: VideoDecoderConfig['codec'];
+  readonly zakodowanaWysokość?: VideoDecoderConfig['codedHeight'];
+  readonly zakodowanaSzerokość?: VideoDecoderConfig['codedWidth'];
+  readonly przestrzeńKolorów?: (VideoColorSpaceInit & polskie.Wy_VideoColorSpaceInit);
+  readonly opis?: VideoDecoderConfig['description'];
+  readonly wysokośćProporcjiWyświetlania?: VideoDecoderConfig['displayAspectHeight'];
+  readonly szerokośćProporcjiWyświetlania?: VideoDecoderConfig['displayAspectWidth'];
+  readonly akceleracjaSprzętowa?: VideoDecoderConfig['hardwareAcceleration'];
+  readonly optymalizujPodOpóźnienie?: VideoDecoderConfig['optimizeForLatency'];
+}
+interface We_VideoEncoderConfig {
+  alfa?: VideoEncoderConfig['alpha'];
+  avc?: (AvcEncoderConfig | polskie.We_AvcEncoderConfig);
+  przepływność?: VideoEncoderConfig['bitrate'];
+  trybPrzepływności?: VideoEncoderConfig['bitrateMode'];
+  kodek: VideoEncoderConfig['codec'];
+  wskazówkaOZawartości?: VideoEncoderConfig['contentHint'];
+  wysokośćWyświetlania?: VideoEncoderConfig['displayHeight'];
+  szerokośćWyświetlania?: VideoEncoderConfig['displayWidth'];
+  liczbaKlatekNaSekundę?: VideoEncoderConfig['framerate'];
+  akceleracjaSprzętowa?: VideoEncoderConfig['hardwareAcceleration'];
+  wysokość: VideoEncoderConfig['height'];
+  trybOpóźnienia?: VideoEncoderConfig['latencyMode'];
+  trybSkalowalności?: VideoEncoderConfig['scalabilityMode'];
+  szerokość: VideoEncoderConfig['width'];
+}
+interface Wy_VideoEncoderConfig {
+  readonly alfa?: VideoEncoderConfig['alpha'];
+  readonly przepływność?: VideoEncoderConfig['bitrate'];
+  readonly trybPrzepływności?: VideoEncoderConfig['bitrateMode'];
+  readonly kodek: VideoEncoderConfig['codec'];
+  readonly wskazówkaOZawartości?: VideoEncoderConfig['contentHint'];
+  readonly wysokośćWyświetlania?: VideoEncoderConfig['displayHeight'];
+  readonly szerokośćWyświetlania?: VideoEncoderConfig['displayWidth'];
+  readonly liczbaKlatekNaSekundę?: VideoEncoderConfig['framerate'];
+  readonly akceleracjaSprzętowa?: VideoEncoderConfig['hardwareAcceleration'];
+  readonly wysokość: VideoEncoderConfig['height'];
+  readonly trybOpóźnienia?: VideoEncoderConfig['latencyMode'];
+  readonly trybSkalowalności?: VideoEncoderConfig['scalabilityMode'];
+  readonly szerokość: VideoEncoderConfig['width'];
+}
+interface We_VideoEncoderEncodeOptions {
+  avc?: (VideoEncoderEncodeOptionsForAvc | polskie.We_VideoEncoderEncodeOptionsForAvc);
+  klatkaKluczowa?: VideoEncoderEncodeOptions['keyFrame'];
+}
+interface We_VideoFrameCopyToOptions {
+  przestrzeńKolorów?: VideoFrameCopyToOptions['colorSpace'];
+  format?: VideoFrameCopyToOptions['format'];
+  układ?: (PlaneLayout | polskie.We_PlaneLayout)[];
+  kształtProstokąta?: (DOMRectInit | polskie.We_DOMRectInit);
+}
+interface We_PlaneLayout {
+  przesunięcie: PlaneLayout['offset'];
+  skokWiersza: PlaneLayout['stride'];
+}
+interface Wy_PlaneLayout {
+  readonly przesunięcie: PlaneLayout['offset'];
+  readonly skokWiersza: PlaneLayout['stride'];
+}
+interface We_WebTransportCloseInfo {
+  kodZamknięcia?: WebTransportCloseInfo['closeCode'];
+  powód?: WebTransportCloseInfo['reason'];
+}
+interface Wy_WebTransportCloseInfo {
+  readonly kodZamknięcia?: WebTransportCloseInfo['closeCode'];
+  readonly powód?: WebTransportCloseInfo['reason'];
+}
+interface We_WebTransportSendStreamOptions {
+  kolejnośćWysyłania?: WebTransportSendStreamOptions['sendOrder'];
+}
+interface We_WindowPostMessageOptions {
+  źródłoDocelowe?: WindowPostMessageOptions['targetOrigin'];
+  przenoszone?: WindowPostMessageOptions['transfer'];
+}
+interface We_IdleRequestOptions {
+  limitCzasu?: IdleRequestOptions['timeout'];
+}
+interface We_ImageBitmapOptions {
+  konwersjaPrzestrzeniBarw?: ImageBitmapOptions['colorSpaceConversion'];
+  orientacjaObrazu?: ImageBitmapOptions['imageOrientation'];
+  wstępneMnożenieAlfa?: ImageBitmapOptions['premultiplyAlpha'];
+  nowaWysokość?: ImageBitmapOptions['resizeHeight'];
+  jakośćSkalowania?: ImageBitmapOptions['resizeQuality'];
+  nowaSzerokość?: ImageBitmapOptions['resizeWidth'];
+}
+interface We_RequestInit {
+  treść?: RequestInit['body'];
+  pamięćPodręczna?: RequestInit['cache'];
+  daneUwierzytelniające?: RequestInit['credentials'];
+  nagłówki?: RequestInit['headers'];
+  integralność?: RequestInit['integrity'];
+  podtrzymajPołączenie?: RequestInit['keepalive'];
+  metoda?: RequestInit['method'];
+  tryb?: RequestInit['mode'];
+  priorytet?: RequestInit['priority'];
+  przekierowanie?: RequestInit['redirect'];
+  stronaOdsyłająca?: RequestInit['referrer'];
+  politykaOdsyłacza?: RequestInit['referrerPolicy'];
+  sygnał?: RequestInit['signal'];
+  okno?: RequestInit['window'];
+}
+interface We_WorkletOptions {
+  daneUwierzytelniające?: WorkletOptions['credentials'];
+}
+interface We_AnalyserOptions {
+  rozmiarFFT?: AnalyserOptions['fftSize'];
+  maksDecybele?: AnalyserOptions['maxDecibels'];
+  minDecybele?: AnalyserOptions['minDecibels'];
+  stałaCzasowaWygładzania?: AnalyserOptions['smoothingTimeConstant'];
+  liczbaKanałów?: AnalyserOptions['channelCount'];
+  trybLiczbyKanałów?: AnalyserOptions['channelCountMode'];
+  interpretacjaKanałów?: AnalyserOptions['channelInterpretation'];
+}
+interface We_AnimationEventInit {
+  nazwaAnimacji?: AnimationEventInit['animationName'];
+  upłyniętyCzas?: AnimationEventInit['elapsedTime'];
+  pseudoelement?: AnimationEventInit['pseudoElement'];
+  propagujeSięWGórę?: AnimationEventInit['bubbles'];
+  możnaAnulować?: AnimationEventInit['cancelable'];
+  przekraczaGraniceCienia?: AnimationEventInit['composed'];
+}
+interface We_AnimationPlaybackEventInit {
+  bieżącyCzas?: AnimationPlaybackEventInit['currentTime'];
+  czasNaOsi?: AnimationPlaybackEventInit['timelineTime'];
+  propagujeSięWGórę?: AnimationPlaybackEventInit['bubbles'];
+  możnaAnulować?: AnimationPlaybackEventInit['cancelable'];
+  przekraczaGraniceCienia?: AnimationPlaybackEventInit['composed'];
+}
+interface We_AudioBufferOptions {
+  długość: AudioBufferOptions['length'];
+  ilośćKanałów?: AudioBufferOptions['numberOfChannels'];
+  częstotliwośćPróbkowania: AudioBufferOptions['sampleRate'];
+}
+interface We_AudioBufferSourceOptions {
+  bufor?: AudioBufferSourceOptions['buffer'];
+  odstrojenie?: AudioBufferSourceOptions['detune'];
+  zapętlenie?: AudioBufferSourceOptions['loop'];
+  koniecPętli?: AudioBufferSourceOptions['loopEnd'];
+  początekPętli?: AudioBufferSourceOptions['loopStart'];
+  prędkośćOdtwarzania?: AudioBufferSourceOptions['playbackRate'];
+}
+interface We_AudioContextOptions {
+  wskazówkaOpóźnienia?: AudioContextOptions['latencyHint'];
+  częstotliwośćPróbkowania?: AudioContextOptions['sampleRate'];
+}
+interface We_AudioDataInit {
+  dane: AudioDataInit['data'];
+  format: AudioDataInit['format'];
+  ilośćKanałów: AudioDataInit['numberOfChannels'];
+  liczbaRamekDźwięku: AudioDataInit['numberOfFrames'];
+  częstotliwośćPróbkowania: AudioDataInit['sampleRate'];
+  sygnaturaCzasowa: AudioDataInit['timestamp'];
+  przenoszone?: AudioDataInit['transfer'];
+}
+interface We_AudioDecoderInit {
+  błąd: AudioDecoderInit['error'];
+  wynikWyjściowy: AudioDecoderInit['output'];
+}
+interface Wy_AudioDecoderSupport {
+  readonly konfiguracja?: (AudioDecoderConfig & polskie.Wy_AudioDecoderConfig);
+  readonly czyObsługiwane?: AudioDecoderSupport['supported'];
+}
+interface We_AudioEncoderInit {
+  błąd: AudioEncoderInit['error'];
+  wynikWyjściowy: EncodedAudioChunkOutputCallback;
+}
+interface Wy_AudioEncoderSupport {
+  readonly konfiguracja?: (AudioEncoderConfig & polskie.Wy_AudioEncoderConfig);
+  readonly czyObsługiwane?: AudioEncoderSupport['supported'];
+}
+interface We_AudioProcessingEventInit {
+  buforWejściowy: AudioProcessingEventInit['inputBuffer'];
+  buforWyjściowy: AudioProcessingEventInit['outputBuffer'];
+  czasOdtwarzania: AudioProcessingEventInit['playbackTime'];
+  propagujeSięWGórę?: AudioProcessingEventInit['bubbles'];
+  możnaAnulować?: AudioProcessingEventInit['cancelable'];
+  przekraczaGraniceCienia?: AudioProcessingEventInit['composed'];
+}
+interface We_AudioWorkletNodeOptions {
+  liczbaWejść?: AudioWorkletNodeOptions['numberOfInputs'];
+  liczbaWyjść?: AudioWorkletNodeOptions['numberOfOutputs'];
+  liczbaKanałówWyjścia?: AudioWorkletNodeOptions['outputChannelCount'];
+  daneParametrów?: AudioWorkletNodeOptions['parameterData'];
+  opcjeProcesora?: AudioWorkletNodeOptions['processorOptions'];
+  liczbaKanałów?: AudioWorkletNodeOptions['channelCount'];
+  trybLiczbyKanałów?: AudioWorkletNodeOptions['channelCountMode'];
+  interpretacjaKanałów?: AudioWorkletNodeOptions['channelInterpretation'];
+}
+interface We_BiquadFilterOptions {
+  Q?: BiquadFilterOptions['Q'];
+  odstrojenie?: BiquadFilterOptions['detune'];
+  częstotliwość?: BiquadFilterOptions['frequency'];
+  wzmocnienie?: BiquadFilterOptions['gain'];
+  typ?: BiquadFilterOptions['type'];
+  liczbaKanałów?: BiquadFilterOptions['channelCount'];
+  trybLiczbyKanałów?: BiquadFilterOptions['channelCountMode'];
+  interpretacjaKanałów?: BiquadFilterOptions['channelInterpretation'];
+}
+interface We_BlobPropertyBag {
+  zakończeniaWierszy?: BlobPropertyBag['endings'];
+  typ?: BlobPropertyBag['type'];
+}
+interface We_BlobEventInit {
+  dane: BlobEventInit['data'];
+  kodCzasowy?: BlobEventInit['timecode'];
+  propagujeSięWGórę?: BlobEventInit['bubbles'];
+  możnaAnulować?: BlobEventInit['cancelable'];
+  przekraczaGraniceCienia?: BlobEventInit['composed'];
+}
+interface We_QueuingStrategyInit {
+  limitZapełnienia: QueuingStrategyInit['highWaterMark'];
+}
+interface We_CSSMatrixComponentOptions {
+  czy2D?: CSSMatrixComponentOptions['is2D'];
+}
+interface We_CSSStyleSheetInit {
+  adresBazowy?: CSSStyleSheetInit['baseURL'];
+  wyłączony?: CSSStyleSheetInit['disabled'];
+  media?: CSSStyleSheetInit['media'];
+}
+interface We_ChannelMergerOptions {
+  liczbaWejść?: ChannelMergerOptions['numberOfInputs'];
+  liczbaKanałów?: ChannelMergerOptions['channelCount'];
+  trybLiczbyKanałów?: ChannelMergerOptions['channelCountMode'];
+  interpretacjaKanałów?: ChannelMergerOptions['channelInterpretation'];
+}
+interface We_ChannelSplitterOptions {
+  liczbaWyjść?: ChannelSplitterOptions['numberOfOutputs'];
+  liczbaKanałów?: ChannelSplitterOptions['channelCount'];
+  trybLiczbyKanałów?: ChannelSplitterOptions['channelCountMode'];
+  interpretacjaKanałów?: ChannelSplitterOptions['channelInterpretation'];
+}
+interface We_ClipboardEventInit {
+  daneSchowka?: ClipboardEventInit['clipboardData'];
+  propagujeSięWGórę?: ClipboardEventInit['bubbles'];
+  możnaAnulować?: ClipboardEventInit['cancelable'];
+  przekraczaGraniceCienia?: ClipboardEventInit['composed'];
+}
+interface We_ClipboardItemOptions {
+  stylPrezentacji?: ClipboardItemOptions['presentationStyle'];
+}
+interface We_CloseEventInit {
+  kod?: CloseEventInit['code'];
+  powód?: CloseEventInit['reason'];
+  zamkniętoCzysto?: CloseEventInit['wasClean'];
+  propagujeSięWGórę?: CloseEventInit['bubbles'];
+  możnaAnulować?: CloseEventInit['cancelable'];
+  przekraczaGraniceCienia?: CloseEventInit['composed'];
+}
+interface We_CompositionEventInit {
+  dane?: CompositionEventInit['data'];
+  szczegół?: CompositionEventInit['detail'];
+  widok?: CompositionEventInit['view'];
+  któryKlawisz?: CompositionEventInit['which'];
+  propagujeSięWGórę?: CompositionEventInit['bubbles'];
+  możnaAnulować?: CompositionEventInit['cancelable'];
+  przekraczaGraniceCienia?: CompositionEventInit['composed'];
+}
+interface We_ConstantSourceOptions {
+  przesunięcie?: ConstantSourceOptions['offset'];
+}
+interface We_ContentVisibilityAutoStateChangeEventInit {
+  pominięty?: ContentVisibilityAutoStateChangeEventInit['skipped'];
+  propagujeSięWGórę?: ContentVisibilityAutoStateChangeEventInit['bubbles'];
+  możnaAnulować?: ContentVisibilityAutoStateChangeEventInit['cancelable'];
+  przekraczaGraniceCienia?: ContentVisibilityAutoStateChangeEventInit['composed'];
+}
+interface We_ConvolverOptions {
+  bufor?: ConvolverOptions['buffer'];
+  wyłączNormalizację?: ConvolverOptions['disableNormalization'];
+  liczbaKanałów?: ConvolverOptions['channelCount'];
+  trybLiczbyKanałów?: ConvolverOptions['channelCountMode'];
+  interpretacjaKanałów?: ConvolverOptions['channelInterpretation'];
+}
+interface We_CookieChangeEventInit {
+  zmienione?: CookieList;
+  skasowane?: CookieList;
+  propagujeSięWGórę?: CookieChangeEventInit['bubbles'];
+  możnaAnulować?: CookieChangeEventInit['cancelable'];
+  przekraczaGraniceCienia?: CookieChangeEventInit['composed'];
+}
+interface We_CustomEventInit<T = any> {
+  szczegół?: CustomEventInit<T>['detail'];
+  propagujeSięWGórę?: CustomEventInit<T>['bubbles'];
+  możnaAnulować?: CustomEventInit<T>['cancelable'];
+  przekraczaGraniceCienia?: CustomEventInit<T>['composed'];
+}
+interface We_DOMQuadInit {
+  p1?: (DOMPointInit | polskie.We_DOMPointInit);
+  p2?: (DOMPointInit | polskie.We_DOMPointInit);
+  p3?: (DOMPointInit | polskie.We_DOMPointInit);
+  p4?: (DOMPointInit | polskie.We_DOMPointInit);
+}
+interface We_DOMRectInit {
+  wysokość?: DOMRectInit['height'];
+  szerokość?: DOMRectInit['width'];
+  x?: DOMRectInit['x'];
+  y?: DOMRectInit['y'];
+}
+interface We_DelayOptions {
+  czasOpóźnienia?: DelayOptions['delayTime'];
+  maksOpóźnienie?: DelayOptions['maxDelayTime'];
+  liczbaKanałów?: DelayOptions['channelCount'];
+  trybLiczbyKanałów?: DelayOptions['channelCountMode'];
+  interpretacjaKanałów?: DelayOptions['channelInterpretation'];
+}
+interface We_DeviceMotionEventInit {
+  przyspieszenie?: (DeviceMotionEventAccelerationInit | polskie.We_DeviceMotionEventAccelerationInit);
+  przyspieszenieZGrawitacją?: (DeviceMotionEventAccelerationInit | polskie.We_DeviceMotionEventAccelerationInit);
+  odstępCzasu?: DeviceMotionEventInit['interval'];
+  szybkośćObrotu?: (DeviceMotionEventRotationRateInit | polskie.We_DeviceMotionEventRotationRateInit);
+  propagujeSięWGórę?: DeviceMotionEventInit['bubbles'];
+  możnaAnulować?: DeviceMotionEventInit['cancelable'];
+  przekraczaGraniceCienia?: DeviceMotionEventInit['composed'];
+}
+interface We_DeviceOrientationEventInit {
+  bezwzględny?: DeviceOrientationEventInit['absolute'];
+  alfa?: DeviceOrientationEventInit['alpha'];
+  beta?: DeviceOrientationEventInit['beta'];
+  gamma?: DeviceOrientationEventInit['gamma'];
+  propagujeSięWGórę?: DeviceOrientationEventInit['bubbles'];
+  możnaAnulować?: DeviceOrientationEventInit['cancelable'];
+  przekraczaGraniceCienia?: DeviceOrientationEventInit['composed'];
+}
+interface We_DocumentTimelineOptions {
+  czasPoczątkowy?: DocumentTimelineOptions['originTime'];
+}
+interface We_DragEventInit {
+  przesyłDanych?: DragEventInit['dataTransfer'];
+  przycisk?: DragEventInit['button'];
+  przyciski?: DragEventInit['buttons'];
+  pozycjaX?: DragEventInit['clientX'];
+  pozycjaY?: DragEventInit['clientY'];
+  ruchX?: DragEventInit['movementX'];
+  ruchY?: DragEventInit['movementY'];
+  powiązanyCel?: DragEventInit['relatedTarget'];
+  pozycjaNaEkranieX?: DragEventInit['screenX'];
+  pozycjaNaEkranieY?: DragEventInit['screenY'];
+  zAlt?: DragEventInit['altKey'];
+  zCtrl?: DragEventInit['ctrlKey'];
+  zMeta?: DragEventInit['metaKey'];
+  modyfikatorAltGraph?: DragEventInit['modifierAltGraph'];
+  modyfikatorCapsLock?: DragEventInit['modifierCapsLock'];
+  modyfikatorFn?: DragEventInit['modifierFn'];
+  modyfikatorFnLock?: DragEventInit['modifierFnLock'];
+  modyfikatorHyper?: DragEventInit['modifierHyper'];
+  modyfikatorNumLock?: DragEventInit['modifierNumLock'];
+  modyfikatorScrollLock?: DragEventInit['modifierScrollLock'];
+  modyfikatorSuper?: DragEventInit['modifierSuper'];
+  modyfikatorSymbol?: DragEventInit['modifierSymbol'];
+  modyfikatorSymbolLock?: DragEventInit['modifierSymbolLock'];
+  zShift?: DragEventInit['shiftKey'];
+  szczegół?: DragEventInit['detail'];
+  widok?: DragEventInit['view'];
+  któryKlawisz?: DragEventInit['which'];
+  propagujeSięWGórę?: DragEventInit['bubbles'];
+  możnaAnulować?: DragEventInit['cancelable'];
+  przekraczaGraniceCienia?: DragEventInit['composed'];
+}
+interface We_DynamicsCompressorOptions {
+  atak?: DynamicsCompressorOptions['attack'];
+  kolanoCharakterystyki?: DynamicsCompressorOptions['knee'];
+  współczynnik?: DynamicsCompressorOptions['ratio'];
+  wybrzmiewanie?: DynamicsCompressorOptions['release'];
+  próg?: DynamicsCompressorOptions['threshold'];
+  liczbaKanałów?: DynamicsCompressorOptions['channelCount'];
+  trybLiczbyKanałów?: DynamicsCompressorOptions['channelCountMode'];
+  interpretacjaKanałów?: DynamicsCompressorOptions['channelInterpretation'];
+}
+interface We_EncodedAudioChunkInit {
+  dane: EncodedAudioChunkInit['data'];
+  czasTrwania?: EncodedAudioChunkInit['duration'];
+  sygnaturaCzasowa: EncodedAudioChunkInit['timestamp'];
+  przenoszone?: EncodedAudioChunkInit['transfer'];
+  typ: EncodedAudioChunkInit['type'];
+}
+interface We_EncodedVideoChunkInit {
+  dane: EncodedVideoChunkInit['data'];
+  czasTrwania?: EncodedVideoChunkInit['duration'];
+  sygnaturaCzasowa: EncodedVideoChunkInit['timestamp'];
+  typ: EncodedVideoChunkInit['type'];
+}
+interface We_ErrorEventInit {
+  numerKolumnyBłędu?: ErrorEventInit['colno'];
+  błąd?: ErrorEventInit['error'];
+  nazwaPliku?: ErrorEventInit['filename'];
+  numerWierszaBłędu?: ErrorEventInit['lineno'];
+  komunikat?: ErrorEventInit['message'];
+  propagujeSięWGórę?: ErrorEventInit['bubbles'];
+  możnaAnulować?: ErrorEventInit['cancelable'];
+  przekraczaGraniceCienia?: ErrorEventInit['composed'];
+}
+interface We_EventInit {
+  propagujeSięWGórę?: EventInit['bubbles'];
+  możnaAnulować?: EventInit['cancelable'];
+  przekraczaGraniceCienia?: EventInit['composed'];
+}
+interface We_EventSourceInit {
+  zDanymiUwierzytelniającymi?: EventSourceInit['withCredentials'];
+}
+interface We_FilePropertyBag {
+  ostatniaModyfikacja?: FilePropertyBag['lastModified'];
+  zakończeniaWierszy?: FilePropertyBag['endings'];
+  typ?: FilePropertyBag['type'];
+}
+interface We_FocusEventInit {
+  powiązanyCel?: FocusEventInit['relatedTarget'];
+  szczegół?: FocusEventInit['detail'];
+  widok?: FocusEventInit['view'];
+  któryKlawisz?: FocusEventInit['which'];
+  propagujeSięWGórę?: FocusEventInit['bubbles'];
+  możnaAnulować?: FocusEventInit['cancelable'];
+  przekraczaGraniceCienia?: FocusEventInit['composed'];
+}
+interface We_FontFaceDescriptors {
+  nadpisanieWznosu?: FontFaceDescriptors['ascentOverride'];
+  nadpisanieZejścia?: FontFaceDescriptors['descentOverride'];
+  wyświetlanie?: FontFaceDescriptors['display'];
+  ustawieniaFunkcji?: FontFaceDescriptors['featureSettings'];
+  nadpisanieInterlinii?: FontFaceDescriptors['lineGapOverride'];
+  rozciągnięcie?: FontFaceDescriptors['stretch'];
+  styl?: FontFaceDescriptors['style'];
+  zakresUnikodu?: FontFaceDescriptors['unicodeRange'];
+  grubość?: FontFaceDescriptors['weight'];
+}
+interface We_FontFaceSetLoadEventInit {
+  krojeCzcionek?: FontFaceSetLoadEventInit['fontfaces'];
+  propagujeSięWGórę?: FontFaceSetLoadEventInit['bubbles'];
+  możnaAnulować?: FontFaceSetLoadEventInit['cancelable'];
+  przekraczaGraniceCienia?: FontFaceSetLoadEventInit['composed'];
+}
+interface We_FormDataEventInit {
+  daneFormularza: FormDataEventInit['formData'];
+  propagujeSięWGórę?: FormDataEventInit['bubbles'];
+  możnaAnulować?: FormDataEventInit['cancelable'];
+  przekraczaGraniceCienia?: FormDataEventInit['composed'];
+}
+interface We_GainOptions {
+  wzmocnienie?: GainOptions['gain'];
+  liczbaKanałów?: GainOptions['channelCount'];
+  trybLiczbyKanałów?: GainOptions['channelCountMode'];
+  interpretacjaKanałów?: GainOptions['channelInterpretation'];
+}
+interface We_GamepadEventInit {
+  kontrolerGier: GamepadEventInit['gamepad'];
+  propagujeSięWGórę?: GamepadEventInit['bubbles'];
+  możnaAnulować?: GamepadEventInit['cancelable'];
+  przekraczaGraniceCienia?: GamepadEventInit['composed'];
+}
+interface We_HashChangeEventInit {
+  nowyURL?: HashChangeEventInit['newURL'];
+  staryURL?: HashChangeEventInit['oldURL'];
+  propagujeSięWGórę?: HashChangeEventInit['bubbles'];
+  możnaAnulować?: HashChangeEventInit['cancelable'];
+  przekraczaGraniceCienia?: HashChangeEventInit['composed'];
+}
+interface We_IDBVersionChangeEventInit {
+  nowaWersja?: IDBVersionChangeEventInit['newVersion'];
+  staraWersja?: IDBVersionChangeEventInit['oldVersion'];
+  propagujeSięWGórę?: IDBVersionChangeEventInit['bubbles'];
+  możnaAnulować?: IDBVersionChangeEventInit['cancelable'];
+  przekraczaGraniceCienia?: IDBVersionChangeEventInit['composed'];
+}
+interface We_IIRFilterOptions {
+  sprzężenieZwrotne: IIRFilterOptions['feedback'];
+  sprzężenieWyprzedzające: IIRFilterOptions['feedforward'];
+  liczbaKanałów?: IIRFilterOptions['channelCount'];
+  trybLiczbyKanałów?: IIRFilterOptions['channelCountMode'];
+  interpretacjaKanałów?: IIRFilterOptions['channelInterpretation'];
+}
+interface We_ImageDecoderInit {
+  konwersjaPrzestrzeniBarw?: ImageDecoderInit['colorSpaceConversion'];
+  dane: ImageDecoderInit['data'];
+  pożądanaWysokość?: ImageDecoderInit['desiredHeight'];
+  pożądanaSzerokość?: ImageDecoderInit['desiredWidth'];
+  preferujAnimację?: ImageDecoderInit['preferAnimation'];
+  przenoszone?: ImageDecoderInit['transfer'];
+  typ: ImageDecoderInit['type'];
+}
+interface We_InputEventInit {
+  dane?: InputEventInit['data'];
+  przesyłDanych?: InputEventInit['dataTransfer'];
+  typWprowadzania?: InputEventInit['inputType'];
+  czyTrwaKompozycja?: InputEventInit['isComposing'];
+  zakresyDocelowe?: InputEventInit['targetRanges'];
+  szczegół?: InputEventInit['detail'];
+  widok?: InputEventInit['view'];
+  któryKlawisz?: InputEventInit['which'];
+  propagujeSięWGórę?: InputEventInit['bubbles'];
+  możnaAnulować?: InputEventInit['cancelable'];
+  przekraczaGraniceCienia?: InputEventInit['composed'];
+}
+interface We_IntersectionObserverInit {
+  korzeńWędrówki?: IntersectionObserverInit['root'];
+  marginesKorzenia?: IntersectionObserverInit['rootMargin'];
+  próg?: IntersectionObserverInit['threshold'];
+}
+interface We_KeyboardEventInit {
+  kodZnakowy?: KeyboardEventInit['charCode'];
+  kodKlawisza?: KeyboardEventInit['code'];
+  czyTrwaKompozycja?: KeyboardEventInit['isComposing'];
+  klawisz?: KeyboardEventInit['key'];
+  numerKlawisza?: KeyboardEventInit['keyCode'];
+  lokalizacja?: KeyboardEventInit['location'];
+  powtórzony?: KeyboardEventInit['repeat'];
+  zAlt?: KeyboardEventInit['altKey'];
+  zCtrl?: KeyboardEventInit['ctrlKey'];
+  zMeta?: KeyboardEventInit['metaKey'];
+  modyfikatorAltGraph?: KeyboardEventInit['modifierAltGraph'];
+  modyfikatorCapsLock?: KeyboardEventInit['modifierCapsLock'];
+  modyfikatorFn?: KeyboardEventInit['modifierFn'];
+  modyfikatorFnLock?: KeyboardEventInit['modifierFnLock'];
+  modyfikatorHyper?: KeyboardEventInit['modifierHyper'];
+  modyfikatorNumLock?: KeyboardEventInit['modifierNumLock'];
+  modyfikatorScrollLock?: KeyboardEventInit['modifierScrollLock'];
+  modyfikatorSuper?: KeyboardEventInit['modifierSuper'];
+  modyfikatorSymbol?: KeyboardEventInit['modifierSymbol'];
+  modyfikatorSymbolLock?: KeyboardEventInit['modifierSymbolLock'];
+  zShift?: KeyboardEventInit['shiftKey'];
+  szczegół?: KeyboardEventInit['detail'];
+  widok?: KeyboardEventInit['view'];
+  któryKlawisz?: KeyboardEventInit['which'];
+  propagujeSięWGórę?: KeyboardEventInit['bubbles'];
+  możnaAnulować?: KeyboardEventInit['cancelable'];
+  przekraczaGraniceCienia?: KeyboardEventInit['composed'];
+}
+interface We_KeyframeEffectOptions {
+  sposóbSkładania?: KeyframeEffectOptions['composite'];
+  składaniePowtórzeń?: KeyframeEffectOptions['iterationComposite'];
+  pseudoelement?: KeyframeEffectOptions['pseudoElement'];
+  opóźnienie?: KeyframeEffectOptions['delay'];
+  kierunek?: KeyframeEffectOptions['direction'];
+  czasTrwania?: KeyframeEffectOptions['duration'];
+  wygładzanieRuchu?: KeyframeEffectOptions['easing'];
+  opóźnienieKońcowe?: KeyframeEffectOptions['endDelay'];
+  wypełnij?: KeyframeEffectOptions['fill'];
+  początekPowtórzeń?: KeyframeEffectOptions['iterationStart'];
+  liczbaPowtórzeń?: KeyframeEffectOptions['iterations'];
+  prędkośćOdtwarzania?: KeyframeEffectOptions['playbackRate'];
+}
+interface We_MIDIConnectionEventInit {
+  port?: MIDIConnectionEventInit['port'];
+  propagujeSięWGórę?: MIDIConnectionEventInit['bubbles'];
+  możnaAnulować?: MIDIConnectionEventInit['cancelable'];
+  przekraczaGraniceCienia?: MIDIConnectionEventInit['composed'];
+}
+interface We_MIDIMessageEventInit {
+  dane?: MIDIMessageEventInit['data'];
+  propagujeSięWGórę?: MIDIMessageEventInit['bubbles'];
+  możnaAnulować?: MIDIMessageEventInit['cancelable'];
+  przekraczaGraniceCienia?: MIDIMessageEventInit['composed'];
+}
+interface We_MediaElementAudioSourceOptions {
+  elementMediów: MediaElementAudioSourceOptions['mediaElement'];
+}
+interface We_MediaEncryptedEventInit {
+  daneInicjalizacji?: MediaEncryptedEventInit['initData'];
+  typDanychInicjalizacji?: MediaEncryptedEventInit['initDataType'];
+  propagujeSięWGórę?: MediaEncryptedEventInit['bubbles'];
+  możnaAnulować?: MediaEncryptedEventInit['cancelable'];
+  przekraczaGraniceCienia?: MediaEncryptedEventInit['composed'];
+}
+interface We_MediaKeyMessageEventInit {
+  komunikat: MediaKeyMessageEventInit['message'];
+  typWiadomości: MediaKeyMessageEventInit['messageType'];
+  propagujeSięWGórę?: MediaKeyMessageEventInit['bubbles'];
+  możnaAnulować?: MediaKeyMessageEventInit['cancelable'];
+  przekraczaGraniceCienia?: MediaKeyMessageEventInit['composed'];
+}
+interface We_MediaMetadataInit {
+  album?: MediaMetadataInit['album'];
+  wykonawca?: MediaMetadataInit['artist'];
+  okładka?: (MediaImage | polskie.We_MediaImage)[];
+  tytuł?: MediaMetadataInit['title'];
+}
+interface We_MediaQueryListEventInit {
+  pasuje?: MediaQueryListEventInit['matches'];
+  media?: MediaQueryListEventInit['media'];
+  propagujeSięWGórę?: MediaQueryListEventInit['bubbles'];
+  możnaAnulować?: MediaQueryListEventInit['cancelable'];
+  przekraczaGraniceCienia?: MediaQueryListEventInit['composed'];
+}
+interface We_MediaRecorderOptions {
+  bityDźwiękuNaSekundę?: MediaRecorderOptions['audioBitsPerSecond'];
+  bityNaSekundę?: MediaRecorderOptions['bitsPerSecond'];
+  typMIME?: MediaRecorderOptions['mimeType'];
+  bityWideoNaSekundę?: MediaRecorderOptions['videoBitsPerSecond'];
+}
+interface We_AudioNodeOptions {
+  liczbaKanałów?: AudioNodeOptions['channelCount'];
+  trybLiczbyKanałów?: AudioNodeOptions['channelCountMode'];
+  interpretacjaKanałów?: AudioNodeOptions['channelInterpretation'];
+}
+interface We_MediaStreamAudioSourceOptions {
+  strumieńMediów: MediaStreamAudioSourceOptions['mediaStream'];
+}
+interface We_MediaStreamTrackEventInit {
+  ścieżkaMediów: MediaStreamTrackEventInit['track'];
+  propagujeSięWGórę?: MediaStreamTrackEventInit['bubbles'];
+  możnaAnulować?: MediaStreamTrackEventInit['cancelable'];
+  przekraczaGraniceCienia?: MediaStreamTrackEventInit['composed'];
+}
+interface We_MessageEventInit<T = any> {
+  dane?: MessageEventInit<T>['data'];
+  idOstatniegoZdarzenia?: MessageEventInit<T>['lastEventId'];
+  pochodzenie?: MessageEventInit<T>['origin'];
+  porty?: MessageEventInit<T>['ports'];
+  źródło?: MessageEventInit<T>['source'];
+  propagujeSięWGórę?: MessageEventInit<T>['bubbles'];
+  możnaAnulować?: MessageEventInit<T>['cancelable'];
+  przekraczaGraniceCienia?: MessageEventInit<T>['composed'];
+}
+interface We_MouseEventInit {
+  przycisk?: MouseEventInit['button'];
+  przyciski?: MouseEventInit['buttons'];
+  pozycjaX?: MouseEventInit['clientX'];
+  pozycjaY?: MouseEventInit['clientY'];
+  ruchX?: MouseEventInit['movementX'];
+  ruchY?: MouseEventInit['movementY'];
+  powiązanyCel?: MouseEventInit['relatedTarget'];
+  pozycjaNaEkranieX?: MouseEventInit['screenX'];
+  pozycjaNaEkranieY?: MouseEventInit['screenY'];
+  zAlt?: MouseEventInit['altKey'];
+  zCtrl?: MouseEventInit['ctrlKey'];
+  zMeta?: MouseEventInit['metaKey'];
+  modyfikatorAltGraph?: MouseEventInit['modifierAltGraph'];
+  modyfikatorCapsLock?: MouseEventInit['modifierCapsLock'];
+  modyfikatorFn?: MouseEventInit['modifierFn'];
+  modyfikatorFnLock?: MouseEventInit['modifierFnLock'];
+  modyfikatorHyper?: MouseEventInit['modifierHyper'];
+  modyfikatorNumLock?: MouseEventInit['modifierNumLock'];
+  modyfikatorScrollLock?: MouseEventInit['modifierScrollLock'];
+  modyfikatorSuper?: MouseEventInit['modifierSuper'];
+  modyfikatorSymbol?: MouseEventInit['modifierSymbol'];
+  modyfikatorSymbolLock?: MouseEventInit['modifierSymbolLock'];
+  zShift?: MouseEventInit['shiftKey'];
+  szczegół?: MouseEventInit['detail'];
+  widok?: MouseEventInit['view'];
+  któryKlawisz?: MouseEventInit['which'];
+  propagujeSięWGórę?: MouseEventInit['bubbles'];
+  możnaAnulować?: MouseEventInit['cancelable'];
+  przekraczaGraniceCienia?: MouseEventInit['composed'];
+}
+interface We_OfflineAudioCompletionEventInit {
+  wyrenderowanyBufor: OfflineAudioCompletionEventInit['renderedBuffer'];
+  propagujeSięWGórę?: OfflineAudioCompletionEventInit['bubbles'];
+  możnaAnulować?: OfflineAudioCompletionEventInit['cancelable'];
+  przekraczaGraniceCienia?: OfflineAudioCompletionEventInit['composed'];
+}
+interface We_OfflineAudioContextOptions {
+  długość: OfflineAudioContextOptions['length'];
+  ilośćKanałów?: OfflineAudioContextOptions['numberOfChannels'];
+  częstotliwośćPróbkowania: OfflineAudioContextOptions['sampleRate'];
+}
+interface We_OscillatorOptions {
+  odstrojenie?: OscillatorOptions['detune'];
+  częstotliwość?: OscillatorOptions['frequency'];
+  falaOkresowa?: OscillatorOptions['periodicWave'];
+  typ?: OscillatorOptions['type'];
+  liczbaKanałów?: OscillatorOptions['channelCount'];
+  trybLiczbyKanałów?: OscillatorOptions['channelCountMode'];
+  interpretacjaKanałów?: OscillatorOptions['channelInterpretation'];
+}
+interface We_PageRevealEventInit {
+  przejścieWidoku?: PageRevealEventInit['viewTransition'];
+  propagujeSięWGórę?: PageRevealEventInit['bubbles'];
+  możnaAnulować?: PageRevealEventInit['cancelable'];
+  przekraczaGraniceCienia?: PageRevealEventInit['composed'];
+}
+interface We_PageSwapEventInit {
+  aktywacja?: PageSwapEventInit['activation'];
+  przejścieWidoku?: PageSwapEventInit['viewTransition'];
+  propagujeSięWGórę?: PageSwapEventInit['bubbles'];
+  możnaAnulować?: PageSwapEventInit['cancelable'];
+  przekraczaGraniceCienia?: PageSwapEventInit['composed'];
+}
+interface We_PageTransitionEventInit {
+  czyUtrwalone?: PageTransitionEventInit['persisted'];
+  propagujeSięWGórę?: PageTransitionEventInit['bubbles'];
+  możnaAnulować?: PageTransitionEventInit['cancelable'];
+  przekraczaGraniceCienia?: PageTransitionEventInit['composed'];
+}
+interface We_PannerOptions {
+  wewnętrznyKątStożka?: PannerOptions['coneInnerAngle'];
+  zewnętrznyKątStożka?: PannerOptions['coneOuterAngle'];
+  zewnętrzneWzmocnienieStożka?: PannerOptions['coneOuterGain'];
+  modelOdległości?: PannerOptions['distanceModel'];
+  maksOdległość?: PannerOptions['maxDistance'];
+  orientacjaX?: PannerOptions['orientationX'];
+  orientacjaY?: PannerOptions['orientationY'];
+  orientacjaZ?: PannerOptions['orientationZ'];
+  modelPanoramowania?: PannerOptions['panningModel'];
+  pozycjaDźwiękuX?: PannerOptions['positionX'];
+  pozycjaDźwiękuY?: PannerOptions['positionY'];
+  pozycjaDźwiękuZ?: PannerOptions['positionZ'];
+  odległośćOdniesienia?: PannerOptions['refDistance'];
+  współczynnikZanikania?: PannerOptions['rolloffFactor'];
+  liczbaKanałów?: PannerOptions['channelCount'];
+  trybLiczbyKanałów?: PannerOptions['channelCountMode'];
+  interpretacjaKanałów?: PannerOptions['channelInterpretation'];
+}
+interface We_PaymentMethodChangeEventInit {
+  szczegółyMetody?: PaymentMethodChangeEventInit['methodDetails'];
+  nazwaMetody?: PaymentMethodChangeEventInit['methodName'];
+  propagujeSięWGórę?: PaymentMethodChangeEventInit['bubbles'];
+  możnaAnulować?: PaymentMethodChangeEventInit['cancelable'];
+  przekraczaGraniceCienia?: PaymentMethodChangeEventInit['composed'];
+}
+interface We_PaymentMethodData {
+  dane?: PaymentMethodData['data'];
+  obsługiwaneMetody: PaymentMethodData['supportedMethods'];
+}
+interface We_PaymentDetailsInit {
+  id?: PaymentDetailsInit['id'];
+  łącznie: (PaymentItem | polskie.We_PaymentItem);
+  pozycjeWyświetlane?: (PaymentItem | polskie.We_PaymentItem)[];
+  modyfikatory?: (PaymentDetailsModifier | polskie.We_PaymentDetailsModifier)[];
+  opcjeDostawy?: (PaymentShippingOption | polskie.We_PaymentShippingOption)[];
+}
+interface We_PaymentOptions {
+  poprośOEmailPłatnika?: PaymentOptions['requestPayerEmail'];
+  poprośOImięPłatnika?: PaymentOptions['requestPayerName'];
+  poprośOTelefonPłatnika?: PaymentOptions['requestPayerPhone'];
+  poprośODostawę?: PaymentOptions['requestShipping'];
+  typDostawy?: PaymentOptions['shippingType'];
+}
+interface We_PaymentRequestUpdateEventInit {
+  propagujeSięWGórę?: PaymentRequestUpdateEventInit['bubbles'];
+  możnaAnulować?: PaymentRequestUpdateEventInit['cancelable'];
+  przekraczaGraniceCienia?: PaymentRequestUpdateEventInit['composed'];
+}
+interface We_PeriodicWaveOptions {
+  urojone?: PeriodicWaveOptions['imag'];
+  rzeczywiste?: PeriodicWaveOptions['real'];
+  wyłączNormalizację?: PeriodicWaveOptions['disableNormalization'];
+}
+interface We_PictureInPictureEventInit {
+  oknoObrazuWObrazie: PictureInPictureEventInit['pictureInPictureWindow'];
+  propagujeSięWGórę?: PictureInPictureEventInit['bubbles'];
+  możnaAnulować?: PictureInPictureEventInit['cancelable'];
+  przekraczaGraniceCienia?: PictureInPictureEventInit['composed'];
+}
+interface We_PointerEventInit {
+  kątWzniesienia?: PointerEventInit['altitudeAngle'];
+  kątAzymutu?: PointerEventInit['azimuthAngle'];
+  scaloneZdarzenia?: PointerEventInit['coalescedEvents'];
+  wysokość?: PointerEventInit['height'];
+  czyGłówny?: PointerEventInit['isPrimary'];
+  idWskaźnika?: PointerEventInit['pointerId'];
+  typWskaźnika?: PointerEventInit['pointerType'];
+  przewidywaneZdarzenia?: PointerEventInit['predictedEvents'];
+  nacisk?: PointerEventInit['pressure'];
+  naciskStyczny?: PointerEventInit['tangentialPressure'];
+  nachylenieX?: PointerEventInit['tiltX'];
+  nachylenieY?: PointerEventInit['tiltY'];
+  skręcenie?: PointerEventInit['twist'];
+  szerokość?: PointerEventInit['width'];
+  przycisk?: PointerEventInit['button'];
+  przyciski?: PointerEventInit['buttons'];
+  pozycjaX?: PointerEventInit['clientX'];
+  pozycjaY?: PointerEventInit['clientY'];
+  ruchX?: PointerEventInit['movementX'];
+  ruchY?: PointerEventInit['movementY'];
+  powiązanyCel?: PointerEventInit['relatedTarget'];
+  pozycjaNaEkranieX?: PointerEventInit['screenX'];
+  pozycjaNaEkranieY?: PointerEventInit['screenY'];
+  zAlt?: PointerEventInit['altKey'];
+  zCtrl?: PointerEventInit['ctrlKey'];
+  zMeta?: PointerEventInit['metaKey'];
+  modyfikatorAltGraph?: PointerEventInit['modifierAltGraph'];
+  modyfikatorCapsLock?: PointerEventInit['modifierCapsLock'];
+  modyfikatorFn?: PointerEventInit['modifierFn'];
+  modyfikatorFnLock?: PointerEventInit['modifierFnLock'];
+  modyfikatorHyper?: PointerEventInit['modifierHyper'];
+  modyfikatorNumLock?: PointerEventInit['modifierNumLock'];
+  modyfikatorScrollLock?: PointerEventInit['modifierScrollLock'];
+  modyfikatorSuper?: PointerEventInit['modifierSuper'];
+  modyfikatorSymbol?: PointerEventInit['modifierSymbol'];
+  modyfikatorSymbolLock?: PointerEventInit['modifierSymbolLock'];
+  zShift?: PointerEventInit['shiftKey'];
+  szczegół?: PointerEventInit['detail'];
+  widok?: PointerEventInit['view'];
+  któryKlawisz?: PointerEventInit['which'];
+  propagujeSięWGórę?: PointerEventInit['bubbles'];
+  możnaAnulować?: PointerEventInit['cancelable'];
+  przekraczaGraniceCienia?: PointerEventInit['composed'];
+}
+interface We_PopStateEventInit {
+  stan?: PopStateEventInit['state'];
+  propagujeSięWGórę?: PopStateEventInit['bubbles'];
+  możnaAnulować?: PopStateEventInit['cancelable'];
+  przekraczaGraniceCienia?: PopStateEventInit['composed'];
+}
+interface We_ProgressEventInit {
+  długośćObliczalna?: ProgressEventInit['lengthComputable'];
+  załadowany?: ProgressEventInit['loaded'];
+  łącznie?: ProgressEventInit['total'];
+  propagujeSięWGórę?: ProgressEventInit['bubbles'];
+  możnaAnulować?: ProgressEventInit['cancelable'];
+  przekraczaGraniceCienia?: ProgressEventInit['composed'];
+}
+interface We_PromiseRejectionEventInit {
+  obietnica: PromiseRejectionEventInit['promise'];
+  powód?: PromiseRejectionEventInit['reason'];
+  propagujeSięWGórę?: PromiseRejectionEventInit['bubbles'];
+  możnaAnulować?: PromiseRejectionEventInit['cancelable'];
+  przekraczaGraniceCienia?: PromiseRejectionEventInit['composed'];
+}
+interface We_PublicKeyCredentialCreationOptions {
+  atestacja?: PublicKeyCredentialCreationOptions['attestation'];
+  wybórUwierzytelniacza?: (AuthenticatorSelectionCriteria | polskie.We_AuthenticatorSelectionCriteria);
+  wyzwanie: PublicKeyCredentialCreationOptions['challenge'];
+  wykluczonePoświadczenia?: (PublicKeyCredentialDescriptor | polskie.We_PublicKeyCredentialDescriptor)[];
+  rozszerzenia?: (AuthenticationExtensionsClientInputs | polskie.We_AuthenticationExtensionsClientInputs);
+  parametryPoświadczeńKluczaPublicznego: (PublicKeyCredentialParameters | polskie.We_PublicKeyCredentialParameters)[];
+  stronaUfająca: (PublicKeyCredentialRpEntity | polskie.We_PublicKeyCredentialRpEntity);
+  limitCzasu?: PublicKeyCredentialCreationOptions['timeout'];
+  czasUżytkownika: (PublicKeyCredentialUserEntity | polskie.We_PublicKeyCredentialUserEntity);
+}
+interface Wy_PublicKeyCredentialCreationOptions {
+  readonly atestacja?: PublicKeyCredentialCreationOptions['attestation'];
+  readonly wybórUwierzytelniacza?: (AuthenticatorSelectionCriteria & polskie.Wy_AuthenticatorSelectionCriteria);
+  readonly wyzwanie: PublicKeyCredentialCreationOptions['challenge'];
+  readonly wykluczonePoświadczenia?: (PublicKeyCredentialDescriptor & polskie.Wy_PublicKeyCredentialDescriptor)[];
+  readonly rozszerzenia?: (AuthenticationExtensionsClientInputs & polskie.Wy_AuthenticationExtensionsClientInputs);
+  readonly parametryPoświadczeńKluczaPublicznego: (PublicKeyCredentialParameters & polskie.Wy_PublicKeyCredentialParameters)[];
+  readonly stronaUfająca: (PublicKeyCredentialRpEntity & polskie.Wy_PublicKeyCredentialRpEntity);
+  readonly limitCzasu?: PublicKeyCredentialCreationOptions['timeout'];
+  readonly czasUżytkownika: (PublicKeyCredentialUserEntity & polskie.Wy_PublicKeyCredentialUserEntity);
+}
+interface We_PublicKeyCredentialRequestOptions {
+  dozwolonePoświadczenia?: (PublicKeyCredentialDescriptor | polskie.We_PublicKeyCredentialDescriptor)[];
+  wyzwanie: PublicKeyCredentialRequestOptions['challenge'];
+  rozszerzenia?: (AuthenticationExtensionsClientInputs | polskie.We_AuthenticationExtensionsClientInputs);
+  idStronyUfającej?: PublicKeyCredentialRequestOptions['rpId'];
+  limitCzasu?: PublicKeyCredentialRequestOptions['timeout'];
+  weryfikacjaUżytkownika?: PublicKeyCredentialRequestOptions['userVerification'];
+}
+interface Wy_PublicKeyCredentialRequestOptions {
+  readonly dozwolonePoświadczenia?: (PublicKeyCredentialDescriptor & polskie.Wy_PublicKeyCredentialDescriptor)[];
+  readonly wyzwanie: PublicKeyCredentialRequestOptions['challenge'];
+  readonly rozszerzenia?: (AuthenticationExtensionsClientInputs & polskie.Wy_AuthenticationExtensionsClientInputs);
+  readonly idStronyUfającej?: PublicKeyCredentialRequestOptions['rpId'];
+  readonly limitCzasu?: PublicKeyCredentialRequestOptions['timeout'];
+  readonly weryfikacjaUżytkownika?: PublicKeyCredentialRequestOptions['userVerification'];
+}
+interface We_RTCDTMFToneChangeEventInit {
+  ton?: RTCDTMFToneChangeEventInit['tone'];
+  propagujeSięWGórę?: RTCDTMFToneChangeEventInit['bubbles'];
+  możnaAnulować?: RTCDTMFToneChangeEventInit['cancelable'];
+  przekraczaGraniceCienia?: RTCDTMFToneChangeEventInit['composed'];
+}
+interface We_RTCDataChannelEventInit {
+  kanał: RTCDataChannelEventInit['channel'];
+  propagujeSięWGórę?: RTCDataChannelEventInit['bubbles'];
+  możnaAnulować?: RTCDataChannelEventInit['cancelable'];
+  przekraczaGraniceCienia?: RTCDataChannelEventInit['composed'];
+}
+interface We_RTCErrorInit {
+  szczegółBłędu: RTCErrorInit['errorDetail'];
+  kodStatusuŻądaniaHttp?: RTCErrorInit['httpRequestStatusCode'];
+  odebranyAlert?: RTCErrorInit['receivedAlert'];
+  kodPrzyczynySCTP?: RTCErrorInit['sctpCauseCode'];
+  numerLiniiSDP?: RTCErrorInit['sdpLineNumber'];
+  wysłanyAlert?: RTCErrorInit['sentAlert'];
+}
+interface We_RTCErrorEventInit {
+  błąd: RTCErrorEventInit['error'];
+  propagujeSięWGórę?: RTCErrorEventInit['bubbles'];
+  możnaAnulować?: RTCErrorEventInit['cancelable'];
+  przekraczaGraniceCienia?: RTCErrorEventInit['composed'];
+}
+interface We_RTCLocalIceCandidateInit {
+  kandydat?: RTCLocalIceCandidateInit['candidate'];
+  indeksLiniiMediówSDP?: RTCLocalIceCandidateInit['sdpMLineIndex'];
+  identyfikatorMediówSDP?: RTCLocalIceCandidateInit['sdpMid'];
+  fragmentNazwyUżytkownika?: RTCLocalIceCandidateInit['usernameFragment'];
+}
+interface We_RTCPeerConnectionIceErrorEventInit {
+  adresSieciowy?: RTCPeerConnectionIceErrorEventInit['address'];
+  kodBłędu: RTCPeerConnectionIceErrorEventInit['errorCode'];
+  tekstBłędu?: RTCPeerConnectionIceErrorEventInit['errorText'];
+  port?: RTCPeerConnectionIceErrorEventInit['port'];
+  adres?: RTCPeerConnectionIceErrorEventInit['url'];
+  propagujeSięWGórę?: RTCPeerConnectionIceErrorEventInit['bubbles'];
+  możnaAnulować?: RTCPeerConnectionIceErrorEventInit['cancelable'];
+  przekraczaGraniceCienia?: RTCPeerConnectionIceErrorEventInit['composed'];
+}
+interface We_RTCPeerConnectionIceEventInit {
+  kandydat?: RTCPeerConnectionIceEventInit['candidate'];
+  propagujeSięWGórę?: RTCPeerConnectionIceEventInit['bubbles'];
+  możnaAnulować?: RTCPeerConnectionIceEventInit['cancelable'];
+  przekraczaGraniceCienia?: RTCPeerConnectionIceEventInit['composed'];
+}
+interface Wy_RTCRtpCapabilities {
+  readonly kodeki: (RTCRtpCodec & polskie.Wy_RTCRtpCodec)[];
+  readonly rozszerzeniaNagłówków: RTCRtpHeaderExtensionCapability[];
+}
+interface We_RTCTrackEventInit {
+  odbiornik: RTCTrackEventInit['receiver'];
+  strumienie?: RTCTrackEventInit['streams'];
+  ścieżkaMediów: RTCTrackEventInit['track'];
+  nadajnikOdbiornik: RTCTrackEventInit['transceiver'];
+  propagujeSięWGórę?: RTCTrackEventInit['bubbles'];
+  możnaAnulować?: RTCTrackEventInit['cancelable'];
+  przekraczaGraniceCienia?: RTCTrackEventInit['composed'];
+}
+interface We_UnderlyingByteSource {
+  rozmiarAutomatycznieAlokowanegoFragmentu?: UnderlyingByteSource['autoAllocateChunkSize'];
+  anuluj?: UnderlyingByteSource['cancel'];
+  dociągnij?: UnderlyingByteSource['pull'];
+  rozpocznij?: UnderlyingByteSource['start'];
+  typ: UnderlyingByteSource['type'];
+}
+interface We_UnderlyingDefaultSource<R = any> {
+  anuluj?: UnderlyingDefaultSource<R>['cancel'];
+  dociągnij?: UnderlyingDefaultSource<R>['pull'];
+  rozpocznij?: UnderlyingDefaultSource<R>['start'];
+  typ?: UnderlyingDefaultSource<R>['type'];
+}
+interface We_UnderlyingSource<R = any> {
+  rozmiarAutomatycznieAlokowanegoFragmentu?: UnderlyingSource<R>['autoAllocateChunkSize'];
+  anuluj?: UnderlyingSource<R>['cancel'];
+  dociągnij?: UnderlyingSource<R>['pull'];
+  rozpocznij?: UnderlyingSource<R>['start'];
+  typ?: UnderlyingSource<R>['type'];
+}
+interface We_ReportingObserverOptions {
+  zbuforowane?: ReportingObserverOptions['buffered'];
+  typy?: ReportingObserverOptions['types'];
+}
+interface We_ResponseInit {
+  nagłówki?: ResponseInit['headers'];
+  status?: ResponseInit['status'];
+  tekstStatusu?: ResponseInit['statusText'];
+}
+interface We_SecurityPolicyViolationEventInit {
+  zablokowanyURI?: SecurityPolicyViolationEventInit['blockedURI'];
+  numerKolumny?: SecurityPolicyViolationEventInit['columnNumber'];
+  sposóbEgzekwowania?: SecurityPolicyViolationEventInit['disposition'];
+  uriDokumentu?: SecurityPolicyViolationEventInit['documentURI'];
+  obowiązującaDyrektywa?: SecurityPolicyViolationEventInit['effectiveDirective'];
+  numerWiersza?: SecurityPolicyViolationEventInit['lineNumber'];
+  oryginalnaPolityka?: SecurityPolicyViolationEventInit['originalPolicy'];
+  stronaOdsyłająca?: SecurityPolicyViolationEventInit['referrer'];
+  próbka?: SecurityPolicyViolationEventInit['sample'];
+  plikŹródłowy?: SecurityPolicyViolationEventInit['sourceFile'];
+  kodStatusu?: SecurityPolicyViolationEventInit['statusCode'];
+  naruszonaDyrektywa?: SecurityPolicyViolationEventInit['violatedDirective'];
+  propagujeSięWGórę?: SecurityPolicyViolationEventInit['bubbles'];
+  możnaAnulować?: SecurityPolicyViolationEventInit['cancelable'];
+  przekraczaGraniceCienia?: SecurityPolicyViolationEventInit['composed'];
+}
+interface We_WorkerOptions {
+  daneUwierzytelniające?: WorkerOptions['credentials'];
+  nazwa?: WorkerOptions['name'];
+  typ?: WorkerOptions['type'];
+}
+interface We_SpeechSynthesisErrorEventInit {
+  błąd: SpeechSynthesisErrorEventInit['error'];
+  indeksZnaku?: SpeechSynthesisErrorEventInit['charIndex'];
+  długośćWZnakach?: SpeechSynthesisErrorEventInit['charLength'];
+  upłyniętyCzas?: SpeechSynthesisErrorEventInit['elapsedTime'];
+  nazwa?: SpeechSynthesisErrorEventInit['name'];
+  wypowiedź: SpeechSynthesisErrorEventInit['utterance'];
+  propagujeSięWGórę?: SpeechSynthesisErrorEventInit['bubbles'];
+  możnaAnulować?: SpeechSynthesisErrorEventInit['cancelable'];
+  przekraczaGraniceCienia?: SpeechSynthesisErrorEventInit['composed'];
+}
+interface We_SpeechSynthesisEventInit {
+  indeksZnaku?: SpeechSynthesisEventInit['charIndex'];
+  długośćWZnakach?: SpeechSynthesisEventInit['charLength'];
+  upłyniętyCzas?: SpeechSynthesisEventInit['elapsedTime'];
+  nazwa?: SpeechSynthesisEventInit['name'];
+  wypowiedź: SpeechSynthesisEventInit['utterance'];
+  propagujeSięWGórę?: SpeechSynthesisEventInit['bubbles'];
+  możnaAnulować?: SpeechSynthesisEventInit['cancelable'];
+  przekraczaGraniceCienia?: SpeechSynthesisEventInit['composed'];
+}
+interface We_StaticRangeInit {
+  kontenerKońcowy: StaticRangeInit['endContainer'];
+  przesunięcieKońca: StaticRangeInit['endOffset'];
+  kontenerPoczątkowy: StaticRangeInit['startContainer'];
+  przesunięciePoczątku: StaticRangeInit['startOffset'];
+}
+interface We_StereoPannerOptions {
+  panorama?: StereoPannerOptions['pan'];
+  liczbaKanałów?: StereoPannerOptions['channelCount'];
+  trybLiczbyKanałów?: StereoPannerOptions['channelCountMode'];
+  interpretacjaKanałów?: StereoPannerOptions['channelInterpretation'];
+}
+interface We_StorageEventInit {
+  klucz?: StorageEventInit['key'];
+  nowaWartość?: StorageEventInit['newValue'];
+  staraWartość?: StorageEventInit['oldValue'];
+  obszarPamięci?: StorageEventInit['storageArea'];
+  adres?: StorageEventInit['url'];
+  propagujeSięWGórę?: StorageEventInit['bubbles'];
+  możnaAnulować?: StorageEventInit['cancelable'];
+  przekraczaGraniceCienia?: StorageEventInit['composed'];
+}
+interface We_SubmitEventInit {
+  przyciskWysyłający?: SubmitEventInit['submitter'];
+  propagujeSięWGórę?: SubmitEventInit['bubbles'];
+  możnaAnulować?: SubmitEventInit['cancelable'];
+  przekraczaGraniceCienia?: SubmitEventInit['composed'];
+}
+interface We_TextDecoderOptions {
+  krytyczny?: TextDecoderOptions['fatal'];
+  ignorujBOM?: TextDecoderOptions['ignoreBOM'];
+}
+interface We_ToggleEventInit {
+  nowyStan?: ToggleEventInit['newState'];
+  staryStan?: ToggleEventInit['oldState'];
+  propagujeSięWGórę?: ToggleEventInit['bubbles'];
+  możnaAnulować?: ToggleEventInit['cancelable'];
+  przekraczaGraniceCienia?: ToggleEventInit['composed'];
+}
+interface We_TouchInit {
+  kątWzniesienia?: TouchInit['altitudeAngle'];
+  kątAzymutu?: TouchInit['azimuthAngle'];
+  pozycjaX?: TouchInit['clientX'];
+  pozycjaY?: TouchInit['clientY'];
+  siła?: TouchInit['force'];
+  identyfikator: TouchInit['identifier'];
+  pozycjaNaStronieX?: TouchInit['pageX'];
+  pozycjaNaStronieY?: TouchInit['pageY'];
+  promieńX?: TouchInit['radiusX'];
+  promieńY?: TouchInit['radiusY'];
+  kątObrotu?: TouchInit['rotationAngle'];
+  pozycjaNaEkranieX?: TouchInit['screenX'];
+  pozycjaNaEkranieY?: TouchInit['screenY'];
+  cel: TouchInit['target'];
+  rodzajDotyku?: TouchInit['touchType'];
+}
+interface We_TouchEventInit {
+  zmienioneDotknięcia?: TouchEventInit['changedTouches'];
+  dotknięciaCelu?: TouchEventInit['targetTouches'];
+  dotknięcia?: TouchEventInit['touches'];
+  zAlt?: TouchEventInit['altKey'];
+  zCtrl?: TouchEventInit['ctrlKey'];
+  zMeta?: TouchEventInit['metaKey'];
+  modyfikatorAltGraph?: TouchEventInit['modifierAltGraph'];
+  modyfikatorCapsLock?: TouchEventInit['modifierCapsLock'];
+  modyfikatorFn?: TouchEventInit['modifierFn'];
+  modyfikatorFnLock?: TouchEventInit['modifierFnLock'];
+  modyfikatorHyper?: TouchEventInit['modifierHyper'];
+  modyfikatorNumLock?: TouchEventInit['modifierNumLock'];
+  modyfikatorScrollLock?: TouchEventInit['modifierScrollLock'];
+  modyfikatorSuper?: TouchEventInit['modifierSuper'];
+  modyfikatorSymbol?: TouchEventInit['modifierSymbol'];
+  modyfikatorSymbolLock?: TouchEventInit['modifierSymbolLock'];
+  zShift?: TouchEventInit['shiftKey'];
+  szczegół?: TouchEventInit['detail'];
+  widok?: TouchEventInit['view'];
+  któryKlawisz?: TouchEventInit['which'];
+  propagujeSięWGórę?: TouchEventInit['bubbles'];
+  możnaAnulować?: TouchEventInit['cancelable'];
+  przekraczaGraniceCienia?: TouchEventInit['composed'];
+}
+interface We_TrackEventInit {
+  ścieżkaMediów?: TrackEventInit['track'];
+  propagujeSięWGórę?: TrackEventInit['bubbles'];
+  możnaAnulować?: TrackEventInit['cancelable'];
+  przekraczaGraniceCienia?: TrackEventInit['composed'];
+}
+interface We_Transformer<I = any, O = any> {
+  opróżnij?: Transformer<I, O>['flush'];
+  typCzytelnejStrony?: Transformer<I, O>['readableType'];
+  rozpocznij?: Transformer<I, O>['start'];
+  przekształć?: Transformer<I, O>['transform'];
+  typZapisywalnejStrony?: Transformer<I, O>['writableType'];
+}
+interface We_TransitionEventInit {
+  upłyniętyCzas?: TransitionEventInit['elapsedTime'];
+  nazwaWłaściwości?: TransitionEventInit['propertyName'];
+  pseudoelement?: TransitionEventInit['pseudoElement'];
+  propagujeSięWGórę?: TransitionEventInit['bubbles'];
+  możnaAnulować?: TransitionEventInit['cancelable'];
+  przekraczaGraniceCienia?: TransitionEventInit['composed'];
+}
+interface We_UIEventInit {
+  szczegół?: UIEventInit['detail'];
+  widok?: UIEventInit['view'];
+  któryKlawisz?: UIEventInit['which'];
+  propagujeSięWGórę?: UIEventInit['bubbles'];
+  możnaAnulować?: UIEventInit['cancelable'];
+  przekraczaGraniceCienia?: UIEventInit['composed'];
+}
+interface We_VideoDecoderInit {
+  błąd: VideoDecoderInit['error'];
+  wynikWyjściowy: VideoDecoderInit['output'];
+}
+interface Wy_VideoDecoderSupport {
+  readonly konfiguracja?: (VideoDecoderConfig & polskie.Wy_VideoDecoderConfig);
+  readonly czyObsługiwane?: VideoDecoderSupport['supported'];
+}
+interface We_VideoEncoderInit {
+  błąd: VideoEncoderInit['error'];
+  wynikWyjściowy: EncodedVideoChunkOutputCallback;
+}
+interface Wy_VideoEncoderSupport {
+  readonly konfiguracja?: (VideoEncoderConfig & polskie.Wy_VideoEncoderConfig);
+  readonly czyObsługiwane?: VideoEncoderSupport['supported'];
+}
+interface We_VideoFrameInit {
+  alfa?: VideoFrameInit['alpha'];
+  wysokośćWyświetlania?: VideoFrameInit['displayHeight'];
+  szerokośćWyświetlania?: VideoFrameInit['displayWidth'];
+  czasTrwania?: VideoFrameInit['duration'];
+  sygnaturaCzasowa?: VideoFrameInit['timestamp'];
+  widocznyProstokąt?: (DOMRectInit | polskie.We_DOMRectInit);
+}
+interface We_VideoFrameBufferInit {
+  zakodowanaWysokość: VideoFrameBufferInit['codedHeight'];
+  zakodowanaSzerokość: VideoFrameBufferInit['codedWidth'];
+  przestrzeńKolorów?: (VideoColorSpaceInit | polskie.We_VideoColorSpaceInit);
+  wysokośćWyświetlania?: VideoFrameBufferInit['displayHeight'];
+  szerokośćWyświetlania?: VideoFrameBufferInit['displayWidth'];
+  czasTrwania?: VideoFrameBufferInit['duration'];
+  format: VideoFrameBufferInit['format'];
+  układ?: (PlaneLayout | polskie.We_PlaneLayout)[];
+  sygnaturaCzasowa: VideoFrameBufferInit['timestamp'];
+  widocznyProstokąt?: (DOMRectInit | polskie.We_DOMRectInit);
+}
+interface We_WaveShaperOptions {
+  krzywa?: WaveShaperOptions['curve'];
+  nadpróbkowanie?: WaveShaperOptions['oversample'];
+  liczbaKanałów?: WaveShaperOptions['channelCount'];
+  trybLiczbyKanałów?: WaveShaperOptions['channelCountMode'];
+  interpretacjaKanałów?: WaveShaperOptions['channelInterpretation'];
+}
+interface We_WebGLContextEventInit {
+  komunikatStatusu?: WebGLContextEventInit['statusMessage'];
+  propagujeSięWGórę?: WebGLContextEventInit['bubbles'];
+  możnaAnulować?: WebGLContextEventInit['cancelable'];
+  przekraczaGraniceCienia?: WebGLContextEventInit['composed'];
+}
+interface We_WebTransportOptions {
+  pozwólNaWspółdzielenie?: WebTransportOptions['allowPooling'];
+  kontrolaPrzeciążenia?: WebTransportOptions['congestionControl'];
+  wymagajZawodnego?: WebTransportOptions['requireUnreliable'];
+  skrótyCertyfikatówSerwera?: (WebTransportHash | polskie.We_WebTransportHash)[];
+}
+interface We_WebTransportErrorOptions {
+  źródło?: WebTransportErrorOptions['source'];
+  kodBłęduStrumienia?: WebTransportErrorOptions['streamErrorCode'];
+}
+interface We_WheelEventInit {
+  trybDelty?: WheelEventInit['deltaMode'];
+  deltaX?: WheelEventInit['deltaX'];
+  deltaY?: WheelEventInit['deltaY'];
+  deltaZ?: WheelEventInit['deltaZ'];
+  przycisk?: WheelEventInit['button'];
+  przyciski?: WheelEventInit['buttons'];
+  pozycjaX?: WheelEventInit['clientX'];
+  pozycjaY?: WheelEventInit['clientY'];
+  ruchX?: WheelEventInit['movementX'];
+  ruchY?: WheelEventInit['movementY'];
+  powiązanyCel?: WheelEventInit['relatedTarget'];
+  pozycjaNaEkranieX?: WheelEventInit['screenX'];
+  pozycjaNaEkranieY?: WheelEventInit['screenY'];
+  zAlt?: WheelEventInit['altKey'];
+  zCtrl?: WheelEventInit['ctrlKey'];
+  zMeta?: WheelEventInit['metaKey'];
+  modyfikatorAltGraph?: WheelEventInit['modifierAltGraph'];
+  modyfikatorCapsLock?: WheelEventInit['modifierCapsLock'];
+  modyfikatorFn?: WheelEventInit['modifierFn'];
+  modyfikatorFnLock?: WheelEventInit['modifierFnLock'];
+  modyfikatorHyper?: WheelEventInit['modifierHyper'];
+  modyfikatorNumLock?: WheelEventInit['modifierNumLock'];
+  modyfikatorScrollLock?: WheelEventInit['modifierScrollLock'];
+  modyfikatorSuper?: WheelEventInit['modifierSuper'];
+  modyfikatorSymbol?: WheelEventInit['modifierSymbol'];
+  modyfikatorSymbolLock?: WheelEventInit['modifierSymbolLock'];
+  zShift?: WheelEventInit['shiftKey'];
+  szczegół?: WheelEventInit['detail'];
+  widok?: WheelEventInit['view'];
+  któryKlawisz?: WheelEventInit['which'];
+  propagujeSięWGórę?: WheelEventInit['bubbles'];
+  możnaAnulować?: WheelEventInit['cancelable'];
+  przekraczaGraniceCienia?: WheelEventInit['composed'];
+}
+interface We_UnderlyingSink<W = any> {
+  przerwij?: UnderlyingSink<W>['abort'];
+  zamknij?: UnderlyingSink<W>['close'];
+  rozpocznij?: UnderlyingSink<W>['start'];
+  typ?: UnderlyingSink<W>['type'];
+  zapisz?: UnderlyingSink<W>['write'];
+}
+interface We_PropertyDefinition {
+  dziedziczy: PropertyDefinition['inherits'];
+  wartośćPoczątkowa?: PropertyDefinition['initialValue'];
+  nazwa: PropertyDefinition['name'];
+  składnia?: PropertyDefinition['syntax'];
+}
+interface We_WebAssembly_GlobalDescriptor<T extends WebAssembly.ValueType = WebAssembly.ValueType> {
+  zmienna?: WebAssembly.GlobalDescriptor<T>['mutable'];
+  wartość: WebAssembly.GlobalDescriptor<T>['value'];
+}
+interface We_WebAssembly_MemoryDescriptor {
+  początkowy: WebAssembly.MemoryDescriptor['initial'];
+  maksimum?: WebAssembly.MemoryDescriptor['maximum'];
+  współdzielona?: WebAssembly.MemoryDescriptor['shared'];
+}
+interface Wy_WebAssembly_ModuleExportDescriptor {
+  readonly rodzaj: WebAssembly.ModuleExportDescriptor['kind'];
+  readonly nazwa: WebAssembly.ModuleExportDescriptor['name'];
+}
+interface Wy_WebAssembly_ModuleImportDescriptor {
+  readonly rodzaj: WebAssembly.ModuleImportDescriptor['kind'];
+  readonly moduł: WebAssembly.ModuleImportDescriptor['module'];
+  readonly nazwa: WebAssembly.ModuleImportDescriptor['name'];
+}
+interface We_WebAssembly_TableDescriptor {
+  element: WebAssembly.TableDescriptor['element'];
+  początkowy: WebAssembly.TableDescriptor['initial'];
+  maksimum?: WebAssembly.TableDescriptor['maximum'];
+}
+interface Wy_WebAssembly_WebAssemblyInstantiatedSource {
+  readonly instancja: WebAssembly.WebAssemblyInstantiatedSource['instance'];
+  readonly moduł: WebAssembly.WebAssemblyInstantiatedSource['module'];
+}
+interface We_AddEventListenerOptions {
+  raz?: AddEventListenerOptions['once'];
+  pasywny?: AddEventListenerOptions['passive'];
+  sygnał?: AddEventListenerOptions['signal'];
+  przechwytywanie?: AddEventListenerOptions['capture'];
+}
+interface We_EventListenerOptions {
+  przechwytywanie?: EventListenerOptions['capture'];
+}
+interface We_OpusEncoderConfig {
+  złożoność?: OpusEncoderConfig['complexity'];
+  format?: OpusEncoderConfig['format'];
+  czasKlatki?: OpusEncoderConfig['frameDuration'];
+  procentUtraconychPakietów?: OpusEncoderConfig['packetlossperc'];
+  użyjDtx?: OpusEncoderConfig['usedtx'];
+  użyjFecWPaśmie?: OpusEncoderConfig['useinbandfec'];
+}
+interface Wy_OpusEncoderConfig {
+  readonly złożoność?: OpusEncoderConfig['complexity'];
+  readonly czasKlatki?: OpusEncoderConfig['frameDuration'];
+  readonly procentUtraconychPakietów?: OpusEncoderConfig['packetlossperc'];
+  readonly użyjDtx?: OpusEncoderConfig['usedtx'];
+  readonly użyjFecWPaśmie?: OpusEncoderConfig['useinbandfec'];
+}
+interface Wy_MediaSettingsRange {
+  readonly maksimum?: MediaSettingsRange['max'];
+  readonly minimum?: MediaSettingsRange['min'];
+  readonly krok?: MediaSettingsRange['step'];
+}
+interface Wy_DoubleRange {
+  readonly maksimum?: DoubleRange['max'];
+  readonly minimum?: DoubleRange['min'];
+}
+interface Wy_ULongRange {
+  readonly maksimum?: ULongRange['max'];
+  readonly minimum?: ULongRange['min'];
+}
+interface Wy_LockInfo {
+  readonly identyfikatorKlienta?: LockInfo['clientId'];
+  readonly tryb?: LockInfo['mode'];
+  readonly nazwa?: LockInfo['name'];
+}
+interface We_MediaCapabilitiesKeySystemConfiguration {
+  dźwięk?: (KeySystemTrackConfiguration | polskie.We_KeySystemTrackConfiguration);
+  identyfikatorWyróżniający?: MediaCapabilitiesKeySystemConfiguration['distinctiveIdentifier'];
+  typDanychInicjalizacji?: MediaCapabilitiesKeySystemConfiguration['initDataType'];
+  systemKluczy: MediaCapabilitiesKeySystemConfiguration['keySystem'];
+  trwałyStan?: MediaCapabilitiesKeySystemConfiguration['persistentState'];
+  typySesji?: MediaCapabilitiesKeySystemConfiguration['sessionTypes'];
+  wideo?: (KeySystemTrackConfiguration | polskie.We_KeySystemTrackConfiguration);
+}
+interface We_AudioConfiguration {
+  przepływność?: AudioConfiguration['bitrate'];
+  kanały?: AudioConfiguration['channels'];
+  typZawartości: AudioConfiguration['contentType'];
+  częstotliwośćPróbek?: AudioConfiguration['samplerate'];
+  renderowaniePrzestrzenne?: AudioConfiguration['spatialRendering'];
+}
+interface We_VideoConfiguration {
+  przepływność: VideoConfiguration['bitrate'];
+  gamaKolorów?: VideoConfiguration['colorGamut'];
+  typZawartości: VideoConfiguration['contentType'];
+  liczbaKlatekNaSekundę: VideoConfiguration['framerate'];
+  maKanałAlfa?: VideoConfiguration['hasAlphaChannel'];
+  typMetadanychHDR?: VideoConfiguration['hdrMetadataType'];
+  wysokość: VideoConfiguration['height'];
+  trybSkalowalności?: VideoConfiguration['scalabilityMode'];
+  funkcjaPrzenoszenia?: VideoConfiguration['transferFunction'];
+  szerokość: VideoConfiguration['width'];
+}
+interface We_MediaKeySystemMediaCapability {
+  typZawartości?: MediaKeySystemMediaCapability['contentType'];
+  schematSzyfrowania?: MediaKeySystemMediaCapability['encryptionScheme'];
+  odporność?: MediaKeySystemMediaCapability['robustness'];
+}
+interface Wy_MediaKeySystemMediaCapability {
+  readonly typZawartości?: MediaKeySystemMediaCapability['contentType'];
+  readonly schematSzyfrowania?: MediaKeySystemMediaCapability['encryptionScheme'];
+  readonly odporność?: MediaKeySystemMediaCapability['robustness'];
+}
+interface We_MediaTrackConstraintSet {
+  proporcje?: (ConstrainDouble | polskie.We_ConstrainDoubleRange);
+  automatycznaRegulacjaWzmocnienia?: (ConstrainBoolean | polskie.We_ConstrainBooleanParameters);
+  rozmycieTła?: (ConstrainBoolean | polskie.We_ConstrainBooleanParameters);
+  liczbaKanałów?: (ConstrainULong | polskie.We_ConstrainULongRange);
+  identyfikatorUrządzenia?: (ConstrainDOMString | polskie.We_ConstrainDOMStringParameters);
+  powierzchniaWyświetlania?: (ConstrainDOMString | polskie.We_ConstrainDOMStringParameters);
+  usuwanieEcha?: (ConstrainBoolean | polskie.We_ConstrainBooleanParameters);
+  trybSkierowaniaKamery?: (ConstrainDOMString | polskie.We_ConstrainDOMStringParameters);
+  częstotliwośćKlatek?: (ConstrainDouble | polskie.We_ConstrainDoubleRange);
+  identyfikatorGrupy?: (ConstrainDOMString | polskie.We_ConstrainDOMStringParameters);
+  wysokość?: (ConstrainULong | polskie.We_ConstrainULongRange);
+  tłumienieSzumów?: (ConstrainBoolean | polskie.We_ConstrainBooleanParameters);
+  częstotliwośćPróbkowania?: (ConstrainULong | polskie.We_ConstrainULongRange);
+  rozmiarPróbki?: (ConstrainULong | polskie.We_ConstrainULongRange);
+  szerokość?: (ConstrainULong | polskie.We_ConstrainULongRange);
+}
+interface Wy_MediaTrackConstraintSet {
+  readonly proporcje?: ZPolami<ConstrainDouble, { dokładnie: 'exact'; idealnie: 'ideal'; maksimum: 'max'; minimum: 'min' }>;
+  readonly automatycznaRegulacjaWzmocnienia?: ZPolami<ConstrainBoolean, { dokładnie: 'exact'; idealnie: 'ideal' }>;
+  readonly rozmycieTła?: ZPolami<ConstrainBoolean, { dokładnie: 'exact'; idealnie: 'ideal' }>;
+  readonly liczbaKanałów?: ZPolami<ConstrainULong, { dokładnie: 'exact'; idealnie: 'ideal'; maksimum: 'max'; minimum: 'min' }>;
+  readonly identyfikatorUrządzenia?: ZPolami<ConstrainDOMString, { dokładnie: 'exact'; idealnie: 'ideal' }>;
+  readonly powierzchniaWyświetlania?: ZPolami<ConstrainDOMString, { dokładnie: 'exact'; idealnie: 'ideal' }>;
+  readonly usuwanieEcha?: ZPolami<ConstrainBoolean, { dokładnie: 'exact'; idealnie: 'ideal' }>;
+  readonly trybSkierowaniaKamery?: ZPolami<ConstrainDOMString, { dokładnie: 'exact'; idealnie: 'ideal' }>;
+  readonly częstotliwośćKlatek?: ZPolami<ConstrainDouble, { dokładnie: 'exact'; idealnie: 'ideal'; maksimum: 'max'; minimum: 'min' }>;
+  readonly identyfikatorGrupy?: ZPolami<ConstrainDOMString, { dokładnie: 'exact'; idealnie: 'ideal' }>;
+  readonly wysokość?: ZPolami<ConstrainULong, { dokładnie: 'exact'; idealnie: 'ideal'; maksimum: 'max'; minimum: 'min' }>;
+  readonly tłumienieSzumów?: ZPolami<ConstrainBoolean, { dokładnie: 'exact'; idealnie: 'ideal' }>;
+  readonly częstotliwośćPróbkowania?: ZPolami<ConstrainULong, { dokładnie: 'exact'; idealnie: 'ideal'; maksimum: 'max'; minimum: 'min' }>;
+  readonly rozmiarPróbki?: ZPolami<ConstrainULong, { dokładnie: 'exact'; idealnie: 'ideal'; maksimum: 'max'; minimum: 'min' }>;
+  readonly szerokość?: ZPolami<ConstrainULong, { dokładnie: 'exact'; idealnie: 'ideal'; maksimum: 'max'; minimum: 'min' }>;
+}
+interface We_ConstrainDoubleRange {
+  dokładnie?: ConstrainDoubleRange['exact'];
+  idealnie?: ConstrainDoubleRange['ideal'];
+  maksimum?: ConstrainDoubleRange['max'];
+  minimum?: ConstrainDoubleRange['min'];
+}
+interface Wy_ConstrainDoubleRange {
+  readonly dokładnie?: ConstrainDoubleRange['exact'];
+  readonly idealnie?: ConstrainDoubleRange['ideal'];
+  readonly maksimum?: ConstrainDoubleRange['max'];
+  readonly minimum?: ConstrainDoubleRange['min'];
+}
+interface We_ConstrainBooleanParameters {
+  dokładnie?: ConstrainBooleanParameters['exact'];
+  idealnie?: ConstrainBooleanParameters['ideal'];
+}
+interface Wy_ConstrainBooleanParameters {
+  readonly dokładnie?: ConstrainBooleanParameters['exact'];
+  readonly idealnie?: ConstrainBooleanParameters['ideal'];
+}
+interface We_ConstrainULongRange {
+  dokładnie?: ConstrainULongRange['exact'];
+  idealnie?: ConstrainULongRange['ideal'];
+  maksimum?: ConstrainULongRange['max'];
+  minimum?: ConstrainULongRange['min'];
+}
+interface Wy_ConstrainULongRange {
+  readonly dokładnie?: ConstrainULongRange['exact'];
+  readonly idealnie?: ConstrainULongRange['ideal'];
+  readonly maksimum?: ConstrainULongRange['max'];
+  readonly minimum?: ConstrainULongRange['min'];
+}
+interface We_ConstrainDOMStringParameters {
+  dokładnie?: ConstrainDOMStringParameters['exact'];
+  idealnie?: ConstrainDOMStringParameters['ideal'];
+}
+interface Wy_ConstrainDOMStringParameters {
+  readonly dokładnie?: ConstrainDOMStringParameters['exact'];
+  readonly idealnie?: ConstrainDOMStringParameters['ideal'];
+}
+interface We_AddressErrors {
+  liniaAdresu?: AddressErrors['addressLine'];
+  miasto?: AddressErrors['city'];
+  kraj?: AddressErrors['country'];
+  miejscowośćZależna?: AddressErrors['dependentLocality'];
+  organizacja?: AddressErrors['organization'];
+  telefon?: AddressErrors['phone'];
+  kodPocztowy?: AddressErrors['postalCode'];
+  odbiorca?: AddressErrors['recipient'];
+  region?: AddressErrors['region'];
+  kodSortowniczy?: AddressErrors['sortingCode'];
+}
+interface We_PaymentItem {
+  kwota: (PaymentCurrencyAmount | polskie.We_PaymentCurrencyAmount);
+  etykieta: PaymentItem['label'];
+  oczekujący?: PaymentItem['pending'];
+}
+interface We_PaymentDetailsModifier {
+  dodatkowePozycjeWyświetlane?: (PaymentItem | polskie.We_PaymentItem)[];
+  dane?: PaymentDetailsModifier['data'];
+  obsługiwaneMetody: PaymentDetailsModifier['supportedMethods'];
+  łącznie?: (PaymentItem | polskie.We_PaymentItem);
+}
+interface We_PaymentShippingOption {
+  kwota: (PaymentCurrencyAmount | polskie.We_PaymentCurrencyAmount);
+  id: PaymentShippingOption['id'];
+  etykieta: PaymentShippingOption['label'];
+  wybrany?: PaymentShippingOption['selected'];
+}
+interface We_PayerErrors {
+  email?: PayerErrors['email'];
+  nazwa?: PayerErrors['name'];
+  telefon?: PayerErrors['phone'];
+}
+interface Wy_AuthenticationExtensionsLargeBlobOutputs {
+  readonly obiektBinarny?: AuthenticationExtensionsLargeBlobOutputs['blob'];
+  readonly czyObsługiwane?: AuthenticationExtensionsLargeBlobOutputs['supported'];
+  readonly liczbaZapisanychBajtów?: AuthenticationExtensionsLargeBlobOutputs['written'];
+}
+interface Wy_AuthenticationExtensionsPRFOutputs {
+  readonly włączony?: AuthenticationExtensionsPRFOutputs['enabled'];
+  readonly wyniki?: (AuthenticationExtensionsPRFValues & polskie.Wy_AuthenticationExtensionsPRFValues);
+}
+interface We_RTCRtpEncodingParameters {
+  aktywny?: RTCRtpEncodingParameters['active'];
+  maksPrzepływność?: RTCRtpEncodingParameters['maxBitrate'];
+  maksKlatkiNaSekundę?: RTCRtpEncodingParameters['maxFramerate'];
+  priorytetSieciowy?: RTCRtpEncodingParameters['networkPriority'];
+  priorytet?: RTCRtpEncodingParameters['priority'];
+  pomniejszRozdzielczość?: RTCRtpEncodingParameters['scaleResolutionDownBy'];
+  rid?: RTCRtpEncodingParameters['rid'];
+}
+interface Wy_RTCRtpEncodingParameters {
+  readonly aktywny?: RTCRtpEncodingParameters['active'];
+  readonly maksPrzepływność?: RTCRtpEncodingParameters['maxBitrate'];
+  readonly maksKlatkiNaSekundę?: RTCRtpEncodingParameters['maxFramerate'];
+  readonly priorytetSieciowy?: RTCRtpEncodingParameters['networkPriority'];
+  readonly priorytet?: RTCRtpEncodingParameters['priority'];
+  readonly pomniejszRozdzielczość?: RTCRtpEncodingParameters['scaleResolutionDownBy'];
+}
+interface We_RTCIceServer {
+  poświadczenie?: RTCIceServer['credential'];
+  adresyURL: RTCIceServer['urls'];
+  użytkownik?: RTCIceServer['username'];
+}
+interface Wy_RTCIceServer {
+  readonly poświadczenie?: RTCIceServer['credential'];
+  readonly adresyURL: RTCIceServer['urls'];
+  readonly użytkownik?: RTCIceServer['username'];
+}
+interface We_RTCRtpCodecParameters {
+  typŁadunku: RTCRtpCodecParameters['payloadType'];
+  kanały?: RTCRtpCodecParameters['channels'];
+  częstotliwośćZegara: RTCRtpCodecParameters['clockRate'];
+  typMIME: RTCRtpCodecParameters['mimeType'];
+  liniaFmtpSDP?: RTCRtpCodecParameters['sdpFmtpLine'];
+}
+interface Wy_RTCRtpCodecParameters {
+  readonly typŁadunku: RTCRtpCodecParameters['payloadType'];
+  readonly kanały?: RTCRtpCodecParameters['channels'];
+  readonly częstotliwośćZegara: RTCRtpCodecParameters['clockRate'];
+  readonly typMIME: RTCRtpCodecParameters['mimeType'];
+  readonly liniaFmtpSDP?: RTCRtpCodecParameters['sdpFmtpLine'];
+}
+interface We_RTCRtpHeaderExtensionParameters {
+  zaszyfrowane?: RTCRtpHeaderExtensionParameters['encrypted'];
+  id: RTCRtpHeaderExtensionParameters['id'];
+  uri: RTCRtpHeaderExtensionParameters['uri'];
+}
+interface Wy_RTCRtpHeaderExtensionParameters {
+  readonly zaszyfrowane?: RTCRtpHeaderExtensionParameters['encrypted'];
+}
+interface We_RTCRtcpParameters {
+  cname?: RTCRtcpParameters['cname'];
+  zmniejszonyRozmiar?: RTCRtcpParameters['reducedSize'];
+}
+interface Wy_RTCRtcpParameters {
+  readonly zmniejszonyRozmiar?: RTCRtcpParameters['reducedSize'];
+}
+interface We_AvcEncoderConfig {
+  format?: AvcEncoderConfig['format'];
+}
+interface We_VideoEncoderEncodeOptionsForAvc {
+  kwantyzator?: VideoEncoderEncodeOptionsForAvc['quantizer'];
+}
+interface Wy_EncodedAudioChunkMetadata {
+  readonly konfiguracjaDekodera?: (AudioDecoderConfig & polskie.Wy_AudioDecoderConfig);
+}
+interface We_DeviceMotionEventAccelerationInit {
+  x?: DeviceMotionEventAccelerationInit['x'];
+  y?: DeviceMotionEventAccelerationInit['y'];
+  współrzędnaZ?: DeviceMotionEventAccelerationInit['z'];
+}
+interface We_DeviceMotionEventRotationRateInit {
+  alfa?: DeviceMotionEventRotationRateInit['alpha'];
+  beta?: DeviceMotionEventRotationRateInit['beta'];
+  gamma?: DeviceMotionEventRotationRateInit['gamma'];
+}
+interface We_AuthenticatorSelectionCriteria {
+  sposóbPrzyłączeniaUwierzytelniacza?: AuthenticatorSelectionCriteria['authenticatorAttachment'];
+  wymagajKluczaRezydentnego?: AuthenticatorSelectionCriteria['requireResidentKey'];
+  kluczRezydentny?: AuthenticatorSelectionCriteria['residentKey'];
+  weryfikacjaUżytkownika?: AuthenticatorSelectionCriteria['userVerification'];
+}
+interface Wy_AuthenticatorSelectionCriteria {
+  readonly sposóbPrzyłączeniaUwierzytelniacza?: AuthenticatorSelectionCriteria['authenticatorAttachment'];
+  readonly wymagajKluczaRezydentnego?: AuthenticatorSelectionCriteria['requireResidentKey'];
+  readonly kluczRezydentny?: AuthenticatorSelectionCriteria['residentKey'];
+  readonly weryfikacjaUżytkownika?: AuthenticatorSelectionCriteria['userVerification'];
+}
+interface We_PublicKeyCredentialDescriptor {
+  id: PublicKeyCredentialDescriptor['id'];
+  transporty?: PublicKeyCredentialDescriptor['transports'];
+  typ: PublicKeyCredentialDescriptor['type'];
+}
+interface Wy_PublicKeyCredentialDescriptor {
+  readonly transporty?: PublicKeyCredentialDescriptor['transports'];
+  readonly typ: PublicKeyCredentialDescriptor['type'];
+}
+interface We_AuthenticationExtensionsClientInputs {
+  identyfikatorAplikacji?: AuthenticationExtensionsClientInputs['appid'];
+  właściwościPoświadczenia?: AuthenticationExtensionsClientInputs['credProps'];
+  politykaOchronyPoświadczeń?: AuthenticationExtensionsClientInputs['credentialProtectionPolicy'];
+  wymuśPolitykęOchronyPoświadczeń?: AuthenticationExtensionsClientInputs['enforceCredentialProtectionPolicy'];
+  utwórzSekretHMAC?: AuthenticationExtensionsClientInputs['hmacCreateSecret'];
+  dużyBlob?: (AuthenticationExtensionsLargeBlobInputs | polskie.We_AuthenticationExtensionsLargeBlobInputs);
+  minDługośćPIN?: AuthenticationExtensionsClientInputs['minPinLength'];
+  prf?: (AuthenticationExtensionsPRFInputs | polskie.We_AuthenticationExtensionsPRFInputs);
+}
+interface Wy_AuthenticationExtensionsClientInputs {
+  readonly identyfikatorAplikacji?: AuthenticationExtensionsClientInputs['appid'];
+  readonly właściwościPoświadczenia?: AuthenticationExtensionsClientInputs['credProps'];
+  readonly politykaOchronyPoświadczeń?: AuthenticationExtensionsClientInputs['credentialProtectionPolicy'];
+  readonly wymuśPolitykęOchronyPoświadczeń?: AuthenticationExtensionsClientInputs['enforceCredentialProtectionPolicy'];
+  readonly utwórzSekretHMAC?: AuthenticationExtensionsClientInputs['hmacCreateSecret'];
+  readonly dużyBlob?: (AuthenticationExtensionsLargeBlobInputs & polskie.Wy_AuthenticationExtensionsLargeBlobInputs);
+  readonly minDługośćPIN?: AuthenticationExtensionsClientInputs['minPinLength'];
+}
+interface We_PublicKeyCredentialParameters {
+  alg: PublicKeyCredentialParameters['alg'];
+  typ: PublicKeyCredentialParameters['type'];
+}
+interface Wy_PublicKeyCredentialParameters {
+  readonly typ: PublicKeyCredentialParameters['type'];
+}
+interface We_PublicKeyCredentialRpEntity {
+  id?: PublicKeyCredentialRpEntity['id'];
+  nazwa: PublicKeyCredentialRpEntity['name'];
+}
+interface Wy_PublicKeyCredentialRpEntity {
+  readonly nazwa: PublicKeyCredentialRpEntity['name'];
+}
+interface We_PublicKeyCredentialUserEntity {
+  nazwaWyświetlana: PublicKeyCredentialUserEntity['displayName'];
+  id: PublicKeyCredentialUserEntity['id'];
+  nazwa: PublicKeyCredentialUserEntity['name'];
+}
+interface Wy_PublicKeyCredentialUserEntity {
+  readonly nazwaWyświetlana: PublicKeyCredentialUserEntity['displayName'];
+  readonly nazwa: PublicKeyCredentialUserEntity['name'];
+}
+interface Wy_EncodedVideoChunkMetadata {
+  readonly konfiguracjaDekodera?: (VideoDecoderConfig & polskie.Wy_VideoDecoderConfig);
+}
+interface We_WebTransportHash {
+  algorytm?: WebTransportHash['algorithm'];
+  wartość?: WebTransportHash['value'];
+}
+interface We_KeySystemTrackConfiguration {
+  odporność?: KeySystemTrackConfiguration['robustness'];
+}
+interface We_PaymentCurrencyAmount {
+  waluta: PaymentCurrencyAmount['currency'];
+  wartość: PaymentCurrencyAmount['value'];
+}
+interface We_AuthenticationExtensionsPRFValues {
+  pierwszy: AuthenticationExtensionsPRFValues['first'];
+  sekunda?: AuthenticationExtensionsPRFValues['second'];
+}
+interface Wy_AuthenticationExtensionsPRFValues {
+  readonly pierwszy: AuthenticationExtensionsPRFValues['first'];
+  readonly sekunda?: AuthenticationExtensionsPRFValues['second'];
+}
+interface We_AuthenticationExtensionsLargeBlobInputs {
+  odczyt?: AuthenticationExtensionsLargeBlobInputs['read'];
+  obsługa?: AuthenticationExtensionsLargeBlobInputs['support'];
+  zapisz?: AuthenticationExtensionsLargeBlobInputs['write'];
+}
+interface Wy_AuthenticationExtensionsLargeBlobInputs {
+  readonly odczyt?: AuthenticationExtensionsLargeBlobInputs['read'];
+  readonly obsługa?: AuthenticationExtensionsLargeBlobInputs['support'];
+  readonly zapisz?: AuthenticationExtensionsLargeBlobInputs['write'];
+}
+interface We_AuthenticationExtensionsPRFInputs {
+  eval?: (AuthenticationExtensionsPRFValues | polskie.We_AuthenticationExtensionsPRFValues);
+  evalWedługPoświadczenia?: Record<string, (AuthenticationExtensionsPRFValues | polskie.We_AuthenticationExtensionsPRFValues)>;
+}
+interface Wy_AuthenticationExtensionsPRFInputs {
+  readonly evalWedługPoświadczenia?: Record<string, (AuthenticationExtensionsPRFValues & polskie.Wy_AuthenticationExtensionsPRFValues)>;
+}
 }
 }
 

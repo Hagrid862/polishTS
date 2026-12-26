@@ -12,7 +12,7 @@ const rodzicielskie: Aliasy = {
 const pole: Aliasy = { wartość: 'value', wyłączony: 'disabled', wymagany: 'required' };
 
 const nasłuch = (opcje: string): string =>
-  `<K extends string>(rodzaj: K, nasłuch: ((zdarzenie: ZdarzenieDla<K>) => unknown) | EventListenerObject | null, opcje?: boolean | ${opcje}) => void`;
+  `<C extends EventTarget, K extends string>(this: C, rodzaj: K, nasłuch: ((this: C, zdarzenie: ZdarzenieDla<K, C>) => unknown) | EventListenerObject | null, opcje?: boolean | ${opcje} | polskie.We_${opcje}) => void`;
 
 export const TABELE_DOM: Record<string, Tabela> = {
   celZdarzeń: {

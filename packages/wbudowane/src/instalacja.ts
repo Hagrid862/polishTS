@@ -1,3 +1,5 @@
+import { globalna, zainstalujOpakowanie, type Składowa } from './opcje.js';
+
 /** Polskie aliasy to niewyliczalne akcesory: nie widzi ich iterowanie, kopiowanie ani serializacja. */
 export type Aliasy = Record<string, string>;
 
@@ -58,7 +60,13 @@ const UKRYTE: Record<string, () => object> = {
   StringIterator: () => Object.getPrototypeOf(''[Symbol.iterator]()),
   Generator: () => Object.getPrototypeOf(function* () {}).prototype,
   AsyncGenerator: () => Object.getPrototypeOf(async function* () {}).prototype,
+  GPUError: () => (globalThis as any).GPUError?.prototype,
 };
+
+/** Członkowie z `gen-opcje-*.ts`, którzy biorą albo zwracają zwykłe obiekty. Przed zwykłymi aliasami. */
+export function zainstalujOpakowania(wpisy: [string, string, string, ...Składowa][]): void {
+  for (const [ścieżka, polska, angielska, ...opis] of wpisy) zainstalujOpakowanie(cel(ścieżka), polska, angielska, opis);
+}
 
 /** Tabele z `gen-tabele-*.ts`: składowe na obiektach i żywe nazwy zmiennych globalnych. */
 export function zainstalujWygenerowane(cele: [string, string][], zmienne: string): void {
@@ -71,7 +79,7 @@ export function zainstalujWygenerowane(cele: [string, string][], zmienne: string
     Object.defineProperty(globalThis, polska, {
       configurable: true,
       enumerable: false,
-      get: () => (globalThis as any)[angielska],
+      get: () => globalna(angielska),
       set: (wartość: unknown) => {
         (globalThis as any)[angielska] = wartość;
       },

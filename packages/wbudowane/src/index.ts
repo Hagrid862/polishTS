@@ -4,11 +4,21 @@
  */
 import './typy.js';
 import './gen-typy-es.js';
+import type { TypyGlobalne } from './gen-sygnatury.js';
+import { GLOBALNE_OPCJE, KSZTAŁTY, RĘCZNE_OPCJE, SKŁADOWE_OPCJI } from './gen-opcje-es.js';
 import { CELE, ZMIENNE } from './gen-tabele-es.js';
-import { zainstaluj, zainstalujWygenerowane } from './instalacja.js';
+import { zainstaluj, zainstalujOpakowania, zainstalujWygenerowane } from './instalacja.js';
+import { globalna, zainstalujRęczne, zarejestrujGlobalne, zarejestrujKształty } from './opcje.js';
 import { TABELE } from './tabele.js';
 
-for (const tabela of Object.values(TABELE)) zainstaluj(tabela.obiekt(), tabela.aliasy);
+// Opakowania idą pierwsze: zwykły alias nie nadpisuje tego, co już jest.
+zarejestrujKształty(KSZTAŁTY);
+zarejestrujGlobalne(GLOBALNE_OPCJE);
+for (const tabela of Object.values(TABELE)) {
+  zainstalujRęczne(tabela.obiekt(), tabela.aliasy, tabela.typ, RĘCZNE_OPCJE);
+  zainstaluj(tabela.obiekt(), tabela.aliasy);
+}
+zainstalujOpakowania(SKŁADOWE_OPCJI);
 zainstalujWygenerowane(CELE, ZMIENNE);
 
 export const Tablica = Array;
@@ -35,14 +45,14 @@ export const Data = Date;
 export type Data = Date;
 export const Wyrażenie = RegExp;
 export type Wyrażenie = RegExp;
-export const Błąd = Error;
+export const Błąd = globalna('Error') as TypyGlobalne['Error'];
 export type Błąd = Error;
-export const BłądTypu = TypeError;
-export const BłądZakresu = RangeError;
-export const BłądSkładni = SyntaxError;
-export const BłądOdwołania = ReferenceError;
-export const BłądURI = URIError;
-export const BłądZbiorczy = AggregateError;
+export const BłądTypu = globalna('TypeError') as TypyGlobalne['TypeError'];
+export const BłądZakresu = globalna('RangeError') as TypyGlobalne['RangeError'];
+export const BłądSkładni = globalna('SyntaxError') as TypyGlobalne['SyntaxError'];
+export const BłądOdwołania = globalna('ReferenceError') as TypyGlobalne['ReferenceError'];
+export const BłądURI = globalna('URIError') as TypyGlobalne['URIError'];
+export const BłądZbiorczy = globalna('AggregateError') as TypyGlobalne['AggregateError'];
 export const Funkcja = Function;
 export const AdresURL = URL;
 export type AdresURL = URL;
@@ -54,15 +64,15 @@ export type Przerywacz = AbortController;
 export const konsola = console;
 
 // Opakowania zamiast referencji, żeby działały też sztuczne timery zainstalowane później.
-const wywołaj = (nazwa: string) => (...argumenty: unknown[]): any => (globalThis as any)[nazwa](...argumenty);
+const wywołaj = (nazwa: string) => (...argumenty: unknown[]): any => globalna(nazwa)(...argumenty);
 
 export const ustawLimitCzasu: typeof setTimeout = wywołaj('setTimeout') as typeof setTimeout;
 export const wyczyśćLimitCzasu: typeof clearTimeout = wywołaj('clearTimeout');
 export const ustawInterwał: typeof setInterval = wywołaj('setInterval') as typeof setInterval;
 export const wyczyśćInterwał: typeof clearInterval = wywołaj('clearInterval');
 export const dodajMikrozadanie: typeof queueMicrotask = wywołaj('queueMicrotask');
-export const sklonuj: typeof structuredClone = wywołaj('structuredClone');
-export const pobierz: typeof fetch = wywołaj('fetch');
+export const sklonuj: TypyGlobalne['structuredClone'] = wywołaj('structuredClone');
+export const pobierz: TypyGlobalne['fetch'] = wywołaj('fetch');
 export const zakodujURI: typeof encodeURI = wywołaj('encodeURI');
 export const odkodujURI: typeof decodeURI = wywołaj('decodeURI');
 export const zakodujSkładnikURI: typeof encodeURIComponent = wywołaj('encodeURIComponent');

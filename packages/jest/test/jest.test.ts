@@ -39,6 +39,11 @@ describe('@polishts/jest', () => {
     assert.equal(result.status, 0, result.stderr);
   });
 
+  it('liczy ścieżki atrap względem pliku testu', () => {
+    const result = run('sciezki');
+    assert.equal(result.status, 0, result.stderr);
+  });
+
   it('ma ten sam plik API co @polishts/vitest', () => {
     assert.equal(readFileSync('src/api.cts', 'utf8'), readFileSync('../vitest/src/api.ts', 'utf8'));
   });

@@ -12,6 +12,8 @@ import {
   posprzątaj,
   renderuj,
   renderujHook,
+  sformatuj,
+  użytkownik,
   sformatujDom,
   skonfiguruj,
   utwórzZdarzenie,
@@ -68,4 +70,38 @@ test('dopasowanie, wydruk, zdarzenia i sugestie z polskimi kluczami', () => {
   assert.equal(sugestia.wariant, 'get');
   assert.equal(sugestia.argumentyZapytania[0], 'button');
   element.remove();
+});
+
+test('zapytania, sformatuj i użytkownik przyjmują opcje po polsku', async () => {
+  const kliknięcia: string[] = [];
+  renderuj(
+    createElement('div', null,
+      createElement('button', { onClick: () => kliknięcia.push('zapisz') }, 'Zapisz'),
+      createElement('button', { hidden: true }, 'Ukryty'),
+      createElement('h2', null, 'Tytuł'),
+      createElement('span', { className: 'a' }, 'Tekst'),
+      createElement('p', null, 'Tekst'),
+      createElement('input', { type: 'range', 'aria-label': 'głośność', 'aria-valuenow': 3, defaultValue: 3 })),
+  );
+  const zapisz: HTMLElement = ekran.pobierzPoRoli('button', { nazwa: 'Zapisz' });
+  assert.equal(zapisz.textContent, 'Zapisz');
+  assert.equal(ekran.pobierzWszystkiePoRoli('button', { ukryte: true }).length, 2);
+  assert.equal(ekran.poszukajPoRoli<HTMLHeadingElement>('heading', { poziom: 1 }), null);
+  assert.equal(ekran.pobierzPoRoli('heading', { poziom: 2, nazwa: (nazwa) => nazwa.startsWith('Ty') }).textContent, 'Tytuł');
+  assert.ok(ekran.pobierzPoRoli('slider', { wartość: { teraz: 3 } }).tagName === 'INPUT');
+  assert.equal(ekran.poszukajPoRoli('slider', { wartość: { teraz: 4 } }), null);
+  assert.equal(ekran.pobierzPoTekście('Tekst', { selektor: 'span' }).className, 'a');
+  assert.equal(ekran.pobierzWszystkiePoTekście('Tek', { dokładnie: false }).length, 2);
+  assert.equal((await ekran.znajdźPoTekście('Tek', { dokładnie: false, selektor: 'p' }, { limitCzasu: 100 })).tagName, 'P');
+  await assert.rejects(ekran.znajdźPoTekście('brak', undefined, { limitCzasu: 10, poLimicieCzasu: () => new Error('po limicie') }), /po limicie/);
+
+  const formatowane = sformatuj.format({ a: [1] }, { zwięźle: true });
+  assert.equal(formatowane, '{"a": [1]}');
+  assert.equal(sformatuj.default({ a: { b: 1 } }, { maksGłębia: 1, zwięźle: true }), '{"a": [Object]}');
+
+  const u = użytkownik({ pomińNajechanie: true, sprawdzajZdarzeniaWskaźnika: 0, opóźnienie: null });
+  zapisz.style.pointerEvents = 'none';
+  await u.kliknij(zapisz);
+  assert.deepEqual(kliknięcia, ['zapisz']);
+  posprzątaj();
 });

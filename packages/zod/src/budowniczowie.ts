@@ -3,6 +3,7 @@ import { zKluczami } from '@polishts/klucze';
 import type * as z from 'zod';
 import type * as core from 'zod/v4/core';
 import { PARAMETRY, type PoPolsku } from './parametry.js';
+import { zKontekstem, type KontekstSprawdzenia } from './sprawdzenia.js';
 
 /** Którymi argumentami są parametry; budowniczowie spoza listy ich nie mają. */
 const POZYCJE: Record<string, readonly number[]> = {};
@@ -23,11 +24,17 @@ function opakuj(funkcja: Funkcja, pozycje: readonly number[]): Funkcja {
   return zKluczami(funkcja, { argumenty });
 }
 
-export function zPolskimiParametrami<T extends object>(budowniczowie: T): T & BudowniczowiePoPolsku {
+/** Te dwa oddają funkcji kontekst, więc ich typ zastępuje oryginalny, zamiast go rozszerzać. */
+type Zastąpione = 'przekształć' | 'wstępniePrzetwórz';
+
+export function zPolskimiParametrami<T extends object>(budowniczowie: T): Omit<T, Zastąpione> & BudowniczowiePoPolsku {
   const tabela = budowniczowie as Record<string, any>;
   for (const [nazwa, pozycje] of Object.entries(POZYCJE)) tabela[nazwa] = opakuj(tabela[nazwa], pozycje);
   for (const nazwa of Object.keys(tabela.wymuś)) tabela.wymuś[nazwa] = opakuj(tabela.wymuś[nazwa], [0]);
-  return tabela as T & BudowniczowiePoPolsku;
+  const { przekształć, wstępniePrzetwórz } = tabela;
+  tabela.przekształć = (funkcja: Funkcja) => przekształć(zKontekstem(funkcja));
+  tabela.wstępniePrzetwórz = (funkcja: Funkcja, schemat: unknown) => wstępniePrzetwórz(zKontekstem(funkcja), schemat);
+  return tabela as unknown as Omit<T, Zastąpione> & BudowniczowiePoPolsku;
 }
 
 type Proste<P, W> = (parametry: PoPolsku<P>) => W;
@@ -102,6 +109,9 @@ export interface BudowniczowiePoPolsku {
     części: P,
     parametry: PoPolsku<core.$ZodTemplateLiteralParams>,
   ) => z.ZodTemplateLiteral<core.$PartsToTemplateLiteral<P>>;
+
+  przekształć: <W = unknown, A = unknown>(funkcja: (wartość: A, kontekst: KontekstSprawdzenia<A>) => W) => z.ZodTransform<Awaited<W>, A>;
+  wstępniePrzetwórz: <A, U extends Typ, B = unknown>(funkcja: (wartość: B, kontekst: KontekstSprawdzenia) => A, schemat: U) => z.ZodPreprocess<U>;
 
   wymuś: {
     ciąg: Proste<core.$ZodStringParams, z.ZodCoercedString>;

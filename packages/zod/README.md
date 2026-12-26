@@ -46,7 +46,15 @@ wynik.błąd?.problemy[0].komunikat;
 wynik.błąd?.spłaszcz().błędyFormularza;
 ```
 
-Tak samo działają `doSchematuJson` (`cel`, `niereprezentowalne`), `zeSchematuJson` i `konfigurujZoda` (`błądNiestandardowy`). `z.*`, angielskie metody, eksportowane funkcje sprawdzeń (`sprawdźWarunek`, `minimalnaDługość`) i `kontekst.addIssue` w `sprawdźSzczegółowo` chcą kluczy angielskich.
+Tak samo działają `doSchematuJson` (`cel`, `niereprezentowalne`), `zeSchematuJson` i `konfigurujZoda` (`błądNiestandardowy`). `z.*` i angielskie metody chcą kluczy angielskich.
+
+Po polsku piszesz też parametry eksportowanych funkcji (`minimalnaDługość(2, { komunikat })`, `sprawdźWarunek`, `kodek(a, b, { odkoduj, zakoduj })`), a w `sprawdźSzczegółowo`, `przekształć` i `wstępniePrzetwórz` problem zgłasza `kontekst.dodajProblem`:
+
+```ts
+stała Hasło = schemat.ciąg().sprawdźSzczegółowo((hasło, kontekst) => {
+  jeżeli (hasło.length < 8) kontekst.dodajProblem({ kod: "custom", komunikat: "Za krótkie" });
+});
+```
 
 ## Zachowanie przy imporcie
 
@@ -63,7 +71,7 @@ Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 778 z 913 nazw publicznego API (mierzone: `zod`, `ZodType`, `ZodString`, `ZodNumber`, `ZodArray`, `ZodObject`, `ZodDate`, `typy zod`, `opcje i wyniki zod`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 779 z 913 nazw publicznego API (mierzone: `zod`, `ZodType`, `ZodString`, `ZodNumber`, `ZodArray`, `ZodObject`, `ZodDate`, `typy zod`, `opcje i wyniki zod`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -75,7 +83,7 @@ Polską nazwę ma 778 z 913 nazw publicznego API (mierzone: `zod`, `ZodType`, `Z
 | `ZodObject` | 60 | 0 | 60 |
 | `ZodDate` | 49 | 0 | 49 |
 | `typy zod` | 39 | 0 | 39 |
-| `opcje i wyniki zod` | 176 | 86 | 262 |
+| `opcje i wyniki zod` | 177 | 85 | 262 |
 
 - to samo słowo lub skrót po polsku: `element`, `emoji`, `format`, `symbol`
 - nazwy formatów i standardów bez polskiego odpowiednika (UUID, JWT, IPv4, JSON, HTML…): `base64`, `base64url`, `cidrv4`, `cidrv6`, `cuid`, `cuid2`, `e164`, `guid`, `hex`, `iban`, `ipv4`, `ipv6`, `iso`, `json`, `jwt`, `ksuid`, `mac`, `nanoid`, `ulid`, `uuid`, `uuidv4`, `uuidv6`, `uuidv7`, `xid`
@@ -83,7 +91,9 @@ Polską nazwę ma 778 z 913 nazw publicznego API (mierzone: `zod`, `ZodType`, `Z
 - słowa kluczowe standardu JSON Schema, które `doSchematuJson` i `zeSchematuJson` piszą i czytają dosłownie: `additionalItems`, `additionalProperties`, `allOf`, `anyOf`, `const`, `contains`, `contentEncoding`, `contentMediaType`, `contentSchema`, `dependentRequired`, `dependentSchemas`, `deprecated`, `else`, `examples`, `exclusiveMaximum`, `exclusiveMinimum`, `if`, `items`, `maxContains`, `maxItems`, `maxProperties`, `maximum`, `minContains`, `minItems`, `minProperties`, `not`, `oneOf`, `patternProperties`, `prefixItems`, `propertyNames`, `readOnly`, `then`, `title`, `unevaluatedItems`, `unevaluatedProperties`, `uniqueItems`, `writeOnly`
 - pola klasy `Error`, których szuka sam język: `name`, `stack`
 - wewnętrzne pole definicji schematu (`schemat.def`), które ustawia sam zod: `catchValue`, `checks`, `defaultValue`, `discriminator`, `entries`, `fn`, `getter`, `innerType`, `left`, `parts`, `reverseTransform`, `right`
-- wewnętrzne pole parsera, kompilatora albo sprawdzeń zoda (`@internal`, poza publicznym API): `Err`, `alloc`, `attach`, `callee`, `guard`, `islandable`, `issc`, `onattach`, `postProcessor`
-- Parametry po polsku (`komunikat`, `przerwij`) przyjmują `schemat.*` i polskie metody; `z.*`, angielskie metody, eksportowane funkcje sprawdzeń (`sprawdźWarunek`, `minimalnaDługość`) i `kontekst.addIssue` w `sprawdźSzczegółowo` chcą kluczy angielskich.
+- metody interfejsu `$ZodMemoizer`, które zod sam wywołuje na zapamiętywaczu: `alloc`, `attach`, `guard`
+- wewnętrzne pole parametrów parsera, sprawdzeń (`_zod`) albo konfiguracji (`@internal`), które czyta sam zod: `Err`, `callee`, `issc`, `onattach`, `postProcessor`
+- Parametry po polsku (`komunikat`, `przerwij`) przyjmują `schemat.*`, polskie metody i polskie funkcje; `z.*` i angielskie metody chcą kluczy angielskich.
+- Funkcje `parsujSchematemBezpiecznie` i pokrewne oddają wynik zoda (`success`, `data`); `sukces` i `dane` ma wynik metody `parsujBezpiecznie`.
 - Wynik `doSchematuJson` to JSON Schema, a `meta` zapisuje w nim pola pod nazwami standardu (`title`, `examples`).
 <!-- /po-angielsku -->

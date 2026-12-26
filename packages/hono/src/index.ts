@@ -1,11 +1,13 @@
 /** Hono z polskimi nazwami. Pod spodem zwykłe Hono: te same typy, middleware i `fetch`. */
-import { Hono, type Context, type Env, type Input, type Schema } from 'hono';
+import { Hono, type Context, type Env, type ExecutionContext, type Input, type Schema } from 'hono';
 import { HonoBase } from 'hono/hono-base';
 import { HonoRequest } from 'hono/request';
 import type { TypedResponse } from 'hono/types';
 import type { BodyData } from 'hono/utils/body';
 import type { ContentfulStatusCode, StatusCode } from 'hono/utils/http-status';
-import { zKluczami, type OpisFunkcji } from '@polishts/klucze';
+import type { HonoOptions } from 'hono/hono-base';
+import type { JSONParsed } from 'hono/utils/types';
+import { przełóż, spolszcz, zKluczami, type OpisFunkcji, type ZPolami, type ZPolskimi } from '@polishts/klucze';
 
 /** Opcje odpowiedzi (`ResponseInit`) z polskimi kluczami. */
 export interface OpcjeOdpowiedzi<S extends StatusCode = StatusCode> {
@@ -87,10 +89,18 @@ declare module 'hono' {
     pobierz: this['get'];
     renderuj: this['render'];
     zdarzenie: this['event'];
-    kontekstWykonania: this['executionCtx'];
+    /** `c.executionCtx` platformy, z polskimi nazwami (`poczekajAż`). */
+    kontekstWykonania: ZPolami<ExecutionContext, typeof KONTEKST_WYKONANIA>;
     zakończone: this['finalized'];
     pobierzUkład: this['getLayout'];
     nowaOdpowiedź: this['newResponse'] & ((dane: Dane | null, opcje: OpcjeOdpowiedzi) => Response);
+    /** `c.json` z polskimi kluczami opcji. */
+    jakoJson: this['json'] & (<T extends {} | null | undefined, Kod extends ContentfulStatusCode = ContentfulStatusCode>(
+      obiekt: T,
+      opcje: OpcjeOdpowiedzi<Kod>,
+    ) => Response & TypedResponse<JSONParsed<T>, Kod, 'json'>);
+    /** `c.html` z polskimi kluczami opcji. */
+    jakoHtml: this['html'] & (<T extends string | Promise<string>>(html: T, opcje: OpcjeOdpowiedzi<ContentfulStatusCode>) => T extends string ? Response : Promise<Response>);
     ustawUkład: this['setLayout'];
     ustawRenderowanie: this['setRenderer'];
   }
@@ -163,8 +173,18 @@ const KONTEKST = {
   zakończone: 'finalized',
   pobierzUkład: 'getLayout',
   nowaOdpowiedź: 'newResponse',
+  jakoJson: 'json',
+  jakoHtml: 'html',
   ustawUkład: 'setLayout',
   ustawRenderowanie: 'setRenderer',
+} as const;
+
+/** Obiekt platformy (`ExecutionContext`, `FetchEvent`) dostaje polskie nazwy przy odczycie z `c`. */
+const KONTEKST_WYKONANIA = {
+  poczekajAż: 'waitUntil',
+  przepuśćPrzyWyjątku: 'passThroughOnException',
+  właściwości: 'props',
+  eksporty: 'exports',
 } as const;
 
 const ŻĄDANIE = {
@@ -196,6 +216,8 @@ const OPCJE: Record<string, OpisFunkcji> = {
   tekst: { argumenty: [undefined, INIT] },
   treść: { argumenty: [undefined, INIT] },
   nowaOdpowiedź: { argumenty: [undefined, INIT] },
+  jakoJson: { argumenty: [undefined, INIT] },
+  jakoHtml: { argumenty: [undefined, INIT] },
   ustawNagłówek: { argumenty: [undefined, undefined, { dopisz: 'append' }] },
   parsujTreść: { argumenty: [{ wszystkie: 'all', kropki: 'dot' }] },
   zamontuj: { argumenty: [undefined, undefined, { obsługaOpcji: 'optionHandler', zastąpŻądanie: 'replaceRequest' }] },
@@ -208,6 +230,7 @@ function aliasy(klasa: { prototype: object }, tabela: Record<string, string>): v
       configurable: true,
       get(this: any) {
         const wartość = this[angielska];
+        if (angielska === 'executionCtx' || angielska === 'event') return spolszcz(wartość, KONTEKST_WYKONANIA);
         if (typeof wartość !== 'function') return wartość;
         const związana = wartość.bind(this) as (...argumenty: unknown[]) => unknown;
         return Object.hasOwn(OPCJE, polska) ? zKluczami(związana, OPCJE[polska]!) : związana;
@@ -239,11 +262,16 @@ aliasy(HonoBase, APLIKACJA);
 aliasy(klasaKontekstu(), KONTEKST);
 aliasy(HonoRequest, ŻĄDANIE);
 
+/** Opcje `new Hono()` po polsku. */
+const APLIKACJI = { ścisły: 'strict', trasownik: 'router', pobierzŚcieżkę: 'getPath' } as const;
+
+export type OpcjeAplikacji<E extends Env = Env> = ZPolskimi<HonoOptions<E>, typeof APLIKACJI>;
+
 /** `new Hono<E>()` z polskimi nazwami. */
 export function utwórzAplikację<E extends Env = Env, S extends Schema = {}, BasePath extends string = '/'>(
-  opcje?: ConstructorParameters<typeof Hono<E, S, BasePath>>[0],
+  opcje?: OpcjeAplikacji<E>,
 ): Hono<E, S, BasePath> {
-  const aplikacja = new Hono<E, S, BasePath>(opcje);
+  const aplikacja = new Hono<E, S, BasePath>(przełóż(opcje, APLIKACJI));
   // Domyślne 404 po polsku; `gdyNieZnaleziono` je zastępuje.
   aplikacja.notFound((c) => c.text('404 Nie znaleziono', 404));
   return aplikacja;

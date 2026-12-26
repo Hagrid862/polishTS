@@ -70,6 +70,29 @@ export function przełóż<T>(obiekt: T, tabela: Record<string, string> = KLUCZE
   return (kopia ?? obiekt) as T;
 }
 
+/** Numer ostatniego parametru; opcje w date-fns stoją zawsze na końcu. */
+type NumerOstatniego<A extends unknown[]> =
+  Required<A> extends [unknown, unknown, unknown] ? '2' : Required<A> extends [unknown, unknown] ? '1' : '0';
+/**
+ * Argumenty funkcji date-fns, w których ostatni (opcje) przyjmuje też polskie klucze. Odwzorowanie
+ * krotki zachowuje nazwy parametrów i nie przeszkadza we wnioskowaniu typów dat.
+ */
+export type ZPolskimiOpcjami<A extends unknown[]> = {
+  [K in keyof A]: K extends NumerOstatniego<A> ? Opcje<NonNullable<A[K]>> : A[K];
+};
+
+/**
+ * Ta sama funkcja date-fns, której opcje (ostatni argument) mogą mieć polskie klucze. Typy zostają
+ * generyczne, więc np. `UTCDate` na wejściu daje `UTCDate` na wyjściu.
+ */
+export function zOpcjami<A extends unknown[], R>(funkcja: (...argumenty: A) => R): (...argumenty: ZPolskimiOpcjami<A>) => R {
+  return ((...argumenty: unknown[]) => {
+    const ostatni = argumenty.length - 1;
+    if (ostatni >= 0) argumenty[ostatni] = przełóż(argumenty[ostatni]);
+    return funkcja(...(argumenty as A));
+  }) as never;
+}
+
 /** Dodaje do wyniku odczyt polskimi nazwami; nie pojawiają się przy wypisywaniu i porównywaniu. */
 export function zPolskimiPolami<T extends Duration>(czas: T): T & CzasTrwania {
   for (const [polski, angielski] of Object.entries(KLUCZE_CZASU)) {

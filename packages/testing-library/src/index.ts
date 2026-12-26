@@ -16,18 +16,23 @@ import {
   type RenderResult,
 } from '@testing-library/react';
 import { przełóż, spolszcz as dodajPolskiePola } from '@polishts/klucze';
-import { userEvent, type Options as OpcjeUżytkownika } from '@testing-library/user-event';
+import { userEvent } from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import {
   OPCJE_CZEKANIA,
   OPCJE_HOOKA,
   OPCJE_RENDEROWANIA,
-  OPCJE_WYDRUKU,
+  OPCJE_UŻYTKOWNIKA,
+  OPCJE_ZAPYTAŃ_TEKSTOWYCH,
+  SCHEMAT_ROLI,
+  SCHEMAT_WYDRUKU,
   WYNIK_HOOKA,
   type OpcjeCzekania,
   type OpcjeHookaPoPolsku,
   type OpcjeRenderowaniaPoPolsku,
+  type OpcjeUżytkownikaPoPolsku,
   type Pokaż,
+  type ZapytaniePoPolsku,
   type WynikHooka,
 } from './opcje.js';
 
@@ -87,15 +92,22 @@ type Angielskie = `${Rodzaje[keyof Rodzaje]}${Cechy[keyof Cechy]}`;
 export type Zapytania = {
   [K in `${keyof Rodzaje}|${keyof Cechy}` as K extends `${infer R}|${infer C}` ? `${R}${C}` : never]:
     K extends `${infer R extends keyof Rodzaje}|${infer C extends keyof Cechy}`
-      ? (typeof screen)[`${Rodzaje[R]}${Cechy[C]}`]
+      ? (typeof screen)[`${Rodzaje[R]}${Cechy[C]}`] & ZapytaniePoPolsku<R, C>
       : never;
 };
+
+type Funkcja = (...argumenty: any[]) => any;
+
+/** Drugi argument zapytania to opcje dopasowania, trzeci (w `znajdź…`) opcje czekania. */
+const zPolskimiOpcjami = (zapytanie: Funkcja, opcjeDopasowania: Parameters<typeof przełóż>[1]): Funkcja =>
+  (...argumenty) => zapytanie(...argumenty.map((a, i) => (i === 1 ? przełóż(a, opcjeDopasowania) : i === 2 ? przełóż(a, OPCJE_CZEKANIA) : a)));
 
 function spolszcz(źródło: object): Zapytania {
   const wynik: Record<string, unknown> = {};
   for (const [rodzaj, kind] of Object.entries(RODZAJE)) {
     for (const [cecha, by] of Object.entries(CECHY)) {
-      wynik[rodzaj + cecha] = (źródło as Record<string, unknown>)[kind + by];
+      const zapytanie = (źródło as Record<string, Funkcja>)[kind + by]!;
+      wynik[rodzaj + cecha] = zPolskimiOpcjami(zapytanie, cecha === 'PoRoli' ? SCHEMAT_ROLI : OPCJE_ZAPYTAŃ_TEKSTOWYCH);
     }
   }
   return wynik as Zapytania;
@@ -103,7 +115,7 @@ function spolszcz(źródło: object): Zapytania {
 
 /** `debug` z polskimi kluczami opcji wydruku (trzeci argument). */
 const pokażPrzez = (debug: (...argumenty: any[]) => void): Pokaż =>
-  ((element?: unknown, maksDługość?: number, opcje?: object) => debug(element, maksDługość, przełóż(opcje, OPCJE_WYDRUKU))) as Pokaż;
+  ((element?: unknown, maksDługość?: number, opcje?: object) => debug(element, maksDługość, przełóż(opcje, SCHEMAT_WYDRUKU))) as Pokaż;
 
 /** Zapytania po całym dokumencie. */
 export const ekran: Zapytania & { pokaż: Pokaż } = Object.assign(spolszcz(screen), {
@@ -159,8 +171,8 @@ export interface Użytkownik {
 }
 
 /** Symulowany użytkownik (`userEvent.setup()`); na każdą akcję trzeba poczekać. */
-export function użytkownik(opcje?: OpcjeUżytkownika): Użytkownik {
-  const u = userEvent.setup(opcje);
+export function użytkownik(opcje?: OpcjeUżytkownikaPoPolsku): Użytkownik {
+  const u = userEvent.setup(przełóż(opcje, OPCJE_UŻYTKOWNIKA));
   return {
     kliknij: (e) => u.click(e),
     kliknijDwukrotnie: (e) => u.dblClick(e),
@@ -190,7 +202,6 @@ export const zdarzenia = {
   opuść: (cel: Cel, dane?: {}) => fireEvent.blur(cel, dane),
 };
 
-type Funkcja = (...argumenty: any[]) => any;
 const zOpcjamiCzekania = (czekaj: Funkcja): Funkcja => (cel, opcje) => czekaj(cel, przełóż(opcje, OPCJE_CZEKANIA));
 
 /** `waitFor`; opcje po polsku (`limitCzasu`, `odstępCzasu`) lub po angielsku. */
@@ -217,8 +228,12 @@ export type {
   KonfiguracjaZPolami,
   OpcjeCzekania,
   OpcjeHookaPoPolsku,
+  OpcjeDopasowaniaPoPolsku,
   OpcjeRenderowaniaPoPolsku,
+  OpcjeRoli,
+  OpcjeUżytkownikaPoPolsku,
   OpcjeWydruku,
+  OpcjeZapytańTekstowych,
   Pokaż,
   WynikHooka,
   ZmianaKonfiguracji,

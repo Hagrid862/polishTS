@@ -27,6 +27,10 @@
       "types": "./dist/pg.d.ts",
       "default": "./dist/pg.js"
     },
+    "./mysql": {
+      "types": "./dist/mysql.d.ts",
+      "default": "./dist/mysql.js"
+    },
     "./node-sqlite": {
       "types": "./dist/node-sqlite.d.ts",
       "default": "./dist/node-sqlite.js"

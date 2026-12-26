@@ -109,3 +109,26 @@ export const parsujTekst = zKluczami(express.text, { argumenty: [OPCJE_TEKSTU] }
 export const parsujSurowe = zKluczami(express.raw, { argumenty: [PARSER] }) as Parser<OpcjeParsowaniaSurowego>;
 /** `express.static`. @tłumaczy static */
 export const statyczne = zKluczami(express.static, { argumenty: [undefined, OPCJE_STATYCZNE] }) as (katalog: string, opcje?: OpcjePlikówStatycznych) => express.RequestHandler;
+
+/** Nazwy ustawień `app.set` po polsku. `etag` i `x-powered-by` to nazwy nagłówków HTTP. */
+export const USTAWIENIA = {
+  'rozróżnianie wielkości liter w trasach': 'case sensitive routing',
+  'ścisłe trasy': 'strict routing',
+  'środowisko': 'env',
+  'parser zapytania': 'query parser',
+  'przesunięcie subdomen': 'subdomain offset',
+  'ufaj pośrednikowi': 'trust proxy',
+  'katalog szablonów': 'views',
+  'pamięć podręczna szablonów': 'view cache',
+  'silnik szablonów': 'view engine',
+  'nazwa funkcji zwrotnej jsonp': 'jsonp callback name',
+  'kodowanie json': 'json escape',
+  'funkcja zamieniająca json': 'json replacer',
+  'wcięcia json': 'json spaces',
+} as const;
+
+/** Nazwa ustawienia: polska, angielska albo własna. */
+export type Ustawienie = keyof typeof USTAWIENIA | (string & {});
+
+export const angielskieUstawienie = (nazwa: unknown): string =>
+  (typeof nazwa === 'string' && Object.hasOwn(USTAWIENIA, nazwa) ? USTAWIENIA[nazwa as keyof typeof USTAWIENIA] : nazwa) as string;

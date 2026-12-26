@@ -1,5 +1,6 @@
 /** zustand z polskimi nazwami. Magazyn to zwykły magazyn zustand, tylko z dodatkowymi polskimi metodami. */
 import { create, createStore, type Mutate, type StateCreator, type StoreApi, type StoreMutatorIdentifier, type UseBoundStore } from 'zustand';
+import { spolszczMiddleware, type NarzędziaPoPolsku, type UtrwalaniePoPolsku } from './api.js';
 
 /** Polskie nazwy metod magazynu. Typy bierzemy z samego magazynu, więc zmiany middleware'u zostają. */
 export type MetodyMagazynu<S extends StoreApi<unknown>> = {
@@ -7,7 +8,8 @@ export type MetodyMagazynu<S extends StoreApi<unknown>> = {
   pobierzStanPoczątkowy: S['getInitialState'];
   ustawStan: S['setState'];
   subskrybuj: S['subscribe'];
-};
+} & (S extends { persist: infer P } ? { persist: UtrwalaniePoPolsku<P> } : unknown) &
+  (S extends { devtools: infer D } ? { devtools: NarzędziaPoPolsku<D> } : unknown);
 
 /** Hook magazynu: `useLicznik((s) => s.licznik)` oraz `useLicznik.pobierzStan()`. */
 export type HookMagazynu<S extends StoreApi<unknown>> = UseBoundStore<S> & MetodyMagazynu<S>;
@@ -30,6 +32,7 @@ export interface UtwórzMagazynBezReacta {
 function spolszcz(fabryka: (inicjalizator: any) => any): any {
   const utwórz = (inicjalizator: any) => {
     const magazyn = fabryka(inicjalizator);
+    spolszczMiddleware(magazyn);
     return Object.assign(magazyn, {
       pobierzStan: magazyn.getState,
       pobierzStanPoczątkowy: magazyn.getInitialState,

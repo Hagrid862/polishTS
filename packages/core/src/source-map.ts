@@ -1,4 +1,6 @@
 import { GenMapping, addMapping, setSourceContent, toEncodedMap } from '@jridgewell/gen-mapping';
+import { spolszcz, type ZPolami } from '@polishts/klucze';
+import { POLA_MAPY } from './polskie.js';
 import type { RawMapping } from './generator.js';
 import type { TranslatedSource } from './translator.js';
 
@@ -9,6 +11,8 @@ export interface SourceMap {
   names: string[];
   mappings: string;
 }
+
+export type PolskaMapa = ZPolami<SourceMap, typeof POLA_MAPY>;
 
 function lineStarts(text: string): number[] {
   const starts = [0];
@@ -28,7 +32,7 @@ function position(starts: number[], offset: number): { line: number; column: num
 }
 
 /** Babel mapuje na przetłumaczony TypeScript; przenosi każde mapowanie z powrotem na polskie źródło. */
-export function remapSourceMap(source: string, translated: TranslatedSource, mappings: RawMapping[], filename: string): SourceMap {
+export function remapSourceMap(source: string, translated: TranslatedSource, mappings: RawMapping[], filename: string): PolskaMapa {
   const from = lineStarts(translated.code);
   const to = lineStarts(source);
   const map = new GenMapping();
@@ -42,5 +46,5 @@ export function remapSourceMap(source: string, translated: TranslatedSource, map
       original: position(to, translated.sourceOffsets[offset] ?? source.length),
     });
   }
-  return toEncodedMap(map) as unknown as SourceMap;
+  return spolszcz(toEncodedMap(map) as unknown as SourceMap, POLA_MAPY) as PolskaMapa;
 }

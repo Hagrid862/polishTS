@@ -2,7 +2,9 @@
  * Klasy TanStack Query z polskimi metodami, polami i kluczami opcji. Metody są na prototypach, więc
  * mają je także obiekty utworzone przez samą bibliotekę (np. zapytania w pamięci).
  */
-import { przełóż, spolszcz, zKluczami, type Schemat, type ZPolami, type ZPolskimi } from '@polishts/klucze';
+import { spolszcz, type Schemat, type ZPolami, type ZPolskimi } from '@polishts/klucze';
+import { zKluczami, type FunkcjaZapytaniaPoPolsku, type KontekstMutacji } from './kontekst.js';
+import type { OpcjeNieskończoneZPolskimiKluczami, ZapytanieZListy } from './hooki.js';
 import {
   CancelledError,
   InfiniteQueryObserver,
@@ -26,6 +28,9 @@ import {
   type MutationObserverResult,
   type MutationState,
   type QueryCacheConfig,
+  type QueryCacheNotifyEvent,
+  type MutationCacheNotifyEvent,
+  type SkipToken,
   type QueryClientConfig,
   type QueryFilters,
   type QueryKey,
@@ -36,7 +41,7 @@ import {
   type TimeoutProvider,
 } from '@tanstack/react-query';
 import { aliasy, type Przekład } from './aliasy.js';
-import type { OpcjeMutacjiZPolskimiKluczami, OpcjeZPolskimiKluczami, ZPolskimStanem, ZPolskimiPolami } from './klucze.js';
+import { dopiszPolaWyniku, type MutujPoPolsku, type OpcjeMutacjiZPolskimiKluczami, type OpcjeZPolskimiKluczami, type ZPolskimStanem, type ZPolskimiPolami } from './klucze.js';
 import {
   DOSTAWCA_CZASU,
   FILTRY,
@@ -53,11 +58,30 @@ import {
   POLA_WYNIKU,
   SCHEMAT_KONFIGURACJI,
   WSZYSTKIE_OPCJE,
-  spolszczKażdy,
+  ZDARZENIE,
 } from './tabele.js';
 
 const stan = (wartość: object) => spolszcz(wartość, POLA_STANU);
-const wynikObserwatora = (wartość: unknown) => spolszczKażdy(wartość, POLA_WYNIKU);
+const wynikObserwatora = (wartość: unknown): unknown =>
+  Array.isArray(wartość) ? (wartość.forEach(dopiszPolaWyniku), wartość) : dopiszPolaWyniku(wartość);
+const zdarzeniePamięci = (zdarzenie: unknown) => spolszcz(zdarzenie, ZDARZENIE);
+
+type Funkcja = (...argumenty: any[]) => any;
+
+/** `subskrybuj`, którego słuchacz dostaje obiekty z polskimi polami. */
+function subskrybujPoPolsku(prototyp: object, przekształć: (wartość: unknown) => unknown): void {
+  const opakowane = new WeakMap<Funkcja, Funkcja>();
+  Object.defineProperty(prototyp, 'subskrybuj', {
+    configurable: true,
+    writable: true,
+    value: function (this: { subscribe: (słuchacz: Funkcja) => () => void }, słuchacz: Funkcja) {
+      // Jedno opakowanie na słuchacza, żeby ponowna subskrypcja nie dodawała drugiej.
+      let opakowany = opakowane.get(słuchacz);
+      if (!opakowany) opakowane.set(słuchacz, (opakowany = (wartość: unknown) => słuchacz(przekształć(wartość))));
+      return this.subscribe(opakowany);
+    },
+  });
+}
 
 // ——— Wspólne ———
 
@@ -79,6 +103,8 @@ const USUWALNE = {
 // `Subscribable` i `Removable` to klasy bazowe, których biblioteka nie eksportuje.
 aliasy(Object.getPrototypeOf(QueryCache.prototype), SUBSKRYBOWALNE, { nasłuchujący: 'listeners' });
 aliasy(Object.getPrototypeOf(Query.prototype), USUWALNE, { czasPrzechowywania: 'gcTime' });
+for (const pamięć of [QueryCache, MutationCache]) subskrybujPoPolsku(pamięć.prototype, zdarzeniePamięci);
+for (const obserwator of [QueryObserver, MutationObserver, QueriesObserver]) subskrybujPoPolsku(obserwator.prototype, wynikObserwatora);
 
 // ——— Pamięć zapytań i mutacji ———
 
@@ -248,12 +274,26 @@ aliasy(CancelledError.prototype, {}, { przywróćStan: 'revert', cicho: 'silent'
 
 // ——— Klasy, którym przekłada się opcje konstruktora ———
 
-type Funkcja = (...argumenty: any[]) => any;
 const zOpcjami = <K>(klasa: K, ...argumenty: (Schemat | Readonly<Record<string, string>> | undefined)[]): K =>
   zKluczami(klasa as unknown as Funkcja, { argumenty }) as unknown as K;
 
-export type DomyślneZapytań = ZPolskimi<NonNullable<DefaultOptions['queries']>, typeof OPCJE_ZAPYTANIA>;
-export type DomyślneMutacji = ZPolskimi<NonNullable<DefaultOptions['mutations']>, typeof OPCJE_MUTACJI>;
+export type DomyślneZapytań = Omit<ZPolskimi<NonNullable<DefaultOptions['queries']>, typeof OPCJE_ZAPYTANIA>, 'funkcjaZapytania'> & {
+  funkcjaZapytania?: FunkcjaZapytaniaPoPolsku<unknown> | SkipToken;
+};
+type FunkcjeMutacji = 'funkcjaMutacji' | 'przyMutacji' | 'poSukcesie' | 'przyBłędzie' | 'poZakończeniu';
+export type DomyślneMutacji = Omit<ZPolskimi<NonNullable<DefaultOptions['mutations']>, typeof OPCJE_MUTACJI>, FunkcjeMutacji>
+  & Pick<OpcjeMutacjiZPolskimiKluczami<any, DefaultError, any, any>, FunkcjeMutacji>;
+
+/** `onSuccess`, `onError`… pamięci zapytań: dostają zapytanie, które ma polskie metody. */
+export type OpcjePamięciZapytańPoPolsku = ZPolskimi<QueryCacheConfig, typeof OPCJE_PAMIĘCI>;
+
+type DowolnaMutacja = Mutation<unknown, unknown, unknown>;
+export type OpcjePamięciMutacjiPoPolsku = MutationCacheConfig & {
+  przyMutacji?: (zmienne: unknown, mutacja: DowolnaMutacja, kontekst: KontekstMutacji) => unknown;
+  poSukcesie?: (dane: unknown, zmienne: unknown, wynik: unknown, mutacja: DowolnaMutacja, kontekst: KontekstMutacji) => unknown;
+  przyBłędzie?: (błąd: DefaultError, zmienne: unknown, wynik: unknown, mutacja: DowolnaMutacja, kontekst: KontekstMutacji) => unknown;
+  poZakończeniu?: (dane: unknown, błąd: DefaultError | null, zmienne: unknown, wynik: unknown, mutacja: DowolnaMutacja, kontekst: KontekstMutacji) => unknown;
+};
 
 type Domyślne = DefaultOptions & {
   queries?: DomyślneZapytań;
@@ -290,27 +330,34 @@ export const KlientZapytań = zOpcjami(QueryClient, SCHEMAT_KONFIGURACJI) as new
 export type KlientZapytań = QueryClient;
 
 /** `QueryCache`. @tłumaczy QueryCache */
-export const PamięćZapytań = zOpcjami(QueryCache, OPCJE_PAMIĘCI) as new (konfiguracja?: ZPolskimi<QueryCacheConfig, typeof OPCJE_PAMIĘCI>) => QueryCache;
+export const PamięćZapytań = zOpcjami(QueryCache, OPCJE_PAMIĘCI) as new (konfiguracja?: OpcjePamięciZapytańPoPolsku) => QueryCache;
 export type PamięćZapytań = QueryCache;
 
 /** `MutationCache`. @tłumaczy MutationCache */
-export const PamięćMutacji = zOpcjami(MutationCache, OPCJE_PAMIĘCI) as new (konfiguracja?: ZPolskimi<MutationCacheConfig, typeof OPCJE_PAMIĘCI>) => MutationCache;
+export const PamięćMutacji = zOpcjami(MutationCache, OPCJE_PAMIĘCI) as new (konfiguracja?: OpcjePamięciMutacjiPoPolsku) => MutationCache;
 export type PamięćMutacji = MutationCache;
 
 /** `QueryObserver`. @tłumaczy QueryObserver */
-export const ObserwatorZapytania = zOpcjami(QueryObserver, undefined, OPCJE_ZAPYTANIA);
+export const ObserwatorZapytania = zOpcjami(QueryObserver, undefined, OPCJE_ZAPYTANIA) as typeof QueryObserver & (new <
+  F = unknown, E = DefaultError, D = F, K extends QueryKey = QueryKey,
+>(klient: QueryClient, opcje: OpcjeZPolskimiKluczami<F, E, D, K>) => QueryObserver<F, E, D, F, K>);
 export type ObserwatorZapytania<F = unknown, E = DefaultError, D = F, Q = F, K extends QueryKey = QueryKey> = QueryObserver<F, E, D, Q, K>;
 
 /** `InfiniteQueryObserver`. @tłumaczy InfiniteQueryObserver */
-export const ObserwatorZapytaniaNieskończonego = zOpcjami(InfiniteQueryObserver, undefined, OPCJE_ZAPYTANIA);
+export const ObserwatorZapytaniaNieskończonego = zOpcjami(InfiniteQueryObserver, undefined, OPCJE_ZAPYTANIA) as typeof InfiniteQueryObserver & (new <
+  F, E = DefaultError, D = InfiniteData<F>, K extends QueryKey = QueryKey, P = unknown,
+>(klient: QueryClient, opcje: OpcjeNieskończoneZPolskimiKluczami<F, E, D, K, P>) => InfiniteQueryObserver<F, E, D, K, P>);
 export type ObserwatorZapytaniaNieskończonego<F = unknown, E = DefaultError, D = InfiniteData<F>, K extends QueryKey = QueryKey, P = unknown> = InfiniteQueryObserver<F, E, D, K, P>;
 
 /** `MutationObserver`. @tłumaczy MutationObserver */
-export const ObserwatorMutacji = zOpcjami(MutationObserver, undefined, OPCJE_MUTACJI);
+export const ObserwatorMutacji = zOpcjami(MutationObserver, undefined, OPCJE_MUTACJI) as typeof MutationObserver & (new <
+  D = unknown, E = DefaultError, Z = void, K = unknown,
+>(klient: QueryClient, opcje: OpcjeMutacjiZPolskimiKluczami<D, E, Z, K>) => MutationObserver<D, E, Z, K>);
 export type ObserwatorMutacji<D = unknown, E = DefaultError, Z = void, K = unknown> = MutationObserver<D, E, Z, K>;
 
 /** `QueriesObserver`. @tłumaczy QueriesObserver */
-export const ObserwatorZapytań = zOpcjami(QueriesObserver, undefined, OPCJE_ZAPYTANIA, OPCJE_WIELU);
+export const ObserwatorZapytań = zOpcjami(QueriesObserver, undefined, OPCJE_ZAPYTANIA, OPCJE_WIELU) as typeof QueriesObserver
+  & (new <W = QueryObserverResult[]>(klient: QueryClient, zapytania: ZapytanieZListy[], opcje?: { subskrybowane?: boolean }) => QueriesObserver<W>);
 export type ObserwatorZapytań<W = QueryObserverResult[]> = QueriesObserver<W>;
 
 /** `CancelledError`. @tłumaczy CancelledError */
@@ -326,10 +373,13 @@ type Filtry = ZPolskimi<QueryFilters, typeof FILTRY>;
 type FiltryMutacji = ZPolskimi<MutationFilters, typeof FILTRY>;
 type Odświeżanie = ZPolskimi<RefetchOptions, typeof OPCJE_ODŚWIEŻANIA>;
 type Dane = ZPolskimi<SetDataOptions & { manual: boolean }, typeof OPCJE_DANYCH>;
+type Słuchacz<A> = (wartość: A) => void;
+type Subskrybuj<A> = (słuchacz: Słuchacz<A>) => () => void;
+type Zdarzenie<Z> = ZPolami<Z, typeof ZDARZENIE>;
 
 declare module '@tanstack/react-query' {
   interface QueryCache {
-    subskrybuj: QueryCache['subscribe'];
+    subskrybuj: Subskrybuj<Zdarzenie<QueryCacheNotifyEvent>>;
     maNasłuchujących(): boolean;
     przySubskrypcji(): void;
     przyAnulowaniuSubskrypcji(): void;
@@ -349,7 +399,7 @@ declare module '@tanstack/react-query' {
   }
 
   interface MutationCache {
-    subskrybuj: MutationCache['subscribe'];
+    subskrybuj: Subskrybuj<Zdarzenie<MutationCacheNotifyEvent>>;
     maNasłuchujących(): boolean;
     przySubskrypcji(): void;
     przyAnulowaniuSubskrypcji(): void;
@@ -424,7 +474,7 @@ declare module '@tanstack/react-query' {
   }
 
   interface QueryObserver<TQueryFnData, TError, TData, TQueryData, TQueryKey> {
-    subskrybuj: QueryObserver<TQueryFnData, TError, TData, TQueryData, TQueryKey>['subscribe'];
+    subskrybuj: Subskrybuj<ZPolskimiPolami<QueryObserverResult<TData, TError>>>;
     maNasłuchujących(): boolean;
     przySubskrypcji(): void;
     przyAnulowaniuSubskrypcji(): void;
@@ -456,7 +506,7 @@ declare module '@tanstack/react-query' {
   }
 
   interface MutationObserver<TData, TError, TVariables, TOnMutateResult> {
-    subskrybuj: MutationObserver<TData, TError, TVariables, TOnMutateResult>['subscribe'];
+    subskrybuj: Subskrybuj<ZPolskimiPolami<MutationObserverResult<TData, TError, TVariables, TOnMutateResult>>>;
     maNasłuchujących(): boolean;
     przySubskrypcji(): void;
     przyAnulowaniuSubskrypcji(): void;
@@ -466,12 +516,12 @@ declare module '@tanstack/react-query' {
     przyZmianieMutacji: MutationObserver<TData, TError, TVariables, TOnMutateResult>['onMutationUpdate'];
     pobierzBieżącyWynik(): ZPolskimiPolami<MutationObserverResult<TData, TError, TVariables, TOnMutateResult>>;
     zresetuj(): void;
-    mutuj: MutationObserver<TData, TError, TVariables, TOnMutateResult>['mutate'];
+    mutuj: MutujPoPolsku<MutationObserver<TData, TError, TVariables, TOnMutateResult>['mutate']>;
     readonly opcje: MutationObserver<TData, TError, TVariables, TOnMutateResult>['options'];
   }
 
   interface QueriesObserver<TCombinedResult> {
-    subskrybuj: QueriesObserver<TCombinedResult>['subscribe'];
+    subskrybuj: Subskrybuj<ZPolskimiPolami<QueryObserverResult>[]>;
     maNasłuchujących(): boolean;
     przySubskrypcji(): void;
     przyAnulowaniuSubskrypcji(): void;

@@ -65,4 +65,27 @@ describe('@polishts/hono', () => {
     assert.equal((await aplikacja.żądanie('/pusto')).headers.get('x-c'), '4');
     assert.equal(await (await aplikacja.żądanie('/obce/x')).text(), '/obce/x opcja');
   });
+
+  it('daje polskie nazwy obiektu platformy z `c.kontekstWykonania`', async () => {
+    const czekane: Promise<unknown>[] = [];
+    let przepuszczone = 0;
+    const platforma = {
+      props: { kto: 'Ala' },
+      waitUntil(obietnica: Promise<unknown>) {
+        czekane.push(obietnica);
+      },
+      passThroughOnException() {
+        przepuszczone++;
+      },
+    };
+    const aplikacja = utwórzAplikację().pobierz('/', (c) => {
+      c.kontekstWykonania.poczekajAż(Promise.resolve(1));
+      c.kontekstWykonania.przepuśćPrzyWyjątku();
+      return c.tekst((c.kontekstWykonania.właściwości as { kto: string }).kto);
+    });
+    const odpowiedź = await aplikacja.żądanie('/', {}, {}, platforma);
+    assert.equal(await odpowiedź.text(), 'Ala');
+    assert.equal(czekane.length, 1);
+    assert.equal(przepuszczone, 1);
+  });
 });

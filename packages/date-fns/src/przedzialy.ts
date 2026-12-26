@@ -100,3 +100,16 @@ export function ustaw<D extends Date, W extends Date = D>(data: d.DateArg<D>, wa
 export function formatujRfc3339(data: Data, opcje?: Opcje<d.FormatRFC3339Options>): string {
   return d.formatRFC3339(data, przełóż(opcje));
 }
+
+type OpcjeJęzykaIntl = Opcje<d.IntlFormatLocaleOptions> | { lokalizacja: d.IntlFormatLocaleOptions['locale'] };
+
+/** `intlFormat`: opcje formatu to zwykłe `Intl.DateTimeFormatOptions`, a język można podać jako `lokalizacja`. */
+export function formatujIntl(data: Data, opcjeJęzyka?: OpcjeJęzykaIntl): string;
+export function formatujIntl(data: Data, opcjeFormatu: d.IntlFormatFormatOptions, opcjeJęzyka?: OpcjeJęzykaIntl): string;
+export function formatujIntl(data: Data, ...opcje: (object | undefined)[]): string {
+  return (d.intlFormat as (...argumenty: unknown[]) => string)(data, ...opcje.map((o) => przełóż(o)));
+}
+
+export function ustawOpcjeDomyślne(opcje: Opcje<Parameters<typeof d.setDefaultOptions>[0]>): void {
+  d.setDefaultOptions(przełóż(opcje));
+}

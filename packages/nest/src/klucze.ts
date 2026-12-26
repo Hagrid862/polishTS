@@ -104,7 +104,7 @@ export const STRUMIEŃ = { typ: 'type', dyspozycja: 'disposition', długość: '
 export const KONTROLER = { ścieżka: 'path', zasięg: 'scope', trwały: 'durable', wersja: 'version' } as const;
 export const WSTRZYKIWALNY = { zasięg: 'scope', trwały: 'durable' } as const;
 export const PARAMETR_ODPOWIEDZI = { przepuść: 'passthrough' } as const;
-export const ZDARZENIA_SERWERA = { metoda: 'method', maksDługośćOczekujących: 'maxPendingDataLength' } as const;
+export const OPCJE_SSE = { metoda: 'method', maksDługośćOczekujących: 'maxPendingDataLength' } as const;
 export const MAPOWANIE = { ścieżka: 'path', metoda: 'method' } as const;
 
 export const WERSJONOWANIE = {

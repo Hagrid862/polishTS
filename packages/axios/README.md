@@ -54,7 +54,7 @@ spróbuj {
 | `przyPostępieWysyłania` | `onUploadProgress` |
 | `przyPostępiePobierania` | `onDownloadProgress` |
 
-`uwierzytelnienie` przyjmuje też `{ użytkownik, hasło }`. Angielskie nazwy opcji nadal działają; gdy podasz obie, wygrywa polska. `domyślne` i przechwytywacze żądań pracują na zwykłych obiektach axiosa (angielskie pola).
+`uwierzytelnienie` przyjmuje też `{ użytkownik, hasło }`. Angielskie nazwy opcji nadal działają; gdy podasz obie, wygrywa polska. `klient.domyślne`, konfiguracja w przechwytywaczach oraz `odpowiedź.konfiguracja` i `błąd.konfiguracja` mają te same pola także po polsku (odczyt i zapis), np. `domyślne.limitCzasu = 5000` albo `konfiguracja.nagłówki.ustaw("x-a", "1")`. Grupy domyślnych nagłówków to `domyślne.nagłówki.wspólne`, `.pobierz`, `.dodaj` itd. Kopia `{ ...konfiguracja }` ma tylko angielskie pola, ale polskie klucze dopisane do niej w przechwytywaczu żądań działają. `użyj` przyjmuje też `synchronicznie` i `uruchomGdy`.
 
 Po polsku można też pisać opcje `serializatorFormularza`, `serializatorParametrów` i trzeci argument `naFormData`: `kropki` (`dots`), `indeksy` (`indexes`), `maksGłębia` (`maxDepth`), `metaznaczniki` (`metaTokens`), `odwiedzający` (`visitor`), `zakoduj` (`encode`), `serializuj` (`serialize`).
 
@@ -88,5 +88,5 @@ Polską nazwę ma 245 z 259 nazw publicznego API (mierzone: `axios`, `AxiosInsta
 - wymaga tego protokół języka (`Error.name`, `toString`): `name`, `toString`
 - standardowe składowe `FormData` i formularza HTML, które axios woła lub czyta sam na przekazanym obiekcie: `append`, `submit`
 - nazwa klasy standardu WHATWG przekazywana dosłownie: `Blob`
-- Pola odpowiedzi i konfiguracji czytane z obiektów samego axiosa (`axios.create().defaults`, przechwytywacze) zostają takie jak w axiosie.
+- Polskie pola mają obiekty z polskiego klienta (`domyślne`, konfiguracja w `przechwytywacze`, odpowiedzi i błędy), nie zwykła instancja z `axios.create()`.
 <!-- /po-angielsku -->

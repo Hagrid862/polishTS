@@ -128,7 +128,19 @@ export type KonfiguracjaPoPolsku = ZPolskimi<Konfiguracja, typeof OPCJE_KONFIGUR
   kolejność?: ZPolskimi<NonNullable<Konfiguracja['sequence']>, typeof OPCJE_KOLEJNOŚCI>;
 };
 
-/** Funkcje `vi`, których opcje można pisać po polsku. */
+/**
+ * Vitest znajduje plik testu w stosie wywołań: szuka ramki `Object.doMock` i bierze następną. Funkcja
+ * `vi` wołana bez obiektu daje ramkę `doMock`, więc pasuje dopiero ta metoda i ścieżka liczy się od testu.
+ */
+const ŚCIEŻKI = {
+  doMock(ścieżka: string, fabryka?: (() => unknown) | { szpieguj?: boolean; spy?: boolean }): Atrapy {
+    const { doMock } = vi;
+    doMock(ścieżka, przełóż(fabryka, OPCJE_PODMIANY) as never);
+    return api.atrapa;
+  },
+};
+
+/** Funkcje `vi`, których opcje można pisać po polsku, i te, które zależą od miejsca wywołania. */
 const Z_OPCJAMI = {
   /** `vi.useFakeTimers` */
   fikcyjnyCzas(opcje?: FikcyjnyCzas): void {
@@ -148,10 +160,12 @@ const Z_OPCJAMI = {
     return vi.mocked(wartość, przełóż(opcje, OPCJE_ZAATRAPOWANIA) as { partial: true; deep: true });
   },
   /** `vi.doMock`; zamiast fabryki można podać `{ szpieguj: true }`. */
-  podmieńModuł(ścieżka: string, fabryka?: (() => unknown) | { szpieguj?: boolean; spy?: boolean }): Atrapy {
-    vi.doMock(ścieżka, przełóż(fabryka, OPCJE_PODMIANY) as never);
-    return api.atrapa;
-  },
+  podmieńModuł: ŚCIEŻKI.doMock,
+  // Ścieżki względne vitest liczy od pliku, który woła funkcję `vi`, więc to muszą być same funkcje `vi`.
+  cofnijPodmianęModułu: vi.doUnmock,
+  cofnijAtrapęModułu: vi.unmock,
+  importujPrawdziwy: vi.importActual,
+  importujAtrapę: vi.importMock as (ścieżka: string) => Promise<any>,
 };
 
 export const atrapa = Object.assign(api.atrapa, Z_OPCJAMI) as Omit<Atrapy, keyof typeof Z_OPCJAMI> & typeof Z_OPCJAMI;

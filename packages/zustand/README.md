@@ -65,7 +65,16 @@ stała useKoszyk = utwórzMagazyn<Koszyk>()(
 | schowek (zwykły obiekt) | `pobierz`, `ustaw`, `skasuj` | `getItem`, `setItem`, `removeItem` |
 | `narzędziaDeweloperskie` | `nazwa`, `włączone`, `typAkcjiAnonimowej`, `nazwaMagazynu`, `kreatoryAkcji` | `name`, `enabled`, `anonymousActionType`, `store`, `actionCreators` |
 
-Metody `magazyn.persist` (`rehydrate`, `clearStorage`, `setOptions`…) i `magazyn.devtools.cleanup` zostają po angielsku.
+W magazynach z `utwórzMagazyn` i `utwórzMagazynBezReacta` także `magazyn.persist` i `magazyn.devtools` mają polskie metody:
+
+| PolishTS | zustand |
+|---|---|
+| `persist.nawodnijPonownie()` | `persist.rehydrate()` |
+| `persist.ustawOpcje()`, `persist.pobierzOpcje()` | `persist.setOptions()`, `persist.getOptions()` |
+| `persist.wyczyśćSchowek()` | `persist.clearStorage()` |
+| `persist.czyNawodniono()` | `persist.hasHydrated()` |
+| `persist.przyNawadnianiu()`, `persist.poNawodnieniu()` | `persist.onHydrate()`, `persist.onFinishHydration()` |
+| `devtools.posprzątaj()` | `devtools.cleanup()` |
 
 Uruchomienie: `pltsn plik.pltsx` z paczki `@polishts/node`.
 
@@ -84,5 +93,5 @@ Polską nazwę ma 47 z 47 nazw publicznego API (mierzone: `zustand`, `zustand/mi
 | `opcje i wyniki zustand` | 3 | 0 | 3 |
 | `opcje i wyniki zustand/middleware` | 17 | 0 | 17 |
 
-- Metody `magazyn.persist` (`rehydrate`, `setOptions`) i `magazyn.devtools.cleanup` nie są mierzone i zostają po angielsku.
+- Polskie metody `magazyn.persist` i `magazyn.devtools` są tylko w magazynach z `utwórzMagazyn` i `utwórzMagazynBezReacta`; licznik ich nie mierzy.
 <!-- /po-angielsku -->

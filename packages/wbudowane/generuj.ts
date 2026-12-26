@@ -3,15 +3,23 @@ import { writeFileSync } from 'node:fs';
 import { CELE as CELE_DOM } from './src/gen-tabele-dom.js';
 import { CELE as CELE_ES } from './src/gen-tabele-es.js';
 import { CELE as CELE_NODE } from './src/gen-tabele-node.js';
+import { SYGNATURY } from './src/gen-sygnatury.js';
 import { TABELE_DOM } from './src/tabele-dom.js';
-import { TABELE_NODE, ZOSTAJE_NODE } from './src/tabele-node.js';
+import { TABELE_NODE, TABELE_STRUMIENI, ZOSTAJE_NODE } from './src/tabele-node.js';
 import { TABELE, ZOSTAJE, type Tabela } from './src/tabele.js';
 import { ZDARZENIA_DOM, ZDARZENIA_NODE } from './src/zdarzenia.js';
 
 function interfejs(typ: string, odwołanie: string, tabela: Tabela, pominięte: string[] = []): string {
   const pola = Object.entries(tabela.aliasy)
     .filter(([, angielska]) => !pominięte.includes(angielska))
-    .map(([polska, angielska]) => `      ${tabela.stałe?.includes(polska) ? 'readonly ' : ''}${polska}: ${tabela.typy?.[polska] ?? `${odwołanie}['${angielska}']`};`);
+    .flatMap(([polska, angielska]) => {
+      // Członkowie z opcjami lub wynikami mają sygnatury z polskimi kluczami.
+      const sygnatury = tabela.typy?.[polska] ? undefined : SYGNATURY[`${typ.replace(/<.*$/, '')}.${polska}`];
+      // `tools/pokrycie.mjs` czyta pary z deklaracji, a sygnatura nie wymienia angielskiej nazwy.
+      if (sygnatury) return [`      // @tłumaczy ${angielska}`, ...sygnatury.map((linia) => `      ${linia}`)];
+      const znak = tabela.opcjonalne?.includes(polska) ? '?' : '';
+      return [`      ${tabela.stałe?.includes(polska) ? 'readonly ' : ''}${polska}${znak}: ${tabela.typy?.[polska] ?? `${odwołanie}['${angielska}']`};`];
+    });
   return `    interface ${typ} {\n${pola.join('\n')}\n    }\n`;
 }
 
@@ -24,6 +32,14 @@ export function deklaracje(tabele: Record<string, Tabela>): string {
 }
 
 const kod = (tekst: string): string => `\`${tekst}\``;
+
+const { emiter: _emiter, ...bezEmitera } = TABELE_NODE;
+const tabeleNode = { ...bezEmitera, ...TABELE_STRUMIENI };
+
+const klasaStrumienia = (klasa: string, tabele: string[]): string => `  interface ${klasa} {
+${tabele.flatMap((nazwa) => Object.entries(TABELE_STRUMIENI[nazwa]!.aliasy).map(([polska, angielska]) => `    ${polska}: ${klasa}['${angielska}'];`)).join('\n')}
+  }
+`;
 
 const NAZWANE = new Set([...CELE_ES, ...CELE_DOM, ...CELE_NODE].flatMap(([, napis]) => napis.split(' ').map((para) => para.split(':')[1]!)));
 
@@ -64,7 +80,7 @@ konsola.wypisz(liczby.posortowana().mapuj((x) => x * 2).połącz(", "));
 
 Import dodaje do prototypów **niewyliczalne** akcesory: \`tablica.mapuj\` czyta \`tablica.map\` w chwili wywołania. \`for…in\`, \`Object.keys\` i \`JSON.stringify\` ich nie widzą, istniejąca właściwość o tej samej nazwie ma pierwszeństwo, a do \`Object.prototype\` nic nie trafia (metody obiektów są statyczne: \`Obiekt.klucze(x)\`).
 
-Ograniczenia: aliasy nie istnieją w innym „realm” (\`vm\`, \`iframe\`); \`length\` funkcji i tablice typowane (\`Uint8Array\` itd.) nie dostają polskich nazw; metoda dostępna dopiero w nowszym silniku (np. \`Set.union\`) ma alias, który tam, gdzie jej brak, zwraca \`undefined\`.
+Ograniczenia: aliasy nie istnieją w innym „realm” (\`vm\`, \`iframe\`); \`length\` funkcji nie dostaje polskiej nazwy; metoda dostępna dopiero w nowszym silniku (np. \`Set.union\`) ma alias, który tam, gdzie jej brak, zwraca \`undefined\`.
 
 ## Eksporty
 
@@ -78,9 +94,27 @@ Poza tabelami poniżej (ręcznie dobranymi, mają pierwszeństwo) każda globaln
 - wartości (\`DaneFormularza\`, \`kryptografia\`, \`Refleksja\`…) to niewyliczalne nazwy w \`globalThis\`, czytane na żywo z angielskich,
 - składowe (\`Refleksja.ma\`…) to aliasy na prototypach i obiektach, jak w tabelach.
 
+## Opcje i wyniki
+
+Metody i konstruktory przyjmują polskie klucze opcji, a zwracane zwykłe obiekty mają polskie pola:
+
+\`\`\`ts
+stała odpowiedź = oczekuj pobierz("/api", { metoda: "POST", treść: "a", nagłówki: { "x-a": "1" } });
+stała cena = (1234.5).naCiągLokalny("pl-PL", { styl: "currency", waluta: "PLN" });
+rzuć nowy Błąd("nie udało się", { przyczyna: błąd });
+dla (stała trafienie spośród tekst.dopasujWszystkie(/\\d+/g)) konsola.wypisz(trafienie.pozycjaDopasowania);
+przycisk.dodajNasłuch("kliknięcie", (zdarzenie) => zdarzenie.pozycjaX, { raz: prawda });
+\`\`\`
+
+Tak działają nazwy polskie: metoda pod polską nazwą (\`naCiągLokalny\`), konstruktor pod polską nazwą globalną (\`ŻądanieHttp\`, \`Intl.FormatLiczby\`) oraz eksporty \`pobierz\`, \`sklonuj\` i \`Błąd\`. Angielskie \`fetch\` czy \`new Request\` przyjmują tylko angielskie klucze. Kopia z przełożonymi kluczami powstaje wyłącznie ze zwykłego obiektu w miejscu opcji; dane (treść żądania, \`JSON\`, \`sklonuj\`) przechodzą bez zmian, a polskie pola wyników są niewyliczalne.
+
+\`dodajNasłuch("zmiana", …)\` słucha \`change\` i \`zmiana\`, żeby własne zdarzenia o polskich nazwach nadal działały.
+
 ## Co zostaje po angielsku
 
-- Właściwości obiektów z opcjami i wynikami zwracanymi jako zwykłe literały (np. \`{ cause }\`, \`{ once: true }\`, wynik \`match\`): nie mają prototypu, na którym można dopiąć alias.
+- Nazwy przekazywane dosłownie: rozszerzenia WebGL, zapis JSON z WebAuthn, JWK i Web Push, identyfikatory statystyk WebRTC, konfiguracja GYP (\`process.config\`).
+- To, co silnik lub język czyta po nazwie: \`then\`, \`handleEvent\`, \`length\` obiektu tablicopodobnego, operacje na zbiorach, kontekst dekoratorów, \`import.meta\`, \`arguments\`.
+- Pełna lista pól z powodami: \`tools/zostaje.mjs\` (klucz \`wbudowane\`); pilnuje jej \`node tools/pokrycie.mjs wbudowane\`.
 - \`require\`, \`module\`, \`exports\`, \`__dirname\`, \`__filename\`: istnieją tylko w modułach CommonJS, nie w \`globalThis\`.
 - Nazwy standardów takie same po polsku (np. \`URL\`, \`JSON\`, \`CSS\`, \`status\`).
 
@@ -94,12 +128,14 @@ Nazwy zdarzeń: ${Object.entries(ZDARZENIA_DOM).map(([polska, angielska]) => `${
 
 ## Node.js (\`/node\`)
 
-${spis(TABELE_NODE, ZOSTAJE_NODE)}
+${spis({ ...TABELE_NODE, ...TABELE_STRUMIENI }, ZOSTAJE_NODE)}
 Nazwy zdarzeń: ${Object.entries(ZDARZENIA_NODE).map(([polska, angielska]) => `${kod(polska)} → ${kod(angielska)}`).join(', ')}.
 `;
 
-export const PLIKI: Record<string, string> = {
-  'README.md': README,
+/** Sygnatury wyników odwołują się do `ZPolami`, więc plik musi go zaimportować. */
+const zImportami = (treść: string): string => (treść.includes('ZPolami<') ? treść.replace('declare global', "import type { ZPolami } from '@polishts/klucze';\n\ndeclare global") : treść);
+
+const PLIKI_TYPÓW: Record<string, string> = {
   'src/typy.ts': `// Plik generowany przez generuj.ts — nie edytuj ręcznie.
 /// <reference lib="esnext" preserve="true" />
 
@@ -121,7 +157,25 @@ ${Object.entries(TABELE_NODE['emiter']!.aliasy).map(([polska, angielska]) => `  
 }
 
 declare global {
-${deklaracje({ bufor: TABELE_NODE['bufor']!, buforStatyczny: TABELE_NODE['buforStatyczny']! })}}
+${deklaracje(Object.fromEntries(Object.entries(tabeleNode).filter(([, t]) => !t.typ.startsWith('NodeJS.'))))}}
+
+declare global {
+  namespace NodeJS {
+${Object.values(tabeleNode).filter((t) => t.typ.startsWith('NodeJS.')).map((t) => interfejs(t.typ.slice('NodeJS.'.length), t.typ, t)).join('\n')}
+    interface ErrnoException {
+      numerBłędu?: number | undefined;
+      kod?: string | undefined;
+      ścieżkaPliku?: string | undefined;
+      wywołanieSystemowe?: string | undefined;
+    }
+  }
+}
+
+// Klasy z modułu \`stream\` implementują interfejsy wyżej, więc dostają te same nazwy.
+declare module 'stream' {
+${klasaStrumienia('Readable', ['strumieńOdczytu'])}
+${klasaStrumienia('Writable', ['strumieńZapisu'])}
+${klasaStrumienia('Duplex', ['strumieńZapisu'])}}
 
 export {};
 `,
@@ -135,6 +189,11 @@ ${deklaracje(TABELE_DOM)}}
 
 export {};
 `,
+};
+
+export const PLIKI: Record<string, string> = {
+  'README.md': README,
+  ...Object.fromEntries(Object.entries(PLIKI_TYPÓW).map(([plik, treść]) => [plik, zImportami(treść)])),
 };
 
 if (import.meta.filename === process.argv[1]) {

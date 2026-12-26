@@ -74,7 +74,10 @@ export function pary(plik) {
     }
     if (ts.isVariableDeclaration(węzeł) && ts.isIdentifier(węzeł.name) && eksportowany(węzeł)) {
       const typ = węzeł.type;
-      if (typ && ts.isTypeQueryNode(typ)) jakoEksport(ts.isQualifiedName(typ.exprName) ? typ.exprName.right.text : typ.exprName.text, węzeł.name.text);
+      // `export const Błąd = … as TypyGlobalne['Error']`
+      const napisany = typ ?? (węzeł.initializer && ts.isAsExpression(węzeł.initializer) ? węzeł.initializer.type : undefined);
+      if (napisany && ts.isIndexedAccessTypeNode(napisany) && ts.isLiteralTypeNode(napisany.indexType) && ts.isStringLiteral(napisany.indexType.literal)) jakoEksport(napisany.indexType.literal.text, węzeł.name.text);
+      else if (typ && ts.isTypeQueryNode(typ)) jakoEksport(ts.isQualifiedName(typ.exprName) ? typ.exprName.right.text : typ.exprName.text, węzeł.name.text);
       else if (węzeł.initializer && ts.isPropertyAccessExpression(węzeł.initializer)) jakoEksport(węzeł.initializer.name.text, węzeł.name.text);
       else if (węzeł.initializer && ts.isIdentifier(węzeł.initializer)) jakoEksport(węzeł.initializer.text, węzeł.name.text);
       else if (węzeł.initializer && ts.isArrowFunction(węzeł.initializer)) jakoEksport(wołana(węzeł.initializer.body), węzeł.name.text);

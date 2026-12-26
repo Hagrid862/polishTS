@@ -1,4 +1,6 @@
 import { ATRYBUTY, TRANSLATIONS, type SourceMap } from '@polishts/core';
+import { przełóż, spolszcz, type Przełożone, type ZPolami } from '@polishts/klucze';
+import { POLA_MAPY, POLA_PARY, POLA_POZYCJI, POLA_ZAKRESU } from './polskie.js';
 
 const atrybuty = new Map<string, string>(Object.entries(ATRYBUTY));
 
@@ -38,9 +40,9 @@ function lastAtOrBefore<T>(items: readonly T[], value: number, key: (item: T) =>
   return found;
 }
 
-export function offsetToPosition(text: string, offset: number, starts = lineStarts(text)): { line: number; column: number } {
+export function offsetToPosition(text: string, offset: number, starts = lineStarts(text)): ZPolami<{ line: number; column: number }, typeof POLA_POZYCJI> {
   const line = lastAtOrBefore(starts, offset, (start) => start);
-  return { line: line + 1, column: offset - starts[line]! + 1 };
+  return spolszcz({ line: line + 1, column: offset - starts[line]! + 1 }, POLA_POZYCJI) as ZPolami<{ line: number; column: number }, typeof POLA_POZYCJI>;
 }
 
 /** Wiersz i kolumna (od 1) na przesunięcie UTF-16, przycięte do długości tekstu. */
@@ -58,6 +60,11 @@ export interface Pair {
   source: number;
   sourceLength: number;
 }
+
+export type PolishPair = ZPolami<Pair, typeof POLA_PARY>;
+type Span = ZPolami<{ start: number; length: number }, typeof POLA_ZAKRESU>;
+
+const zakres = (start: number, length: number): Span => spolszcz({ start, length }, POLA_ZAKRESU) as Span;
 
 function equivalent(source: string, generated: string): boolean {
   if (source === generated || TRANSLATIONS[source] === generated || atrybuty.get(source) === generated) return true;
@@ -110,9 +117,9 @@ export class Mapping {
   private readonly byGenerated: Pair[] = [];
   private readonly bySource: Pair[];
 
-  constructor(source: string, generated: string, map: SourceMap) {
+  constructor(source: string, generated: string, map: SourceMap | Przełożone<SourceMap, typeof POLA_MAPY>) {
     const sourceTokens = tokenize(source);
-    const marks = anchors(map, generated, source);
+    const marks = anchors(przełóż(map, POLA_MAPY) as SourceMap, generated, source);
     let j = 0;
     for (const token of tokenize(generated)) {
       const anchor = marks.get(token.start);
@@ -133,9 +140,10 @@ export class Mapping {
   }
 
   /** Sparowany token zawierający przesunięcie w kodzie wygenerowanym. */
-  atGenerated(offset: number): Pair | undefined {
+  atGenerated(offset: number): PolishPair | undefined {
     const pair = this.byGenerated[lastAtOrBefore(this.byGenerated, offset, (p) => p.generated)];
-    return pair && offset < pair.generated + pair.generatedLength ? pair : undefined;
+    // Polskie pola dostają dopiero pary oddawane na zewnątrz; wszystkich jest tysiące.
+    return pair && offset < pair.generated + pair.generatedLength ? (spolszcz(pair, POLA_PARY) as PolishPair) : undefined;
   }
 
   toSource(offset: number): number {
@@ -146,13 +154,13 @@ export class Mapping {
   }
 
   /** Przelicza półotwarty zakres z kodu wygenerowanego. */
-  spanToSource(start: number, length: number): { start: number; length: number } {
+  spanToSource(start: number, length: number): Span {
     const from = this.toSource(start);
-    if (length <= 0) return { start: from, length: 0 };
+    if (length <= 0) return zakres(from, 0);
     const last = start + length - 1;
     const pair = this.atGenerated(last);
     const end = pair && last === pair.generated + pair.generatedLength - 1 ? pair.source + pair.sourceLength : this.toSource(last) + 1;
-    return { start: from, length: Math.max(end - from, 1) };
+    return zakres(from, Math.max(end - from, 1));
   }
 
   toGenerated(offset: number): number {
@@ -160,5 +168,23 @@ export class Mapping {
     if (!pair) return 0;
     const inside = offset - pair.source;
     return pair.generated + (inside >= pair.sourceLength ? pair.generatedLength : Math.min(inside, pair.generatedLength - 1));
+  }
+
+  // Polskie nazwy metod.
+  // @tłumaczy atGenerated toSource spanToSource toGenerated
+  naPozycjiWygenerowanej(przesunięcie: number): PolishPair | undefined {
+    return this.atGenerated(przesunięcie);
+  }
+
+  doŹródła(przesunięcie: number): number {
+    return this.toSource(przesunięcie);
+  }
+
+  zakresDoŹródła(początek: number, długość: number): Span {
+    return this.spanToSource(początek, długość);
+  }
+
+  doWygenerowanego(przesunięcie: number): number {
+    return this.toGenerated(przesunięcie);
   }
 }

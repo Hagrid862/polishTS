@@ -1,6 +1,7 @@
 /** Socket.IO (serwer) z polskimi nazwami. Te same klasy i typy zdarzeń co w `socket.io`. */
 import { Namespace, Server, Socket, type DefaultEventsMap, type ServerOptions } from 'socket.io';
 import { przełóż, zKluczami } from '@polishts/klucze';
+import { mostek } from './mostek.js';
 
 type Zdarzenia = Record<string, any>;
 
@@ -41,6 +42,9 @@ declare module 'socket.io' {
     emitujMiędzySerweramiZPotwierdzeniem: this['serverSideEmitWithAck'];
     gniazda: this['sockets'];
     zapisz: this['write'];
+    /** Chronione `emitReserved` i `emitUntyped`: nadpisanie w podklasie pod polską nazwą jest publiczne. */
+    emitujZastrzeżone(zdarzenie: string, ...argumenty: any[]): boolean;
+    emitujNietypowane(zdarzenie: string, ...argumenty: any[]): boolean;
   }
 
   interface Namespace<ListenEvents extends Zdarzenia, EmitEvents extends Zdarzenia, ServerSideEvents extends Zdarzenia, SocketData> {
@@ -69,6 +73,9 @@ declare module 'socket.io' {
     emitujMiędzySerweramiZPotwierdzeniem: this['serverSideEmitWithAck'];
     gniazda: this['sockets'];
     zapisz: this['write'];
+    /** Chronione `emitReserved` i `emitUntyped`: nadpisanie w podklasie pod polską nazwą jest publiczne. */
+    emitujZastrzeżone(zdarzenie: string, ...argumenty: any[]): boolean;
+    emitujNietypowane(zdarzenie: string, ...argumenty: any[]): boolean;
   }
 
   interface Socket<ListenEvents extends Zdarzenia, EmitEvents extends Zdarzenia, ServerSideEvents extends Zdarzenia, SocketData> {
@@ -110,6 +117,9 @@ declare module 'socket.io' {
     odzyskane: this['recovered'];
     żądanie: this['request'];
     zapisz: this['write'];
+    /** Chronione `emitReserved` i `emitUntyped`: nadpisanie w podklasie pod polską nazwą jest publiczne. */
+    emitujZastrzeżone(zdarzenie: string, ...argumenty: any[]): boolean;
+    emitujNietypowane(zdarzenie: string, ...argumenty: any[]): boolean;
   }
 
   interface BroadcastOperator<EmitEvents extends Zdarzenia, SocketData> {
@@ -282,6 +292,7 @@ function aliasy(prototyp: object, ...tabele: Record<string, string>[]): void {
   }
 }
 
+mostek(Server.prototype, { emitujZastrzeżone: 'emitReserved', emitujNietypowane: 'emitUntyped' });
 aliasy(Server.prototype, NADAWANIE, GNIAZDA, ZDARZENIA, SERWER, SERWER_RESZTA);
 aliasy(Namespace.prototype, NADAWANIE, GNIAZDA, ZDARZENIA, PRZESTRZEŃ, PRZESTRZEŃ_RESZTA);
 aliasy(Socket.prototype, NADAWANIE, ZDARZENIA, GNIAZDO, GNIAZDO_RESZTA);

@@ -6,10 +6,12 @@ import './pola.js';
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite';
 import type { DrizzleConfig } from 'drizzle-orm';
 import { drizzle, type SqliteRemoteDatabase } from 'drizzle-orm/sqlite-proxy';
+import { przełóż, type Przełożone } from '@polishts/klucze';
+import { POŁĄCZENIA } from './konfiguracja.js';
 
 export function utwórzBazęNodeSqlite<Schemat extends Record<string, unknown> = Record<string, never>>(
   połączenie: DatabaseSync,
-  opcje?: DrizzleConfig<Schemat>,
+  opcje?: DrizzleConfig<Schemat> | Przełożone<DrizzleConfig<Schemat>, typeof POŁĄCZENIA>,
 ): SqliteRemoteDatabase<Schemat> {
   return drizzle<Schemat>(async (zapytanie, parametry, metoda) => {
     const polecenie = połączenie.prepare(zapytanie);
@@ -22,5 +24,5 @@ export function utwórzBazęNodeSqlite<Schemat extends Record<string, unknown> =
     polecenie.setReturnArrays(true);
     const wiersze: unknown = metoda === 'get' ? polecenie.get(...wartości) : polecenie.all(...wartości);
     return { rows: wiersze as unknown[] };
-  }, opcje);
+  }, przełóż(opcje, POŁĄCZENIA) as DrizzleConfig<Schemat> | undefined);
 }

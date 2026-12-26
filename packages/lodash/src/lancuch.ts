@@ -5,7 +5,7 @@
  */
 import { spolszcz, przełóż } from '@polishts/klucze';
 import { chain, type DebouncedFunc } from 'lodash-es';
-import { KLUCZE_ODBICIA, KLUCZE_DŁAWIENIA, KLUCZE_SKRACANIA, KLUCZE_SZABLONU, POLA_ODROCZONEJ, type OpcjeOdbicia, type OpcjeDławienia, type OpcjeSkracania, type OpcjeSzablonu, type PolaOdroczonej } from './opcje.js';
+import { KLUCZE_ODBICIA, KLUCZE_DŁAWIENIA, KLUCZE_SKRACANIA, KLUCZE_SZABLONU, KLUCZE_USTAWIEŃ_SZABLONÓW, POLA_ODROCZONEJ, type OpcjeOdbicia, type OpcjeDławienia, type OpcjeSkracania, type OpcjeSzablonu, type PolaOdroczonej } from './opcje.js';
 
 export const METODY_ŁAŃCUCHA = {
   podzielNaPorcje: 'chunk', bezPustych: 'compact', sklej: 'concat', różnica: 'difference',
@@ -90,8 +90,8 @@ export const METODY_ŁAŃCUCHA = {
 
 type Pole<T, K extends string> = T extends { [P in K]: infer W } ? W : never;
 
-/** Polskie nazwy metod opakowania; każda ma sygnatury angielskiej metody. */
-export interface MetodyŁańcucha {
+/** Polskie nazwy wspólne dla łańcucha i obiektu `_`; każda ma sygnatury angielskiej metody. */
+export interface MetodyWspólne {
   podzielNaPorcje: Pole<this, 'chunk'>;
   bezPustych: Pole<this, 'compact'>;
   sklej: Pole<this, 'concat'>;
@@ -212,7 +212,6 @@ export interface MetodyŁańcucha {
   zakodujHtml: Pole<this, 'escape'>;
   odkodujHtml: Pole<this, 'unescape'>;
   zakodujRegExp: Pole<this, 'escapeRegExp'>;
-  zapamiętaj: Pole<this, 'memoize'>;
   raz: Pole<this, 'once'>;
   poWywołaniach: Pole<this, 'after'>;
   przedWywołaniami: Pole<this, 'before'>;
@@ -391,6 +390,11 @@ export interface MetodyŁańcucha {
   różnicaSymetrycznaWedług: Pole<this, 'xorBy'>;
   różnicaSymetrycznaZ: Pole<this, 'xorWith'>;
   obiektZListGłęboko: Pole<this, 'zipObjectDeep'>;
+}
+
+/** Polskie nazwy metod opakowania: wspólne i te, które są tylko w łańcuchu. */
+export interface MetodyŁańcucha extends MetodyWspólne {
+  zapamiętaj: Pole<this, 'memoize'>;
   zdejmij: Pole<this, 'pop'>;
   dodajNaKoniec: Pole<this, 'push'>;
   zdejmijPierwszy: Pole<this, 'shift'>;
@@ -445,3 +449,31 @@ for (const [polska, [angielska, numer, klucze]] of Object.entries(Z_OPCJAMI)) {
 }
 // Pozostałe (i nic więcej: nazwy z `Z_OPCJAMI` już tu są).
 spolszcz(prototyp, METODY_ŁAŃCUCHA);
+
+/* Obiekt `_` (domyślny eksport lodash-es) to sama funkcja opakowująca: dostaje te same nazwy. */
+const lodash = (prototyp as { constructor: unknown }).constructor as Record<string, any>;
+const TYLKO_ŁAŃCUCH: ReadonlySet<string> = new Set(['zdejmij', 'dodajNaKoniec', 'zdejmijPierwszy', 'sortuj', 'zmodyfikuj', 'dodajNaPoczątek', 'zatwierdź', 'zWartością', 'wartość']);
+
+const zdefiniuj = (nazwa: string, opis: PropertyDescriptor): void => {
+  if (!(nazwa in lodash)) Object.defineProperty(lodash, nazwa, { configurable: true, ...opis });
+};
+for (const [polska, [angielska, numer, klucze]] of Object.entries(Z_OPCJAMI)) {
+  // Na `_` pierwszym argumentem jest wartość, więc opcje stoją o jeden dalej niż w łańcuchu.
+  zdefiniuj(polska, {
+    writable: true,
+    value(this: Record<string, any>, ...args: unknown[]) {
+      if (args.length > numer + 1) args[numer + 1] = przełóż(args[numer + 1], klucze);
+      const wynik = this[angielska](...args);
+      return angielska === 'debounce' || angielska === 'throttle' ? spolszcz(wynik, POLA_ODROCZONEJ) : wynik;
+    },
+  });
+}
+zdefiniuj('zapamiętaj', {
+  writable: true,
+  value(this: Record<string, any>, ...args: unknown[]) {
+    return spolszcz(this.memoize(...args), { pamięćPodręczna: 'cache' });
+  },
+});
+zdefiniuj('ustawieniaSzablonów', { get() { return spolszcz(lodash.templateSettings, KLUCZE_USTAWIEŃ_SZABLONÓW); } });
+zdefiniuj('WERSJA', { get() { return lodash.VERSION; } });
+spolszcz(lodash, Object.fromEntries(Object.entries(METODY_ŁAŃCUCHA).filter(([polska]) => !TYLKO_ŁAŃCUCH.has(polska))));

@@ -4199,7 +4199,7 @@
 "texStorage3D": "przydzielPamięćTekstury3D",
 "texSubImage2D": "załadujPodobrazTekstury2D",
 "texSubImage3D": "załadujPodobrazTekstury3D",
-"text": "tekstSVG",
+"text": "jakoTekst",
 "textAlign": "wyrównanieTekstu",
 "textAlignLast": "wyrównanieOstatniegoWiersza",
 "textAnchor": "zakotwiczenieTekstu",

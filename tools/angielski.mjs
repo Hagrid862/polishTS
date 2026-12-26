@@ -48,7 +48,10 @@ export const WYJĄTKI = [
   [/^tools\/(generuj-[a-z-]+|nowa-paczka)\.mjs$/, '', 'kod wstawiany do plików', /\b(import|export)\b.*\bfrom\b|\bimport \{/],
   [/^packages\/wbudowane\/(generuj\.ts|test\/dom-node\.test\.ts)$/, '', 'kod w napisie', /\b(import|defineProperty)\b/],
   [/^packages\/wbudowane\/src\/tabele[a-z-]*\.ts$/, '', 'listy nazw wbudowanych', /^[\w$\s]+$/],
+  [/^packages\/wbudowane\/src\/tabele-dom\.ts$/, '(this: C,', 'sygnatura TypeScriptu w napisie'],
   [/^tools\/zostaje\.mjs$/, '', 'listy nazw z bibliotek', /^[\w$\s`(),]+$/],
+  [/^tools\/powierzchnie\.mjs$/, '', 'listy nazw z bibliotek', /^[\w$\s.-]+$/],
+  [/^packages\/redis\/src\/opcje-polecen\.ts$/, '', 'klucze opcji poleceń node-redis (dane)', /^[\w\s-]+$/],
 ];
 
 const wyjątek = (plik, tekst) => WYJĄTKI.some(([p, fragment, , wzorzec]) => p.test(plik) && tekst.includes(fragment) && (!wzorzec || wzorzec.test(tekst)));

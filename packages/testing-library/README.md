@@ -55,6 +55,13 @@ oczekuj poczekajNa(() => hook.wynik.current, { limitCzasu: 500 });
 skonfiguruj({ atrybutIdentyfikatoraTestu: "data-id" });
 ```
 
+Po polsku można też pisać opcje zapytań `pobierzPo…` i `znajdźPo…` (`nazwa`, `dokładnie`, `poziom`, `selektor`), `sformatuj.format` i `użytkownik`. Role (`"button"`) to nazwy ze standardu ARIA.
+
+```ts
+ekran.pobierzPoRoli("button", { nazwa: "Zapisz" });
+stała u = użytkownik({ opóźnienie: nic, pomińNajechanie: prawda });
+```
+
 ## Komunikaty po polsku
 
 Po zaimportowaniu paczki pierwszy wiersz błędu zapytania jest po polsku (`Nie znaleziono elementu o roli: "link"`), także dla angielskich nazw zapytań w tym samym procesie. Lista ról i drzewo DOM pod spodem zostają w oryginale.
@@ -72,5 +79,5 @@ Polską nazwę ma 201 z 205 nazw publicznego API (mierzone: `@testing-library/re
 
 - tych właściwości szuka sam React w elemencie przekazanym do `render`: `children`, `key`, `props`
 - metody o tej nazwie szuka sam język przy zamianie obiektu na tekst: `toString`
-- Role (`"button"`) i opcje zapytań `pobierzPo…` (`name`, `exact`) zostają po angielsku, tak samo opcje `sformatuj` i `użytkownik`.
+- Role (`"button"`) to nazwy ze standardu ARIA. Surowe `zapytania`, `pobierzZapytaniaElementu` i `budujZapytania` mają nazwy i opcje jak w oryginale.
 <!-- /po-angielsku -->

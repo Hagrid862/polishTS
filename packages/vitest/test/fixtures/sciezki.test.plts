@@ -1,0 +1,16 @@
+importuj { to, sprawdź, atrapa } z "@polishts/vitest";
+
+to("rozwiązuje ścieżki względne od pliku testu", asynchroniczna () => {
+  atrapa.podmieńModuł("./powitanie.plts", () => ({ powitanie: () => "podmienione" }));
+  sprawdź((oczekuj import("./powitanie.plts")).powitanie()).będzie("podmienione");
+  stała prawdziwy = oczekuj atrapa.importujPrawdziwy("./powitanie.plts");
+  sprawdź(prawdziwy.powitanie()).zawiera("cześć z ");
+  atrapa.cofnijPodmianęModułu("./powitanie.plts");
+  atrapa.zresetujModuły();
+  sprawdź((oczekuj import("./powitanie.plts")).powitanie()).zawiera("cześć z ");
+
+  atrapa.podmieńModuł("./powitanie.plts", { szpieguj: prawda });
+  atrapa.zresetujModuły();
+  stała szpiegowany = oczekuj import("./powitanie.plts");
+  sprawdź(atrapa.czyAtrapa(szpiegowany.powitanie)).prawdziwy();
+});

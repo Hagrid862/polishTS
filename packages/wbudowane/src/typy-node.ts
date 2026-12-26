@@ -27,7 +27,9 @@ declare global {
 declare global {
     interface Buffer {
       naCiąg: Buffer['toString'];
-      naCiągLokalny: Buffer['toLocaleString'];
+      // @tłumaczy toLocaleString
+      naCiągLokalny(): string;
+      naCiągLokalny(locales: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string;
       naJSON: Buffer['toJSON'];
       równy: Buffer['equals'];
       porównaj: Buffer['compare'];
@@ -58,6 +60,97 @@ declare global {
       skopiujBajtyZ: BufferConstructor['copyBytesFrom'];
       rozmiarPuli: BufferConstructor['poolSize'];
     }
+
+    interface URLPattern {
+      // @tłumaczy exec
+      wykonaj(input?: string | (import("url").URLPatternInit | polskie.We_URLPatternInit), baseURL?: string): (import("url").URLPatternResult & polskie.Wy_URLPatternResult) | null;
+      // @tłumaczy test
+      testuj(input?: string | (import("url").URLPatternInit | polskie.We_URLPatternInit), baseURL?: string): boolean;
+      protokół: URLPattern['protocol'];
+      użytkownik: URLPattern['username'];
+      hasło: URLPattern['password'];
+      nazwaGospodarza: URLPattern['hostname'];
+      ścieżka: URLPattern['pathname'];
+      zapytanie: URLPattern['search'];
+      fragment: URLPattern['hash'];
+      zawieraGrupyWyrażeń: URLPattern['hasRegExpGroups'];
+    }
+}
+
+declare global {
+  namespace NodeJS {
+    interface Timeout {
+      zamknij: NodeJS.Timeout['close'];
+      maReferencję: NodeJS.Timeout['hasRef'];
+      podtrzymajProces: NodeJS.Timeout['ref'];
+      niePodtrzymujProcesu: NodeJS.Timeout['unref'];
+      odśwież: NodeJS.Timeout['refresh'];
+    }
+
+    interface Immediate {
+      maReferencję: NodeJS.Immediate['hasRef'];
+      podtrzymajProces: NodeJS.Immediate['ref'];
+      niePodtrzymujProcesu: NodeJS.Immediate['unref'];
+    }
+
+    interface ReadableStream {
+      czytelny: NodeJS.ReadableStream['readable'];
+      odczytaj: NodeJS.ReadableStream['read'];
+      ustawKodowanie: NodeJS.ReadableStream['setEncoding'];
+      wstrzymaj: NodeJS.ReadableStream['pause'];
+      wznów: NodeJS.ReadableStream['resume'];
+      czyWstrzymany: NodeJS.ReadableStream['isPaused'];
+      przekieruj: NodeJS.ReadableStream['pipe'];
+      zatrzymajPrzekierowanie: NodeJS.ReadableStream['unpipe'];
+      cofnij: NodeJS.ReadableStream['unshift'];
+      opakujStrumień: NodeJS.ReadableStream['wrap'];
+    }
+
+    interface WritableStream {
+      zapisywalny: NodeJS.WritableStream['writable'];
+      zapisz: NodeJS.WritableStream['write'];
+      zakończ: NodeJS.WritableStream['end'];
+    }
+
+    interface Socket {
+      czyTerminal?: NodeJS.Socket['isTTY'];
+    }
+
+    interface ErrnoException {
+      numerBłędu?: number | undefined;
+      kod?: string | undefined;
+      ścieżkaPliku?: string | undefined;
+      wywołanieSystemowe?: string | undefined;
+    }
+  }
+}
+
+// Klasy z modułu `stream` implementują interfejsy wyżej, więc dostają te same nazwy.
+declare module 'stream' {
+  interface Readable {
+    czytelny: Readable['readable'];
+    odczytaj: Readable['read'];
+    ustawKodowanie: Readable['setEncoding'];
+    wstrzymaj: Readable['pause'];
+    wznów: Readable['resume'];
+    czyWstrzymany: Readable['isPaused'];
+    przekieruj: Readable['pipe'];
+    zatrzymajPrzekierowanie: Readable['unpipe'];
+    cofnij: Readable['unshift'];
+    opakujStrumień: Readable['wrap'];
+  }
+
+  interface Writable {
+    zapisywalny: Writable['writable'];
+    zapisz: Writable['write'];
+    zakończ: Writable['end'];
+  }
+
+  interface Duplex {
+    zapisywalny: Duplex['writable'];
+    zapisz: Duplex['write'];
+    zakończ: Duplex['end'];
+  }
 }
 
 export {};

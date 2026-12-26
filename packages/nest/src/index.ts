@@ -80,6 +80,8 @@ export type {
 } from '@nestjs/common';
 
 export * from './opcje.js';
+// Po `opcje.js`: mostki owijają metody już z przełożonymi opcjami.
+import './chronione.js';
 
 /** `DynamicModule`, także z polskimi kluczami. */
 export type ModułDynamicznyPolski = Przełożone<DynamicModule, typeof MODUŁ_DYNAMICZNY>;

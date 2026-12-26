@@ -4,7 +4,22 @@
  */
 import { ColumnBuilder } from 'drizzle-orm/column-builder';
 import { QueryPromise } from 'drizzle-orm/query-promise';
+import * as mysql from 'drizzle-orm/mysql-core';
 import * as pg from 'drizzle-orm/pg-core';
+import { RelationalQueryBuilder as RelacyjneMysql } from 'drizzle-orm/mysql-core/query-builders/query';
+import { przełóż } from '@polishts/klucze';
+import type { DBQueryConfig, BuildQueryResult } from 'drizzle-orm';
+import type { KnownKeysOnly } from 'drizzle-orm/utils';
+import type { SQLiteTransaction, SQLiteTransactionConfig } from 'drizzle-orm/sqlite-core/session';
+import type { PgTransaction, PgTransactionConfig } from 'drizzle-orm/pg-core/session';
+import type { SQLiteRelationalQueryKind } from 'drizzle-orm/sqlite-core/query-builders/query';
+import type { PgRelationalQuery } from 'drizzle-orm/pg-core/query-builders/query';
+import type { Przełożone } from '@polishts/klucze';
+import {
+  AKCJE, BLOKADA, GENEROWANA, KLUCZA, KONFLIKT, TRANSAKCJI, przełóżZapytanie,
+  type PolskieZapytanie, type ZapytaniePoAngielsku, type ZDrugim, type ZKonfiguracją,
+} from './konfiguracja.js';
+import './metody-mysql.js';
 import * as pgWidoki from 'drizzle-orm/pg-core/view';
 import * as sqlite from 'drizzle-orm/sqlite-core';
 import { RelationalQueryBuilder as RelacyjnePg } from 'drizzle-orm/pg-core/query-builders/query';
@@ -52,8 +67,9 @@ declare module 'drizzle-orm/query-promise' {
     uniaWszystkich: Pole<this, 'unionAll'>;
     jakoPodzapytanie: Pole<this, 'as'>;
     zwracając: Pole<this, 'returning'>;
-    przyKonflikcieNic: Pole<this, 'onConflictDoNothing'>;
-    przyKonflikciePopraw: Pole<this, 'onConflictDoUpdate'>;
+    przyKonflikcieNic: ZKonfiguracją<Pole<this, 'onConflictDoNothing'>, typeof KONFLIKT>;
+    przyKonflikciePopraw: ZKonfiguracją<Pole<this, 'onConflictDoUpdate'>, typeof KONFLIKT>;
+    przyPowtórzonymKluczuPopraw: ZKonfiguracją<Pole<this, 'onDuplicateKeyUpdate'>, typeof KONFLIKT>;
     doSql: Pole<this, 'toSQL'>;
     przygotuj: Pole<this, 'prepare'>;
     wykonaj: Pole<this, 'execute'>;
@@ -69,7 +85,7 @@ declare module 'drizzle-orm/query-promise' {
     przecięcieWszystkich: Pole<this, 'intersectAll'>;
     różnicaZbiorów: Pole<this, 'except'>;
     różnicaZbiorówWszystkich: Pole<this, 'exceptAll'>;
-    zBlokadą: Pole<this, 'for'>;
+    zBlokadą: ZDrugim<Pole<this, 'for'>, typeof BLOKADA>;
     pobierzSql: Pole<this, 'getSQL'>;
     ustawToken: Pole<this, 'setToken'>;
   }
@@ -79,10 +95,12 @@ declare module 'drizzle-orm/column-builder' {
   interface ColumnBuilder<T, TRuntimeConfig, TTypeConfig, TExtraConfig> {
     wymagana: Pole<this, 'notNull'>;
     domyślnie: Pole<this, 'default'>;
-    kluczGłówny: Pole<this, 'primaryKey'>;
+    kluczGłówny: ZKonfiguracją<Pole<this, 'primaryKey'>, typeof KLUCZA>;
+    zAutonumerem: Pole<this, 'autoincrement'>;
+    przyAktualizacjiTeraz: Pole<this, 'onUpdateNow'>;
     unikalna: Pole<this, 'unique'>;
-    odwołujeSięDo: Pole<this, 'references'>;
-    generowanaZawszeJako: Pole<this, 'generatedAlwaysAs'>;
+    odwołujeSięDo: ZDrugim<Pole<this, 'references'>, typeof AKCJE>;
+    generowanaZawszeJako: ZDrugim<Pole<this, 'generatedAlwaysAs'>, typeof GENEROWANA>;
     generowanaZawszeJakoTożsamość: Pole<this, 'generatedAlwaysAsIdentity'>;
     generowanaDomyślnieJakoTożsamość: Pole<this, 'generatedByDefaultAsIdentity'>;
     tablica: Pole<this, 'array'>;
@@ -104,7 +122,11 @@ declare module 'drizzle-orm/sqlite-core/db' {
     dodaj: this['insert'];
     popraw: this['update'];
     skasuj: this['delete'];
-    transakcja: this['transaction'];
+    transakcja: this['transaction'] &
+      (<T>(
+        transakcja: (tx: SQLiteTransaction<TResultKind, TRunResult, TFullSchema, TSchema>) => T,
+        konfiguracja: Przełożone<SQLiteTransactionConfig, typeof TRANSAKCJI>,
+      ) => T);
     /** Zapytania relacyjne: `baza.zapytanie.autorzy.znajdźWiele(...)`. */
     zapytanie: this['query'];
     uruchom: this['run'];
@@ -126,7 +148,11 @@ declare module 'drizzle-orm/pg-core/db' {
     dodaj: this['insert'];
     popraw: this['update'];
     skasuj: this['delete'];
-    transakcja: this['transaction'];
+    transakcja: this['transaction'] &
+      (<T>(
+        transakcja: (tx: PgTransaction<TQueryResult, TFullSchema, TSchema>) => Promise<T>,
+        konfiguracja: Przełożone<PgTransactionConfig, typeof TRANSAKCJI>,
+      ) => Promise<T>);
     /** Zapytania relacyjne: `baza.zapytanie.autorzy.znajdźWiele(...)`. */
     zapytanie: this['query'];
     wykonaj: this['execute'];
@@ -167,8 +193,14 @@ declare module 'drizzle-orm/sqlite-core/query-builders/query' {
     TSchema extends TablesRelationalConfig,
     TFields extends TableRelationalConfig,
   > {
-    znajdźWiele: this['findMany'];
-    znajdźPierwszy: this['findFirst'];
+    znajdźWiele: this['findMany'] &
+      (<A extends PolskieZapytanie<DBQueryConfig<'many', true, TSchema, TFields>>>(
+        konfiguracja: KnownKeysOnly<A, PolskieZapytanie<DBQueryConfig<'many', true, TSchema, TFields>>>,
+      ) => SQLiteRelationalQueryKind<TMode, BuildQueryResult<TSchema, TFields, ZapytaniePoAngielsku<A>>[]>);
+    znajdźPierwszy: this['findFirst'] &
+      (<A extends PolskieZapytanie<Omit<DBQueryConfig<'many', true, TSchema, TFields>, 'limit'>>>(
+        konfiguracja: KnownKeysOnly<A, PolskieZapytanie<Omit<DBQueryConfig<'many', true, TSchema, TFields>, 'limit'>>>,
+      ) => SQLiteRelationalQueryKind<TMode, BuildQueryResult<TSchema, TFields, ZapytaniePoAngielsku<A>> | undefined>);
   }
 }
 
@@ -195,8 +227,14 @@ declare module 'drizzle-orm/pg-core/query-builders/update' {
 
 declare module 'drizzle-orm/pg-core/query-builders/query' {
   interface RelationalQueryBuilder<TSchema extends TablesRelationalConfig, TFields extends TableRelationalConfig> {
-    znajdźWiele: this['findMany'];
-    znajdźPierwszy: this['findFirst'];
+    znajdźWiele: this['findMany'] &
+      (<A extends PolskieZapytanie<DBQueryConfig<'many', true, TSchema, TFields>>>(
+        konfiguracja: KnownKeysOnly<A, PolskieZapytanie<DBQueryConfig<'many', true, TSchema, TFields>>>,
+      ) => PgRelationalQuery<BuildQueryResult<TSchema, TFields, ZapytaniePoAngielsku<A>>[]>);
+    znajdźPierwszy: this['findFirst'] &
+      (<A extends PolskieZapytanie<Omit<DBQueryConfig<'many', true, TSchema, TFields>, 'limit'>>>(
+        konfiguracja: KnownKeysOnly<A, PolskieZapytanie<Omit<DBQueryConfig<'many', true, TSchema, TFields>, 'limit'>>>,
+      ) => PgRelationalQuery<BuildQueryResult<TSchema, TFields, ZapytaniePoAngielsku<A>> | undefined>);
   }
 }
 
@@ -387,6 +425,7 @@ const ZAPYTANIE = {
   zBlokadą: 'for',
   pobierzSql: 'getSQL',
   ustawToken: 'setToken',
+  przyPowtórzonymKluczuPopraw: 'onDuplicateKeyUpdate',
 };
 
 const BAZA = {
@@ -418,6 +457,8 @@ const KOLUMNA = {
   domyślnieTeraz: 'defaultNow',
   domyślnieLosowo: 'defaultRandom',
   ustawNazwę: 'setName',
+  zAutonumerem: 'autoincrement',
+  przyAktualizacjiTeraz: 'onUpdateNow',
 };
 
 const RELACYJNE = { znajdźWiele: 'findMany', znajdźPierwszy: 'findFirst' };
@@ -460,6 +501,23 @@ const WIDOK = {
   współbieżnie: 'concurrently',
 };
 
+type Przekład = ((argument: unknown) => unknown) | undefined;
+const zTabelą = (tabela: Record<string, string>): Przekład => (argument) => przełóż(argument, tabela);
+
+/** Metody z obiektem konfiguracji: jak przełożyć kolejne argumenty. */
+const PRZEKŁADY: Record<string, readonly Przekład[]> = {
+  przyKonflikcieNic: [zTabelą(KONFLIKT)],
+  przyKonflikciePopraw: [zTabelą(KONFLIKT)],
+  przyPowtórzonymKluczuPopraw: [zTabelą(KONFLIKT)],
+  zBlokadą: [undefined, zTabelą(BLOKADA)],
+  znajdźWiele: [przełóżZapytanie],
+  znajdźPierwszy: [przełóżZapytanie],
+  transakcja: [undefined, zTabelą(TRANSAKCJI)],
+  odwołujeSięDo: [undefined, zTabelą(AKCJE)],
+  generowanaZawszeJako: [undefined, zTabelą(GENEROWANA)],
+  kluczGłówny: [zTabelą(KLUCZA)],
+};
+
 function przelotki(klasa: unknown, tabela: Record<string, string>): void {
   const prototyp = (klasa as { prototype: object }).prototype;
   for (const [polska, angielska] of Object.entries(tabela)) {
@@ -467,7 +525,8 @@ function przelotki(klasa: unknown, tabela: Record<string, string>): void {
       configurable: true,
       writable: true,
       value(this: Record<string, (...argumenty: unknown[]) => unknown>, ...argumenty: unknown[]) {
-        return this[angielska]!(...argumenty);
+        const przekłady = PRZEKŁADY[polska];
+        return this[angielska]!(...(przekłady ? argumenty.map((a, i) => (przekłady[i] ? przekłady[i]!(a) : a)) : argumenty));
       },
     });
   }
@@ -478,7 +537,32 @@ for (const klasa of [
   QueryPromise,
   sqlite.SQLiteSelectBase, sqlite.SQLiteInsertBase, sqlite.SQLiteUpdateBase, sqlite.SQLiteDeleteBase,
   pg.PgSelectBase, pg.PgInsertBase, pg.PgUpdateBase, pg.PgDeleteBase, pg.PgRefreshMaterializedView,
+  mysql.MySqlSelectBase, mysql.MySqlInsertBase, mysql.MySqlUpdateBase, mysql.MySqlDeleteBase,
 ]) przelotki(klasa, ZAPYTANIE);
+przelotki(mysql.MySqlSelectBuilder, { z: 'from' });
+przelotki(mysql.MySqlInsertBuilder, { wartości: 'values', wybierz: 'select', ignorując: 'ignore' });
+przelotki(mysql.MySqlUpdateBuilder, { ustaw: 'set' });
+przelotki(mysql.QueryBuilder, { wybierz: 'select', wybierzUnikalne: 'selectDistinct' });
+zWyrażeniami(mysql.QueryBuilder);
+przelotki(mysql.MySqlTransaction, TRANSAKCJA);
+przelotki(mysql.MySqlPreparedQuery, PRZYGOTOWANE);
+for (const klasa of [mysql.IndexBuilderOn, mysql.IndexBuilder]) przelotki(klasa, { ...INDEKS, algorytm: 'algorithm', blokada: 'lock' });
+przelotki(mysql.ForeignKeyBuilder, KLUCZ_OBCY);
+for (const klasa of [mysql.UniqueOnConstraintBuilder, mysql.UniqueConstraintBuilder]) przelotki(klasa, UNIKALNOŚĆ);
+for (const klasa of [mysql.ViewBuilderCore, mysql.ViewBuilder, mysql.ManualViewBuilder]) {
+  przelotki(klasa, { ...WIDOK, algorytm: 'algorithm', bezpieczeństwoSql: 'sqlSecurity', zOpcjąSprawdzania: 'withCheckOption' });
+}
+for (const klasa of [mysql.MySqlDatabase]) {
+  przelotki(klasa, BAZA);
+  zWyrażeniami(klasa);
+  Object.defineProperty(klasa.prototype, 'zapytanie', {
+    configurable: true,
+    get(this: { query: unknown }) {
+      return this.query;
+    },
+  });
+}
+przelotki(RelacyjneMysql, RELACYJNE);
 
 przelotki(sqlite.SQLiteSelectBuilder, { z: 'from' });
 przelotki(pg.PgSelectBuilder, { z: 'from' });

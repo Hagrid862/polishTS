@@ -157,3 +157,70 @@ describe('polskie nazwy nagłówków i opcji formularza', () => {
     assert.equal(klient.pobierzAdres({ adres: '/a', parametry: { a: { b: 1 } }, serializatorParametrów: { kropki: true } }), 'http://x/a?a.b=1');
   });
 });
+
+describe('polskie pola w defaults i przechwytywaczach', () => {
+  const echo = createServer((req, res) => res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ url: req.url, nagłówki: req.headers })));
+  let baza = '';
+  before(async () => {
+    await new Promise<void>((gotowe) => echo.listen(0, '127.0.0.1', gotowe));
+    baza = `http://127.0.0.1:${(echo.address() as AddressInfo).port}`;
+  });
+  after(() => {
+    echo.closeAllConnections();
+    echo.close();
+  });
+
+  it('domyślne czyta i zapisuje pod angielskimi nazwami', async () => {
+    const klient = utwórzKlienta();
+    klient.domyślne.adresBazowy = baza;
+    klient.domyślne.limitCzasu = 4321;
+    klient.domyślne.nagłówki.wspólne['x-wszystkie'] = 'a';
+    klient.domyślne.nagłówki.pobierz['x-get'] = 'b';
+    assert.equal(klient.axios.defaults.baseURL, baza);
+    assert.equal(klient.domyślne.timeout, 4321);
+    assert.ok(!Object.keys(klient.domyślne).includes('limitCzasu'));
+    const { dane, konfiguracja } = await klient.pobierz<{ nagłówki: Record<string, string> }>('/a');
+    assert.equal(dane.nagłówki['x-wszystkie'], 'a');
+    assert.equal(dane.nagłówki['x-get'], 'b');
+    assert.equal(konfiguracja.limitCzasu, 4321);
+    assert.equal(konfiguracja.adres, '/a');
+    assert.equal(konfiguracja.nagłówki.pobierz('x-get'), 'b');
+  });
+
+  it('przechwytywacz żądań czyta i zmienia polskie pola, także przez kopię obiektu', async () => {
+    const klient = utwórzKlienta({ adresBazowy: baza });
+    const widziane: unknown[] = [];
+    const pierwszy = klient.przechwytywacze.żądanie.użyj(
+      (konfiguracja) => {
+        widziane.push(konfiguracja.adres, konfiguracja.metoda);
+        konfiguracja.parametry = { a: 1 };
+        konfiguracja.nagłówki.ustaw('x-p', 'tak');
+        return konfiguracja;
+      },
+      null,
+      { synchronicznie: true, uruchomGdy: (konfiguracja) => konfiguracja.metoda === 'get' },
+    );
+    const { dane } = await klient.pobierz<{ url: string; nagłówki: Record<string, string> }>('/b');
+    assert.deepEqual(widziane, ['/b', 'get']);
+    assert.equal(dane.url, '/b?a=1');
+    assert.equal(dane.nagłówki['x-p'], 'tak');
+    await klient.dodaj('/b');
+    assert.equal(widziane.length, 2);
+    klient.przechwytywacze.żądanie.skasuj(pierwszy);
+
+    klient.przechwytywacze.żądanie.użyj(async (konfiguracja) => ({ ...konfiguracja, adres: '/c', uwierzytelnienie: { użytkownik: 'u', hasło: 'h' } }));
+    const druga = await klient.pobierz<{ url: string; nagłówki: Record<string, string> }>('/b');
+    assert.equal(druga.dane.url, '/c');
+    assert.equal(druga.dane.nagłówki['authorization'], `Basic ${Buffer.from('u:h').toString('base64')}`);
+  });
+
+  it('błąd ma konfigurację z polskimi polami, którą można ponowić', async () => {
+    const klient = utwórzKlienta();
+    const błąd = await błądZ(klient.pobierz('http://127.0.0.1:1/x', { limitCzasu: 1000 }));
+    assert.ok(czyBłądHttp(błąd));
+    const konfiguracja = błąd.konfiguracja!;
+    assert.equal(konfiguracja.limitCzasu, 1000);
+    konfiguracja.adres = `${baza}/ponów`;
+    assert.equal((await klient.żądanie(konfiguracja)).status, 200);
+  });
+});

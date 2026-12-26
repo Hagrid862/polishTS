@@ -196,6 +196,9 @@ export const POLA_ODWODNIONE = {
   obietnica: 'promise',
 } as const;
 
+/** Zdarzenia z `subskrybuj` pamięci zapytań i mutacji. */
+export const ZDARZENIE = { rodzaj: 'type', zapytanie: 'query', mutacja: 'mutation', akcja: 'action', obserwator: 'observer' } as const;
+
 export const STRONY = { strony: 'pages', parametryStron: 'pageParams' } as const;
 export const ZAPYTANIA_I_MUTACJE = { zapytania: 'queries', mutacje: 'mutations' } as const;
 /** Wartość z `useResetBłędów` i z funkcji w `GranicaResetuBłędów`. */
@@ -221,6 +224,24 @@ export const SCHEMAT_GRANICY: Schemat = { klucze: OPCJE_GRANICY, wewnątrz: { op
 
 /** Opcje zapytania albo mutacji (klucze się nie kłócą). */
 export const WSZYSTKIE_OPCJE = { ...OPCJE_ZAPYTANIA, ...OPCJE_MUTACJI };
+
+/**
+ * Polskie nazwy tylko dla pól, które obiekt ma. Opcje domyślne wracają potem do biblioteki, więc
+ * brakujący klucz nie może się w nich pojawić nawet jako `undefined`.
+ */
+export function dopiszObecne<T>(wartość: T, tabela: Readonly<Record<string, string>>): T {
+  if (!wartość || typeof wartość !== 'object') return wartość;
+  const obecne = Object.fromEntries(Object.entries(tabela).filter(([, angielska]) => angielska in wartość));
+  return spolszcz(wartość, obecne);
+}
+
+/** Wynik `pobierzOpcjeDomyślne`. */
+export function spolszczDomyślne<T>(opcje: T): T {
+  const o = opcje as { queries?: unknown; mutations?: unknown };
+  dopiszObecne(o.queries, OPCJE_ZAPYTANIA);
+  dopiszObecne(o.mutations, OPCJE_MUTACJI);
+  return dopiszObecne(opcje, OPCJE_DOMYŚLNE);
+}
 
 /** Dodaje polskie nazwy elementom tablicy albo pojedynczemu obiektowi. */
 export function spolszczKażdy<T>(wartość: T, tabela: Readonly<Record<string, string>>): T {

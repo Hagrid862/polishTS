@@ -61,6 +61,22 @@ atrapa.moduł("node:os", () => ({ hostname: atrapa.funkcja().zwraca("atrapa") })
 
 `atrapa.moduł` jest przenoszone nad importy, tak jak `jest.mock`. Musi być wywołane dokładnie w tej postaci (z `atrapa` zaimportowanym pod tą nazwą).
 
+## Konfiguracja po polsku
+
+```js
+// jest.config.cjs
+const { zdefiniujKonfigurację } = require("@polishts/jest/konfiguracja");
+
+module.exports = zdefiniujKonfigurację({
+  zestawUstawień: "@polishts/jest",
+  środowisko: "node",
+  czyśćAtrapy: true,
+  progiPokrycia: { ogółem: { wiersze: 80 } },
+});
+```
+
+Klucze są w tabeli `OPCJE_PLIKU_KONFIGURACJI`; `fikcyjneTimery`, `progiPokrycia` i `projekty` mają też polskie klucze w środku. Angielskie klucze działają dalej.
+
 ## Ograniczenia
 
 - Testy `.plts` nie są sprawdzane typami; do tego użyj `plts --projekt` i `tsc`.
@@ -79,7 +95,7 @@ atrapa.moduł("node:os", () => ({ hostname: atrapa.funkcja().zwraca("atrapa") })
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 160 z 160 nazw publicznego API (mierzone: `expect()`, `jest.fn()`, `jest`, `@jest/globals`, `typy @jest/globals`, `opcje i wyniki @jest/globals`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 261 z 266 nazw publicznego API (mierzone: `expect()`, `jest.fn()`, `jest`, `@jest/globals`, `Config`, `typy @jest/globals`, `opcje i wyniki @jest/globals`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -87,8 +103,11 @@ Polską nazwę ma 160 z 160 nazw publicznego API (mierzone: `expect()`, `jest.fn
 | `jest.fn()` | 18 | 0 | 18 |
 | `jest` | 50 | 0 | 50 |
 | `@jest/globals` | 14 | 0 | 14 |
+| `Config` | 101 | 5 | 106 |
 | `typy @jest/globals` | 0 | 0 | 0 |
 | `opcje i wyniki @jest/globals` | 39 | 0 | 39 |
 
-- Pliki konfiguracji i opcje `jest.config` zostają po angielsku.
+- to samo słowo lub skrót po polsku: `ci`, `id`, `json`
+- nazwy narzędzi używanych przez Jesta (Watchman, jest-haste-map), pisane tak samo po polsku: `haste`, `watchman`
+- Polskie klucze konfiguracji daje `zdefiniujKonfigurację` z `@polishts/jest/konfiguracja`; w obiekcie przekazanym wprost do Jesta klucze są angielskie. Zagnieżdżone opcje innych narzędzi (`testEnvironmentOptions`, `transform`, `snapshotFormat`, `haste`) zostają po angielsku.
 <!-- /po-angielsku -->

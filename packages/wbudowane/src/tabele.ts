@@ -13,6 +13,8 @@ export interface Tabela {
   stałe?: string[];
   /** Typy członków, których biblioteka tej wersji TypeScriptu jeszcze nie deklaruje. */
   typy?: Record<string, string>;
+  /** Nazwy, które w interfejsie są opcjonalne. */
+  opcjonalne?: string[];
   /** Bliźniak interfejsu tylko do odczytu i nazwy, które by go modyfikowały. */
   tylkoOdczyt?: { typ: string; bez: string[] };
 }

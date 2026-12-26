@@ -20,13 +20,13 @@ Sam import `@polishts/date-fns` ustawia polską lokalizację dla całego `date-f
 
 Wyłączenie: wywołaj `wyłączPolskąLokalizację()`. Przywraca domyślne zachowanie `date-fns`, także w polskich funkcjach. `ustawPolskąLokalizację()` włącza polski z powrotem. Opcje wywołania (`{ lokalizacja }`) zawsze mają pierwszeństwo.
 
-`formatujIntl` (`intlFormat`) korzysta z `Intl`, nie z tej lokalizacji: podaj `{ locale: "pl-PL" }`.
+`formatujIntl` (`intlFormat`) korzysta z `Intl`, nie z tej lokalizacji: podaj `{ lokalizacja: "pl-PL" }` albo `{ locale: "pl-PL" }`.
 
 ## Klucze po polsku
 
 Czas trwania: `lata`, `miesiące`, `tygodnie`, `dni`, `godziny`, `minuty`, `sekundy` w `dodaj`, `odejmij`, `formatujCzasTrwania`, `wMilisekundach` i w wyniku `przedziałNaCzasTrwania`.
 
-Opcje: `zPrzyrostkiem` (`addSuffix`), `pierwszyDzieńTygodnia` (`weekStartsOn`), `dataWPierwszymTygodniu` (`firstWeekContainsDate`), `lokalizacja` (`locale`), `jednostka` (`unit`), `sposóbZaokrąglania` (`roundingMethod`), `zSekundami` (`includeSeconds`), `zZerami` (`zero`), `separator` (`delimiter`), `postać` (`representation`), `dodatkoweCyfry` (`additionalDigits`), `doNajbliższych` (`nearestTo`), `strefa` (`in`), `włącznie` (`inclusive`), `krok` (`step`), `cyfryUłamkowe` (`fractionDigits`), `wymagajDodatniego` (`assertPositive`), `dodatkoweZnacznikiRokuTygodniowego` (`useAdditionalWeekYearTokens`), `dodatkoweZnacznikiDniaRoku` (`useAdditionalDayOfYearTokens`) w funkcjach zależnych od języka (`formatuj`, `parsuj`, `opiszOdstęp…`, funkcje tygodni), `dodaj`, `odejmij`, `formatujIso`, `parsujIso`, `formatujRfc3339`, `ustaw` i funkcjach przedziałów. Funkcje będące zwykłymi aliasami (np. `początekDnia`) przyjmują klucze angielskie.
+Opcje: `zPrzyrostkiem` (`addSuffix`), `pierwszyDzieńTygodnia` (`weekStartsOn`), `dataWPierwszymTygodniu` (`firstWeekContainsDate`), `lokalizacja` (`locale`), `jednostka` (`unit`), `sposóbZaokrąglania` (`roundingMethod`), `zSekundami` (`includeSeconds`), `zZerami` (`zero`), `separator` (`delimiter`), `postać` (`representation`), `dodatkoweCyfry` (`additionalDigits`), `doNajbliższych` (`nearestTo`), `strefa` (`in`), `włącznie` (`inclusive`), `krok` (`step`), `cyfryUłamkowe` (`fractionDigits`), `wymagajDodatniego` (`assertPositive`), `dodatkoweZnacznikiRokuTygodniowego` (`useAdditionalWeekYearTokens`), `dodatkoweZnacznikiDniaRoku` (`useAdditionalDayOfYearTokens`) we wszystkich polskich funkcjach z opcjami, także `początekDnia`, `dodajDni` czy `różnicaWGodzinach`. Typ daty zostaje zachowany (np. `UTCDate`). Angielskie nazwy zaimportowane wprost z `date-fns` przyjmują klucze angielskie.
 
 Przedział to `{ początek, koniec }` albo `{ start, end }` (`przedział`, `czyWPrzedziale`, `czyPrzedziałySięPokrywają`, `ogranicz`, `każdy…Przedziału`, `przedziałNaCzasTrwania`). Wartości dla `ustaw`: `rok`, `miesiąc` (od zera), `dzień` (miesiąca), `godziny`, `minuty`, `sekundy`, `milisekundy`.
 

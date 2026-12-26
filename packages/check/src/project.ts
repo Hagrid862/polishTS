@@ -2,6 +2,8 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import ts from 'typescript';
 import { ATRYBUTY, TRANSLATIONS, isPolishFile, isPolishJsx } from '@polishts/core';
+import { przełóż, spolszcz, type Przełożone, type ZPolami } from '@polishts/klucze';
+import { OPCJE_PROJEKTU, POLA_DIAGNOSTYKI, POLA_DYMKA, POLA_LISTY, POLA_PODPOWIEDZI, POLA_POŁOŻENIA } from './polskie.js';
 import { offsetToPosition, tokenize } from './mapping.js';
 import { MARKER, translateAtCursor, translateText, type Translation } from './translate.js';
 import { ustawJęzykDiagnostyki } from './language.js';
@@ -60,6 +62,18 @@ export interface ProjectOptions {
   files?: string[];
 }
 
+// Wyniki mają te same pola po angielsku i po polsku.
+export type PolishLocation = ZPolami<Location, typeof POLA_POŁOŻENIA>;
+export type PolishDiagnostic = ZPolami<Omit<PltsDiagnostic, 'location'> & { location?: PolishLocation }, typeof POLA_DIAGNOSTYKI>;
+export type PolishHover = ZPolami<Omit<Hover, 'location'> & { location: PolishLocation }, typeof POLA_DYMKA>;
+export type PolishCompletion = ZPolami<Completion, typeof POLA_PODPOWIEDZI>;
+export type PolishCompletionResult = ZPolami<Omit<CompletionResult, 'items'> & { items: PolishCompletion[] }, typeof POLA_LISTY>;
+export type AnyProjectOptions = ProjectOptions | Przełożone<ProjectOptions, typeof OPCJE_PROJEKTU>;
+
+const diagnostyka = (dane: PltsDiagnostic): PolishDiagnostic => spolszcz(dane, POLA_DIAGNOSTYKI) as PolishDiagnostic;
+const dymek = (dane: Omit<Hover, 'location'> & { location: PolishLocation }): PolishHover => spolszcz(dane, POLA_DYMKA) as PolishHover;
+const podpowiedź = (dane: Completion): PolishCompletion => spolszcz(dane, POLA_PODPOWIEDZI) as PolishCompletion;
+
 const SKIPPED_DIRECTORIES = ['node_modules', 'dist', 'build', 'coverage', '.next', '.git', 'pltsxGenerated'];
 
 const EXTRA_EXTENSIONS: ts.FileExtensionInfo[] = ['.plts', '.pltsx'].map((extension) => ({
@@ -102,7 +116,8 @@ export class PltsProject {
   private counter = 0;
   private readonly service: ts.LanguageService;
 
-  constructor(options: ProjectOptions = {}) {
+  constructor(opcjeProjektu: AnyProjectOptions = {}) {
+    const options = przełóż(opcjeProjektu, OPCJE_PROJEKTU) as ProjectOptions;
     const target = path.resolve(options.project ?? process.cwd());
     if (!fs.existsSync(target)) throw new Error(`Nie znaleziono: ${target}`);
     if (fs.statSync(target).isDirectory()) {
@@ -182,7 +197,7 @@ export class PltsProject {
   }
 
   /** Diagnostyka jednego pliku albo całego projektu. */
-  diagnostics(file?: string): PltsDiagnostic[] {
+  diagnostics(file?: string): PolishDiagnostic[] {
     if (file !== undefined) {
       const absolute = path.resolve(file);
       this.ensureRoot(absolute);
@@ -197,13 +212,13 @@ export class PltsProject {
     });
   }
 
-  hover(file: string, offset: number): Hover | undefined {
+  hover(file: string, offset: number): PolishHover | undefined {
     const absolute = path.resolve(file);
     this.ensureRoot(absolute);
     const virtual = toVirtual(absolute);
     const polish = isPolishFile(absolute) ? this.translation(absolute) : undefined;
     let position = offset;
-    let keyword: Hover | undefined;
+    let keyword: PolishHover | undefined;
     if (polish) {
       const { mapping } = polish.translation;
       if (!mapping) return undefined;
@@ -217,25 +232,25 @@ export class PltsProject {
       const atrybut = (ATRYBUTY as Record<string, string>)[token.text];
       const toAtrybut = atrybut !== undefined && pair.generatedLength === atrybut.length && polish.translation.code.startsWith(atrybut, pair.generated);
       if (!toAtrybut && typescript && typescript !== token.text && polish.translation.code.startsWith(typescript, pair.generated)) {
-        keyword = {
+        keyword = dymek({
           text: `${token.text} → ${typescript}`,
           documentation: 'Słowo kluczowe PolishTS',
           location: this.location(absolute, token.start, token.text.length),
-        };
+        });
       }
     }
     if (keyword) return keyword;
     const info = this.service.getQuickInfoAtPosition(virtual, position);
     if (!info) return undefined;
     const span = polish?.translation.mapping?.spanToSource(info.textSpan.start, info.textSpan.length) ?? info.textSpan;
-    return {
+    return dymek({
       text: polskiRodzaj(ts.displayPartsToString(info.displayParts)),
       documentation: ts.displayPartsToString(info.documentation),
       location: this.location(absolute, span.start, span.length),
-    };
+    });
   }
 
-  completions(file: string, offset: number): CompletionResult {
+  completions(file: string, offset: number): PolishCompletionResult {
     const absolute = path.resolve(file);
     this.ensureRoot(absolute);
     const virtual = toVirtual(absolute);
@@ -243,7 +258,7 @@ export class PltsProject {
     const prefix = /[\p{ID_Start}$_][\p{ID_Continue}$]*$/u.exec(text.slice(0, offset))?.[0] ?? '';
     const start = offset - prefix.length;
     const suffix = /^[\p{ID_Continue}$]*/u.exec(text.slice(offset))![0];
-    const result: CompletionResult = { start, length: prefix.length + suffix.length, items: [] };
+    const result = spolszcz({ start, length: prefix.length + suffix.length, items: [] as PolishCompletion[] }, POLA_LISTY) as PolishCompletionResult;
 
     let position = offset;
     if (isPolishFile(absolute)) {
@@ -258,17 +273,17 @@ export class PltsProject {
       for (const entry of info?.entries ?? []) {
         if (entry.name === MARKER) continue;
         if (isPolishFile(absolute) && entry.kind === ts.ScriptElementKind.keyword && replaced.has(entry.name)) continue;
-        result.items.push({
+        result.items.push(podpowiedź({
           label: entry.name,
           kind: entry.kind,
           sortText: entry.sortText,
           ...(entry.insertText ? { insertText: entry.insertText } : {}),
-        });
+        }));
       }
       const inText = /^(?:\/\/|\/\*|["'`])/.test(lastPiece(text.slice(0, start)));
       if (isPolishFile(absolute) && !info?.isMemberCompletion && !inText && !/\.\s*$/.test(text.slice(0, start))) {
         for (const { polish, typescript } of POLISH_KEYWORDS) {
-          result.items.push({ label: polish, kind: 'polish-keyword', detail: typescript, sortText: `15_${polish}` });
+          result.items.push(podpowiedź({ label: polish, kind: 'polish-keyword', detail: typescript, sortText: `15_${polish}` }));
         }
       }
     } finally {
@@ -277,7 +292,7 @@ export class PltsProject {
     return result;
   }
 
-  definition(file: string, offset: number): Location[] {
+  definition(file: string, offset: number): PolishLocation[] {
     const absolute = path.resolve(file);
     this.ensureRoot(absolute);
     let position = offset;
@@ -325,7 +340,7 @@ export class PltsProject {
     let cached = this.translations.get(file);
     if (cached?.version !== version) {
       const text = this.text(file) ?? '';
-      let translation = translateText(file, text);
+      let translation: Translation = translateText(file, text);
       const previous = cached?.translation;
       // Gdy użytkownik pisze, pliki importujące widzą ostatnie poprawne typy.
       if (translation.failure && previous && this.overlays.has(file) && previous.code) {
@@ -337,24 +352,24 @@ export class PltsProject {
     return cached;
   }
 
-  private location(file: string, start: number, length: number): Location {
+  private location(file: string, start: number, length: number): PolishLocation {
     const text = this.text(file) ?? '';
     const from = offsetToPosition(text, start);
     const to = offsetToPosition(text, start + length);
-    return { file, start, length, line: from.line, column: from.column, endLine: to.line, endColumn: to.column };
+    return spolszcz({ file, start, length, line: from.line, column: from.column, endLine: to.line, endColumn: to.column }, POLA_POŁOŻENIA) as PolishLocation;
   }
 
-  private fileDiagnostics(file: string): PltsDiagnostic[] {
+  private fileDiagnostics(file: string): PolishDiagnostic[] {
     const virtual = toVirtual(file);
     if (isPolishFile(file)) {
-      if (this.text(file) === undefined) return [{ message: `Nie znaleziono pliku ${file}`, category: 'error' }];
+      if (this.text(file) === undefined) return [diagnostyka({ message: `Nie znaleziono pliku ${file}`, category: 'error' })];
       const { failure } = this.translation(file).translation;
-      if (failure) return [{ message: failure.message, category: 'error', location: this.location(file, failure.offset, 1) }];
+      if (failure) return [diagnostyka({ message: failure.message, category: 'error', location: this.location(file, failure.offset, 1) })];
     }
     return [...this.service.getSyntacticDiagnostics(virtual), ...this.service.getSemanticDiagnostics(virtual)].map((d) => this.convert(d));
   }
 
-  private convert(diagnostic: ts.Diagnostic): PltsDiagnostic {
+  private convert(diagnostic: ts.Diagnostic): PolishDiagnostic {
     const result: PltsDiagnostic = {
       message: ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'),
       code: diagnostic.code,
@@ -369,7 +384,7 @@ export class PltsProject {
       }
       result.location = this.location(file, span.start, span.length);
     }
-    return result;
+    return diagnostyka(result);
   }
 
   private createHost(): ts.LanguageServiceHost {
@@ -450,10 +465,10 @@ export class PltsProject {
   zamknijPlik(plik: string): void { this.closeFile(plik); }
   pliki(): string[] { return this.files(); }
   wygenerowanyKod(plik: string): string { return this.generatedCode(plik); }
-  diagnostyki(plik?: string): PltsDiagnostic[] { return this.diagnostics(plik); }
-  dymek(plik: string, przesunięcie: number): Hover | undefined { return this.hover(plik, przesunięcie); }
-  podpowiedzi(plik: string, przesunięcie: number): CompletionResult { return this.completions(plik, przesunięcie); }
-  definicja(plik: string, przesunięcie: number): Location[] { return this.definition(plik, przesunięcie); }
+  diagnostyki(plik?: string): PolishDiagnostic[] { return this.diagnostics(plik); }
+  dymek(plik: string, przesunięcie: number): PolishHover | undefined { return this.hover(plik, przesunięcie); }
+  podpowiedzi(plik: string, przesunięcie: number): PolishCompletionResult { return this.completions(plik, przesunięcie); }
+  definicja(plik: string, przesunięcie: number): PolishLocation[] { return this.definition(plik, przesunięcie); }
   zwolnij(): void { this.dispose(); }
 }
 
@@ -493,6 +508,6 @@ function lastPiece(text: string): string {
   return '';
 }
 
-export function createProject(options: ProjectOptions = {}): PltsProject {
+export function createProject(options: AnyProjectOptions = {}): PltsProject {
   return new PltsProject(options);
 }

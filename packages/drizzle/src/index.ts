@@ -1,6 +1,6 @@
 /**
  * drizzle-orm z polskimi nazwami: operatory, agregaty i metody zapytań.
- * Tabele są w `@polishts/drizzle/sqlite` i `@polishts/drizzle/pg`.
+ * Tabele są w `@polishts/drizzle/sqlite`, `@polishts/drizzle/pg` i `@polishts/drizzle/mysql`.
  */
 import './metody.js';
 import './pola.js';

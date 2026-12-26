@@ -2,7 +2,8 @@
  * Komponenty i hooki czytające formularz, z polskimi kluczami. Każdy robi to samo co oryginał:
  * przekłada właściwości i dopisuje polskie pola temu, co dostaje funkcja renderująca.
  */
-import { przełóż, spolszcz, type ZPolami } from '@polishts/klucze';
+import { ATRYBUTY, type Atrybuty } from '@polishts/core/atrybuty';
+import { przełóż, spolszcz, type ZPolami, type ZPolskimi } from '@polishts/klucze';
 import {
   ErrorMessage,
   Form,
@@ -210,7 +211,7 @@ type ŚrodekFormularza = Parameters<NonNullable<FormProps<FieldValues>['render']
 type RenderFormularza = (argument: ŚrodekFormularza & { readonly wyślij: ŚrodekFormularza['submit'] }) => ReactNode | ReactNode[];
 
 /** Właściwości `FormularzWysyłany`. */
-export type WłaściwościWysyłania<Pola extends FieldValues = FieldValues, Wynik = Pola> = Omit<FormProps<Pola, Wynik>, 'render'> & {
+export type WłaściwościWysyłania<Pola extends FieldValues = FieldValues, Wynik = Pola> = ZPolskimi<Omit<FormProps<Pola, Wynik>, 'render'>, Atrybuty> & {
   render?: RenderFormularza;
   renderuj?: RenderFormularza;
   kontrolka?: FormProps<Pola, Wynik>['control'];
@@ -223,7 +224,8 @@ export type WłaściwościWysyłania<Pola extends FieldValues = FieldValues, Wyn
 
 /** `Form`. @tłumaczy Form */
 export function FormularzWysyłany<Pola extends FieldValues = FieldValues, Wynik = Pola>(właściwości: WłaściwościWysyłania<Pola, Wynik>): ReactNode {
-  const angielskie = przełóż(właściwości, OPCJE_WYSYŁANIA) as unknown as Omit<FormProps<Pola, Wynik>, 'render'> & { render?: RenderFormularza };
+  // Opcje `Form`, a potem atrybuty i zdarzenia `<form>` pod polskimi nazwami z `.pltsx` (`klasa`, `przyKliknięciu`).
+  const angielskie = przełóż(przełóż(właściwości, OPCJE_WYSYŁANIA), ATRYBUTY) as unknown as Omit<FormProps<Pola, Wynik>, 'render'> & { render?: RenderFormularza };
   const { render } = angielskie;
   return createElement(Form<Pola, Wynik>, (render
     ? { ...angielskie, render: (argument: ŚrodekFormularza) => render(spolszcz(argument, { wyślij: 'submit' }) as Parameters<RenderFormularza>[0]) }

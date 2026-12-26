@@ -65,6 +65,20 @@ for (const prototyp of [z.ZodError.prototype, Object.getPrototypeOf(new z.ZodRea
   });
 }
 
+declare module 'zod/v4/core' {
+  interface ZodCompileUnsupportedError {
+    /** `islandable` */
+    readonly czyMożnaWydzielić: this['islandable'];
+  }
+}
+
+Object.defineProperty(z.ZodCompileUnsupportedError.prototype, 'czyMożnaWydzielić', {
+  configurable: true,
+  get(this: z.ZodCompileUnsupportedError) {
+    return this.islandable;
+  },
+});
+
 /** `flattenError`. @tłumaczy flattenError */
 export const spłaszczBłąd = ((błąd: core.$ZodError, przekształcenie?: (problem: core.$ZodIssue) => unknown) =>
   spolszcz(z.flattenError(błąd, przekształcenie), SPŁASZCZONY)) as {

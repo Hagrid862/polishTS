@@ -1,6 +1,8 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { przełóż, spolszcz, type ZPolami } from '@polishts/klucze';
 import { transpile } from './index.js';
+import { KLUCZE_KONFIGURACJI, POLA_PROJEKTU } from './polskie.js';
 
 const CONFIG_NAME = 'polishts.config.json';
 const OUTPUT_MARKER = '.polishts-generated-project';
@@ -28,11 +30,13 @@ interface ProjectFile {
   kind: 'polish' | 'copy';
 }
 
-export interface ProjectTranslationResult {
+interface ProjectCounts {
   sourceFiles: number;
   copiedFiles: number;
   outputDirectory: string;
 }
+
+export type ProjectTranslationResult = ZPolami<ProjectCounts, typeof POLA_PROJEKTU>;
 
 function isInside(parent: string, candidate: string): boolean {
   const relative = path.relative(parent, candidate);
@@ -61,7 +65,8 @@ function resolveProjectConfig(projectRoot: string): ResolvedProjectConfig {
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         throw new Error('konfiguracja musi być obiektem');
       }
-      config = parsed as ProjectConfig;
+      // Klucze można pisać po polsku: `dołącz`, `wyklucz`, `katalogWyjściowy`.
+      config = przełóż(parsed, KLUCZE_KONFIGURACJI) as ProjectConfig;
     } catch (error) {
       throw new Error(`nie można odczytać ${CONFIG_NAME}: ${(error as Error).message}`);
     }
@@ -210,11 +215,11 @@ export function translateProject(projectPath = process.cwd()): ProjectTranslatio
     fs.copyFileSync(file.absolutePath, destination);
   }
 
-  return {
+  return spolszcz({
     sourceFiles: polishFiles.length,
     copiedFiles: copiedFiles.length,
     outputDirectory,
-  };
+  }, POLA_PROJEKTU) as ProjectTranslationResult;
 }
 
 /**

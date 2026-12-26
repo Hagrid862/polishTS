@@ -131,7 +131,7 @@ export function globalne() {
 }
 
 /** Słowniki z danymi (opcje, inicjalizatory): ich pola to klucze opcji, nie składowe obiektów. */
-export const czySłownikOpcji = (d) => !d.wartość && /(Options|Init|Dict|Params|Parameters|Opts|Config|Settings|Descriptor|Info)$/.test(d.nazwa);
+export const czySłownikOpcji = (d) => !d.wartość && d.nazwa !== 'CanvasSettings' && /(Options|Init|Dict|Params|Parameters|Opts|Config|Settings|Descriptor|Info)$/.test(d.nazwa);
 
 /**
  * Który interfejs ma obiekt, na którym da się zainstalować aliasy (prototyp, obiekt globalny
@@ -147,6 +147,8 @@ export function podział() {
     StringIterator: "Object.getPrototypeOf(''[Symbol.iterator]())",
     Generator: 'Object.getPrototypeOf(function* () {}).prototype',
     AsyncGenerator: 'Object.getPrototypeOf(async function* () {}).prototype',
+    // TypeScript nie deklaruje zmiennej globalnej, choć przeglądarka ją ma.
+    GPUError: 'globalThis.GPUError?.prototype',
   };
 
   const przedrostek = (n) => (n.includes('.') ? n.slice(0, n.lastIndexOf('.') + 1) : '');

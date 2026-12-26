@@ -42,6 +42,9 @@ export const PARAMETRY_Z_JSON = { domyślnyCel: 'defaultTarget', rejestr: 'regis
 export const KONFIGURACJA = { błądNiestandardowy: 'customError', błądLokalizacji: 'localeError', bezKompilacji: 'jitless' } as const;
 /** Pojedynczy problem z `błąd.problemy` i argument `dodajProblem`. */
 export const PROBLEM = { komunikat: 'message', ścieżka: 'path', kod: 'code' } as const;
+/** Trzeci argument `kodek` i argument `funkcjaSchematu`. */
+export const CODEC = { odkoduj: 'decode', zakoduj: 'encode' } as const;
+export const FUNKCJA = { wejście: 'input', wyjście: 'output' } as const;
 export const SPŁASZCZONY = { błędyFormularza: 'formErrors', błędyPól: 'fieldErrors' } as const;
 
 /** Parametry z polskimi kluczami (bez wariantu napisowego). */

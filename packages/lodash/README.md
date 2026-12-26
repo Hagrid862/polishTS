@@ -42,6 +42,18 @@ skróć("Zażółć gęślą jaźń", { długość: 8, zakończenie: "…" });
 | `skróć` | `długość`, `zakończenie` (`separator` bez zmian) |
 | `szablon`, `ustawieniaSzablonów` | `kodowanie`, `obliczanie`, `interpolacja`, `importy`, `zmienna`, `adresŹródła` |
 
+## Obiekt `_`
+
+```ts
+importuj _ z "@polishts/lodash";
+
+_.podzielNaPorcje([1, 2, 3], 2);
+_.skróć("Zażółć gęślą jaźń", { długość: 8 });
+_([1, 2, 3]).filtruj((n) => n > 1).wartość();
+```
+
+To ten sam obiekt co domyślny eksport `lodash-es`; polskie nazwy dostaje też wtedy, gdy zaimportujesz go wprost z `lodash-es` po załadowaniu `@polishts/lodash`. Typy z polskimi nazwami ma import z `@polishts/lodash`.
+
 ## Tablice
 
 | PolishTS | lodash-es |
@@ -268,17 +280,18 @@ Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 904 z 911 nazw publicznego API (mierzone: `lodash-es`, `łańcuch`, `typy lodash-es`, `opcje i wyniki lodash-es`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 1209 z 1218 nazw publicznego API (mierzone: `lodash-es`, `łańcuch`, `obiekt _`, `typy lodash-es`, `opcje i wyniki lodash-es`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `lodash-es` | 304 | 0 | 304 |
 | `łańcuch` | 275 | 3 | 278 |
+| `obiekt _` | 305 | 2 | 307 |
 | `typy lodash-es` | 4 | 0 | 4 |
 | `opcje i wyniki lodash-es` | 321 | 4 | 325 |
 
 - to samo słowo lub skrót po polsku: `separator`
 - wymaga tego protokół języka (`JSON.stringify` woła `toJSON`, konwersja na wartość woła `valueOf`): `toJSON`, `valueOf`
-- nie istnieje w czasie działania w lodash-es (jest tylko w typach): `noConflict`
-- Polskie opcje przyjmują polskie funkcje i metody (`odbij`, `dławij`, `skróć`, `szablon`), nie ich angielskie odpowiedniki. Obiekt `_` (domyślny eksport) nie ma polskich nazw funkcji statycznych: importuj je z `@polishts/lodash`.
+- nie istnieje w czasie działania w lodash-es (jest tylko w typach): `noConflict`, `runInContext`
+- Polskie opcje przyjmują polskie funkcje i metody (`odbij`, `dławij`, `skróć`, `szablon`), nie ich angielskie odpowiedniki. Polskie nazwy na obiekcie `_` z typami daje `import _ from '@polishts/lodash'`; `_` z lodash-es i z `@polishts/lodash` to ten sam obiekt. Pakiet `lodash` (CommonJS) to inny obiekt i polskich nazw nie ma.
 <!-- /po-angielsku -->

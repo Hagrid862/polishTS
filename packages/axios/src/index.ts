@@ -2,24 +2,38 @@
 import axios, {
   type AxiosError,
   type AxiosInstance,
-  type AxiosInterceptorOptions,
   type AxiosResponse,
   type CreateAxiosDefaults,
   type InternalAxiosRequestConfig,
 } from 'axios';
 import { przetłumaczKomunikat } from './bledy.js';
-import { naKonfiguracjęAxios, type Konfiguracja } from './konfiguracja.js';
+import {
+  naKonfiguracjęAxios,
+  naOpcjePrzechwytywacza,
+  spolszczKonfigurację,
+  zPrzechwytywacza,
+  type Domyślne,
+  type Konfiguracja,
+  type KonfiguracjaWewnętrzna,
+  type OpcjePrzechwytywacza,
+} from './konfiguracja.js';
 
 export { przetłumaczKomunikat } from './bledy.js';
 export { naFormData, type OpcjeSerializatoraFormularza, type OpcjeSerializatoraParametrów } from './naglowki.js';
-export { naKonfiguracjęAxios, type Konfiguracja, type PolskieOpcje } from './konfiguracja.js';
+export {
+  naKonfiguracjęAxios,
+  type Konfiguracja,
+  type KonfiguracjaWewnętrzna,
+  type OpcjePrzechwytywacza,
+  type PolskieOpcje,
+} from './konfiguracja.js';
 
 /** Odpowiedź axiosa, którą można czytać także po polsku. `status` brzmi tak samo w obu językach. */
 export type Odpowiedź<T = any, D = any> = AxiosResponse<T, D> & {
   readonly dane: T;
   readonly tekstStatusu: string;
   readonly nagłówki: AxiosResponse['headers'];
-  readonly konfiguracja: InternalAxiosRequestConfig<D>;
+  readonly konfiguracja: KonfiguracjaWewnętrzna<D>;
   readonly żądanie: any;
   readonly czasTrwania: number | undefined;
 };
@@ -28,14 +42,14 @@ export type Odpowiedź<T = any, D = any> = AxiosResponse<T, D> & {
 export type BłądHttp<T = any, D = any> = AxiosError<T, D> & {
   readonly kod: string | undefined;
   readonly odpowiedź: Odpowiedź<T, D> | undefined;
-  readonly konfiguracja: InternalAxiosRequestConfig<D> | undefined;
+  readonly konfiguracja: KonfiguracjaWewnętrzna<D> | undefined;
   readonly żądanie: any;
   readonly przyczyna: unknown;
   readonly zdarzenie: unknown;
 };
 
-export interface Przechwytywacz<V> {
-  użyj(przyPowodzeniu?: ((wartość: V) => V | Promise<V>) | null, przyBłędzie?: ((błąd: any) => any) | null, opcje?: AxiosInterceptorOptions): number;
+export interface Przechwytywacz<V, W = V> {
+  użyj(przyPowodzeniu?: ((wartość: V) => W | Promise<W>) | null, przyBłędzie?: ((błąd: any) => any) | null, opcje?: OpcjePrzechwytywacza): number;
   skasuj(identyfikator: number): void;
   wyczyść(): void;
 }
@@ -60,11 +74,11 @@ export interface Klient {
   poprawFormularz: ZTreścią;
   pobierzAdres(konfiguracja?: Konfiguracja): string;
   przechwytywacze: {
-    żądanie: Przechwytywacz<InternalAxiosRequestConfig>;
+    żądanie: Przechwytywacz<KonfiguracjaWewnętrzna, InternalAxiosRequestConfig & Konfiguracja>;
     odpowiedź: Przechwytywacz<Odpowiedź>;
   };
-  /** Domyślne opcje instancji pod spodem (klucze angielskie). */
-  domyślne: AxiosInstance['defaults'];
+  /** Domyślne opcje instancji pod spodem (`defaults`), także pod polskimi nazwami. */
+  domyślne: Domyślne<AxiosInstance['defaults']>;
   /** Instancja pod spodem, dla bibliotek, które oczekują axiosa. */
   axios: AxiosInstance;
 }
@@ -72,6 +86,7 @@ export interface Klient {
 /** @tłumaczy data headers config request duration statusText code response cause event */
 function polskaOdpowiedź(odpowiedź: AxiosResponse): void {
   if (!odpowiedź || typeof odpowiedź !== 'object' || !('config' in odpowiedź) || 'dane' in odpowiedź) return;
+  spolszczKonfigurację(odpowiedź.config);
   Object.defineProperties(odpowiedź, {
     dane: { get: () => odpowiedź.data, configurable: true },
     tekstStatusu: { get: () => odpowiedź.statusText, configurable: true },
@@ -86,6 +101,7 @@ function polskiBłąd(błąd: unknown): unknown {
   if (!axios.isCancel(błąd) && !axios.isAxiosError(błąd)) return błąd;
   const cel = błąd as AxiosError;
   cel.message = przetłumaczKomunikat(cel.message);
+  spolszczKonfigurację(cel.config);
   if (cel.response) polskaOdpowiedź(cel.response);
   if (!('kod' in cel)) {
     Object.defineProperties(cel, {
@@ -100,10 +116,14 @@ function polskiBłąd(błąd: unknown): unknown {
   return cel;
 }
 
-function przechwytywacz<V>(menedżer: { use: (...a: any[]) => number; eject(id: number): void; clear(): void }, własne: Set<number>): Przechwytywacz<V> {
+function przechwytywacz<V, W = V>(
+  menedżer: { use: (...a: any[]) => number; eject(id: number): void; clear(): void },
+  własne: Set<number>,
+  opakuj: (obsługa: (wartość: V) => W | Promise<W>) => unknown = (obsługa) => obsługa,
+): Przechwytywacz<V, W> {
   return {
     użyj(przyPowodzeniu, przyBłędzie, opcje) {
-      const id = menedżer.use(przyPowodzeniu, przyBłędzie, opcje);
+      const id = menedżer.use(przyPowodzeniu && opakuj(przyPowodzeniu), przyBłędzie, naOpcjePrzechwytywacza(opcje));
       własne.add(id);
       return id;
     },
@@ -153,10 +173,14 @@ export function naKlienta(instancja: AxiosInstance): Klient {
     poprawFormularz: zTreścią('patchForm'),
     pobierzAdres: (konfiguracja) => instancja.getUri(naKonfiguracjęAxios(konfiguracja)),
     przechwytywacze: {
-      żądanie: przechwytywacz(instancja.interceptors.request, new Set()),
+      żądanie: przechwytywacz<KonfiguracjaWewnętrzna, InternalAxiosRequestConfig & Konfiguracja>(
+        instancja.interceptors.request,
+        new Set(),
+        (obsługa) => (konfiguracja: KonfiguracjaWewnętrzna) => zPrzechwytywacza(obsługa(spolszczKonfigurację(konfiguracja))),
+      ),
       odpowiedź: przechwytywacz(instancja.interceptors.response, new Set()),
     },
-    domyślne: instancja.defaults,
+    domyślne: spolszczKonfigurację(instancja.defaults) as Klient['domyślne'],
     axios: instancja,
   };
 }

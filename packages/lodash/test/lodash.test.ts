@@ -98,6 +98,27 @@ describe('@polishts/lodash', () => {
     assert.equal(ile, 1);
   });
 
+  it('ma polskie nazwy na obiekcie `_`', () => {
+    const __ = L.default;
+    assert.ok((__ as unknown) === _);
+    const porcje = __.podzielNaPorcje([1, 2, 3], 2);
+    potwierdź<Równe<typeof porcje, number[][]>>();
+    assert.deepEqual(porcje, [[1, 2], [3]]);
+    assert.deepEqual(__.odwzoruj([1, 2], (n) => n * 2), [2, 4]);
+    assert.equal(__(5).wartość(), 5);
+    assert.equal(__.skróć('abcdefghij', { długość: 6, zakończenie: '…' }), 'abcde…');
+    assert.equal(__.szablon('<%= a %>', { kodowanie: /<%-([\s\S]+?)%>/g })({ a: 1 }), '1');
+    const odroczona = __.odbij(() => 1, 5, { naPoczątku: true });
+    assert.equal(odroczona(), 1);
+    odroczona.anuluj();
+    const pamiętana = __.zapamiętaj((n: number) => n + 1);
+    pamiętana(1);
+    assert.equal(pamiętana.pamięćPodręczna.has(1), true);
+    assert.equal(__.WERSJA, _.VERSION);
+    assert.equal(__.ustawieniaSzablonów.zmienna, _.templateSettings.variable);
+    assert.ok(!('wartość' in (_ as object)));
+  });
+
   it('przyjmuje opcje po polsku', () => {
     let ile = 0;
     const odbita = L.odbij(() => (ile += 1), 1000, { naPoczątku: true, maksymalneOczekiwanie: 2000 });

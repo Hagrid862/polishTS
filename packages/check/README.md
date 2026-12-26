@@ -21,14 +21,14 @@ Importy między plikami: `"./a.plts"`, `"./a"` i `"./a.js"` mogą wskazywać `a.
 
 ## Język komunikatów
 
-Diagnostyka TypeScriptu jest domyślnie po polsku (oficjalna lokalizacja `pl` z paczki `typescript`), także w rozszerzeniu VS Code. `pltsc --język en` albo `utwórzProjekt({ locale: 'en' })` przywraca angielski. Ustawienie jest globalne dla modułu `typescript` w danym procesie. Nazwy typów w komunikatach (`string`, `number`) zostają angielskie, bo tak nazywa je kompilator.
+Diagnostyka TypeScriptu jest domyślnie po polsku (oficjalna lokalizacja `pl` z paczki `typescript`), także w rozszerzeniu VS Code. `pltsc --język en` albo `utwórzProjekt({ język: 'en' })` przywraca angielski. Ustawienie jest globalne dla modułu `typescript` w danym procesie. Nazwy typów w komunikatach (`string`, `number`) zostają angielskie, bo tak nazywa je kompilator.
 
 ## API dla edytorów
 
 ```ts
 import { utwórzProjekt, sformatujDiagnostykę } from '@polishts/check';
 
-const projekt = utwórzProjekt({ project: '.' });
+const projekt = utwórzProjekt({ projekt: '.' });
 projekt.ustawPlik(plik, niezapisanaTreść);   // zamknijPlik(plik) wraca do wersji z dysku
 projekt.diagnostyki(plik);                   // bez argumentu: cały projekt
 projekt.dymek(plik, przesunięcie);
@@ -37,7 +37,7 @@ projekt.definicja(plik, przesunięcie);
 projekt.odśwież();                           // po dodaniu lub usunięciu plików
 ```
 
-Pozycje wejściowe to indeksy UTF-16 (`przesunięcieZPozycji` przelicza wiersz i kolumnę). Wyniki mają `start`, `length` oraz `line`/`column` liczone od 1. Klasa `Mapowanie` przelicza pozycje w obie strony.
+Pozycje wejściowe to indeksy UTF-16 (`przesunięcieZPozycji` przelicza wiersz i kolumnę). Wyniki mają polskie pola obok angielskich: `diagnostyka.komunikat`, `diagnostyka.położenie?.wiersz` i `kolumna` (od 1), `początek`, `długość`, `dymek.tekst`, `lista.elementy[0].etykieta`. Klasa `Mapowanie` przelicza pozycje w obie strony (`naPozycjiWygenerowanej`, `doŹródła`, `zakresDoŹródła`, `doWygenerowanego`).
 
 ## Ograniczenia
 
@@ -51,14 +51,16 @@ Pozycje wejściowe to indeksy UTF-16 (`przesunięcieZPozycji` przelicza wiersz i
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 33 z 33 nazw publicznego API (mierzone: `@polishts/check`, `PltsProject`, `flagi pltsc`, `typy @polishts/check`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 56 z 56 nazw publicznego API (mierzone: `@polishts/check`, `PltsProject`, `Mapping`, `flagi pltsc`, `typy @polishts/check`, `opcje i wyniki @polishts/check`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `@polishts/check` | 9 | 0 | 9 |
 | `PltsProject` | 11 | 0 | 11 |
+| `Mapping` | 4 | 0 | 4 |
 | `flagi pltsc` | 5 | 0 | 5 |
 | `typy @polishts/check` | 8 | 0 | 8 |
+| `opcje i wyniki @polishts/check` | 19 | 0 | 19 |
 
-- Pola wyników (`file`, `line`, `message`, `severity`, …) i opcji (`locale`) to dane czytane przez inne narzędzia; polskie nazwy mają eksporty i składowe `PltsProject`.
+- Polskie pola wyników (`plik`, `komunikat`, `wiersz`…) są niewyliczalne: `JSON.stringify` i rozkładanie `{...}` widzą tylko angielskie, które czyta rozszerzenie VS Code. Wartości (`'error'`, `'polish-keyword'`) zostają.
 <!-- /po-angielsku -->

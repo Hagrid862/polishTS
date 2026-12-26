@@ -67,7 +67,7 @@ import {
   WALIDACJA,
   WSTRZYKIWALNY,
   WYJĄTEK,
-  ZDARZENIA_SERWERA,
+  OPCJE_SSE,
 } from './klucze.js';
 
 declare module '@nestjs/common' {
@@ -77,56 +77,17 @@ declare module '@nestjs/common' {
   }
   interface HttpException {
     readonly przyczyna: unknown;
-    pobierzOdpowiedź: this['getResponse'];
-    pobierzStatus: this['getStatus'];
-  }
-  interface ConsoleLogger {
-    wypisz: this['log'];
-    błąd: this['error'];
-    ostrzeż: this['warn'];
-    debuguj: this['debug'];
-    szczegółowo: this['verbose'];
-    krytyczny: this['fatal'];
-    ustawPoziomyDziennika: this['setLogLevels'];
-    ustawKontekst: this['setContext'];
-    zresetujKontekst: this['resetContext'];
-    czyPoziomWłączony: this['isLevelEnabled'];
-  }
-  interface Logger {
-    wypisz: this['log'];
-    błąd: this['error'];
-    ostrzeż: this['warn'];
-    debuguj: this['debug'];
-    szczegółowo: this['verbose'];
-    krytyczny: this['fatal'];
-    readonly lokalnaInstancja: this['localInstance'];
   }
   interface StreamableFile {
     readonly opcje: OpcjeStrumienia;
-    pobierzStrumień: this['getStream'];
     pobierzNagłówki(): ReturnType<this['getHeaders']> & { readonly typ: string; readonly dyspozycja: string | string[] | undefined; readonly długość: number | undefined };
     readonly obsługaBłędów: this['errorHandler'];
     readonly dziennikBłędów: this['errorLogger'];
-    ustawObsługęBłędów: this['setErrorHandler'];
-    ustawDziennikBłędów: this['setErrorLogger'];
-  }
-  interface ValidationPipe {
-    utwórzFabrykęWyjątków: this['createExceptionFactory'];
-  }
-  interface ParseFilePipe {
-    pobierzWalidatory: this['getValidators'];
   }
   interface ParseFilePipeBuilder {
     dodajWalidatorRozmiaru(opcje: OpcjeWalidatoraRozmiaru): this;
     dodajWalidatorTypu(opcje: OpcjeWalidatoraTypu): this;
-    dodajWalidator: this['addValidator'];
     zbuduj(opcje?: Omit<OpcjeParsowaniaPlikuPolskie, 'validators' | 'walidatory'>): ParseFilePipe;
-  }
-  interface ConfigurableModuleBuilder<ModuleOptions, StaticMethodKey extends string, FactoryClassMethodKey extends string, ExtraModuleDefinitionOptions> {
-    ustawDodatki: this['setExtras'];
-    ustawNazwęMetodyKlasy: this['setClassMethodName'];
-    ustawNazwęMetodyFabryki: this['setFactoryMethodName'];
-    zbuduj: this['build'];
   }
 }
 
@@ -154,26 +115,8 @@ function gettery(prototyp: object, tabela: Record<string, string>): void {
   }
 }
 
-const DZIENNIKI = {
-  wypisz: 'log',
-  błąd: 'error',
-  ostrzeż: 'warn',
-  debuguj: 'debug',
-  szczegółowo: 'verbose',
-  krytyczny: 'fatal',
-} as const;
-
-metody(ConsoleLogger.prototype, DZIENNIKI);
-metody(ConsoleLogger.prototype, {
-  ustawPoziomyDziennika: 'setLogLevels',
-  ustawKontekst: 'setContext',
-  zresetujKontekst: 'resetContext',
-  czyPoziomWłączony: 'isLevelEnabled',
-});
-metody(Logger.prototype, DZIENNIKI);
-gettery(Logger.prototype, { lokalnaInstancja: 'localInstance' });
 // Metody statyczne (`Dziennik.wypisz`).
-metody(Logger, DZIENNIKI);
+metody(Logger, { wypisz: 'log', błąd: 'error', ostrzeż: 'warn', debuguj: 'debug', szczegółowo: 'verbose', krytyczny: 'fatal' });
 
 // Opcje `new Dziennik(kontekst, { sygnaturaCzasowa })` czyta dopiero prywatna metoda.
 const prototypDziennika = Logger.prototype as any;
@@ -195,13 +138,7 @@ HttpException.prototype.initCause = function () {
   przyczyna.call(this);
 };
 gettery(HttpException.prototype, { przyczyna: 'cause' });
-metody(HttpException.prototype, { pobierzOdpowiedź: 'getResponse', pobierzStatus: 'getStatus' });
 
-metody(StreamableFile.prototype, {
-  pobierzStrumień: 'getStream',
-  ustawObsługęBłędów: 'setErrorHandler',
-  ustawDziennikBłędów: 'setErrorLogger',
-});
 gettery(StreamableFile.prototype, { obsługaBłędów: 'errorHandler', dziennikBłędów: 'errorLogger' });
 Object.defineProperty(StreamableFile.prototype, 'opcje', {
   configurable: true,
@@ -217,11 +154,8 @@ Object.defineProperty(StreamableFile.prototype, 'pobierzNagłówki', {
   },
 });
 
-metody(ValidationPipe.prototype, { utwórzFabrykęWyjątków: 'createExceptionFactory' });
 metody(Logger, { pobierzSygnaturęCzasową: 'getTimestamp' });
 /** @tłumaczy addMaxSizeValidator addFileTypeValidator getHeaders */
-metody(ParseFilePipe.prototype, { pobierzWalidatory: 'getValidators' });
-metody(ParseFilePipeBuilder.prototype, { dodajWalidator: 'addValidator' });
 for (const [polska, angielska, tabela] of [
   ['dodajWalidatorRozmiaru', 'addMaxSizeValidator', ROZMIAR_PLIKU],
   ['dodajWalidatorTypu', 'addFileTypeValidator', TYP_PLIKU],
@@ -235,13 +169,6 @@ for (const [polska, angielska, tabela] of [
     },
   });
 }
-metody(ConfigurableModuleBuilder.prototype, {
-  ustawDodatki: 'setExtras',
-  ustawNazwęMetodyKlasy: 'setClassMethodName',
-  ustawNazwęMetodyFabryki: 'setFactoryMethodName',
-  zbuduj: 'build',
-});
-
 type OpcjePrzekształcania = ZPolskimi<NonNullable<ValidationPipeOptions['transformOptions']>, typeof PRZEKSZTAŁCANIE>;
 export type OpcjeWalidacji = Omit<ZPolskimi<ValidationPipeOptions, typeof WALIDACJA>, 'transformOptions' | 'opcjePrzekształcania'> & {
   transformOptions?: OpcjePrzekształcania;
@@ -406,9 +333,9 @@ export const Odpowiedź = zKluczami(Res, { argumenty: [PARAMETR_ODPOWIEDZI] }) a
 export const OdpowiedźHttp = zKluczami(Response, { argumenty: [PARAMETR_ODPOWIEDZI] }) as ParametrOdpowiedzi;
 
 /** `@Sse`. @tłumaczy Sse */
-export const ZdarzeniaSerwera = zKluczami(Sse, { argumenty: [undefined, ZDARZENIA_SERWERA] }) as (
+export const ZdarzeniaSerwera = zKluczami(Sse, { argumenty: [undefined, OPCJE_SSE] }) as (
   ścieżka?: string,
-  opcje?: ZPolskimi<NonNullable<Parameters<typeof Sse>[1]>, typeof ZDARZENIA_SERWERA>,
+  opcje?: ZPolskimi<NonNullable<Parameters<typeof Sse>[1]>, typeof OPCJE_SSE>,
 ) => MethodDecorator;
 
 /** `@RequestMapping`. @tłumaczy RequestMapping */

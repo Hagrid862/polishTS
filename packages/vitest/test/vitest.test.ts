@@ -47,6 +47,11 @@ describe('@polishts/vitest', () => {
     assert.doesNotMatch(result.stdout + result.stderr, /brak polskich nazw/);
   });
 
+  it('liczy ścieżki atrap względem pliku testu', () => {
+    const result = run('sciezki');
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  });
+
   it('przenosi atrapy modułów nad importy i rozwiązuje importy .plts', () => {
     const result = run('atrapy');
     assert.equal(result.status, 0, result.stdout + result.stderr);

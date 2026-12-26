@@ -1,5 +1,6 @@
 /** Pozostałe hooki, funkcje opcji i komponenty z polskimi kluczami. Angielskie też działają. */
-import { przełóż, spolszcz, zKluczami, type Schemat, type ZPolskimi } from '@polishts/klucze';
+import { spolszcz, type Schemat, type ZPolskimi } from '@polishts/klucze';
+import { przełóż, zKluczami, type FunkcjaZapytaniaPoPolsku, type KontekstZapytania } from './kontekst.js';
 import {
   HydrationBoundary,
   QueryClientProvider,
@@ -97,7 +98,7 @@ const zapytanie = <T>(opcje: T): T => przełóż(opcje, OPCJE_ZAPYTANIA);
 
 type Zawieszające<F, E, D, K extends QueryKey> =
   Omit<OpcjeZPolskimiKluczami<F, E, D, K>, 'enabled' | 'włączone' | 'placeholderData' | 'daneZastępcze' | 'throwOnError' | 'rzucajBłędy' | 'funkcjaZapytania'>
-  & { funkcjaZapytania?: QueryFunction<F, K> };
+  & { funkcjaZapytania?: FunkcjaZapytaniaPoPolsku<F, K> };
 
 export interface UseZapytanieZawieszające {
   <F = unknown, E = DefaultError, D = F, K extends QueryKey = QueryKey>(opcje: UseSuspenseQueryOptions<F, E, D, K>, klient?: QueryClient): ZPolskimiPolami<UseSuspenseQueryResult<D, E>>;
@@ -115,7 +116,7 @@ export type OpcjeNieskończoneZPolskimiKluczami<F, E = DefaultError, D = Infinit
   & Pick<ZPolskimi<UseInfiniteQueryOptions<F, E, D, K, P>, typeof OPCJE_ZAPYTANIA>, 'włączone' | 'czasŚwieżości' | 'odświeżajCo' | 'odświeżPrzyFokusie' | 'odświeżPrzyMontowaniu' | 'odświeżPoPołączeniu' | 'ponawiajPrzyMontowaniu' | 'powiadamiajOZmianach' | 'rzucajBłędy' | 'czasDanychPoczątkowych' | 'daneZastępcze' | 'danePoczątkowe' | 'maksStron'>
   & {
     kluczZapytania: K;
-    funkcjaZapytania?: QueryFunction<F, K, P> | SkipToken;
+    funkcjaZapytania?: FunkcjaZapytaniaPoPolsku<F, K, P> | SkipToken;
     parametrPierwszejStrony: P;
     parametrNastępnejStrony: GetNextPageParamFunction<P, F>;
     parametrPoprzedniejStrony?: GetPreviousPageParamFunction<P, F>;
@@ -135,7 +136,7 @@ export const useZapytanieNieskończone = ((opcje: object, klient?: QueryClient) 
 export interface UseZapytanieNieskończoneZawieszające {
   <F, E = DefaultError, D = InfiniteData<F>, K extends QueryKey = QueryKey, P = unknown>(opcje: UseSuspenseInfiniteQueryOptions<F, E, D, K, P>, klient?: QueryClient): ZPolskimiStronami<UseSuspenseInfiniteQueryResult<D, E>>;
   <F, E = DefaultError, D = InfiniteData<F>, K extends QueryKey = QueryKey, P = unknown>(
-    opcje: Omit<OpcjeNieskończoneZPolskimiKluczami<F, E, D, K, P>, 'enabled' | 'włączone' | 'placeholderData' | 'daneZastępcze' | 'throwOnError' | 'rzucajBłędy' | 'funkcjaZapytania'> & { funkcjaZapytania?: QueryFunction<F, K, P> },
+    opcje: Omit<OpcjeNieskończoneZPolskimiKluczami<F, E, D, K, P>, 'enabled' | 'włączone' | 'placeholderData' | 'daneZastępcze' | 'throwOnError' | 'rzucajBłędy' | 'funkcjaZapytania'> & { funkcjaZapytania?: FunkcjaZapytaniaPoPolsku<F, K, P> },
     klient?: QueryClient,
   ): ZPolskimiStronami<UseSuspenseInfiniteQueryResult<D, E>>;
 }
@@ -280,7 +281,7 @@ type BezPomijania<O, F> = Omit<O, 'queryFn'> & { queryFn?: F };
 
 export type OpcjeZapytaniaPoPolsku = typeof queryOptions & {
   <F = unknown, E = DefaultError, D = F, K extends QueryKey = QueryKey>(
-    opcje: OpcjeZPolskimiKluczami<F, E, D, K> & { funkcjaZapytania?: QueryFunction<F, K> },
+    opcje: OpcjeZPolskimiKluczami<F, E, D, K> & { funkcjaZapytania?: FunkcjaZapytaniaPoPolsku<F, K> },
   ): OpcjeZKluczem<BezPomijania<UseQueryOptions<F, E, D, K>, QueryFunction<F, K>>, K, F, E>;
   <F = unknown, E = DefaultError, D = F, K extends QueryKey = QueryKey>(opcje: OpcjeZPolskimiKluczami<F, E, D, K>): OpcjeZKluczem<UseQueryOptions<F, E, D, K>, K, F, E>;
 };
@@ -290,7 +291,7 @@ export const opcjeZapytania = ((opcje: object) => zPolskimKluczem(f(queryOptions
 
 export type OpcjeZapytaniaNieskończonegoPoPolsku = typeof infiniteQueryOptions & {
   <F, E = DefaultError, D = InfiniteData<F>, K extends QueryKey = QueryKey, P = unknown>(
-    opcje: OpcjeNieskończoneZPolskimiKluczami<F, E, D, K, P> & { funkcjaZapytania?: QueryFunction<F, K, P> },
+    opcje: OpcjeNieskończoneZPolskimiKluczami<F, E, D, K, P> & { funkcjaZapytania?: FunkcjaZapytaniaPoPolsku<F, K, P> },
   ): OpcjeZKluczem<BezPomijania<UseInfiniteQueryOptions<F, E, D, K, P>, QueryFunction<F, K, P>>, K, InfiniteData<F, P>, E>;
   <F, E = DefaultError, D = InfiniteData<F>, K extends QueryKey = QueryKey, P = unknown>(
     opcje: OpcjeNieskończoneZPolskimiKluczami<F, E, D, K, P>,
@@ -310,7 +311,7 @@ export const opcjeMutacji = ((opcje: object) => f(mutationOptions)(przełóż(op
 
 export type ZapytanieStrumieniowane = typeof experimental_streamedQuery & {
   <F = unknown, D = F[], K extends QueryKey = QueryKey>(opcje: {
-    funkcjaStrumienia: Parameters<typeof experimental_streamedQuery<F, D, K>>[0]['streamFn'];
+    funkcjaStrumienia: (kontekst: KontekstZapytania<K>) => AsyncIterable<F> | Promise<AsyncIterable<F>>;
     trybOdświeżania?: Parameters<typeof experimental_streamedQuery<F, D, K>>[0]['refetchMode'];
     reduktor?: (zebrane: D, fragment: F) => D;
     wartośćPoczątkowa?: D;

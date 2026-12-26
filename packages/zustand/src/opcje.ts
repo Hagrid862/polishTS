@@ -14,20 +14,7 @@ import {
   type StorageValue,
 } from 'zustand/middleware';
 import type { StateCreator, StoreMutatorIdentifier } from 'zustand';
-
-/** Metody schowka (`StateStorage`, `PersistStorage`) pisanego po polsku. */
-const METODY_SCHOWKA = { pobierz: 'getItem', ustaw: 'setItem', skasuj: 'removeItem' } as const;
-
-const OPCJE_UTRWALANIA = {
-  nazwa: 'name',
-  schowek: 'storage',
-  wybierzZapisywane: 'partialize',
-  przyNawadnianiu: 'onRehydrateStorage',
-  wersja: 'version',
-  migruj: 'migrate',
-  scal: 'merge',
-  pomińNawodnienie: 'skipHydration',
-} as const;
+import { METODY_SCHOWKA, SCHEMAT_UTRWALANIA } from './api.js';
 
 const OPCJE_JSON = { funkcjaOdtwarzająca: 'reviver', funkcjaZamieniająca: 'replacer' } as const;
 
@@ -98,7 +85,7 @@ export type NarzędziaDeweloperskie = <T, Mps extends Mutatory = [], Mcs extends
 /** @tłumaczy persist */
 /** `persist` z zustand/middleware. */
 export const utrwalaj: Utrwalaj = ((inicjalizator: any, opcje: any) =>
-  persist(inicjalizator, przełóż(opcje, { klucze: OPCJE_UTRWALANIA, wewnątrz: { storage: { klucze: METODY_SCHOWKA } } }))) as any;
+  persist(inicjalizator, przełóż(opcje, SCHEMAT_UTRWALANIA))) as any;
 
 /** @tłumaczy createJSONStorage */
 /** `createJSONStorage` z zustand/middleware. Schowek może mieć metody `pobierz`, `ustaw`, `skasuj`. */

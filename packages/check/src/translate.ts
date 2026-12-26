@@ -1,4 +1,6 @@
 import { isPolishJsx, transpileWithMap, TranspileError } from '@polishts/core';
+import { spolszcz, type ZPolami } from '@polishts/klucze';
+import { POLA_NIEPOWODZENIA, POLA_TŁUMACZENIA } from './polskie.js';
 import { Mapping, positionToOffset } from './mapping.js';
 
 export interface TranslationFailure {
@@ -12,6 +14,12 @@ export interface Translation {
   failure?: TranslationFailure;
 }
 
+export type PolishTranslationFailure = ZPolami<TranslationFailure, typeof POLA_NIEPOWODZENIA>;
+export type PolishTranslation = ZPolami<Omit<Translation, 'failure'> & { failure?: PolishTranslationFailure }, typeof POLA_TŁUMACZENIA>;
+
+const tłumaczenie = (dane: Omit<Translation, 'failure'> & { failure?: PolishTranslationFailure }): PolishTranslation =>
+  spolszcz(dane, POLA_TŁUMACZENIA) as PolishTranslation;
+
 /** Zastępnik pliku, który się nie tłumaczy, żeby importujące go pliki nie dostały błędów wtórnych. */
 function stub(source: string): string {
   const declaration = /(?<![\p{ID_Continue}.])(?:eksportuj|export)\s+(?:(?:abstrakcyjna|abstract|asynchroniczna|async|declare)\s+)*(?:funkcja|function|klasa|class|stała|const|zmienna|let|var|interfejs|interface|typ|type|enumeracja|wyliczenie|enum)\s+([\p{ID_Start}$_][\p{ID_Continue}$]*)/gu;
@@ -24,20 +32,23 @@ function stub(source: string): string {
   return `export {};\n${lines.join('\n')}\n`;
 }
 
-export function translateText(path: string, source: string): Translation {
+export function translateText(path: string, source: string): PolishTranslation {
   try {
     const { code, map } = transpileWithMap(source, { jsx: isPolishJsx(path), filename: path });
-    return { code, mapping: new Mapping(source, code, map) };
+    return tłumaczenie({ code, mapping: new Mapping(source, code, map) });
   } catch (error) {
     const location = error instanceof TranspileError ? error.location : undefined;
-    return {
+    return tłumaczenie({
       code: stub(source),
       mapping: undefined,
-      failure: {
-        message: (error as Error).message,
-        offset: location ? positionToOffset(source, location.line, location.column) : 0,
-      },
-    };
+      failure: spolszcz(
+        {
+          message: (error as Error).message,
+          offset: location ? positionToOffset(source, location.line, location.column) : 0,
+        },
+        POLA_NIEPOWODZENIA,
+      ) as PolishTranslationFailure,
+    });
   }
 }
 

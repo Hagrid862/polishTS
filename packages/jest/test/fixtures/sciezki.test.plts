@@ -1,0 +1,16 @@
+importuj { to, sprawdź, atrapa } z "@polishts/jest";
+
+stała powitanie = (): ciąg => require("./powitanie.plts").powitanie();
+
+to("rozwiązuje ścieżki względne od pliku testu", () => {
+  atrapa.podmieńModuł("./powitanie.plts", () => ({ powitanie: () => "podmienione" }));
+  sprawdź(powitanie()).będzie("podmienione");
+  sprawdź(atrapa.wymagajPrawdziwy("./powitanie.plts").powitanie()).zawiera("cześć z ");
+  atrapa.nieAtrapuj("./powitanie.plts");
+  atrapa.zresetujModuły();
+  sprawdź(powitanie()).zawiera("cześć z ");
+
+  atrapa.podmieńModuł("node:os", () => ({ hostname: () => "atrapa" }));
+  atrapa.zresetujModuły();
+  sprawdź(powitanie()).będzie("cześć z atrapa");
+});

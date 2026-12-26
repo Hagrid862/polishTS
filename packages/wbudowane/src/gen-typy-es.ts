@@ -1,5 +1,6 @@
 // Plik generowany przez tools/generuj-wbudowane.mjs — nie edytuj ręcznie.
 /// <reference lib="esnext" preserve="true" />
+import type { ZPolami } from '@polishts/klucze';
 
 declare global {
 type KluczWłaściwości = PropertyKey;
@@ -221,7 +222,17 @@ var jestNieLiczbą: typeof isNaN;
 var jestSkończona: typeof isFinite;
 var ucieknij: typeof escape;
 var cofnijUcieczkę: typeof unescape;
-var BłądWykonaniaKodu: typeof EvalError;
+// @tłumaczy EvalError
+var BłądWykonaniaKodu: {
+    new(message?: string): EvalError;
+    new(message?: string, options?: (ErrorOptions | polskie.We_ErrorOptions)): EvalError;
+    new(message?: string): Error;
+    new(message?: string, options?: (ErrorOptions | polskie.We_ErrorOptions)): Error;
+    (message?: string): EvalError;
+    (message?: string, options?: (ErrorOptions | polskie.We_ErrorOptions)): EvalError;
+    (message?: string): Error;
+    (message?: string, options?: (ErrorOptions | polskie.We_ErrorOptions)): Error;
+  } & typeof EvalError;
 var BuforTablicy: typeof ArrayBuffer;
 var WidokDanych: typeof DataView;
 var TablicaInt8: typeof Int8Array;
@@ -234,7 +245,10 @@ var TablicaUint32: typeof Uint32Array;
 var TablicaFloat32: typeof Float32Array;
 var TablicaFloat64: typeof Float64Array;
 var Międzynarodowe: typeof Intl;
-var Pełnomocnik: typeof Proxy;
+// @tłumaczy Proxy
+var Pełnomocnik: {
+    new<T extends object>(target: T, handler: (ProxyHandler<T> | polskie.We_ProxyHandler<T>)): T;
+  } & typeof Proxy;
 var Refleksja: typeof Reflect;
 var WspółdzielonyBuforTablicy: typeof SharedArrayBuffer;
 var OperacjeAtomowe: typeof Atomics;
@@ -399,7 +413,9 @@ interface Int8Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {
   któryś: Int8Array<TArrayBuffer>['some'];
   sortuj: Int8Array<TArrayBuffer>['sort'];
   podwidok: Int8Array<TArrayBuffer>['subarray'];
-  naCiągLokalny: Int8Array<TArrayBuffer>['toLocaleString'];
+  // @tłumaczy toLocaleString
+  naCiągLokalny(): string;
+  naCiągLokalny(locales: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string;
   naCiąg: Int8Array<TArrayBuffer>['toString'];
   wartość: Int8Array<TArrayBuffer>['valueOf'];
   pary: Int8Array<TArrayBuffer>['entries'];
@@ -444,7 +460,9 @@ interface Uint8Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {
   któryś: Uint8Array<TArrayBuffer>['some'];
   sortuj: Uint8Array<TArrayBuffer>['sort'];
   podwidok: Uint8Array<TArrayBuffer>['subarray'];
-  naCiągLokalny: Uint8Array<TArrayBuffer>['toLocaleString'];
+  // @tłumaczy toLocaleString
+  naCiągLokalny(): string;
+  naCiągLokalny(locales: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string;
   naCiąg: Uint8Array<TArrayBuffer>['toString'];
   wartość: Uint8Array<TArrayBuffer>['valueOf'];
   pary: Uint8Array<TArrayBuffer>['entries'];
@@ -489,7 +507,9 @@ interface Uint8ClampedArray<TArrayBuffer extends ArrayBufferLike = ArrayBufferLi
   któryś: Uint8ClampedArray<TArrayBuffer>['some'];
   sortuj: Uint8ClampedArray<TArrayBuffer>['sort'];
   podwidok: Uint8ClampedArray<TArrayBuffer>['subarray'];
-  naCiągLokalny: Uint8ClampedArray<TArrayBuffer>['toLocaleString'];
+  // @tłumaczy toLocaleString
+  naCiągLokalny(): string;
+  naCiągLokalny(locales: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string;
   naCiąg: Uint8ClampedArray<TArrayBuffer>['toString'];
   wartość: Uint8ClampedArray<TArrayBuffer>['valueOf'];
   pary: Uint8ClampedArray<TArrayBuffer>['entries'];
@@ -534,7 +554,9 @@ interface Int16Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {
   któryś: Int16Array<TArrayBuffer>['some'];
   sortuj: Int16Array<TArrayBuffer>['sort'];
   podwidok: Int16Array<TArrayBuffer>['subarray'];
-  naCiągLokalny: Int16Array<TArrayBuffer>['toLocaleString'];
+  // @tłumaczy toLocaleString
+  naCiągLokalny(): string;
+  naCiągLokalny(locales: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string;
   naCiąg: Int16Array<TArrayBuffer>['toString'];
   wartość: Int16Array<TArrayBuffer>['valueOf'];
   pary: Int16Array<TArrayBuffer>['entries'];
@@ -579,7 +601,9 @@ interface Uint16Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {
   któryś: Uint16Array<TArrayBuffer>['some'];
   sortuj: Uint16Array<TArrayBuffer>['sort'];
   podwidok: Uint16Array<TArrayBuffer>['subarray'];
-  naCiągLokalny: Uint16Array<TArrayBuffer>['toLocaleString'];
+  // @tłumaczy toLocaleString
+  naCiągLokalny(): string;
+  naCiągLokalny(locales: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string;
   naCiąg: Uint16Array<TArrayBuffer>['toString'];
   wartość: Uint16Array<TArrayBuffer>['valueOf'];
   pary: Uint16Array<TArrayBuffer>['entries'];
@@ -624,7 +648,9 @@ interface Int32Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {
   któryś: Int32Array<TArrayBuffer>['some'];
   sortuj: Int32Array<TArrayBuffer>['sort'];
   podwidok: Int32Array<TArrayBuffer>['subarray'];
-  naCiągLokalny: Int32Array<TArrayBuffer>['toLocaleString'];
+  // @tłumaczy toLocaleString
+  naCiągLokalny(): string;
+  naCiągLokalny(locales: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string;
   naCiąg: Int32Array<TArrayBuffer>['toString'];
   wartość: Int32Array<TArrayBuffer>['valueOf'];
   pary: Int32Array<TArrayBuffer>['entries'];
@@ -669,7 +695,9 @@ interface Uint32Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {
   któryś: Uint32Array<TArrayBuffer>['some'];
   sortuj: Uint32Array<TArrayBuffer>['sort'];
   podwidok: Uint32Array<TArrayBuffer>['subarray'];
-  naCiągLokalny: Uint32Array<TArrayBuffer>['toLocaleString'];
+  // @tłumaczy toLocaleString
+  naCiągLokalny(): string;
+  naCiągLokalny(locales: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string;
   naCiąg: Uint32Array<TArrayBuffer>['toString'];
   wartość: Uint32Array<TArrayBuffer>['valueOf'];
   pary: Uint32Array<TArrayBuffer>['entries'];
@@ -714,7 +742,9 @@ interface Float32Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {
   któryś: Float32Array<TArrayBuffer>['some'];
   sortuj: Float32Array<TArrayBuffer>['sort'];
   podwidok: Float32Array<TArrayBuffer>['subarray'];
-  naCiągLokalny: Float32Array<TArrayBuffer>['toLocaleString'];
+  // @tłumaczy toLocaleString
+  naCiągLokalny(): string;
+  naCiągLokalny(locales: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string;
   naCiąg: Float32Array<TArrayBuffer>['toString'];
   wartość: Float32Array<TArrayBuffer>['valueOf'];
   pary: Float32Array<TArrayBuffer>['entries'];
@@ -759,7 +789,9 @@ interface Float64Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {
   któryś: Float64Array<TArrayBuffer>['some'];
   sortuj: Float64Array<TArrayBuffer>['sort'];
   podwidok: Float64Array<TArrayBuffer>['subarray'];
-  naCiągLokalny: Float64Array<TArrayBuffer>['toLocaleString'];
+  // @tłumaczy toLocaleString
+  naCiągLokalny(): string;
+  naCiągLokalny(locales: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string;
   naCiąg: Float64Array<TArrayBuffer>['toString'];
   wartość: Float64Array<TArrayBuffer>['valueOf'];
   pary: Float64Array<TArrayBuffer>['entries'];
@@ -812,9 +844,12 @@ interface SymbolConstructor {
   readonly metadane: SymbolConstructor['metadata'];
 }
 interface Iterator<T, TReturn = any, TNext = any> {
-  dalej: Iterator<T, TReturn, TNext>['next'];
-  zakończ: Iterator<T, TReturn, TNext>['return'];
-  rzuć: Iterator<T, TReturn, TNext>['throw'];
+  // @tłumaczy next
+  dalej(...[value]: [] | [TNext]): ZPolami<IteratorResult<T, TReturn>, { gotowe: 'done'; wartość: 'value' }>;
+  // @tłumaczy return
+  zakończ?(value?: TReturn): ZPolami<IteratorResult<T, TReturn>, { gotowe: 'done'; wartość: 'value' }>;
+  // @tłumaczy throw
+  rzuć?(e?: any): ZPolami<IteratorResult<T, TReturn>, { gotowe: 'done'; wartość: 'value' }>;
 }
 interface IteratorObject<T, TReturn = unknown, TNext = unknown> {
   mapuj: IteratorObject<T, TReturn, TNext>['map'];
@@ -833,7 +868,8 @@ interface PromiseConstructor {
   readonly prototypKonstruktora: PromiseConstructor['prototype'];
 }
 interface ProxyConstructor {
-  odwoływalne: ProxyConstructor['revocable'];
+  // @tłumaczy revocable
+  odwoływalne<T extends object>(target: T, handler: (ProxyHandler<T> | polskie.We_ProxyHandler<T>)): { proxy: T; revoke: () => void; };
 }
 interface SharedArrayBuffer {
   readonly długośćBajtów: SharedArrayBuffer['byteLength'];
@@ -862,14 +898,20 @@ interface Atomics {
   wstrzymaj: Atomics['pause'];
 }
 interface AsyncGenerator<T = unknown, TReturn = any, TNext = any> {
-  dalej: AsyncGenerator<T, TReturn, TNext>['next'];
-  zakończ: AsyncGenerator<T, TReturn, TNext>['return'];
-  rzuć: AsyncGenerator<T, TReturn, TNext>['throw'];
+  // @tłumaczy next
+  dalej(...[value]: [] | [TNext]): Promise<ZPolami<IteratorResult<T, TReturn>, { gotowe: 'done'; wartość: 'value' }>>;
+  // @tłumaczy return
+  zakończ(value: TReturn | PromiseLike<TReturn>): Promise<ZPolami<IteratorResult<T, TReturn>, { gotowe: 'done'; wartość: 'value' }>>;
+  // @tłumaczy throw
+  rzuć(e: any): Promise<ZPolami<IteratorResult<T, TReturn>, { gotowe: 'done'; wartość: 'value' }>>;
 }
 interface AsyncIterator<T, TReturn = any, TNext = any> {
-  dalej: AsyncIterator<T, TReturn, TNext>['next'];
-  zakończ: AsyncIterator<T, TReturn, TNext>['return'];
-  rzuć: AsyncIterator<T, TReturn, TNext>['throw'];
+  // @tłumaczy next
+  dalej(...[value]: [] | [TNext]): Promise<ZPolami<IteratorResult<T, TReturn>, { gotowe: 'done'; wartość: 'value' }>>;
+  // @tłumaczy return
+  zakończ?(value?: TReturn | PromiseLike<TReturn>): Promise<ZPolami<IteratorResult<T, TReturn>, { gotowe: 'done'; wartość: 'value' }>>;
+  // @tłumaczy throw
+  rzuć?(e?: any): Promise<ZPolami<IteratorResult<T, TReturn>, { gotowe: 'done'; wartość: 'value' }>>;
 }
 interface BigIntConstructor {
   readonly prototypKonstruktora: BigIntConstructor['prototype'];
@@ -904,7 +946,8 @@ interface BigInt64Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> 
   któryś: BigInt64Array<TArrayBuffer>['some'];
   sortuj: BigInt64Array<TArrayBuffer>['sort'];
   podwidok: BigInt64Array<TArrayBuffer>['subarray'];
-  naCiągLokalny: BigInt64Array<TArrayBuffer>['toLocaleString'];
+  // @tłumaczy toLocaleString
+  naCiągLokalny(locales?: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string;
   naCiąg: BigInt64Array<TArrayBuffer>['toString'];
   wartość: BigInt64Array<TArrayBuffer>['valueOf'];
   wartości: BigInt64Array<TArrayBuffer>['values'];
@@ -949,7 +992,8 @@ interface BigUint64Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike>
   któryś: BigUint64Array<TArrayBuffer>['some'];
   sortuj: BigUint64Array<TArrayBuffer>['sort'];
   podwidok: BigUint64Array<TArrayBuffer>['subarray'];
-  naCiągLokalny: BigUint64Array<TArrayBuffer>['toLocaleString'];
+  // @tłumaczy toLocaleString
+  naCiągLokalny(locales?: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string;
   naCiąg: BigUint64Array<TArrayBuffer>['toString'];
   wartość: BigUint64Array<TArrayBuffer>['valueOf'];
   wartości: BigUint64Array<TArrayBuffer>['values'];
@@ -1046,7 +1090,8 @@ interface Float16Array<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {
   któryś: Float16Array<TArrayBuffer>['some'];
   sortuj: Float16Array<TArrayBuffer>['sort'];
   podwidok: Float16Array<TArrayBuffer>['subarray'];
-  naCiągLokalny: Float16Array<TArrayBuffer>['toLocaleString'];
+  // @tłumaczy toLocaleString
+  naCiągLokalny(locales?: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string;
   odwrócona: Float16Array<TArrayBuffer>['toReversed'];
   posortowana: Float16Array<TArrayBuffer>['toSorted'];
   naCiąg: Float16Array<TArrayBuffer>['toString'];
@@ -1065,35 +1110,50 @@ interface Float16ArrayConstructor {
 namespace Intl {
 interface Collator {
   porównaj: Collator['compare'];
-  rozstrzygnięteOpcje: Collator['resolvedOptions'];
+  // @tłumaczy resolvedOptions
+  rozstrzygnięteOpcje(): (Intl.ResolvedCollatorOptions & polskie.Wy_Intl_ResolvedCollatorOptions);
 }
 interface CollatorConstructor {
-  obsługiwaneUstawieniaRegionalne: CollatorConstructor['supportedLocalesOf'];
+  // @tłumaczy supportedLocalesOf
+  obsługiwaneUstawieniaRegionalne(locales: string | string[], options?: (Intl.CollatorOptions | polskie.We_Intl_CollatorOptions)): string[];
+  obsługiwaneUstawieniaRegionalne(locales: Intl.LocalesArgument, options?: (Intl.CollatorOptions | polskie.We_Intl_CollatorOptions)): string[];
 }
 interface NumberFormat {
   sformatuj: NumberFormat['format'];
-  rozstrzygnięteOpcje: NumberFormat['resolvedOptions'];
-  sformatujNaCzęści: NumberFormat['formatToParts'];
+  // @tłumaczy resolvedOptions
+  rozstrzygnięteOpcje(): (Intl.ResolvedNumberFormatOptions & polskie.Wy_Intl_ResolvedNumberFormatOptions);
+  // @tłumaczy formatToParts
+  sformatujNaCzęści(number?: number | bigint): (Intl.NumberFormatPart & polskie.Wy_Intl_NumberFormatPart)[];
+  sformatujNaCzęści(value: number | bigint | Intl.StringNumericLiteral): (Intl.NumberFormatPart & polskie.Wy_Intl_NumberFormatPart)[];
   sformatujZakres: NumberFormat['formatRange'];
-  sformatujZakresNaCzęści: NumberFormat['formatRangeToParts'];
+  // @tłumaczy formatRangeToParts
+  sformatujZakresNaCzęści(start: number | bigint | Intl.StringNumericLiteral, end: number | bigint | Intl.StringNumericLiteral): (Intl.NumberRangeFormatPart & polskie.Wy_Intl_NumberRangeFormatPart)[];
 }
 interface NumberFormatConstructor {
-  obsługiwaneUstawieniaRegionalne: NumberFormatConstructor['supportedLocalesOf'];
+  // @tłumaczy supportedLocalesOf
+  obsługiwaneUstawieniaRegionalne(locales: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string[];
+  obsługiwaneUstawieniaRegionalne(locales: Intl.LocalesArgument, options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): string[];
   readonly prototypKonstruktora: NumberFormatConstructor['prototype'];
 }
 interface DateTimeFormat {
   sformatuj: DateTimeFormat['format'];
-  rozstrzygnięteOpcje: DateTimeFormat['resolvedOptions'];
-  sformatujNaCzęści: DateTimeFormat['formatToParts'];
+  // @tłumaczy resolvedOptions
+  rozstrzygnięteOpcje(): (Intl.ResolvedDateTimeFormatOptions & polskie.Wy_Intl_ResolvedDateTimeFormatOptions);
+  // @tłumaczy formatToParts
+  sformatujNaCzęści(date?: Date | number): (Intl.DateTimeFormatPart & polskie.Wy_Intl_DateTimeFormatPart)[];
   sformatujZakres: DateTimeFormat['formatRange'];
-  sformatujZakresNaCzęści: DateTimeFormat['formatRangeToParts'];
+  // @tłumaczy formatRangeToParts
+  sformatujZakresNaCzęści(startDate: Date | number | bigint, endDate: Date | number | bigint): (Intl.DateTimeRangeFormatPart & polskie.Wy_Intl_DateTimeRangeFormatPart)[];
 }
 interface DateTimeFormatConstructor {
-  obsługiwaneUstawieniaRegionalne: DateTimeFormatConstructor['supportedLocalesOf'];
+  // @tłumaczy supportedLocalesOf
+  obsługiwaneUstawieniaRegionalne(locales: string | string[], options?: (Intl.DateTimeFormatOptions | polskie.We_Intl_DateTimeFormatOptions)): string[];
+  obsługiwaneUstawieniaRegionalne(locales: Intl.LocalesArgument, options?: (Intl.DateTimeFormatOptions | polskie.We_Intl_DateTimeFormatOptions)): string[];
   readonly prototypKonstruktora: DateTimeFormatConstructor['prototype'];
 }
 interface PluralRules {
-  rozstrzygnięteOpcje: PluralRules['resolvedOptions'];
+  // @tłumaczy resolvedOptions
+  rozstrzygnięteOpcje(): (Intl.ResolvedPluralRulesOptions & polskie.Wy_Intl_ResolvedPluralRulesOptions);
   zaznaczTekst: PluralRules['select'];
 }
 interface PluralRulesConstructor {
@@ -1102,7 +1162,8 @@ interface PluralRulesConstructor {
 interface RelativeTimeFormat {
   sformatuj: RelativeTimeFormat['format'];
   sformatujNaCzęści: RelativeTimeFormat['formatToParts'];
-  rozstrzygnięteOpcje: RelativeTimeFormat['resolvedOptions'];
+  // @tłumaczy resolvedOptions
+  rozstrzygnięteOpcje(): (Intl.ResolvedRelativeTimeFormatOptions & polskie.Wy_Intl_ResolvedRelativeTimeFormatOptions);
 }
 interface Locale {
   nazwaBazowa: Locale['baseName'];
@@ -1113,37 +1174,90 @@ interface Locale {
 }
 interface DisplayNames {
   zElementów: DisplayNames['of'];
-  rozstrzygnięteOpcje: DisplayNames['resolvedOptions'];
+  // @tłumaczy resolvedOptions
+  rozstrzygnięteOpcje(): (Intl.ResolvedDisplayNamesOptions & polskie.Wy_Intl_ResolvedDisplayNamesOptions);
 }
 interface ListFormat {
   sformatuj: ListFormat['format'];
   sformatujNaCzęści: ListFormat['formatToParts'];
-  rozstrzygnięteOpcje: ListFormat['resolvedOptions'];
+  // @tłumaczy resolvedOptions
+  rozstrzygnięteOpcje(): (Intl.ResolvedListFormatOptions & polskie.Wy_Intl_ResolvedListFormatOptions);
 }
 interface Segmenter {
-  rozstrzygnięteOpcje: Segmenter['resolvedOptions'];
+  // @tłumaczy resolvedOptions
+  rozstrzygnięteOpcje(): (Intl.ResolvedSegmenterOptions & polskie.Wy_Intl_ResolvedSegmenterOptions);
+  // @tłumaczy segment
+  segment(input: string): (polskie.Wy_Intl_Segments & Intl.Segments);
 }
 }
 namespace Intl {
-const Porządkownik: typeof Intl.Collator;
-const FormatLiczby: typeof Intl.NumberFormat;
-const FormatDatyICzasu: typeof Intl.DateTimeFormat;
+// @tłumaczy Collator
+const Porządkownik: {
+    new(locales?: string | string[], options?: (Intl.CollatorOptions | polskie.We_Intl_CollatorOptions)): Intl.Collator;
+    new(locales?: Intl.LocalesArgument, options?: (Intl.CollatorOptions | polskie.We_Intl_CollatorOptions)): Intl.Collator;
+    (locales?: string | string[], options?: (Intl.CollatorOptions | polskie.We_Intl_CollatorOptions)): Intl.Collator;
+    (locales?: Intl.LocalesArgument, options?: (Intl.CollatorOptions | polskie.We_Intl_CollatorOptions)): Intl.Collator;
+  } & typeof Intl.Collator;
+// @tłumaczy NumberFormat
+const FormatLiczby: {
+    new(locales?: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): Intl.NumberFormat;
+    new(locales?: Intl.LocalesArgument, options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): Intl.NumberFormat;
+    (locales?: string | string[], options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): Intl.NumberFormat;
+    (locales?: Intl.LocalesArgument, options?: (Intl.NumberFormatOptions | polskie.We_Intl_NumberFormatOptions)): Intl.NumberFormat;
+  } & typeof Intl.NumberFormat;
+// @tłumaczy DateTimeFormat
+const FormatDatyICzasu: {
+    new(locales?: string | string[], options?: (Intl.DateTimeFormatOptions | polskie.We_Intl_DateTimeFormatOptions)): Intl.DateTimeFormat;
+    new(locales?: Intl.LocalesArgument, options?: (Intl.DateTimeFormatOptions | polskie.We_Intl_DateTimeFormatOptions)): Intl.DateTimeFormat;
+    (locales?: string | string[], options?: (Intl.DateTimeFormatOptions | polskie.We_Intl_DateTimeFormatOptions)): Intl.DateTimeFormat;
+    (locales?: Intl.LocalesArgument, options?: (Intl.DateTimeFormatOptions | polskie.We_Intl_DateTimeFormatOptions)): Intl.DateTimeFormat;
+  } & typeof Intl.DateTimeFormat;
 const pobierzKanoniczneUstawieniaRegionalne: typeof Intl.getCanonicalLocales;
-const RegułyLiczbyMnogiej: typeof Intl.PluralRules;
-const FormatCzasuWzględnego: typeof Intl.RelativeTimeFormat;
-const UstawieniaRegionalne: typeof Intl.Locale;
-const NazwyWyświetlane: typeof Intl.DisplayNames;
-const FormatListy: typeof Intl.ListFormat;
-const Segmentator: typeof Intl.Segmenter;
+// @tłumaczy PluralRules
+const RegułyLiczbyMnogiej: {
+    new(locales?: string | readonly string[], options?: (Intl.PluralRulesOptions | polskie.We_Intl_PluralRulesOptions)): Intl.PluralRules;
+    new(locales?: Intl.LocalesArgument, options?: (Intl.PluralRulesOptions | polskie.We_Intl_PluralRulesOptions)): Intl.PluralRules;
+    (locales?: string | readonly string[], options?: (Intl.PluralRulesOptions | polskie.We_Intl_PluralRulesOptions)): Intl.PluralRules;
+    (locales?: Intl.LocalesArgument, options?: (Intl.PluralRulesOptions | polskie.We_Intl_PluralRulesOptions)): Intl.PluralRules;
+  } & typeof Intl.PluralRules;
+// @tłumaczy RelativeTimeFormat
+const FormatCzasuWzględnego: {
+    new(locales?: Intl.LocalesArgument, options?: (Intl.RelativeTimeFormatOptions | polskie.We_Intl_RelativeTimeFormatOptions)): Intl.RelativeTimeFormat;
+    supportedLocalesOf(locales?: Intl.LocalesArgument, options?: (Intl.RelativeTimeFormatOptions | polskie.We_Intl_RelativeTimeFormatOptions)): Intl.UnicodeBCP47LocaleIdentifier[];
+  } & typeof Intl.RelativeTimeFormat;
+// @tłumaczy Locale
+const UstawieniaRegionalne: {
+    new(tag: Intl.UnicodeBCP47LocaleIdentifier | Intl.Locale, options?: (Intl.LocaleOptions | polskie.We_Intl_LocaleOptions)): Intl.Locale;
+  } & typeof Intl.Locale;
+// @tłumaczy DisplayNames
+const NazwyWyświetlane: {
+    new(locales: Intl.LocalesArgument, options: (Intl.DisplayNamesOptions | polskie.We_Intl_DisplayNamesOptions)): Intl.DisplayNames;
+  } & typeof Intl.DisplayNames;
+// @tłumaczy ListFormat
+const FormatListy: {
+    new(locales?: Intl.LocalesArgument, options?: (Intl.ListFormatOptions | polskie.We_Intl_ListFormatOptions)): Intl.ListFormat;
+    supportedLocalesOf(locales: Intl.LocalesArgument, options?: (Pick<Intl.ListFormatOptions, "localeMatcher"> | { dopasowanieUstawieńRegionalnych?: Intl.ListFormatOptions['localeMatcher'] })): Intl.UnicodeBCP47LocaleIdentifier[];
+  } & typeof Intl.ListFormat;
+// @tłumaczy Segmenter
+const Segmentator: {
+    new(locales?: Intl.LocalesArgument, options?: (Intl.SegmenterOptions | polskie.We_Intl_SegmenterOptions)): Intl.Segmenter;
+    supportedLocalesOf(locales: Intl.LocalesArgument, options?: (Pick<Intl.SegmenterOptions, "localeMatcher"> | { dopasowanieUstawieńRegionalnych?: Intl.SegmenterOptions['localeMatcher'] })): Intl.UnicodeBCP47LocaleIdentifier[];
+  } & typeof Intl.Segmenter;
 const obsługiwaneWartości: typeof Intl.supportedValuesOf;
 }
 namespace Reflect {
 const zastosuj: typeof Reflect.apply;
 const skonstruuj: typeof Reflect.construct;
-const zdefiniujWłaściwość: typeof Reflect.defineProperty;
+// @tłumaczy defineProperty
+const zdefiniujWłaściwość: {
+    (target: object, propertyKey: PropertyKey, attributes: (PropertyDescriptor | polskie.We_PropertyDescriptor) & ThisType<any>): boolean;
+  } & typeof Reflect.defineProperty;
 const skasujWłaściwość: typeof Reflect.deleteProperty;
 const pobierz: typeof Reflect.get;
-const opisWłaściwości: typeof Reflect.getOwnPropertyDescriptor;
+// @tłumaczy getOwnPropertyDescriptor
+const opisWłaściwości: {
+    <T extends object, P extends PropertyKey>(target: T, propertyKey: P): (TypedPropertyDescriptor<P extends keyof T ? T[P] : any> & polskie.Wy_TypedPropertyDescriptor<P extends keyof T ? T[P] : any>) | undefined;
+  } & typeof Reflect.getOwnPropertyDescriptor;
 const prototyp: typeof Reflect.getPrototypeOf;
 const ma: typeof Reflect.has;
 const jestRozszerzalny: typeof Reflect.isExtensible;
@@ -1151,6 +1265,312 @@ const własneKlucze: typeof Reflect.ownKeys;
 const zablokujRozszerzanie: typeof Reflect.preventExtensions;
 const ustaw: typeof Reflect.set;
 const ustawPrototyp: typeof Reflect.setPrototypeOf;
+}
+namespace polskie {
+interface We_PropertyDescriptor {
+  konfigurowalna?: PropertyDescriptor['configurable'];
+  wyliczalna?: PropertyDescriptor['enumerable'];
+  wartość?: PropertyDescriptor['value'];
+  zapisywalne?: PropertyDescriptor['writable'];
+  pobierz?(): any;
+  ustaw?(v: any): void;
+}
+interface Wy_PropertyDescriptor {
+  readonly konfigurowalna?: PropertyDescriptor['configurable'];
+  readonly wyliczalna?: PropertyDescriptor['enumerable'];
+  readonly wartość?: PropertyDescriptor['value'];
+  readonly zapisywalne?: PropertyDescriptor['writable'];
+  pobierz?(): any;
+  ustaw?(v: any): void;
+}
+interface We_Intl_CollatorOptions {
+  zastosowanie?: Intl.CollatorOptions['usage'];
+  dopasowanieUstawieńRegionalnych?: Intl.CollatorOptions['localeMatcher'];
+  liczbowo?: Intl.CollatorOptions['numeric'];
+  pierwszeLitery?: Intl.CollatorOptions['caseFirst'];
+  czułość?: Intl.CollatorOptions['sensitivity'];
+  sortowanie?: Intl.CollatorOptions['collation'];
+  ignorujInterpunkcję?: Intl.CollatorOptions['ignorePunctuation'];
+}
+interface Wy_RegExpMatchArray {
+  readonly pozycjaDopasowania?: RegExpMatchArray['index'];
+  readonly wejście?: RegExpMatchArray['input'];
+  readonly grupy?: RegExpMatchArray['groups'];
+  readonly indeksy?: (RegExpIndicesArray & polskie.Wy_RegExpIndicesArray);
+  [klucz: string]: any;
+}
+interface Wy_RegExpExecArray {
+  readonly pozycjaDopasowania: RegExpExecArray['index'];
+  readonly wejście: RegExpExecArray['input'];
+  readonly grupy?: RegExpExecArray['groups'];
+  readonly indeksy?: (RegExpIndicesArray & polskie.Wy_RegExpIndicesArray);
+  [klucz: string]: any;
+}
+interface We_Intl_NumberFormatOptions {
+  dopasowanieUstawieńRegionalnych?: Intl.NumberFormatOptions['localeMatcher'];
+  styl?: Intl.NumberFormatOptions['style'];
+  waluta?: Intl.NumberFormatOptions['currency'];
+  zapisWaluty?: Intl.NumberFormatOptions['currencyDisplay'];
+  grupowanie?: Intl.NumberFormatOptions['useGrouping'];
+  minCyfryCałkowite?: Intl.NumberFormatOptions['minimumIntegerDigits'];
+  minCyfryUłamka?: Intl.NumberFormatOptions['minimumFractionDigits'];
+  maksCyfryUłamka?: Intl.NumberFormatOptions['maximumFractionDigits'];
+  minCyfryZnaczące?: Intl.NumberFormatOptions['minimumSignificantDigits'];
+  maksCyfryZnaczące?: Intl.NumberFormatOptions['maximumSignificantDigits'];
+  systemLiczbowy?: Intl.NumberFormatOptions['numberingSystem'];
+  zapisSkrócony?: Intl.NumberFormatOptions['compactDisplay'];
+  notacja?: Intl.NumberFormatOptions['notation'];
+  zapisZnaku?: Intl.NumberFormatOptions['signDisplay'];
+  jednostka?: Intl.NumberFormatOptions['unit'];
+  zapisJednostki?: Intl.NumberFormatOptions['unitDisplay'];
+  znakWaluty?: Intl.NumberFormatOptions['currencySign'];
+  priorytetZaokrąglania?: Intl.NumberFormatOptions['roundingPriority'];
+  krokZaokrąglania?: Intl.NumberFormatOptions['roundingIncrement'];
+  trybZaokrąglania?: Intl.NumberFormatOptions['roundingMode'];
+  zapisZerKońcowych?: Intl.NumberFormatOptions['trailingZeroDisplay'];
+}
+interface We_Intl_DateTimeFormatOptions {
+  dopasowanieUstawieńRegionalnych?: Intl.DateTimeFormatOptions['localeMatcher'];
+  dzieńTygodnia?: Intl.DateTimeFormatOptions['weekday'];
+  era?: Intl.DateTimeFormatOptions['era'];
+  rok?: Intl.DateTimeFormatOptions['year'];
+  miesiąc?: Intl.DateTimeFormatOptions['month'];
+  dzień?: Intl.DateTimeFormatOptions['day'];
+  godzina?: Intl.DateTimeFormatOptions['hour'];
+  minuta?: Intl.DateTimeFormatOptions['minute'];
+  sekunda?: Intl.DateTimeFormatOptions['second'];
+  nazwaStrefyCzasowej?: Intl.DateTimeFormatOptions['timeZoneName'];
+  dopasowanieFormatu?: Intl.DateTimeFormatOptions['formatMatcher'];
+  format12godzinny?: Intl.DateTimeFormatOptions['hour12'];
+  strefaCzasowa?: Intl.DateTimeFormatOptions['timeZone'];
+  kalendarz?: Intl.DateTimeFormatOptions['calendar'];
+  poraDnia?: Intl.DateTimeFormatOptions['dayPeriod'];
+  systemLiczbowy?: Intl.DateTimeFormatOptions['numberingSystem'];
+  stylDaty?: Intl.DateTimeFormatOptions['dateStyle'];
+  stylCzasu?: Intl.DateTimeFormatOptions['timeStyle'];
+  cyklGodzin?: Intl.DateTimeFormatOptions['hourCycle'];
+  cyfryUłamkaSekundy?: Intl.DateTimeFormatOptions['fractionalSecondDigits'];
+}
+interface Wy_Intl_ResolvedCollatorOptions {
+  readonly ustawieniaRegionalne: Intl.ResolvedCollatorOptions['locale'];
+  readonly zastosowanie: Intl.ResolvedCollatorOptions['usage'];
+  readonly czułość: Intl.ResolvedCollatorOptions['sensitivity'];
+  readonly ignorujInterpunkcję: Intl.ResolvedCollatorOptions['ignorePunctuation'];
+  readonly sortowanie: Intl.ResolvedCollatorOptions['collation'];
+  readonly pierwszeLitery: Intl.ResolvedCollatorOptions['caseFirst'];
+  readonly liczbowo: Intl.ResolvedCollatorOptions['numeric'];
+}
+interface Wy_Intl_ResolvedNumberFormatOptions {
+  readonly ustawieniaRegionalne: Intl.ResolvedNumberFormatOptions['locale'];
+  readonly systemLiczbowy: Intl.ResolvedNumberFormatOptions['numberingSystem'];
+  readonly styl: Intl.ResolvedNumberFormatOptions['style'];
+  readonly waluta?: Intl.ResolvedNumberFormatOptions['currency'];
+  readonly zapisWaluty?: Intl.ResolvedNumberFormatOptions['currencyDisplay'];
+  readonly minCyfryCałkowite: Intl.ResolvedNumberFormatOptions['minimumIntegerDigits'];
+  readonly minCyfryUłamka?: Intl.ResolvedNumberFormatOptions['minimumFractionDigits'];
+  readonly maksCyfryUłamka?: Intl.ResolvedNumberFormatOptions['maximumFractionDigits'];
+  readonly minCyfryZnaczące?: Intl.ResolvedNumberFormatOptions['minimumSignificantDigits'];
+  readonly maksCyfryZnaczące?: Intl.ResolvedNumberFormatOptions['maximumSignificantDigits'];
+  readonly grupowanie: Intl.ResolvedNumberFormatOptions['useGrouping'];
+  readonly zapisSkrócony?: Intl.ResolvedNumberFormatOptions['compactDisplay'];
+  readonly notacja: Intl.ResolvedNumberFormatOptions['notation'];
+  readonly zapisZnaku: Intl.ResolvedNumberFormatOptions['signDisplay'];
+  readonly jednostka?: Intl.ResolvedNumberFormatOptions['unit'];
+  readonly zapisJednostki?: Intl.ResolvedNumberFormatOptions['unitDisplay'];
+  readonly znakWaluty?: Intl.ResolvedNumberFormatOptions['currencySign'];
+  readonly priorytetZaokrąglania: Intl.ResolvedNumberFormatOptions['roundingPriority'];
+  readonly trybZaokrąglania: Intl.ResolvedNumberFormatOptions['roundingMode'];
+  readonly krokZaokrąglania: Intl.ResolvedNumberFormatOptions['roundingIncrement'];
+  readonly zapisZerKońcowych: Intl.ResolvedNumberFormatOptions['trailingZeroDisplay'];
+}
+interface Wy_Intl_NumberFormatPart {
+  readonly typ: Intl.NumberFormatPart['type'];
+  readonly wartość: Intl.NumberFormatPart['value'];
+}
+interface Wy_Intl_NumberRangeFormatPart {
+  readonly źródło: Intl.NumberRangeFormatPart['source'];
+  readonly typ: Intl.NumberRangeFormatPart['type'];
+  readonly wartość: Intl.NumberRangeFormatPart['value'];
+}
+interface Wy_Intl_ResolvedDateTimeFormatOptions {
+  readonly ustawieniaRegionalne: Intl.ResolvedDateTimeFormatOptions['locale'];
+  readonly kalendarz: Intl.ResolvedDateTimeFormatOptions['calendar'];
+  readonly systemLiczbowy: Intl.ResolvedDateTimeFormatOptions['numberingSystem'];
+  readonly strefaCzasowa: Intl.ResolvedDateTimeFormatOptions['timeZone'];
+  readonly format12godzinny?: Intl.ResolvedDateTimeFormatOptions['hour12'];
+  readonly dzieńTygodnia?: Intl.ResolvedDateTimeFormatOptions['weekday'];
+  readonly rok?: Intl.ResolvedDateTimeFormatOptions['year'];
+  readonly miesiąc?: Intl.ResolvedDateTimeFormatOptions['month'];
+  readonly dzień?: Intl.ResolvedDateTimeFormatOptions['day'];
+  readonly godzina?: Intl.ResolvedDateTimeFormatOptions['hour'];
+  readonly minuta?: Intl.ResolvedDateTimeFormatOptions['minute'];
+  readonly sekunda?: Intl.ResolvedDateTimeFormatOptions['second'];
+  readonly nazwaStrefyCzasowej?: Intl.ResolvedDateTimeFormatOptions['timeZoneName'];
+  readonly dopasowanieFormatu?: Intl.ResolvedDateTimeFormatOptions['formatMatcher'];
+  readonly stylDaty?: Intl.ResolvedDateTimeFormatOptions['dateStyle'];
+  readonly stylCzasu?: Intl.ResolvedDateTimeFormatOptions['timeStyle'];
+  readonly cyklGodzin?: Intl.ResolvedDateTimeFormatOptions['hourCycle'];
+  readonly poraDnia?: Intl.ResolvedDateTimeFormatOptions['dayPeriod'];
+  readonly cyfryUłamkaSekundy?: Intl.ResolvedDateTimeFormatOptions['fractionalSecondDigits'];
+}
+interface Wy_Intl_DateTimeFormatPart {
+  readonly typ: Intl.DateTimeFormatPart['type'];
+  readonly wartość: Intl.DateTimeFormatPart['value'];
+}
+interface Wy_Intl_DateTimeRangeFormatPart {
+  readonly źródło: Intl.DateTimeRangeFormatPart['source'];
+  readonly typ: Intl.DateTimeRangeFormatPart['type'];
+  readonly wartość: Intl.DateTimeRangeFormatPart['value'];
+}
+interface Wy_IteratorYieldResult<TYield> {
+  readonly gotowe?: IteratorYieldResult<TYield>['done'];
+  readonly wartość: IteratorYieldResult<TYield>['value'];
+}
+interface Wy_IteratorReturnResult<TReturn> {
+  readonly gotowe: IteratorReturnResult<TReturn>['done'];
+  readonly wartość: IteratorReturnResult<TReturn>['value'];
+}
+interface Wy_PromiseRejectedResult {
+  readonly powód: PromiseRejectedResult['reason'];
+}
+interface Wy_PromiseFulfilledResult<T> {
+  readonly wartość: PromiseFulfilledResult<T>['value'];
+}
+interface Wy_PromiseWithResolvers<T> {
+  readonly obietnica: PromiseWithResolvers<T>['promise'];
+  readonly spełnij: PromiseWithResolvers<T>['resolve'];
+  readonly odrzuć: PromiseWithResolvers<T>['reject'];
+}
+interface We_ProxyHandler<T extends object> {
+  zastosuj?(target: T, thisArg: any, argArray: any[]): any;
+  skonstruuj?(target: T, argArray: any[], newTarget: Function): object;
+  zdefiniujWłaściwość?(target: T, property: string | symbol, attributes: (PropertyDescriptor & polskie.Wy_PropertyDescriptor)): boolean;
+  skasujWłaściwość?(target: T, p: string | symbol): boolean;
+  pobierz?(target: T, p: string | symbol, receiver: any): any;
+  opisWłaściwości?(target: T, p: string | symbol): (PropertyDescriptor | polskie.We_PropertyDescriptor) | undefined;
+  prototyp?(target: T): object | null;
+  ma?(target: T, p: string | symbol): boolean;
+  jestRozszerzalny?(target: T): boolean;
+  kluczeWłasne?(target: T): ArrayLike<string | symbol>;
+  zablokujRozszerzanie?(target: T): boolean;
+  ustaw?(target: T, p: string | symbol, newValue: any, receiver: any): boolean;
+  ustawPrototyp?(target: T, v: object | null): boolean;
+}
+interface Wy_Intl_ResolvedPluralRulesOptions {
+  readonly ustawieniaRegionalne: Intl.ResolvedPluralRulesOptions['locale'];
+  readonly kategorieLiczbyMnogiej: Intl.ResolvedPluralRulesOptions['pluralCategories'];
+  readonly typ: Intl.ResolvedPluralRulesOptions['type'];
+  readonly minCyfryCałkowite: Intl.ResolvedPluralRulesOptions['minimumIntegerDigits'];
+  readonly minCyfryUłamka: Intl.ResolvedPluralRulesOptions['minimumFractionDigits'];
+  readonly maksCyfryUłamka: Intl.ResolvedPluralRulesOptions['maximumFractionDigits'];
+  readonly minCyfryZnaczące?: Intl.ResolvedPluralRulesOptions['minimumSignificantDigits'];
+  readonly maksCyfryZnaczące?: Intl.ResolvedPluralRulesOptions['maximumSignificantDigits'];
+}
+interface We_BigIntToLocaleStringOptions {
+  dopasowanieUstawieńRegionalnych?: BigIntToLocaleStringOptions['localeMatcher'];
+  styl?: BigIntToLocaleStringOptions['style'];
+  systemLiczbowy?: BigIntToLocaleStringOptions['numberingSystem'];
+  jednostka?: BigIntToLocaleStringOptions['unit'];
+  zapisJednostki?: BigIntToLocaleStringOptions['unitDisplay'];
+  waluta?: BigIntToLocaleStringOptions['currency'];
+  zapisWaluty?: BigIntToLocaleStringOptions['currencyDisplay'];
+  grupowanie?: BigIntToLocaleStringOptions['useGrouping'];
+  minCyfryCałkowite?: BigIntToLocaleStringOptions['minimumIntegerDigits'];
+  minCyfryUłamka?: BigIntToLocaleStringOptions['minimumFractionDigits'];
+  maksCyfryUłamka?: BigIntToLocaleStringOptions['maximumFractionDigits'];
+  minCyfryZnaczące?: BigIntToLocaleStringOptions['minimumSignificantDigits'];
+  maksCyfryZnaczące?: BigIntToLocaleStringOptions['maximumSignificantDigits'];
+  notacja?: BigIntToLocaleStringOptions['notation'];
+  zapisSkrócony?: BigIntToLocaleStringOptions['compactDisplay'];
+}
+interface Wy_Intl_ResolvedRelativeTimeFormatOptions {
+  readonly ustawieniaRegionalne: Intl.ResolvedRelativeTimeFormatOptions['locale'];
+  readonly styl: Intl.ResolvedRelativeTimeFormatOptions['style'];
+  readonly liczbowo: Intl.ResolvedRelativeTimeFormatOptions['numeric'];
+  readonly systemLiczbowy: Intl.ResolvedRelativeTimeFormatOptions['numberingSystem'];
+}
+interface Wy_Intl_ResolvedDisplayNamesOptions {
+  readonly ustawieniaRegionalne: Intl.ResolvedDisplayNamesOptions['locale'];
+  readonly styl: Intl.ResolvedDisplayNamesOptions['style'];
+  readonly typ: Intl.ResolvedDisplayNamesOptions['type'];
+  readonly wartośćZastępcza: Intl.ResolvedDisplayNamesOptions['fallback'];
+  readonly zapisJęzyka?: Intl.ResolvedDisplayNamesOptions['languageDisplay'];
+}
+interface Wy_Intl_ResolvedListFormatOptions {
+  readonly ustawieniaRegionalne: Intl.ResolvedListFormatOptions['locale'];
+  readonly styl: Intl.ResolvedListFormatOptions['style'];
+  readonly typ: Intl.ResolvedListFormatOptions['type'];
+}
+interface Wy_Intl_Segments {
+  [Symbol.iterator](): IterableIterator<Intl.SegmentData & polskie.Wy_Intl_SegmentData>;
+  zawierający(codeUnitIndex?: number): (Intl.SegmentData & polskie.Wy_Intl_SegmentData) | undefined;
+}
+interface Wy_Intl_ResolvedSegmenterOptions {
+  readonly ustawieniaRegionalne: Intl.ResolvedSegmenterOptions['locale'];
+  readonly ziarnistość: Intl.ResolvedSegmenterOptions['granularity'];
+}
+interface We_ErrorOptions {
+  przyczyna?: ErrorOptions['cause'];
+}
+interface Wy_TypedPropertyDescriptor<T> {
+  readonly wyliczalna?: TypedPropertyDescriptor<T>['enumerable'];
+  readonly konfigurowalna?: TypedPropertyDescriptor<T>['configurable'];
+  readonly zapisywalne?: TypedPropertyDescriptor<T>['writable'];
+  readonly wartość?: TypedPropertyDescriptor<T>['value'];
+  readonly pobierz?: TypedPropertyDescriptor<T>['get'];
+  readonly ustaw?: TypedPropertyDescriptor<T>['set'];
+}
+interface We_Intl_PluralRulesOptions {
+  dopasowanieUstawieńRegionalnych?: Intl.PluralRulesOptions['localeMatcher'];
+  typ?: Intl.PluralRulesOptions['type'];
+  minCyfryCałkowite?: Intl.PluralRulesOptions['minimumIntegerDigits'];
+  minCyfryUłamka?: Intl.PluralRulesOptions['minimumFractionDigits'];
+  maksCyfryUłamka?: Intl.PluralRulesOptions['maximumFractionDigits'];
+  minCyfryZnaczące?: Intl.PluralRulesOptions['minimumSignificantDigits'];
+  maksCyfryZnaczące?: Intl.PluralRulesOptions['maximumSignificantDigits'];
+}
+interface We_Intl_RelativeTimeFormatOptions {
+  dopasowanieUstawieńRegionalnych?: Intl.RelativeTimeFormatOptions['localeMatcher'];
+  liczbowo?: Intl.RelativeTimeFormatOptions['numeric'];
+  styl?: Intl.RelativeTimeFormatOptions['style'];
+}
+interface We_Intl_LocaleOptions {
+  nazwaBazowa?: Intl.LocaleOptions['baseName'];
+  kalendarz?: Intl.LocaleOptions['calendar'];
+  pierwszeLitery?: Intl.LocaleOptions['caseFirst'];
+  sortowanie?: Intl.LocaleOptions['collation'];
+  cyklGodzin?: Intl.LocaleOptions['hourCycle'];
+  język?: Intl.LocaleOptions['language'];
+  systemLiczbowy?: Intl.LocaleOptions['numberingSystem'];
+  liczbowo?: Intl.LocaleOptions['numeric'];
+  region?: Intl.LocaleOptions['region'];
+  skrypt?: Intl.LocaleOptions['script'];
+}
+interface We_Intl_DisplayNamesOptions {
+  dopasowanieUstawieńRegionalnych?: Intl.DisplayNamesOptions['localeMatcher'];
+  styl?: Intl.DisplayNamesOptions['style'];
+  typ: Intl.DisplayNamesOptions['type'];
+  zapisJęzyka?: Intl.DisplayNamesOptions['languageDisplay'];
+  wartośćZastępcza?: Intl.DisplayNamesOptions['fallback'];
+}
+interface We_Intl_ListFormatOptions {
+  dopasowanieUstawieńRegionalnych?: Intl.ListFormatOptions['localeMatcher'];
+  typ?: Intl.ListFormatOptions['type'];
+  styl?: Intl.ListFormatOptions['style'];
+}
+interface We_Intl_SegmenterOptions {
+  dopasowanieUstawieńRegionalnych?: Intl.SegmenterOptions['localeMatcher'];
+  ziarnistość?: Intl.SegmenterOptions['granularity'];
+}
+interface Wy_RegExpIndicesArray {
+  readonly grupy?: RegExpIndicesArray['groups'];
+  [klucz: string]: any;
+}
+interface Wy_Intl_SegmentData {
+  readonly indeks: Intl.SegmentData['index'];
+  readonly wejście: Intl.SegmentData['input'];
+  readonly czyPrzypominaSłowo?: Intl.SegmentData['isWordLike'];
+}
 }
 }
 

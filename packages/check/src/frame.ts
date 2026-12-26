@@ -1,11 +1,24 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import type { PltsDiagnostic } from './project.js';
+import { przełóż, type Przełożone } from '@polishts/klucze';
+import type { Location, PltsDiagnostic } from './project.js';
+import { OPCJE_FORMATU, POLA_DIAGNOSTYKI, POLA_POŁOŻENIA } from './polskie.js';
 
 const CATEGORY = { error: 'błąd', warning: 'ostrzeżenie', suggestion: 'sugestia', message: 'informacja' } as const;
 
+type FormatOptions = { cwd?: string; text?: string; color?: boolean };
+type PolishKeyedDiagnostic = Przełożone<
+  Omit<PltsDiagnostic, 'location'> & { location?: Przełożone<Location, typeof POLA_POŁOŻENIA> },
+  typeof POLA_DIAGNOSTYKI
+>;
+
 /** `plik:wiersz:kolumna - błąd TS2322: ...` z pokazanymi wierszami kodu. */
-export function formatDiagnostic(diagnostic: PltsDiagnostic, options: { cwd?: string; text?: string; color?: boolean } = {}): string {
+export function formatDiagnostic(
+  dane: PltsDiagnostic | PolishKeyedDiagnostic,
+  opcje: FormatOptions | Przełożone<FormatOptions, typeof OPCJE_FORMATU> = {},
+): string {
+  const diagnostic = przełóż(dane, { klucze: POLA_DIAGNOSTYKI, wewnątrz: { location: { klucze: POLA_POŁOŻENIA } } }) as PltsDiagnostic;
+  const options = przełóż(opcje, OPCJE_FORMATU) as FormatOptions;
   const paint = (code: number, value: string) => (options.color ? `\x1b[${code}m${value}\x1b[0m` : value);
   const label = paint(diagnostic.category === 'error' ? 31 : 33, CATEGORY[diagnostic.category]);
   const code = diagnostic.code === undefined ? 'PolishTS' : `TS${diagnostic.code}`;

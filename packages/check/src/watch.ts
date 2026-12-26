@@ -1,9 +1,9 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import type { PltsDiagnostic, PltsProject } from './project.js';
+import type { PltsProject, PolishDiagnostic } from './project.js';
 
 /** Zgłasza wynik od razu i po każdej zmianie w katalogu projektu. Zwraca funkcję kończącą. */
-export function watch(project: PltsProject, onResult: (result: PltsDiagnostic[] | Error) => void): () => void {
+export function watch(project: PltsProject, onResult: (result: PolishDiagnostic[] | Error) => void): () => void {
   let timer: NodeJS.Timeout | undefined;
   const run = (): void => {
     try {

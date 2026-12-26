@@ -21,7 +21,7 @@ konsola.wypisz(liczby.posortowana().mapuj((x) => x * 2).połącz(", "));
 
 Import dodaje do prototypów **niewyliczalne** akcesory: `tablica.mapuj` czyta `tablica.map` w chwili wywołania. `for…in`, `Object.keys` i `JSON.stringify` ich nie widzą, istniejąca właściwość o tej samej nazwie ma pierwszeństwo, a do `Object.prototype` nic nie trafia (metody obiektów są statyczne: `Obiekt.klucze(x)`).
 
-Ograniczenia: aliasy nie istnieją w innym „realm” (`vm`, `iframe`); `length` funkcji i tablice typowane (`Uint8Array` itd.) nie dostają polskich nazw; metoda dostępna dopiero w nowszym silniku (np. `Set.union`) ma alias, który tam, gdzie jej brak, zwraca `undefined`.
+Ograniczenia: aliasy nie istnieją w innym „realm” (`vm`, `iframe`); `length` funkcji nie dostaje polskiej nazwy; metoda dostępna dopiero w nowszym silniku (np. `Set.union`) ma alias, który tam, gdzie jej brak, zwraca `undefined`.
 
 ## Eksporty
 
@@ -35,9 +35,27 @@ Poza tabelami poniżej (ręcznie dobranymi, mają pierwszeństwo) każda globaln
 - wartości (`DaneFormularza`, `kryptografia`, `Refleksja`…) to niewyliczalne nazwy w `globalThis`, czytane na żywo z angielskich,
 - składowe (`Refleksja.ma`…) to aliasy na prototypach i obiektach, jak w tabelach.
 
+## Opcje i wyniki
+
+Metody i konstruktory przyjmują polskie klucze opcji, a zwracane zwykłe obiekty mają polskie pola:
+
+```ts
+stała odpowiedź = oczekuj pobierz("/api", { metoda: "POST", treść: "a", nagłówki: { "x-a": "1" } });
+stała cena = (1234.5).naCiągLokalny("pl-PL", { styl: "currency", waluta: "PLN" });
+rzuć nowy Błąd("nie udało się", { przyczyna: błąd });
+dla (stała trafienie spośród tekst.dopasujWszystkie(/\d+/g)) konsola.wypisz(trafienie.pozycjaDopasowania);
+przycisk.dodajNasłuch("kliknięcie", (zdarzenie) => zdarzenie.pozycjaX, { raz: prawda });
+```
+
+Tak działają nazwy polskie: metoda pod polską nazwą (`naCiągLokalny`), konstruktor pod polską nazwą globalną (`ŻądanieHttp`, `Intl.FormatLiczby`) oraz eksporty `pobierz`, `sklonuj` i `Błąd`. Angielskie `fetch` czy `new Request` przyjmują tylko angielskie klucze. Kopia z przełożonymi kluczami powstaje wyłącznie ze zwykłego obiektu w miejscu opcji; dane (treść żądania, `JSON`, `sklonuj`) przechodzą bez zmian, a polskie pola wyników są niewyliczalne.
+
+`dodajNasłuch("zmiana", …)` słucha `change` i `zmiana`, żeby własne zdarzenia o polskich nazwach nadal działały.
+
 ## Co zostaje po angielsku
 
-- Właściwości obiektów z opcjami i wynikami zwracanymi jako zwykłe literały (np. `{ cause }`, `{ once: true }`, wynik `match`): nie mają prototypu, na którym można dopiąć alias.
+- Nazwy przekazywane dosłownie: rozszerzenia WebGL, zapis JSON z WebAuthn, JWK i Web Push, identyfikatory statystyk WebRTC, konfiguracja GYP (`process.config`).
+- To, co silnik lub język czyta po nazwie: `then`, `handleEvent`, `length` obiektu tablicopodobnego, operacje na zbiorach, kontekst dekoratorów, `import.meta`, `arguments`.
+- Pełna lista pól z powodami: `tools/zostaje.mjs` (klucz `wbudowane`); pilnuje jej `node tools/pokrycie.mjs wbudowane`.
 - `require`, `module`, `exports`, `__dirname`, `__filename`: istnieją tylko w modułach CommonJS, nie w `globalThis`.
 - Nazwy standardów takie same po polsku (np. `URL`, `JSON`, `CSS`, `status`).
 
@@ -263,7 +281,7 @@ Po angielsku: `port` (to samo słowo po polsku).
 
 `powiadom` → `alert`, `potwierdź` → `confirm`, `zapytaj` → `prompt`, `następnaKlatka` → `requestAnimationFrame`, `anulujKlatkę` → `cancelAnimationFrame`, `lokalizacja` → `location`, `historia` → `history`, `nawigator` → `navigator`, `przewińDo` → `scrollTo`, `przewińO` → `scrollBy`, `obliczStyl` → `getComputedStyle`, `szerokośćOkna` → `innerWidth`, `wysokośćOkna` → `innerHeight`, `otwórz` → `open`, `zamknij` → `close`, `pamięćLokalna` → `localStorage`, `pamięćSesji` → `sessionStorage`.
 
-Nazwy zdarzeń: `kliknięcie` → `click`, `podwójneKliknięcie` → `dblclick`, `menuKontekstowe` → `contextmenu`, `wciśnięcieKlawisza` → `keydown`, `zwolnienieKlawisza` → `keyup`, `wpisywanie` → `input`, `zmiana` → `change`, `wysłanie` → `submit`, `zresetowanie` → `reset`, `fokus` → `focus`, `utrataFokusu` → `blur`, `załadowanie` → `load`, `przewinięcie` → `scroll`, `zmianaRozmiaru` → `resize`, `najechanie` → `mouseover`, `zjechanie` → `mouseout`, `wejścieKursora` → `mouseenter`, `wyjścieKursora` → `mouseleave`, `ruchMyszy` → `mousemove`, `wciśnięcieMyszy` → `mousedown`, `puszczenieMyszy` → `mouseup`, `przeciąganie` → `drag`, `upuszczenie` → `drop`, `wciśnięcieWskaźnika` → `pointerdown`, `puszczenieWskaźnika` → `pointerup`, `ruchWskaźnika` → `pointermove`, `dotknięcie` → `touchstart`, `koniecDotyku` → `touchend`, `koniecAnimacji` → `animationend`, `koniecPrzejścia` → `transitionend`, `gotowyDokument` → `DOMContentLoaded`.
+Nazwy zdarzeń: `kliknięcie` → `click`, `podwójneKliknięcie` → `dblclick`, `menuKontekstowe` → `contextmenu`, `kliknięciePomocnicze` → `auxclick`, `wciśnięcieKlawisza` → `keydown`, `zwolnienieKlawisza` → `keyup`, `naciśnięcieKlawisza` → `keypress`, `wpisywanie` → `input`, `przedWpisaniem` → `beforeinput`, `zmiana` → `change`, `niepoprawność` → `invalid`, `wysłanie` → `submit`, `zresetowanie` → `reset`, `daneFormularza` → `formdata`, `fokus` → `focus`, `utrataFokusu` → `blur`, `wejścieFokusu` → `focusin`, `wyjścieFokusu` → `focusout`, `załadowanie` → `load`, `wyładowanie` → `unload`, `przedWyładowaniem` → `beforeunload`, `przewinięcie` → `scroll`, `koniecPrzewijania` → `scrollend`, `zmianaRozmiaru` → `resize`, `obrótKółka` → `wheel`, `najechanie` → `mouseover`, `zjechanie` → `mouseout`, `wejścieKursora` → `mouseenter`, `wyjścieKursora` → `mouseleave`, `ruchMyszy` → `mousemove`, `wciśnięcieMyszy` → `mousedown`, `puszczenieMyszy` → `mouseup`, `przeciąganie` → `drag`, `upuszczenie` → `drop`, `początekPrzeciągania` → `dragstart`, `koniecPrzeciągania` → `dragend`, `wejściePrzeciągania` → `dragenter`, `wyjściePrzeciągania` → `dragleave`, `przeciąganieNad` → `dragover`, `wciśnięcieWskaźnika` → `pointerdown`, `puszczenieWskaźnika` → `pointerup`, `ruchWskaźnika` → `pointermove`, `wejścieWskaźnika` → `pointerenter`, `wyjścieWskaźnika` → `pointerleave`, `najechanieWskaźnikiem` → `pointerover`, `zjechanieWskaźnikiem` → `pointerout`, `anulowanieWskaźnika` → `pointercancel`, `surowaZmianaWskaźnika` → `pointerrawupdate`, `przechwycenieWskaźnika` → `gotpointercapture`, `utrataPrzechwyceniaWskaźnika` → `lostpointercapture`, `zmianaBlokadyKursora` → `pointerlockchange`, `błądBlokadyKursora` → `pointerlockerror`, `dotknięcie` → `touchstart`, `koniecDotyku` → `touchend`, `ruchDotyku` → `touchmove`, `anulowanieDotyku` → `touchcancel`, `początekAnimacji` → `animationstart`, `koniecAnimacji` → `animationend`, `powtórzenieAnimacji` → `animationiteration`, `anulowanieAnimacji` → `animationcancel`, `początekPrzejścia` → `transitionstart`, `koniecPrzejścia` → `transitionend`, `uruchomieniePrzejścia` → `transitionrun`, `anulowaniePrzejścia` → `transitioncancel`, `początekAnimacjiWebkit` → `webkitanimationstart`, `koniecAnimacjiWebkit` → `webkitanimationend`, `powtórzenieAnimacjiWebkit` → `webkitanimationiteration`, `koniecPrzejściaWebkit` → `webkittransitionend`, `początekKompozycji` → `compositionstart`, `zmianaKompozycji` → `compositionupdate`, `koniecKompozycji` → `compositionend`, `kopiowanie` → `copy`, `wycinanie` → `cut`, `wklejanie` → `paste`, `zaznaczenie` → `select`, `początekZaznaczania` → `selectstart`, `zmianaZaznaczenia` → `selectionchange`, `gotowyDokument` → `DOMContentLoaded`, `zmianaStanuGotowości` → `readystatechange`, `zmianaWidoczności` → `visibilitychange`, `zmianaPełnegoEkranu` → `fullscreenchange`, `błądPełnegoEkranu` → `fullscreenerror`, `przełączenie` → `toggle`, `przedPrzełączeniem` → `beforetoggle`, `przedDopasowaniem` → `beforematch`, `zmianaSlotu` → `slotchange`, `naruszeniePolitykiBezpieczeństwa` → `securitypolicyviolation`, `utrataKontekstu` → `contextlost`, `przywrócenieKontekstu` → `contextrestored`, `anulowanie` → `cancel`, `odtworzenie` → `play`, `odtwarzanie` → `playing`, `pauza` → `pause`, `oczekiwanie` → `waiting`, `możnaOdtwarzać` → `canplay`, `możnaOdtworzyćDoKońca` → `canplaythrough`, `zmianaCzasuTrwania` → `durationchange`, `opróżnienieMediów` → `emptied`, `koniecOdtwarzania` → `ended`, `załadowaneDane` → `loadeddata`, `załadowaneMetadane` → `loadedmetadata`, `początekŁadowania` → `loadstart`, `koniecŁadowania` → `loadend`, `postęp` → `progress`, `zmianaSzybkości` → `ratechange`, `przeszukano` → `seeked`, `przeszukiwanie` → `seeking`, `utknięcie` → `stalled`, `zawieszenie` → `suspend`, `zmianaCzasu` → `timeupdate`, `zmianaGłośności` → `volumechange`, `zaszyfrowane` → `encrypted`, `oczekiwanieNaKlucz` → `waitingforkey`, `wejścieWObrazWObrazie` → `enterpictureinpicture`, `wyjścieZObrazuWObrazie` → `leavepictureinpicture`, `zmianaNapisu` → `cuechange`, `wejście` → `enter`, `wyjście` → `exit`, `przerwanie` → `abort`, `błąd` → `error`, `limitCzasu` → `timeout`, `sukces` → `success`, `ukończenie` → `complete`, `zablokowanie` → `blocked`, `potrzebnaAktualizacja` → `upgradeneeded`, `zmianaWersji` → `versionchange`, `otwarcie` → `open`, `zamknięcie` → `close`, `zamykanie` → `closing`, `wiadomość` → `message`, `błądWiadomości` → `messageerror`, `połączenie` → `connect`, `łączenie` → `connecting`, `rozłączenie` → `disconnect`, `start` → `start`, `stop` → `stop`, `koniec` → `end`, `zakończenie` → `finish`, `wznowienie` → `resume`, `usunięcie` → `remove`, `zwolnienie` → `release`, `zdjęcie` → `dispose`, `aktualizacja` → `update`, `początekAktualizacji` → `updatestart`, `koniecAktualizacji` → `updateend`, `znalezionoAktualizację` → `updatefound`, `dostępneDane` → `dataavailable`, `kanałDanych` → `datachannel`, `niskiBufor` → `bufferedamountlow`, `ścieżka` → `track`, `dodanieŚcieżki` → `addtrack`, `usunięcieŚcieżki` → `removetrack`, `wyciszenie` → `mute`, `włączenieDźwięku` → `unmute`, `dodanieBuforaŹródła` → `addsourcebuffer`, `usunięcieBuforaŹródła` → `removesourcebuffer`, `zamknięcieŹródła` → `sourceclose`, `koniecŹródła` → `sourceended`, `otwarcieŹródła` → `sourceopen`, `ładowanie` → `loading`, `koniecWczytywaniaCzcionek` → `loadingdone`, `błądWczytywaniaCzcionek` → `loadingerror`, `granicaSłowa` → `boundary`, `znacznik` → `mark`, `zmianaGłosów` → `voiceschanged`, `przetwarzanieDźwięku` → `audioprocess`, `błądProcesora` → `processorerror`, `zmianaStanu` → `statechange`, `zdjęcieZKolejki` → `dequeue`, `zmianaStatusówKluczy` → `keystatuseschange`, `komunikatMIDI` → `midimessage`, `zmianaTonu` → `tonechange`, `kandydatICE` → `icecandidate`, `błądKandydataICE` → `icecandidateerror`, `zmianaStanuPołączeniaICE` → `iceconnectionstatechange`, `zmianaStanuZbieraniaICE` → `icegatheringstatechange`, `zmianaStanuPołączenia` → `connectionstatechange`, `zmianaStanuSygnalizacji` → `signalingstatechange`, `potrzebneNegocjacje` → `negotiationneeded`, `zmianaStanuZbierania` → `gatheringstatechange`, `zmianaWybranejParyKandydatów` → `selectedcandidatepairchange`, `zmianaDanychPłatnika` → `payerdetailchange`, `zmianaMetodyPłatności` → `paymentmethodchange`, `zmianaAdresuDostawy` → `shippingaddresschange`, `zmianaOpcjiDostawy` → `shippingoptionchange`, `pokazanie` → `show`, `zmianaKontrolera` → `controllerchange`, `zmianaUrządzeń` → `devicechange`, `ruchUrządzenia` → `devicemotion`, `orientacjaUrządzenia` → `deviceorientation`, `bezwzględnaOrientacjaUrządzenia` → `deviceorientationabsolute`, `zmianaOrientacji` → `orientationchange`, `podłączenieKontrolera` → `gamepadconnected`, `odłączenieKontrolera` → `gamepaddisconnected`, `zmianaHasha` → `hashchange`, `zmianaHistorii` → `popstate`, `zmianaMagazynu` → `storage`, `zmianaJęzyka` → `languagechange`, `połączenieSieciowe` → `online`, `brakSieci` → `offline`, `ukrycieStrony` → `pagehide`, `pokazanieStrony` → `pageshow`, `odsłonięcieStrony` → `pagereveal`, `zamianaStrony` → `pageswap`, `przedDrukowaniem` → `beforeprint`, `poDrukowaniu` → `afterprint`, `nieobsłużoneOdrzucenie` → `unhandledrejection`, `obsłużoneOdrzucenie` → `rejectionhandled`, `przepełnienieBuforaZasobów` → `resourcetimingbufferfull`.
 
 ## Node.js (`/node`)
 
@@ -282,5 +300,31 @@ Po angielsku: 15 nazw, np. `asciiSlice` (wnętrze Node.js).
 ### `BufferConstructor`
 
 `z` → `from`, `zElementów` → `of`, `zaalokuj` → `alloc`, `zaalokujBezZerowania` → `allocUnsafe`, `zaalokujPozaPulą` → `allocUnsafeSlow`, `złącz` → `concat`, `porównaj` → `compare`, `długośćBajtów` → `byteLength`, `jestBuforem` → `isBuffer`, `obsługujeKodowanie` → `isEncoding`, `skopiujBajtyZ` → `copyBytesFrom`, `rozmiarPuli` → `poolSize`.
+
+### `NodeJS.Timeout`
+
+`zamknij` → `close`, `maReferencję` → `hasRef`, `podtrzymajProces` → `ref`, `niePodtrzymujProcesu` → `unref`, `odśwież` → `refresh`.
+
+### `NodeJS.Immediate`
+
+`maReferencję` → `hasRef`, `podtrzymajProces` → `ref`, `niePodtrzymujProcesu` → `unref`.
+
+### `URLPattern`
+
+`wykonaj` → `exec`, `testuj` → `test`, `protokół` → `protocol`, `użytkownik` → `username`, `hasło` → `password`, `nazwaGospodarza` → `hostname`, `ścieżka` → `pathname`, `zapytanie` → `search`, `fragment` → `hash`, `zawieraGrupyWyrażeń` → `hasRegExpGroups`.
+
+Po angielsku: `port` (to samo słowo po polsku).
+
+### `NodeJS.ReadableStream`
+
+`czytelny` → `readable`, `odczytaj` → `read`, `ustawKodowanie` → `setEncoding`, `wstrzymaj` → `pause`, `wznów` → `resume`, `czyWstrzymany` → `isPaused`, `przekieruj` → `pipe`, `zatrzymajPrzekierowanie` → `unpipe`, `cofnij` → `unshift`, `opakujStrumień` → `wrap`.
+
+### `NodeJS.WritableStream`
+
+`zapisywalny` → `writable`, `zapisz` → `write`, `zakończ` → `end`.
+
+### `NodeJS.Socket`
+
+`czyTerminal` → `isTTY`.
 
 Nazwy zdarzeń: `błąd` → `error`, `dane` → `data`, `koniec` → `end`, `zamknięcie` → `close`, `zakończenie` → `finish`, `otwarcie` → `open`, `połączenie` → `connection`, `żądanie` → `request`, `odpowiedź` → `response`, `nasłuchiwanie` → `listening`, `opróżnienie` → `drain`, `czytelne` → `readable`, `wyjście` → `exit`, `limitCzasu` → `timeout`, `wiadomość` → `message`.

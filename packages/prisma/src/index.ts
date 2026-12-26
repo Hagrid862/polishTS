@@ -11,6 +11,7 @@ import {
   PrismaClientUnknownRequestError,
   PrismaClientValidationError,
 } from '@prisma/client/runtime/library';
+import { dodajPola, maPolaPrismy, przełóżArgumenty, uzupełnijWynik, type ModelDanych, type PolskieArgumenty } from './argumenty.js';
 
 /** Polska nazwa → operacja na modelu. */
 const OPERACJE = {
@@ -54,13 +55,23 @@ const KLIENT = {
 
 /** Polskie nazwy zdarzeń dziennika dla `gdy`. */
 const ZDARZENIA = { zapytanie: 'query', informacja: 'info', ostrzeżenie: 'warn', błąd: 'error' } as const;
+/** Pola obiektu zdarzenia. */
+const POLA_ZDARZENIA = { zapytanie: 'query', parametry: 'params', czasTrwania: 'duration', cel: 'target', sygnaturaCzasowa: 'timestamp', komunikat: 'message' } as const;
+/** Klucze opcji `transakcja`. */
+const OPCJE_TRANSAKCJI = { maksymalneOczekiwanie: 'maxWait', limitCzasu: 'timeout', poziomIzolacji: 'isolationLevel' } as const;
 
 type Operacje = typeof OPERACJE;
 type Klient = typeof KLIENT;
 
-/** Model z polskimi operacjami: `klient.user.znajdźWiele(...)`. */
+/** Operacje, których argumenty mają polskie nazwy. */
+type ZArgumentami = Exclude<Operacje[keyof Operacje], 'findRaw' | 'aggregateRaw' | 'fields'>;
+
+/** Polskie argumenty dostają tylko wygenerowane modele: to one niosą typy argumentów pod kluczem symbolowym. */
+type PoPolsku<D, O> = symbol extends keyof D ? (O extends ZArgumentami ? PolskieArgumenty<D, O> : unknown) : unknown;
+
+/** Model z polskimi operacjami i argumentami: `klient.user.znajdźWiele({ gdzie: … })`. */
 export type Model<D> = D & {
-  [N in keyof Operacje as Operacje[N] extends keyof D ? N : never]: D[Operacje[N] & keyof D];
+  [N in keyof Operacje as Operacje[N] extends keyof D ? N : never]: D[Operacje[N] & keyof D] & PoPolsku<D, Operacje[N]>;
 };
 
 type Modele<K> = {
@@ -70,17 +81,22 @@ type Modele<K> = {
 /** Klient w środku transakcji, jak `Prisma.TransactionClient`. */
 export type KlientTransakcji<K> = Spolszczony<Omit<K, '$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'>>;
 
+type PoziomIzolacji = 'ReadUncommitted' | 'ReadCommitted' | 'RepeatableRead' | 'Snapshot' | 'Serializable';
+
 export interface OpcjeTransakcji {
   maxWait?: number;
   timeout?: number;
-  isolationLevel?: 'ReadUncommitted' | 'ReadCommitted' | 'RepeatableRead' | 'Snapshot' | 'Serializable';
+  isolationLevel?: PoziomIzolacji;
+  maksymalneOczekiwanie?: number;
+  limitCzasu?: number;
+  poziomIzolacji?: PoziomIzolacji;
 }
 
 export interface Transakcja<K> {
   /** Transakcja interaktywna. */
   <Wynik>(funkcja: (transakcja: KlientTransakcji<K>) => Promise<Wynik>, opcje?: OpcjeTransakcji): Promise<Wynik>;
   /** Lista operacji w jednej transakcji. */
-  <P extends PromiseLike<unknown>[]>(operacje: [...P], opcje?: Pick<OpcjeTransakcji, 'isolationLevel'>): Promise<{ [I in keyof P]: Awaited<P[I]> }>;
+  <P extends PromiseLike<unknown>[]>(operacje: [...P], opcje?: Pick<OpcjeTransakcji, 'isolationLevel' | 'poziomIzolacji'>): Promise<{ [I in keyof P]: Awaited<P[I]> }>;
 }
 
 export type Spolszczony<K> = K &
@@ -106,24 +122,77 @@ function pośrednik(cel: Obiekt, nazwy: Record<string, string>, przekształć: (
 
 const czyModel = (wartość: unknown): wartość is Obiekt => typeof wartość === 'object' && wartość !== null && 'findMany' in wartość;
 
+/** Obietnice operacji, których wynik trzeba jeszcze uzupełnić o polskie nazwy pól. */
+const DOPEŁNIENIA = new WeakMap<object, (wynik: unknown) => unknown>();
+
+/**
+ * Obietnica Prismy, która po spełnieniu uzupełnia wynik. Nadal jest leniwa i nadal można ją podać
+ * w tablicy do `transakcja`: wszystko poza `then`, `catch` i `finally` idzie do oryginału.
+ */
+function zDopełnieniem(obietnica: Obiekt, dopełnij: (wynik: unknown) => unknown): Obiekt {
+  const wykonaj = (transakcja?: unknown): Promise<unknown> => obietnica['then'](dopełnij, undefined, transakcja);
+  const nowa: Obiekt = new Proxy(obietnica, {
+    get(cel, klucz) {
+      if (klucz === 'then') return (spełnienie?: any, odrzucenie?: any, transakcja?: unknown) => wykonaj(transakcja).then(spełnienie, odrzucenie);
+      if (klucz === 'catch') return (odrzucenie?: any) => wykonaj().catch(odrzucenie);
+      if (klucz === 'finally') return (porządki?: any) => wykonaj().finally(porządki);
+      return cel[klucz as string];
+    },
+  });
+  DOPEŁNIENIA.set(nowa, dopełnij);
+  return nowa;
+}
+
+/** Operacje modelu pod polskimi nazwami. Argumenty są przekładane, a wyniki uzupełniane. */
+function modelPoPolsku(model: Obiekt, nazwaDelegata: string, dane: ModelDanych | undefined): Obiekt {
+  const nazwaModelu = Object.keys(dane?.models ?? {}).find((m) => m[0]!.toLowerCase() + m.slice(1) === nazwaDelegata) ?? nazwaDelegata;
+  return new Proxy(model, {
+    get(obiekt, właściwość) {
+      const polska = typeof właściwość === 'string' && Object.hasOwn(OPERACJE, właściwość);
+      const angielska = polska ? OPERACJE[właściwość as keyof Operacje] : (właściwość as string);
+      const operacja = obiekt[angielska];
+      if (typeof operacja !== 'function') return operacja;
+      if (!polska) return operacja.bind(model);
+      return (argumenty?: unknown, ...reszta: unknown[]) => {
+        const przełożone = przełóżArgumenty(argumenty, dane, nazwaModelu);
+        const obietnica = operacja.call(model, przełożone, ...reszta);
+        return maPolaPrismy(angielska, przełożone)
+          ? zDopełnieniem(obietnica, (wynik) => uzupełnijWynik(wynik, angielska, dane, nazwaModelu))
+          : obietnica;
+      };
+    },
+  });
+}
+
+/** Opcje transakcji z angielskimi kluczami. */
+function opcjeTransakcji(opcje: unknown): unknown {
+  if (!opcje || typeof opcje !== 'object') return opcje;
+  return Object.fromEntries(Object.entries(opcje).map(([k, w]) => [Object.hasOwn(OPCJE_TRANSAKCJI, k) ? OPCJE_TRANSAKCJI[k as keyof typeof OPCJE_TRANSAKCJI] : k, w]));
+}
+
 /** Nakłada polskie nazwy na klienta Prismy (także po `$extends`). Angielskie działają dalej. */
 export function spolszcz<K extends object>(klient: K): Spolszczony<K> {
   const cel = klient as Obiekt;
   return pośrednik(cel, KLIENT, (nazwa, wartość) => {
     if (nazwa === '$transaction' && typeof wartość === 'function') {
-      return (argument: unknown, opcje?: unknown) =>
-        cel['$transaction'](
-          typeof argument === 'function' ? (transakcja: object) => argument(spolszcz(transakcja)) : argument,
-          opcje,
-        );
+      return async (argument: unknown, opcjePoPolsku?: unknown) => {
+        const opcje = opcjeTransakcji(opcjePoPolsku);
+        if (typeof argument === 'function') return cel['$transaction']((transakcja: object) => argument(spolszcz(transakcja)), opcje);
+        const wyniki = await cel['$transaction'](argument, opcje);
+        // Lista operacji omija ich `then`, więc wyniki uzupełniamy tutaj.
+        return Array.isArray(argument) ? wyniki.map((w: unknown, i: number) => DOPEŁNIENIA.get(argument[i])?.(w) ?? w) : wyniki;
+      };
     }
     if (nazwa === '$on' && typeof wartość === 'function') {
-      return (zdarzenie: string, obsługa: unknown) =>
-        wartość.call(cel, Object.hasOwn(ZDARZENIA, zdarzenie) ? ZDARZENIA[zdarzenie as keyof typeof ZDARZENIA] : zdarzenie, obsługa);
+      return (zdarzenie: string, obsługa: (zdarzenie: unknown) => unknown) =>
+        wartość.call(cel, Object.hasOwn(ZDARZENIA, zdarzenie) ? ZDARZENIA[zdarzenie as keyof typeof ZDARZENIA] : zdarzenie, (dane: unknown) => {
+          if (dane && typeof dane === 'object') dodajPola(dane, POLA_ZDARZENIA);
+          return obsługa(dane);
+        });
     }
     if (typeof wartość === 'function') return wartość.bind(cel);
     if (typeof nazwa === 'string' && !/^[$_]/.test(nazwa) && czyModel(wartość)) {
-      return pośrednik(wartość, OPERACJE, (_, operacja) => (typeof operacja === 'function' ? operacja.bind(wartość) : operacja));
+      return modelPoPolsku(wartość, nazwa, cel['_runtimeDataModel']);
     }
     return wartość;
   }) as Spolszczony<K>;
@@ -145,26 +214,56 @@ function obaFormaty<T extends new (...args: any[]) => Error>(esm: T, cjs: T): T 
   return proxy;
 }
 
+/** Pola obiektów błędów. */
+const POLA_BŁĘDU = { kod: 'code', metadane: 'meta', wersjaKlienta: 'clientVersion', kodBłędu: 'errorCode' } as const;
+
+type PolaBłędu<B> = {
+  readonly [N in keyof typeof POLA_BŁĘDU as (typeof POLA_BŁĘDU)[N] extends keyof B ? N : never]: B[(typeof POLA_BŁĘDU)[N] & keyof B];
+};
+type ZPolamiBłędu<B> = B & PolaBłędu<B>;
+type KlasaBłędu<T extends new (...args: any[]) => Error> = Omit<T, 'prototype'> & {
+  new (...args: ConstructorParameters<T>): ZPolamiBłędu<InstanceType<T>>;
+  prototype: ZPolamiBłędu<InstanceType<T>>;
+};
+
+/** Klasa błędu rozpoznająca obie wersje modułu, z polskimi nazwami pól na prototypach. */
+function klasaBłędu<T extends new (...args: any[]) => Error>(esm: T, cjs: T): KlasaBłędu<T> {
+  for (const klasa of [esm, cjs]) {
+    for (const [polska, angielska] of Object.entries(POLA_BŁĘDU)) {
+      if (Object.hasOwn(klasa.prototype, polska)) continue;
+      Object.defineProperty(klasa.prototype, polska, {
+        configurable: true,
+        get(this: Record<string, unknown>) {
+          return this[angielska];
+        },
+      });
+    }
+  }
+  return obaFormaty(esm, cjs) as unknown as KlasaBłędu<T>;
+}
+
 // Klasy błędów pod polskimi nazwami.
 // @tłumaczy PrismaClientKnownRequestError PrismaClientUnknownRequestError PrismaClientRustPanicError PrismaClientInitializationError PrismaClientValidationError
-export type BłądNieznanyPrismy = PrismaClientUnknownRequestError;
-export const BłądNieznanyPrismy = obaFormaty(PrismaClientUnknownRequestError, commonjs.PrismaClientUnknownRequestError);
-export type BłądKrytycznyPrismy = PrismaClientRustPanicError;
-export const BłądKrytycznyPrismy = obaFormaty(PrismaClientRustPanicError, commonjs.PrismaClientRustPanicError);
-export type BłądZapytaniaPrismy = PrismaClientKnownRequestError;
-export const BłądZapytaniaPrismy = obaFormaty(PrismaClientKnownRequestError, commonjs.PrismaClientKnownRequestError);
-export type BłądWalidacjiPrismy = PrismaClientValidationError;
-export const BłądWalidacjiPrismy = obaFormaty(PrismaClientValidationError, commonjs.PrismaClientValidationError);
-export type BłądPołączeniaPrismy = PrismaClientInitializationError;
-export const BłądPołączeniaPrismy = obaFormaty(PrismaClientInitializationError, commonjs.PrismaClientInitializationError);
+export type BłądNieznanyPrismy = ZPolamiBłędu<PrismaClientUnknownRequestError>;
+export const BłądNieznanyPrismy = klasaBłędu(PrismaClientUnknownRequestError, commonjs.PrismaClientUnknownRequestError);
+export type BłądKrytycznyPrismy = ZPolamiBłędu<PrismaClientRustPanicError>;
+export const BłądKrytycznyPrismy = klasaBłędu(PrismaClientRustPanicError, commonjs.PrismaClientRustPanicError);
+export type BłądZapytaniaPrismy = ZPolamiBłędu<PrismaClientKnownRequestError>;
+export const BłądZapytaniaPrismy = klasaBłędu(PrismaClientKnownRequestError, commonjs.PrismaClientKnownRequestError);
+export type BłądWalidacjiPrismy = ZPolamiBłędu<PrismaClientValidationError>;
+export const BłądWalidacjiPrismy = klasaBłędu(PrismaClientValidationError, commonjs.PrismaClientValidationError);
+export type BłądPołączeniaPrismy = ZPolamiBłędu<PrismaClientInitializationError>;
+export const BłądPołączeniaPrismy = klasaBłędu(PrismaClientInitializationError, commonjs.PrismaClientInitializationError);
 
-const maKod = (błąd: unknown, kod: string): błąd is PrismaClientKnownRequestError =>
+const maKod = (błąd: unknown, kod: string): błąd is BłądZapytaniaPrismy =>
   błąd instanceof BłądZapytaniaPrismy && błąd.code === kod;
 
 /** P2002: złamane ograniczenie unikalności. */
-export const czyNaruszaUnikalność = (błąd: unknown): błąd is PrismaClientKnownRequestError => maKod(błąd, 'P2002');
+export const czyNaruszaUnikalność = (błąd: unknown): błąd is BłądZapytaniaPrismy => maKod(błąd, 'P2002');
 /** P2025: rekord wymagany przez operację nie istnieje. */
-export const czyBrakRekordu = (błąd: unknown): błąd is PrismaClientKnownRequestError => maKod(błąd, 'P2025');
+export const czyBrakRekordu = (błąd: unknown): błąd is BłądZapytaniaPrismy => maKod(błąd, 'P2025');
 /** P2003: złamany klucz obcy. */
-export const czyNaruszaKluczObcy = (błąd: unknown): błąd is PrismaClientKnownRequestError => maKod(błąd, 'P2003');
+export const czyNaruszaKluczObcy = (błąd: unknown): błąd is BłądZapytaniaPrismy => maKod(błąd, 'P2003');
+export { ARGUMENTY, FILTRY, LOGICZNE, SORTOWANIE, ZAPISY, ZMIANY } from './argumenty.js';
+export type { NaAngielskie, PolskieArgumenty } from './argumenty.js';
 export type * from './typy-pl.js';

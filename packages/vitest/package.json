@@ -19,6 +19,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./konfiguracja": {
+      "types": "./dist/konfiguracja.d.ts",
+      "default": "./dist/konfiguracja.js"
+    },
     "./plugin": {
       "types": "./dist/plugin.d.ts",
       "default": "./dist/plugin.js"

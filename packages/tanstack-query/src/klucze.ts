@@ -1,5 +1,6 @@
 /** `useZapytanie` i `useMutacja` z polskimi kluczami opcji i polami wyniku. Angielskie też działają. */
-import { przełóż, zKluczami, type ZPolskimi } from '@polishts/klucze';
+import { spolszcz, type ZPolskimi } from '@polishts/klucze';
+import { przełóż, zKluczami, type FunkcjaZapytaniaPoPolsku, type KontekstMutacji } from './kontekst.js';
 import {
   useMutation,
   useQuery,
@@ -7,6 +8,7 @@ import {
   type DefinedInitialDataOptions,
   type DefinedUseQueryResult,
   type InfiniteData,
+  type MutateOptions,
   type MutationState,
   type QueryClient,
   type QueryFunction,
@@ -31,8 +33,15 @@ export { OPCJE_MUTACJI, OPCJE_ZAPYTANIA, POLA_WYNIKU } from './tabele.js';
 
 type Pola = typeof POLA_WYNIKU;
 
-type MutujPoPolsku<F> = F extends (zmienne: infer Z, opcje?: infer O) => infer W
-  ? F & ((zmienne: Z, opcje?: ZPolskimi<NonNullable<O>, typeof OPCJE_WYWOŁANIA>) => W)
+/** Drugi argument `mutuj` z kluczami po polsku. */
+export interface OpcjeWywołaniaPoPolsku<D, E, Z, K> extends MutateOptions<D, E, Z, K> {
+  poSukcesie?: (dane: D, zmienne: Z, wynik: K | undefined, kontekst: KontekstMutacji) => void;
+  przyBłędzie?: (błąd: E, zmienne: Z, wynik: K | undefined, kontekst: KontekstMutacji) => void;
+  poZakończeniu?: (dane: D | undefined, błąd: E | null, zmienne: Z, wynik: K | undefined, kontekst: KontekstMutacji) => void;
+}
+
+export type MutujPoPolsku<F> = F extends (zmienne: infer Z, opcje?: MutateOptions<infer D, infer E, any, infer K>) => infer W
+  ? F & ((zmienne: Z, opcje?: OpcjeWywołaniaPoPolsku<D, E, Z, K>) => W)
   : F;
 type ZOpcjamiOdświeżania<F> = F extends (opcje?: infer O) => infer W
   ? F & ((opcje?: ZPolskimi<NonNullable<O>, typeof OPCJE_ODŚWIEŻANIA>) => W)
@@ -94,7 +103,7 @@ export interface PolskieOpcjeZapytania<F = unknown, E = DefaultError, D = F, K e
 export interface OpcjeZPolskimiKluczami<F, E = DefaultError, D = F, K extends QueryKey = QueryKey>
   extends Omit<Zapytanie<F, E, D, K>, 'queryKey' | 'queryFn'>, PolskieOpcjeZapytania<F, E, D, K> {
   kluczZapytania: K;
-  funkcjaZapytania?: QueryFunction<F, K> | SkipToken;
+  funkcjaZapytania?: FunkcjaZapytaniaPoPolsku<F, K> | SkipToken;
   wybierz?: (dane: F) => D;
   daneZastępcze?: Zapytanie<F, E, D, K>['placeholderData'];
   danePoczątkowe?: F | (() => F);
@@ -103,11 +112,11 @@ export interface OpcjeZPolskimiKluczami<F, E = DefaultError, D = F, K extends Qu
 export interface OpcjeMutacjiZPolskimiKluczami<D = unknown, E = DefaultError, Z = void, K = unknown>
   extends UseMutationOptions<D, E, Z, K> {
   kluczMutacji?: UseMutationOptions<D, E, Z, K>['mutationKey'];
-  funkcjaMutacji?: (zmienne: Z) => Promise<D>;
-  przyMutacji?: UseMutationOptions<D, E, Z, K>['onMutate'];
-  poSukcesie?: UseMutationOptions<D, E, Z, K>['onSuccess'];
-  przyBłędzie?: UseMutationOptions<D, E, Z, K>['onError'];
-  poZakończeniu?: UseMutationOptions<D, E, Z, K>['onSettled'];
+  funkcjaMutacji?: (zmienne: Z, kontekst: KontekstMutacji) => Promise<D>;
+  przyMutacji?: (zmienne: Z, kontekst: KontekstMutacji) => Promise<K> | K;
+  poSukcesie?: (dane: D, zmienne: Z, wynik: K, kontekst: KontekstMutacji) => unknown;
+  przyBłędzie?: (błąd: E, zmienne: Z, wynik: K | undefined, kontekst: KontekstMutacji) => unknown;
+  poZakończeniu?: (dane: D | undefined, błąd: E | null, zmienne: Z, wynik: K | undefined, kontekst: KontekstMutacji) => unknown;
   ponawiaj?: UseMutationOptions<D, E, Z, K>['retry'];
   opóźnieniePonowienia?: UseMutationOptions<D, E, Z, K>['retryDelay'];
   czasPrzechowywania?: UseMutationOptions<D, E, Z, K>['gcTime'];
@@ -131,6 +140,31 @@ const Z_OPCJAMI: Partial<Record<keyof Pola, Parameters<typeof zKluczami>[1]>> = 
 const opakowaneFunkcje = new WeakMap<Funkcja, Funkcja>();
 const pośredniki = new WeakMap<object, unknown>();
 
+/** Metoda wyniku, która przyjmie też polskie klucze; jedno opakowanie na funkcję. */
+function zPolskimiOpcjami(pole: string, wartość: unknown): unknown {
+  const opis = Z_OPCJAMI[pole as keyof Pola];
+  if (!opis || typeof wartość !== 'function') return wartość;
+  let opakowana = opakowaneFunkcje.get(wartość as Funkcja);
+  if (!opakowana) opakowaneFunkcje.set(wartość as Funkcja, (opakowana = zKluczami(wartość as Funkcja, opis)));
+  return opakowana;
+}
+
+/** Polskie pola na samym obiekcie wyniku (obserwatorzy oddają go bez pośrednika). */
+export function dopiszPolaWyniku<T>(wynik: T): T {
+  if (!wynik || typeof wynik !== 'object' || !Object.isExtensible(wynik)) return wynik;
+  for (const polska in Z_OPCJAMI) {
+    const angielska = POLA_WYNIKU[polska as keyof Pola];
+    if (polska in wynik || !(angielska in wynik)) continue;
+    Object.defineProperty(wynik, polska, {
+      configurable: true,
+      get(this: Record<string, unknown>) {
+        return zPolskimiOpcjami(polska, this[angielska]);
+      },
+    });
+  }
+  return spolszcz(wynik, POLA_WYNIKU);
+}
+
 /**
  * Odczyt przez pośrednika idzie przez angielską nazwę, więc śledzenie pól w TanStack Query działa.
  * `strony` mówi, że to zapytanie nieskończone i `dane` mają też `strony`.
@@ -142,12 +176,7 @@ export function spolszczWynik(wynik: object, strony = false): any {
       get: (cel, pole) => {
         if (typeof pole !== 'string' || !Object.hasOwn(POLA_WYNIKU, pole)) return Reflect.get(cel, pole);
         const wartość = Reflect.get(cel, POLA_WYNIKU[pole as keyof Pola]);
-        const opis = Z_OPCJAMI[pole as keyof Pola];
-        if (opis && typeof wartość === 'function') {
-          let opakowana = opakowaneFunkcje.get(wartość);
-          if (!opakowana) opakowaneFunkcje.set(wartość, (opakowana = zKluczami(wartość as Funkcja, opis)));
-          return opakowana;
-        }
+        if (Object.hasOwn(Z_OPCJAMI, pole)) return zPolskimiOpcjami(pole, wartość);
         return strony && pole === 'dane' ? spolszczStrony(wartość) : wartość;
       },
     });

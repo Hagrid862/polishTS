@@ -84,14 +84,23 @@ var proces: typeof process;
 var odśmieć: typeof gc;
 var ustawNatychmiastowe: typeof setImmediate;
 var wyczyśćNatychmiastowe: typeof clearImmediate;
-var WzorzecURL: typeof URLPattern;
+// @tłumaczy URLPattern
+var WzorzecURL: {
+    new(input: string | (import("url").URLPatternInit | polskie.We_URLPatternInit), baseURL: string, options?: import("url").URLPatternOptions): import("url").URLPattern;
+    new(input?: string | (import("url").URLPatternInit | polskie.We_URLPatternInit), options?: import("url").URLPatternOptions): import("url").URLPattern;
+  } & typeof URLPattern;
 interface ErrorConstructor {
   przechwyćŚladStosu: ErrorConstructor['captureStackTrace'];
-  przygotujŚladStosu: ErrorConstructor['prepareStackTrace'];
+  // @tłumaczy prepareStackTrace
+  przygotujŚladStosu(err: Error, stackTraces: (NodeJS.CallSite | polskie.We_NodeJS_CallSite)[]): any;
   limitŚladuStosu: ErrorConstructor['stackTraceLimit'];
 }
 interface Console {
-  Konsola: Console['Console'];
+  // @tłumaczy Console
+  Konsola: {
+    new(stdout: NodeJS.WritableStream, stderr?: NodeJS.WritableStream, ignoreErrors?: boolean): Console;
+    new(options: (console.ConsoleConstructorOptions | polskie.We_console_ConsoleConstructorOptions)): Console;
+  } & Console['Console'];
   profiluj: Console['profile'];
   zakończProfilowanie: Console['profileEnd'];
 }
@@ -174,7 +183,8 @@ interface Module {
 }
 interface Require {
   pamięćPodręczna: Require['cache'];
-  rozszerzenia: Require['extensions'];
+  // @tłumaczy extensions
+  rozszerzenia: NodeJS.RequireExtensions;
   głównyModuł: Require['main'];
   spełniona: Require['resolve'];
 }
@@ -191,7 +201,11 @@ interface Process {
   katalogRoboczy: Process['cwd'];
   portDebugowania: Process['debugPort'];
   załadujBibliotekęDynamiczną: Process['dlopen'];
-  wyemitujOstrzeżenie: Process['emitWarning'];
+  // @tłumaczy emitWarning
+  wyemitujOstrzeżenie(warning: string | Error, ctor?: Function): void;
+  wyemitujOstrzeżenie(warning: string | Error, type?: string, ctor?: Function): void;
+  wyemitujOstrzeżenie(warning: string | Error, type?: string, code?: string, ctor?: Function): void;
+  wyemitujOstrzeżenie(warning: string | Error, options?: (NodeJS.EmitWarningOptions | polskie.We_NodeJS_EmitWarningOptions)): void;
   zmienneŚrodowiskowe: Process['env'];
   wyjdź: Process['exit'];
   kodWyjścia: Process['exitCode'];
@@ -214,37 +228,49 @@ interface Process {
   readonly mapyŹródełWłączone: Process['sourceMapsEnabled'];
   włączMapyŹródeł: Process['setSourceMapsEnabled'];
   readonly wersja: Process['version'];
-  readonly wersje: Process['versions'];
+  // @tłumaczy versions
+  readonly wersje: (NodeJS.ProcessVersions & polskie.Wy_NodeJS_ProcessVersions);
   readonly konfiguracja: Process['config'];
   zabij: Process['kill'];
   załadujPlikŚrodowiska: Process['loadEnvFile'];
   readonly idProcesu: Process['pid'];
   readonly idProcesuNadrzędnego: Process['ppid'];
-  użycieProcesoraPrzezWątek: Process['threadCpuUsage'];
+  // @tłumaczy threadCpuUsage
+  użycieProcesoraPrzezWątek(previousValue?: (NodeJS.CpuUsage | polskie.We_NodeJS_CpuUsage)): (NodeJS.CpuUsage & polskie.Wy_NodeJS_CpuUsage);
   tytuł: Process['title'];
   readonly architektura: Process['arch'];
   readonly platforma: Process['platform'];
   modułGłówny: Process['mainModule'];
-  użyciePamięci: Process['memoryUsage'];
+  // @tłumaczy memoryUsage
+  użyciePamięci: {
+    (): (NodeJS.MemoryUsage & polskie.Wy_NodeJS_MemoryUsage);
+  } & NodeJS.Process['memoryUsage'];
   ograniczonaPamięć: Process['constrainedMemory'];
   dostępnaPamięć: Process['availableMemory'];
-  użycieProcesora: Process['cpuUsage'];
+  // @tłumaczy cpuUsage
+  użycieProcesora(previousValue?: (NodeJS.CpuUsage | polskie.We_NodeJS_CpuUsage)): (NodeJS.CpuUsage & polskie.Wy_NodeJS_CpuUsage);
   następnyTakt: Process['nextTick'];
   bezOstrzeżeńOPrzestarzałości: Process['noDeprecation'];
-  uprawnienie: Process['permission'];
-  readonly zwolnijBlokadę: Process['release'];
-  readonly funkcje: Process['features'];
+  // @tłumaczy permission
+  uprawnienie: (NodeJS.ProcessPermission & polskie.Wy_NodeJS_ProcessPermission);
+  // @tłumaczy release
+  readonly wydanie: (NodeJS.ProcessRelease & polskie.Wy_NodeJS_ProcessRelease);
+  // @tłumaczy features
+  readonly funkcje: (NodeJS.ProcessFeatures & polskie.Wy_NodeJS_ProcessFeatures);
   śledźOstrzeżeniaProcesu: Process['traceProcessWarnings'];
   maskaTworzeniaPlików: Process['umask'];
   czasDziałania: Process['uptime'];
-  czasWysokiejRozdzielczości: Process['hrtime'];
+  // @tłumaczy hrtime
+  czasWysokiejRozdzielczości: NodeJS.HRTime;
   kanał: Process['channel'];
   nadaj: Process['send'];
   rozłącz: Process['disconnect'];
   podłączony: Process['connected'];
   dozwoloneFlagiŚrodowiskaNode: Process['allowedNodeEnvironmentFlags'];
-  raport: Process['report'];
-  użycieZasobów: Process['resourceUsage'];
+  // @tłumaczy report
+  raport: (NodeJS.ProcessReport & polskie.Wy_NodeJS_ProcessReport);
+  // @tłumaczy resourceUsage
+  użycieZasobów(): (NodeJS.ResourceUsage & polskie.Wy_NodeJS_ResourceUsage);
   rzucajPrzyPrzestarzałości: Process['throwDeprecation'];
   śledźPrzestarzałości: Process['traceDeprecation'];
   podtrzymajProces: Process['ref'];
@@ -257,6 +283,144 @@ interface Process {
   dodajNaPoczątek: Process['prependListener'];
   razNaPoczątek: Process['prependOnceListener'];
   nasłuchy: Process['listeners'];
+}
+}
+namespace polskie {
+interface We_NodeJS_CallSite {
+  pobierzNumerKolumny(): number | null;
+  pobierzNumerKolumnyOtaczającej(): number | null;
+  pobierzNumerWierszaOtaczającego(): number | null;
+  pobierzPochodzenieEval(): string | undefined;
+  pobierzNazwęPliku(): string | null;
+  pobierzFunkcję(): Function | undefined;
+  pobierzNazwęFunkcji(): string | null;
+  pobierzNumerWiersza(): number | null;
+  pobierzNazwęMetody(): string | null;
+  pobierzPozycję(): number;
+  pobierzIndeksObietnicy(): number | null;
+  pobierzSkrótSkryptu(): string;
+  pobierzNazwęSkryptuLubURLŹródła(): string | null;
+  pobierzThis(): unknown;
+  pobierzNazwęTypu(): string | null;
+  czyAsynchroniczna(): boolean;
+  czyKonstruktor(): boolean;
+  czyEval(): boolean;
+  czyNatywna(): boolean;
+  czyPromiseAll(): boolean;
+  czyNajwyższegoPoziomu(): boolean;
+}
+interface We_console_ConsoleConstructorOptions {
+  standardoweWyjście: console.ConsoleConstructorOptions['stdout'];
+  standardoweWyjścieBłędów?: console.ConsoleConstructorOptions['stderr'];
+  ignorujBłędy?: console.ConsoleConstructorOptions['ignoreErrors'];
+  trybKolorów?: console.ConsoleConstructorOptions['colorMode'];
+  opcjeInspekcji?: console.ConsoleConstructorOptions['inspectOptions'];
+  wcięcieGrupy?: console.ConsoleConstructorOptions['groupIndentation'];
+}
+interface We_NodeJS_EmitWarningOptions {
+  typ?: NodeJS.EmitWarningOptions['type'];
+  kod?: NodeJS.EmitWarningOptions['code'];
+  konstruktorŚladu?: NodeJS.EmitWarningOptions['ctor'];
+  szczegół?: NodeJS.EmitWarningOptions['detail'];
+}
+interface We_NodeJS_CpuUsage {
+  czasUżytkownika: NodeJS.CpuUsage['user'];
+  czasSystemowy: NodeJS.CpuUsage['system'];
+}
+interface Wy_NodeJS_CpuUsage {
+  readonly czasUżytkownika: NodeJS.CpuUsage['user'];
+  readonly czasSystemowy: NodeJS.CpuUsage['system'];
+}
+interface Wy_NodeJS_ResourceUsage {
+  readonly odczytyZSystemuPlików: NodeJS.ResourceUsage['fsRead'];
+  readonly zapisyDoSystemuPlików: NodeJS.ResourceUsage['fsWrite'];
+  readonly wymuszonePrzełączeniaKontekstu: NodeJS.ResourceUsage['involuntaryContextSwitches'];
+  readonly odebraneIPC: NodeJS.ResourceUsage['ipcReceived'];
+  readonly wysłaneIPC: NodeJS.ResourceUsage['ipcSent'];
+  readonly poważneBłędyStron: NodeJS.ResourceUsage['majorPageFault'];
+  readonly maksRSS: NodeJS.ResourceUsage['maxRSS'];
+  readonly drobneBłędyStron: NodeJS.ResourceUsage['minorPageFault'];
+  readonly rozmiarPamięciWspółdzielonej: NodeJS.ResourceUsage['sharedMemorySize'];
+  readonly liczbaSygnałów: NodeJS.ResourceUsage['signalsCount'];
+  readonly liczbaWymianZPamięci: NodeJS.ResourceUsage['swappedOut'];
+  readonly systemowyCzasProcesora: NodeJS.ResourceUsage['systemCPUTime'];
+  readonly rozmiarNiewspółdzielonychDanych: NodeJS.ResourceUsage['unsharedDataSize'];
+  readonly rozmiarNiewspółdzielonegoStosu: NodeJS.ResourceUsage['unsharedStackSize'];
+  readonly czasProcesoraUżytkownika: NodeJS.ResourceUsage['userCPUTime'];
+  readonly dobrowolnePrzełączeniaKontekstu: NodeJS.ResourceUsage['voluntaryContextSwitches'];
+}
+interface Wy_NodeJS_ProcessVersions {
+  readonly moduły: NodeJS.ProcessVersions['modules'];
+  [klucz: string]: any;
+}
+interface Wy_NodeJS_MemoryUsage {
+  readonly rozmiarSterty: NodeJS.MemoryUsage['heapTotal'];
+  readonly użytaSterta: NodeJS.MemoryUsage['heapUsed'];
+  readonly pamięćZewnętrzna: NodeJS.MemoryUsage['external'];
+  readonly buforyTablic: NodeJS.MemoryUsage['arrayBuffers'];
+}
+interface Wy_NodeJS_ProcessPermission {
+  ma(scope: string, reference?: string): boolean;
+}
+interface Wy_NodeJS_ProcessRelease {
+  readonly nazwa: NodeJS.ProcessRelease['name'];
+  readonly urlŹródeł?: NodeJS.ProcessRelease['sourceUrl'];
+  readonly urlNagłówków?: NodeJS.ProcessRelease['headersUrl'];
+  readonly urlBiblioteki?: NodeJS.ProcessRelease['libUrl'];
+  readonly wydanieLTS?: NodeJS.ProcessRelease['lts'];
+}
+interface Wy_NodeJS_ProcessFeatures {
+  readonly wbudowaneModułyWPamięciPodręcznej: NodeJS.ProcessFeatures['cached_builtins'];
+  readonly diagnozuj: NodeJS.ProcessFeatures['debug'];
+  readonly inspektor: NodeJS.ProcessFeatures['inspector'];
+  readonly ładowanieModułówPrzezRequire: NodeJS.ProcessFeatures['require_module'];
+}
+interface Wy_NodeJS_ProcessReport {
+  readonly zwarty: NodeJS.ProcessReport['compact'];
+  readonly katalog: NodeJS.ProcessReport['directory'];
+  readonly nazwaPliku: NodeJS.ProcessReport['filename'];
+  pobierzRaport(err?: Error): object;
+  readonly raportujPrzyBłędzieKrytycznym: NodeJS.ProcessReport['reportOnFatalError'];
+  readonly raportujPrzySygnale: NodeJS.ProcessReport['reportOnSignal'];
+  readonly raportujPrzyNieobsłużonymWyjątku: NodeJS.ProcessReport['reportOnUncaughtException'];
+  readonly pomińŚrodowisko: NodeJS.ProcessReport['excludeEnv'];
+  readonly sygnał: NodeJS.ProcessReport['signal'];
+  zapiszRaport(fileName?: string, err?: Error): string;
+  zapiszRaport(err?: Error): string;
+}
+interface We_URLPatternInit {
+  protokół?: URLPatternInit['protocol'];
+  użytkownik?: URLPatternInit['username'];
+  hasło?: URLPatternInit['password'];
+  nazwaGospodarza?: URLPatternInit['hostname'];
+  port?: URLPatternInit['port'];
+  ścieżka?: URLPatternInit['pathname'];
+  zapytanie?: URLPatternInit['search'];
+  fragment?: URLPatternInit['hash'];
+  adresBazowy?: URLPatternInit['baseURL'];
+}
+interface Wy_URLPatternInit {
+  readonly protokół?: URLPatternInit['protocol'];
+  readonly użytkownik?: URLPatternInit['username'];
+  readonly hasło?: URLPatternInit['password'];
+  readonly nazwaGospodarza?: URLPatternInit['hostname'];
+  readonly ścieżka?: URLPatternInit['pathname'];
+  readonly zapytanie?: URLPatternInit['search'];
+  readonly fragment?: URLPatternInit['hash'];
+  readonly adresBazowy?: URLPatternInit['baseURL'];
+}
+interface Wy_URLPatternResult {
+  readonly wejścia: (string | (import("url").URLPatternInit & polskie.Wy_URLPatternInit))[];
+  readonly protokół: URLPatternResult['protocol'];
+  readonly użytkownik: URLPatternResult['username'];
+  readonly hasło: URLPatternResult['password'];
+  readonly nazwaGospodarza: URLPatternResult['hostname'];
+  readonly ścieżka: URLPatternResult['pathname'];
+  readonly zapytanie: URLPatternResult['search'];
+  readonly fragment: URLPatternResult['hash'];
+}
+interface We_WebSocketInit {
+  
 }
 }
 }

@@ -83,3 +83,31 @@ describe('polskie klucze opcji', () => {
     }
   });
 });
+
+describe('polskie nazwy ustawień', () => {
+  it('ustaw, włącz, wyłącz i pobierz trafiają w ustawienia Expressa', async () => {
+    const aplikacja = utwórzAplikację();
+    aplikacja.ustaw('ścisłe trasy', true).ustaw('wcięcia json', 1).włącz('rozróżnianie wielkości liter w trasach');
+    aplikacja.wyłącz('x-powered-by');
+    assert.equal(aplikacja.pobierz('strict routing'), true);
+    assert.equal(aplikacja.ustaw('json spaces'), 1);
+    assert.equal(aplikacja.get('case sensitive routing'), true);
+    assert.ok(aplikacja.czyWłączone('ścisłe trasy') && aplikacja.czyWyłączone('x-powered-by'));
+    aplikacja.ustaw('ufaj pośrednikowi', 1);
+    aplikacja.ustaw('własne', 'a');
+    assert.equal(aplikacja.pobierz('własne'), 'a');
+    aplikacja.pobierz('/Ala', (żądanie, odpowiedź) => odpowiedź.json({ ip: żądanie.ip }));
+    const serwer = aplikacja.nasłuchuj(0);
+    await new Promise((gotowe) => serwer.once('listening', gotowe));
+    const u = `http://localhost:${(serwer.address() as { port: number }).port}`;
+    try {
+      const odpowiedź = await fetch(`${u}/Ala`, { headers: { 'x-forwarded-for': '10.0.0.7' } });
+      assert.equal(await odpowiedź.text(), '{\n "ip": "10.0.0.7"\n}');
+      assert.equal(odpowiedź.headers.get('x-powered-by'), null);
+      assert.equal((await fetch(`${u}/ala`)).status, 404);
+      assert.equal((await fetch(`${u}/Ala/`)).status, 404);
+    } finally {
+      serwer.close();
+    }
+  });
+});
