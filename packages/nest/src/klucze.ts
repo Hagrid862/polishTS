@@ -120,7 +120,23 @@ export const PRZEDROSTEK_GLOBALNY = { wyklucz: 'exclude' } as const;
 export const HAKI_ZAMKNIĘCIA = { zakończProcesem: 'useProcessExit' } as const;
 export const MIKROUSŁUGA = { dziedziczKonfigurację: 'inheritAppConfig', odłóżInicjalizację: 'deferInitialization' } as const;
 export const KONTEKST = { przerwijPrzyBłędzie: 'abortOnError', ścisły: 'strict', każdy: 'each' } as const;
-export const OPCJE_APLIKACJI = { przerwijPrzyBłędzie: 'abortOnError', dziennik: 'logger' } as const;
+/** `NestApplicationOptions` i opcje kontekstu aplikacji oraz mikrousługi. */
+export const OPCJE_APLIKACJI = {
+  przerwijPrzyBłędzie: 'abortOnError',
+  dziennik: 'logger',
+  buforujDzienniki: 'bufferLogs',
+  opróżniajDziennikiAutomatycznie: 'autoFlushLogs',
+  podgląd: 'preview',
+  migawka: 'snapshot',
+  algorytmIdModułu: 'moduleIdGeneratorAlgorithm',
+  instrumentacja: 'instrument',
+  parserTreści: 'bodyParser',
+  opcjeHttps: 'httpsOptions',
+  surowaTreść: 'rawBody',
+  wymuśZamknięciePołączeń: 'forceCloseConnections',
+} as const;
+export const INSTRUMENTACJA = { dekoratorInstancji: 'instanceDecorator' } as const;
+export const OPCJE_APLIKACJI_Z_INSTRUMENTACJĄ = { klucze: OPCJE_APLIKACJI, wewnątrz: { instrument: { klucze: INSTRUMENTACJA } } } as const;
 
 export const MODUŁ_DYNAMICZNY = {
   moduł: 'module',
@@ -177,6 +193,23 @@ export const ADAPTER = {
   pobierzOpcjeDopasowaniaTras: 'getRouteMatchingOptions',
   zainicjujSerwerHttp: 'initHttpServer',
   normalizujŚcieżkę: 'normalizePath',
+  zainicjuj: 'init',
+  włączCors: 'enableCors',
+  pobierzNagłówek: 'getHeader',
+  dopiszNagłówek: 'appendHeader',
+  ustawSerwerHttp: 'setHttpServer',
+  ustawInstancję: 'setInstance',
+  ustawPrzyWywołaniuTrasy: 'setOnRouteTriggered',
+  pobierzPrzyWywołaniuTrasy: 'getOnRouteTriggered',
+  ustawHakŻądania: 'setOnRequestHook',
+  ustawHakOdpowiedzi: 'setOnResponseHook',
 } as const;
 
 export const MIKROUSŁUGA_METODY = { na: 'on', rozpakuj: 'unwrap' } as const;
+
+/** Opcje `Reflector.createDecorator`. */
+export const DEKORATOR_METADANYCH = { klucz: 'key', przekształć: 'transform' } as const;
+/** Filtry `DiscoveryService`. */
+export const ODKRYWANIE = { uwzględnij: 'include', kluczMetadanych: 'metadataKey' } as const;
+/** `RouteTree` z `RouterModule.register`; `children` ma ten sam kształt. */
+export const DRZEWO_TRAS = { ścieżka: 'path', moduł: 'module', dzieci: 'children' } as const;

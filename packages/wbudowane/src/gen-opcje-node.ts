@@ -19,6 +19,7 @@ export const KSZTAŁTY: Kształty = {
   "Intl.NumberFormatOptions": ["dopasowanieUstawieńRegionalnych:localeMatcher styl:style waluta:currency zapisWaluty:currencyDisplay grupowanie:useGrouping minCyfryCałkowite:minimumIntegerDigits minCyfryUłamka:minimumFractionDigits maksCyfryUłamka:maximumFractionDigits minCyfryZnaczące:minimumSignificantDigits maksCyfryZnaczące:maximumSignificantDigits systemLiczbowy:numberingSystem zapisSkrócony:compactDisplay notacja:notation zapisZnaku:signDisplay jednostka:unit zapisJednostki:unitDisplay znakWaluty:currencySign priorytetZaokrąglania:roundingPriority krokZaokrąglania:roundingIncrement trybZaokrąglania:roundingMode zapisZerKońcowych:trailingZeroDisplay"],
   "URLPatternInit": ["protokół:protocol użytkownik:username hasło:password nazwaGospodarza:hostname ścieżka:pathname zapytanie:search fragment:hash adresBazowy:baseURL"],
   "URLPatternResult": ["wejścia:inputs protokół:protocol użytkownik:username hasło:password nazwaGospodarza:hostname ścieżka:pathname zapytanie:search fragment:hash","inputs:URLPatternInit"],
+  "NodeJS.GCOptions": ["wykonanie:execution odmiana:flavor typ:type nazwaPliku:filename"],
 };
 
 /** [cel, polska, angielska, rodzaj, argumenty, wynik] */
@@ -47,5 +48,6 @@ export const RĘCZNE_OPCJE: Record<string, Składowa> = {
 };
 
 export const GLOBALNE_OPCJE: Record<string, Globalne> = {
+  "gc": ["NodeJS.GCOptions",""],
   "URLPattern": ["URLPatternInit",""],
 };

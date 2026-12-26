@@ -169,6 +169,9 @@ function nazwij(obiekt: any, opis: Opis): any {
   return wynik;
 }
 
+/** Polskie pola na obiekcie, którego typ go nie nazywa (wartość `RTCStatsReport`). */
+export const nazwijKształtami = (obiekt: unknown, kształty: string): void => void wyjście(obiekt, kształty);
+
 /** Iterator, którego kroki (`wartość`, `gotowe`) i elementy mają polskie nazwy. */
 function opakujIterator(iterator: any, element: string): any {
   if (!Object.isExtensible(iterator) || Object.hasOwn(iterator, 'next')) return iterator;

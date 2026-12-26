@@ -199,6 +199,9 @@ export const POLA_ODWODNIONE = {
 /** Zdarzenia z `subskrybuj` pamięci zapytań i mutacji. */
 export const ZDARZENIE = { rodzaj: 'type', zapytanie: 'query', mutacja: 'mutation', akcja: 'action', obserwator: 'observer' } as const;
 
+/** `zdarzenie.akcja`: akcja, którą zapytanie albo mutacja zmieniły swój stan. */
+export const AKCJA = { ...POLA_STANU, rodzaj: 'type', metadane: 'meta', ręcznie: 'manual', stan: 'state' } as const;
+
 export const STRONY = { strony: 'pages', parametryStron: 'pageParams' } as const;
 export const ZAPYTANIA_I_MUTACJE = { zapytania: 'queries', mutacje: 'mutations' } as const;
 /** Wartość z `useResetBłędów` i z funkcji w `GranicaResetuBłędów`. */

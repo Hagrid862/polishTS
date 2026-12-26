@@ -75,16 +75,16 @@ Uruchomienie: `pltsn plik.pltsx` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 469 z 474 nazw publicznego API (mierzone: `@tanstack/react-query`, `QueryClient`, `typy @tanstack/react-query`, `opcje i wyniki @tanstack/react-query`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 473 z 478 nazw publicznego API (mierzone: `@tanstack/react-query`, `QueryClient`, `typy @tanstack/react-query`, `opcje i wyniki @tanstack/react-query`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `@tanstack/react-query` | 63 | 0 | 63 |
 | `QueryClient` | 34 | 0 | 34 |
 | `typy @tanstack/react-query` | 154 | 0 | 154 |
-| `opcje i wyniki @tanstack/react-query` | 218 | 5 | 223 |
+| `opcje i wyniki @tanstack/react-query` | 222 | 5 | 227 |
 
 - to samo słowo lub skrót po polsku: `status`
 - tych właściwości szuka sam React (element JSX i `Context.Provider`): `children`, `key`, `props`, `value`
-- Kontekst z polskimi polami (`kluczZapytania`, `sygnał`, `parametrStrony`) dostają funkcje podane pod polskim kluczem; pod `queryFn` i `onSuccess` kontekst jest jak w oryginale. Kontekst `utrwalacz` i pola `akcja` w zdarzeniach pamięci zostają po angielsku.
+- Kontekst z polskimi polami (`kluczZapytania`, `sygnał`, `parametrStrony`) dostają funkcje podane pod polskim kluczem; pod `queryFn` i `onSuccess` kontekst jest jak w oryginale.
 <!-- /po-angielsku -->

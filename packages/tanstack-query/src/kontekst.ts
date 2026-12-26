@@ -29,19 +29,18 @@ export type FunkcjaZapytaniaPoPolsku<F, K extends QueryKey = QueryKey, P = never
 
 type Funkcja = (...argumenty: any[]) => any;
 
-const FUNKCJE = ['funkcjaZapytania', 'funkcjaStrumienia', 'funkcjaMutacji', 'przyMutacji', 'poSukcesie', 'przyBłędzie', 'poZakończeniu'];
+const FUNKCJE = ['funkcjaZapytania', 'funkcjaStrumienia', 'funkcjaMutacji', 'przyMutacji', 'poSukcesie', 'przyBłędzie', 'poZakończeniu', 'utrwalacz'];
 /** Klucze, pod którymi leżą kolejne opcje z funkcjami. */
 const POJEMNIKI = ['zapytania', 'queries', 'mutacje', 'mutations', 'opcjeDomyślne', 'defaultOptions', 'nawodnij', 'hydrate', 'opcje', 'options'];
 
 const opakowane = new WeakMap<Funkcja, Funkcja>();
 
-/** Kontekst to zawsze ostatni argument i zawsze niesie klienta. */
+/** Kontekst zawsze niesie klienta; utrwalacz dostaje go jako drugi argument, inne funkcje jako ostatni. */
 function zPolskimKontekstem(funkcja: Funkcja): Funkcja {
   let opakowana = opakowane.get(funkcja);
   if (!opakowana) {
     opakowana = function (this: unknown, ...argumenty: any[]) {
-      const kontekst = argumenty.at(-1);
-      if (typeof kontekst?.client?.getQueryCache === 'function') spolszcz(kontekst, KONTEKST);
+      for (const argument of argumenty) if (typeof argument?.client?.getQueryCache === 'function') spolszcz(argument, KONTEKST);
       return funkcja.apply(this, argumenty);
     };
     opakowane.set(funkcja, opakowana);

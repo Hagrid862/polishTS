@@ -26,10 +26,12 @@ describe('@polishts/wbudowane', () => {
     const pominięte = new Set(['constructor', 'prototype', 'length', 'name', 'caller', 'arguments']);
     // Aliasy z gen-tabele: polskie nazwy (dodane do prototypów) i angielskie, które dzięki nim są pokryte.
     const wygenerowane = WYGENEROWANE.flatMap(([, napis]) => napis.split(' ').map((para) => para.split(':') as [string, string]));
-    const dodane = new Set(wygenerowane.map(([polska]) => polska));
+    const częściowe = Object.values(TABELE).filter((t) => t.częściowa).flatMap((t) => Object.keys(t.aliasy));
+    const dodane = new Set([...wygenerowane.map(([polska]) => polska), ...częściowe]);
     const nazwane = new Set(wygenerowane.map(([, angielska]) => angielska));
     const brakujące: string[] = [];
     for (const [nazwa, tabela] of Object.entries(TABELE)) {
+      if (tabela.częściowa) continue;
       const obiekt = tabela.obiekt();
       assert.ok(obiekt, nazwa);
       const angielskie = new Set(Object.values(tabela.aliasy));

@@ -59,12 +59,18 @@ import {
   SCHEMAT_KONFIGURACJI,
   WSZYSTKIE_OPCJE,
   ZDARZENIE,
+  AKCJA,
 } from './tabele.js';
 
 const stan = (wartość: object) => spolszcz(wartość, POLA_STANU);
 const wynikObserwatora = (wartość: unknown): unknown =>
   Array.isArray(wartość) ? (wartość.forEach(dopiszPolaWyniku), wartość) : dopiszPolaWyniku(wartość);
-const zdarzeniePamięci = (zdarzenie: unknown) => spolszcz(zdarzenie, ZDARZENIE);
+const zdarzeniePamięci = (zdarzenie: unknown) => {
+  const akcja = (zdarzenie as { action?: { state?: object } }).action;
+  if (akcja) spolszcz(akcja, AKCJA);
+  if (akcja?.state) spolszcz(akcja.state, POLA_STANU);
+  return spolszcz(zdarzenie, ZDARZENIE);
+};
 
 type Funkcja = (...argumenty: any[]) => any;
 
@@ -375,7 +381,7 @@ type Odświeżanie = ZPolskimi<RefetchOptions, typeof OPCJE_ODŚWIEŻANIA>;
 type Dane = ZPolskimi<SetDataOptions & { manual: boolean }, typeof OPCJE_DANYCH>;
 type Słuchacz<A> = (wartość: A) => void;
 type Subskrybuj<A> = (słuchacz: Słuchacz<A>) => () => void;
-type Zdarzenie<Z> = ZPolami<Z, typeof ZDARZENIE>;
+type Zdarzenie<Z> = Z extends { action: infer A } ? ZPolami<Z, typeof ZDARZENIE> & { readonly akcja: ZPolami<A, typeof AKCJA> } : ZPolami<Z, typeof ZDARZENIE>;
 
 declare module '@tanstack/react-query' {
   interface QueryCache {

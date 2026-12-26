@@ -55,7 +55,7 @@ Odpowiedź z `wstrzyknij` ma też pola `kodStatusu`, `komunikatStatusu`, `nagł�
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 423 z 435 nazw publicznego API (mierzone: `FastifyInstance`, `FastifyRequest`, `FastifyReply`, `typy fastify`, `opcje i wyniki fastify`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 424 z 436 nazw publicznego API (mierzone: `FastifyInstance`, `FastifyRequest`, `FastifyReply`, `typy fastify`, `opcje i wyniki fastify`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -63,7 +63,7 @@ Polską nazwę ma 423 z 435 nazw publicznego API (mierzone: `FastifyInstance`, `
 | `FastifyRequest` | 25 | 4 | 29 |
 | `FastifyReply` | 31 | 1 | 32 |
 | `typy fastify` | 100 | 0 | 100 |
-| `opcje i wyniki fastify` | 191 | 7 | 198 |
+| `opcje i wyniki fastify` | 192 | 7 | 199 |
 
 - to samo słowo lub skrót po polsku: `host`, `id`, `ip`, `port`
 - wymaga tego protokół języka (Promise, `toJSON`): `then`

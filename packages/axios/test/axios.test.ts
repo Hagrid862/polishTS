@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, describe, it } from 'node:test';
-import { czyAnulowane, czyBłądHttp, http, naFormData, NagłówkiAxios, utwórzKlienta, type Klient } from '../src/index.js';
+import { czyAnulowane, czyBłądHttp, http, naFormData, naKonfiguracjęAxios, NagłówkiAxios, utwórzKlienta, type Klient } from '../src/index.js';
 
 const serwer = createServer((req, res) => {
   const url = new URL(req.url!, 'http://localhost');
@@ -222,5 +222,19 @@ describe('polskie pola w defaults i przechwytywaczach', () => {
     assert.equal(konfiguracja.limitCzasu, 1000);
     konfiguracja.adres = `${baza}/ponów`;
     assert.equal((await klient.żądanie(konfiguracja)).status, 200);
+  });
+});
+
+describe('@polishts/axios: klasy środowiska i formularza', () => {
+  it('przyjmuje polskie nazwy klas w `środowisko` i `serializatorFormularza`', () => {
+    const wynik = naKonfiguracjęAxios({
+      środowisko: { DaneFormularza: FormData, pobierzZasób: fetch, ŻądanieHttp: Request, OdpowiedźHttp: Response as never },
+      serializatorFormularza: { DaneBinarne: Blob },
+    });
+    assert.ok(wynik.env?.FormData === FormData);
+    assert.ok((wynik.env as Record<string, unknown>)['fetch'] === fetch);
+    assert.ok((wynik.env as Record<string, unknown>)['Request'] === Request);
+    assert.ok((wynik.env as Record<string, unknown>)['Response'] === Response);
+    assert.ok((wynik.formSerializer as { Blob?: unknown }).Blob === Blob);
   });
 });

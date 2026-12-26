@@ -88,6 +88,7 @@ export const SERIALIZATOR = {
   metaznaczniki: 'metaTokens',
   indeksy: 'indexes',
   maksGłębia: 'maxDepth',
+  DaneBinarne: 'Blob',
 } as const;
 
 export const SERIALIZATOR_PARAMETRÓW = {
@@ -98,6 +99,7 @@ export const SERIALIZATOR_PARAMETRÓW = {
   maksGłębia: 'maxDepth',
   zakoduj: 'encode',
   serializuj: 'serialize',
+  DaneBinarne: 'Blob',
 } as const;
 
 /** @tłumaczy FormSerializerOptions */

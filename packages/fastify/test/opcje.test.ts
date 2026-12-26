@@ -42,7 +42,11 @@ test('polskie klucze opcji tras, rejestracji i wstrzyknięcia oraz pola odpowied
   assert.deepEqual(haki, ['przed', 'po']);
   assert.equal((serwer as unknown as { licznik: number }).licznik, 7);
   assert.equal(serwer.maTrasę({ metoda: 'PUT', adres: '/cała' }), true);
-  assert.ok(serwer.znajdźTrasę({ metoda: 'PUT', adres: '/cała' }));
+  const trasa = serwer.znajdźTrasę({ metoda: 'PUT', adres: '/cała' });
+  assert.ok(trasa);
+  assert.ok(trasa.obsługa === trasa.handler);
+  assert.ok(trasa.parametryZapytania === trasa.searchParams);
+  assert.equal(typeof trasa.parametry, 'object');
   assert.match(serwer.wypiszTrasy({ wspólnePrzedrostki: false, dołączHaki: true }), /\/liczba[\s\S]*preHandler/);
   await serwer.zamknij();
 });

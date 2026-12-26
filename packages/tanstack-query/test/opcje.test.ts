@@ -272,3 +272,20 @@ export function sprawdźTypy(klient: InstanceType<typeof KlientZapytań>) {
   const liczba: 1 | 0 | undefined = zapytanie.dane;
   return liczba;
 }
+
+test('utrwalacz dostaje kontekst, a zdarzenia pamięci akcję z polskimi polami', async (t) => {
+  const klient = new KlientZapytań();
+  t.after(() => klient.wyczyść());
+  const akcje: string[] = [];
+  const stop = klient.pobierzPamięćZapytań().subskrybuj((zdarzenie) => {
+    if (zdarzenie.rodzaj === 'updated') akcje.push(`${zdarzenie.akcja.rodzaj}${zdarzenie.akcja.rodzaj === 'success' ? ` ${String((zdarzenie.akcja as { dane?: unknown }).dane)}` : ''}`);
+  });
+  t.after(stop);
+  const wynik = await klient.pobierzZapytanie({
+    kluczZapytania: ['u'],
+    funkcjaZapytania: () => 'a',
+    utrwalacz: async (funkcjaZapytania, kontekst, zapytanie) => `${await funkcjaZapytania(kontekst)}b ${String(kontekst.kluczZapytania[0])} ${zapytanie.queryHash}`,
+  });
+  assert.equal(wynik, 'ab u ["u"]');
+  assert.deepEqual(akcje, ['fetch', 'success ab u ["u"]']);
+});

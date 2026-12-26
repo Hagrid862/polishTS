@@ -7,7 +7,7 @@ import * as z from 'zod';
 import type * as core from 'zod/v4/core';
 import type { ParametryJson } from './dodatki.js';
 import { zKontekstem, type KontekstSprawdzenia } from './sprawdzenia.js';
-import { PARAMETRY, PARAMETRY_JSON, PARSOWANIE, przełóżArgument, type PoPolsku } from './parametry.js';
+import { PARAMETRY, PARAMETRY_JSON, PARSOWANIE, przełóżArgument, zPolamiWyniku, type PoPolsku, type WynikZoda } from './parametry.js';
 
 export type Wynik<T> = { sukces: true; dane: T; błąd?: never } | { sukces: false; dane?: never; błąd: z.ZodError<T> };
 
@@ -51,10 +51,10 @@ declare module 'zod' {
     odkoduj(dane: core.input<this>, opcje?: Kontekst): core.output<this>;
     zakodujAsynchronicznie(dane: core.output<this>, opcje?: Kontekst): Promise<core.input<this>>;
     odkodujAsynchronicznie(dane: core.input<this>, opcje?: Kontekst): Promise<core.output<this>>;
-    zakodujBezpiecznie(dane: core.output<this>, opcje?: Kontekst): z.ZodSafeParseResult<core.input<this>>;
-    odkodujBezpiecznie(dane: core.input<this>, opcje?: Kontekst): z.ZodSafeParseResult<core.output<this>>;
-    zakodujBezpiecznieAsynchronicznie(dane: core.output<this>, opcje?: Kontekst): Promise<z.ZodSafeParseResult<core.input<this>>>;
-    odkodujBezpiecznieAsynchronicznie(dane: core.input<this>, opcje?: Kontekst): Promise<z.ZodSafeParseResult<core.output<this>>>;
+    zakodujBezpiecznie(dane: core.output<this>, opcje?: Kontekst): WynikZoda<core.input<this>>;
+    odkodujBezpiecznie(dane: core.input<this>, opcje?: Kontekst): WynikZoda<core.output<this>>;
+    zakodujBezpiecznieAsynchronicznie(dane: core.output<this>, opcje?: Kontekst): Promise<WynikZoda<core.input<this>>>;
+    odkodujBezpiecznieAsynchronicznie(dane: core.input<this>, opcje?: Kontekst): Promise<WynikZoda<core.output<this>>>;
     waliduj(dane: unknown, opcje?: Kontekst): dane is core.input<this>;
     walidujAsynchronicznie(dane: unknown, opcje?: Kontekst): Promise<boolean>;
     ściśleOpcjonalny(): z.ZodExactOptional<this>;
@@ -466,6 +466,14 @@ export function zainstalujMetody(): void {
     klucze() { return this.keyof(); },
   });
   przelotki(z.ZodType, WSPÓLNE);
+  // Kodeki oddają wynik zoda; pod polską nazwą ma też pola `sukces`, `dane` i `błąd`.
+  for (const metoda of ['zakodujBezpiecznie', 'odkodujBezpiecznie', 'zakodujBezpiecznieAsynchronicznie', 'odkodujBezpiecznieAsynchronicznie']) {
+    const prototyp = (z.ZodType as unknown as { prototype: Record<string, (...argumenty: unknown[]) => unknown> }).prototype;
+    const oryginał = prototyp[metoda]!;
+    prototyp[metoda] = function (this: unknown, ...argumenty: unknown[]) {
+      return zPolamiWyniku(oryginał.apply(this, argumenty));
+    };
+  }
   przelotki(klasy['_ZodString'], WŁASNE._ZodString);
   przelotki(z.ZodString, WŁASNE.ZodString);
   przelotki(z.ZodNumber, WŁASNE.ZodNumber);

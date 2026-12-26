@@ -200,7 +200,7 @@ declare module '@nestjs/common' {
  * polska woła angielską, gdy podklasa nadpisała tylko ją. Licznik zapobiega pętli, gdy
  * nadpisane są obie.
  */
-function mostek(klasa: { prototype: object }, tabela: Readonly<Record<string, string>>): void {
+export function mostek(klasa: { prototype: object }, tabela: Readonly<Record<string, string>>): void {
   const prototyp = klasa.prototype as any;
   for (const [polska, angielska] of Object.entries(tabela)) {
     const oryginał = prototyp[angielska] as (...argumenty: unknown[]) => unknown;
@@ -231,7 +231,7 @@ function mostek(klasa: { prototype: object }, tabela: Readonly<Record<string, st
 }
 
 /** Polskie nazwy pól: odczyt i zapis trafiają w to samo pole. */
-function pola(klasa: { prototype: object }, tabela: Readonly<Record<string, string>>): void {
+export function pola(klasa: { prototype: object }, tabela: Readonly<Record<string, string>>): void {
   for (const [polska, angielska] of Object.entries(tabela)) {
     Object.defineProperty(klasa.prototype, polska, {
       configurable: true,

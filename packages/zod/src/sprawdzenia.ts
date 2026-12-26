@@ -2,7 +2,7 @@
 import { przełóż, zKluczami, type Przełożone, type Tabela } from '@polishts/klucze';
 import * as z from 'zod';
 import type * as core from 'zod/v4/core';
-import { CODEC, FUNKCJA, PARAMETRY, PARSOWANIE, PROBLEM, type PoPolsku } from './parametry.js';
+import { CODEC, FUNKCJA, PARAMETRY, PARSOWANIE, PROBLEM, zPolamiWyniku, type PoPolsku, type WynikZoda } from './parametry.js';
 
 type Funkcja = (...argumenty: any[]) => any;
 
@@ -140,13 +140,16 @@ export const klonujSchemat = zTabelą(z.clone, 2) as typeof z.clone &
 
 type Kontekst = PoPolsku<core.ParseContext<core.$ZodIssue>, typeof PARSOWANIE>;
 const zParsowaniem = <F>(funkcja: F): F => zTabelą(funkcja, 2, PARSOWANIE);
+/** Jak `zParsowaniem`; wynik ma też pola `sukces`, `dane` i `błąd`. */
+const zPolamiPoParsowaniu = <F>(funkcja: F): F => {
+  const parsuj = zParsowaniem(funkcja) as unknown as (...argumenty: unknown[]) => unknown;
+  return ((...argumenty: unknown[]) => zPolamiWyniku(parsuj(...argumenty))) as F;
+};
 
 /** `safeParse`. @tłumaczy safeParse */
-export const parsujSchematemBezpiecznie: typeof z.safeParse &
-  (<T extends core.$ZodType>(schemat: T, dane: unknown, opcje: Kontekst) => z.ZodSafeParseResult<core.output<T>>) = zParsowaniem(z.safeParse) as any;
+export const parsujSchematemBezpiecznie: (<T extends core.$ZodType>(schemat: T, dane: unknown, opcje?: Kontekst) => WynikZoda<core.output<T>>) & typeof z.safeParse = zPolamiPoParsowaniu(z.safeParse) as any;
 /** `safeParseAsync`. @tłumaczy safeParseAsync */
-export const parsujSchematemBezpiecznieAsynchronicznie: typeof z.safeParseAsync &
-  (<T extends core.$ZodType>(schemat: T, dane: unknown, opcje: Kontekst) => Promise<z.ZodSafeParseResult<core.output<T>>>) = zParsowaniem(z.safeParseAsync) as any;
+export const parsujSchematemBezpiecznieAsynchronicznie: (<T extends core.$ZodType>(schemat: T, dane: unknown, opcje?: Kontekst) => Promise<WynikZoda<core.output<T>>>) & typeof z.safeParseAsync = zPolamiPoParsowaniu(z.safeParseAsync) as any;
 /** `encode`. @tłumaczy encode */
 export const zakoduj: typeof z.encode &
   (<T extends core.$ZodType>(schemat: T, dane: core.output<T>, opcje: Kontekst) => core.input<T>) = zParsowaniem(z.encode) as any;
@@ -160,17 +163,13 @@ export const odkoduj: typeof z.decode &
 export const odkodujAsynchronicznie: typeof z.decodeAsync &
   (<T extends core.$ZodType>(schemat: T, dane: core.input<T>, opcje: Kontekst) => Promise<core.output<T>>) = zParsowaniem(z.decodeAsync) as any;
 /** `safeEncode`. @tłumaczy safeEncode */
-export const zakodujBezpiecznie: typeof z.safeEncode &
-  (<T extends core.$ZodType>(schemat: T, dane: core.output<T>, opcje: Kontekst) => z.ZodSafeParseResult<core.input<T>>) = zParsowaniem(z.safeEncode) as any;
+export const zakodujBezpiecznie: (<T extends core.$ZodType>(schemat: T, dane: core.output<T>, opcje?: Kontekst) => WynikZoda<core.input<T>>) & typeof z.safeEncode = zPolamiPoParsowaniu(z.safeEncode) as any;
 /** `safeEncodeAsync`. @tłumaczy safeEncodeAsync */
-export const zakodujBezpiecznieAsynchronicznie: typeof z.safeEncodeAsync &
-  (<T extends core.$ZodType>(schemat: T, dane: core.output<T>, opcje: Kontekst) => Promise<z.ZodSafeParseResult<core.input<T>>>) = zParsowaniem(z.safeEncodeAsync) as any;
+export const zakodujBezpiecznieAsynchronicznie: (<T extends core.$ZodType>(schemat: T, dane: core.output<T>, opcje?: Kontekst) => Promise<WynikZoda<core.input<T>>>) & typeof z.safeEncodeAsync = zPolamiPoParsowaniu(z.safeEncodeAsync) as any;
 /** `safeDecode`. @tłumaczy safeDecode */
-export const odkodujBezpiecznie: typeof z.safeDecode &
-  (<T extends core.$ZodType>(schemat: T, dane: core.input<T>, opcje: Kontekst) => z.ZodSafeParseResult<core.output<T>>) = zParsowaniem(z.safeDecode) as any;
+export const odkodujBezpiecznie: (<T extends core.$ZodType>(schemat: T, dane: core.input<T>, opcje?: Kontekst) => WynikZoda<core.output<T>>) & typeof z.safeDecode = zPolamiPoParsowaniu(z.safeDecode) as any;
 /** `safeDecodeAsync`. @tłumaczy safeDecodeAsync */
-export const odkodujBezpiecznieAsynchronicznie: typeof z.safeDecodeAsync &
-  (<T extends core.$ZodType>(schemat: T, dane: core.input<T>, opcje: Kontekst) => Promise<z.ZodSafeParseResult<core.output<T>>>) = zParsowaniem(z.safeDecodeAsync) as any;
+export const odkodujBezpiecznieAsynchronicznie: (<T extends core.$ZodType>(schemat: T, dane: core.input<T>, opcje?: Kontekst) => Promise<WynikZoda<core.output<T>>>) & typeof z.safeDecodeAsync = zPolamiPoParsowaniu(z.safeDecodeAsync) as any;
 /** `validate`. @tłumaczy validate */
 export const waliduj: typeof z.validate &
   (<T extends core.$ZodType>(schemat: T, dane: unknown, opcje: Kontekst) => dane is core.input<T>) = zParsowaniem(z.validate) as any;

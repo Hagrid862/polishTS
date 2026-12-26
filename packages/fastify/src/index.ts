@@ -19,10 +19,11 @@ import type {
   ResolveFastifyRequestType,
 } from 'fastify/types/type-provider.js';
 import type { FastifyServerOptions } from 'fastify';
-import { przełóż } from '@polishts/klucze';
+import { przełóż, type ZPolami } from '@polishts/klucze';
 import {
   OPCJE_DZIENNIKA,
   Z_OPCJAMI,
+  type WYNIK_TRASY,
   spolszczDziennik,
   wstrzyknij,
   type DziennikPolski,
@@ -35,6 +36,9 @@ import {
   type TrasaPełna,
   type TrasaSkrótem,
 } from './klucze.js';
+
+/** Wynik `znajdźTrasę`: obok angielskich pól `obsługa`, `parametry` i `parametryZapytania`. */
+type ZnalezionaTrasa<T> = T extends object ? ZPolami<T, typeof WYNIK_TRASY> : T;
 
 declare module 'fastify' {
   interface FastifyInstance<
@@ -94,7 +98,7 @@ declare module 'fastify' {
     kopiuj: this['copy'] & TrasaSkrótem<RawServer, RawRequest, RawReply, TypeProvider, Logger>;
     domyślnyParserTekstu: this['defaultTextParser'];
     obsługaBłędów: this['errorHandler'];
-    znajdźTrasę: this['findRoute'] & ((trasa: PolskaTrasaDoSzukania) => ReturnType<this['findRoute']>);
+    znajdźTrasę: this['findRoute'] & ((trasa: PolskaTrasaDoSzukania) => ZnalezionaTrasa<ReturnType<this['findRoute']>>);
     pobierzDekorator: this['getDecorator'];
     pobierzDomyślnyParserJson: this['getDefaultJsonParser'];
     pobierzSchemat: this['getSchema'];
@@ -421,9 +425,10 @@ export function spolszczSerwer<T>(serwer: T): T {
     });
   }
   // Te przyjmują opcje także po polsku. `this` to instancja, na której je wołamy.
-  for (const [polska, [angielska, przełożenie]] of Object.entries(Z_OPCJAMI)) {
+  for (const [polska, [angielska, przełożenie, wynik]] of Object.entries(Z_OPCJAMI)) {
     s.decorate(polska, function (this: any, ...argumenty: unknown[]) {
-      return this[angielska](...przełożenie(argumenty));
+      const oddane = this[angielska](...przełożenie(argumenty));
+      return wynik ? wynik(oddane) : oddane;
     });
   }
   s.decorate('wstrzyknij', wstrzyknij);

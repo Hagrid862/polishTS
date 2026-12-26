@@ -77,23 +77,23 @@ Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 770 z 849 nazw publicznego API (mierzone: `drizzle-orm`, `sqlite-core SQLiteSelectBuilder`, `sqlite-core SQLiteSelectBase`, `sqlite-core SQLiteInsertBuilder`, `sqlite-core SQLiteInsertBase`, `sqlite-core SQLiteUpdateBuilder`, `sqlite-core SQLiteUpdateBase`, `sqlite-core SQLiteDeleteBase`, `sqlite-core BaseSQLiteDatabase`, `sqlite-core SQLiteTransaction`, `sqlite-core SQLitePreparedQuery`, `sqlite-core SQLiteColumnBuilder`, `sqlite-core QueryBuilder`, `sqlite-core IndexBuilder`, `sqlite-core IndexBuilderOn`, `sqlite-core ForeignKeyBuilder`, `sqlite-core UniqueConstraintBuilder`, `sqlite-core UniqueOnConstraintBuilder`, `sqlite-core ViewBuilder`, `sqlite-core ManualViewBuilder`, `pg-core PgSelectBuilder`, `pg-core PgSelectBase`, `pg-core PgInsertBuilder`, `pg-core PgInsertBase`, `pg-core PgUpdateBuilder`, `pg-core PgUpdateBase`, `pg-core PgDeleteBase`, `pg-core PgDatabase`, `pg-core PgTransaction`, `pg-core PgPreparedQuery`, `pg-core PgColumnBuilder`, `pg-core PgTimestampBuilder`, `pg-core PgUUIDBuilder`, `pg-core PgIntegerBuilder`, `pg-core PgRefreshMaterializedView`, `pg-core QueryBuilder`, `pg-core IndexBuilder`, `pg-core IndexBuilderOn`, `pg-core ForeignKeyBuilder`, `pg-core UniqueConstraintBuilder`, `pg-core UniqueOnConstraintBuilder`, `pg-core ViewBuilder`, `pg-core ManualViewBuilder`, `pg-core MaterializedViewBuilder`, `pg-core ManualMaterializedViewBuilder`, `mysql-core MySqlSelectBuilder`, `mysql-core MySqlSelectBase`, `mysql-core MySqlInsertBuilder`, `mysql-core MySqlInsertBase`, `mysql-core MySqlUpdateBuilder`, `mysql-core MySqlUpdateBase`, `mysql-core MySqlDeleteBase`, `mysql-core MySqlDatabase`, `mysql-core MySqlTransaction`, `mysql-core MySqlPreparedQuery`, `mysql-core MySqlColumnBuilder`, `mysql-core MySqlColumnBuilderWithAutoIncrement`, `mysql-core MySqlTimestampBuilder`, `mysql-core MySqlDateTimeBuilder`, `mysql-core QueryBuilder`, `mysql-core IndexBuilder`, `mysql-core IndexBuilderOn`, `mysql-core ForeignKeyBuilder`, `mysql-core UniqueConstraintBuilder`, `mysql-core UniqueOnConstraintBuilder`, `mysql-core ViewBuilder`, `mysql-core ManualViewBuilder`, `funkcje sqlite-core`, `funkcje pg-core`, `funkcje mysql-core`, `typy drizzle-orm`, `opcje i wyniki drizzle-orm`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 2103 z 2342 nazw publicznego API (mierzone: `drizzle-orm`, `sqlite-core SQLiteSelectBuilder`, `sqlite-core SQLiteSelectBase`, `sqlite-core SQLiteInsertBuilder`, `sqlite-core SQLiteInsertBase`, `sqlite-core SQLiteUpdateBuilder`, `sqlite-core SQLiteUpdateBase`, `sqlite-core SQLiteDeleteBase`, `sqlite-core BaseSQLiteDatabase`, `sqlite-core SQLiteTransaction`, `sqlite-core SQLitePreparedQuery`, `sqlite-core SQLiteColumnBuilder`, `sqlite-core QueryBuilder`, `sqlite-core IndexBuilder`, `sqlite-core IndexBuilderOn`, `sqlite-core ForeignKeyBuilder`, `sqlite-core UniqueConstraintBuilder`, `sqlite-core UniqueOnConstraintBuilder`, `sqlite-core ViewBuilder`, `sqlite-core ManualViewBuilder`, `pg-core PgSelectBuilder`, `pg-core PgSelectBase`, `pg-core PgInsertBuilder`, `pg-core PgInsertBase`, `pg-core PgUpdateBuilder`, `pg-core PgUpdateBase`, `pg-core PgDeleteBase`, `pg-core PgDatabase`, `pg-core PgTransaction`, `pg-core PgPreparedQuery`, `pg-core PgColumnBuilder`, `pg-core PgTimestampBuilder`, `pg-core PgUUIDBuilder`, `pg-core PgIntegerBuilder`, `pg-core PgRefreshMaterializedView`, `pg-core QueryBuilder`, `pg-core IndexBuilder`, `pg-core IndexBuilderOn`, `pg-core ForeignKeyBuilder`, `pg-core UniqueConstraintBuilder`, `pg-core UniqueOnConstraintBuilder`, `pg-core ViewBuilder`, `pg-core ManualViewBuilder`, `pg-core MaterializedViewBuilder`, `pg-core ManualMaterializedViewBuilder`, `mysql-core MySqlSelectBuilder`, `mysql-core MySqlSelectBase`, `mysql-core MySqlInsertBuilder`, `mysql-core MySqlInsertBase`, `mysql-core MySqlUpdateBuilder`, `mysql-core MySqlUpdateBase`, `mysql-core MySqlDeleteBase`, `mysql-core MySqlDatabase`, `mysql-core MySqlTransaction`, `mysql-core MySqlPreparedQuery`, `mysql-core MySqlColumnBuilder`, `mysql-core MySqlColumnBuilderWithAutoIncrement`, `mysql-core MySqlTimestampBuilder`, `mysql-core MySqlDateTimeBuilder`, `mysql-core QueryBuilder`, `mysql-core IndexBuilder`, `mysql-core IndexBuilderOn`, `mysql-core ForeignKeyBuilder`, `mysql-core UniqueConstraintBuilder`, `mysql-core UniqueOnConstraintBuilder`, `mysql-core ViewBuilder`, `mysql-core ManualViewBuilder`, `drizzle-orm/sqlite-core`, `drizzle-orm/pg-core`, `drizzle-orm/mysql-core`, `typy drizzle-orm`, `typy drizzle-orm/sqlite-core`, `typy drizzle-orm/pg-core`, `typy drizzle-orm/mysql-core`, `opcje i wyniki drizzle-orm`, `opcje i wyniki drizzle-orm/sqlite-core`, `opcje i wyniki drizzle-orm/pg-core`, `opcje i wyniki drizzle-orm/mysql-core`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
-| `drizzle-orm` | 78 | 1 | 79 |
+| `drizzle-orm` | 104 | 1 | 105 |
 | `sqlite-core SQLiteSelectBuilder` | 1 | 0 | 1 |
-| `sqlite-core SQLiteSelectBase` | 24 | 3 | 27 |
+| `sqlite-core SQLiteSelectBase` | 26 | 3 | 29 |
 | `sqlite-core SQLiteInsertBuilder` | 2 | 0 | 2 |
-| `sqlite-core SQLiteInsertBase` | 11 | 4 | 15 |
+| `sqlite-core SQLiteInsertBase` | 12 | 4 | 16 |
 | `sqlite-core SQLiteUpdateBuilder` | 1 | 0 | 1 |
-| `sqlite-core SQLiteUpdateBase` | 17 | 4 | 21 |
-| `sqlite-core SQLiteDeleteBase` | 12 | 4 | 16 |
-| `sqlite-core BaseSQLiteDatabase` | 12 | 0 | 12 |
-| `sqlite-core SQLiteTransaction` | 13 | 0 | 13 |
+| `sqlite-core SQLiteUpdateBase` | 18 | 4 | 22 |
+| `sqlite-core SQLiteDeleteBase` | 13 | 4 | 17 |
+| `sqlite-core BaseSQLiteDatabase` | 15 | 0 | 15 |
+| `sqlite-core SQLiteTransaction` | 16 | 0 | 16 |
 | `sqlite-core SQLitePreparedQuery` | 10 | 0 | 10 |
-| `sqlite-core SQLiteColumnBuilder` | 5 | 0 | 5 |
-| `sqlite-core QueryBuilder` | 3 | 0 | 3 |
+| `sqlite-core SQLiteColumnBuilder` | 10 | 0 | 10 |
+| `sqlite-core QueryBuilder` | 4 | 0 | 4 |
 | `sqlite-core IndexBuilder` | 1 | 0 | 1 |
 | `sqlite-core IndexBuilderOn` | 1 | 0 | 1 |
 | `sqlite-core ForeignKeyBuilder` | 2 | 0 | 2 |
@@ -102,21 +102,21 @@ Polską nazwę ma 770 z 849 nazw publicznego API (mierzone: `drizzle-orm`, `sqli
 | `sqlite-core ViewBuilder` | 1 | 0 | 1 |
 | `sqlite-core ManualViewBuilder` | 2 | 0 | 2 |
 | `pg-core PgSelectBuilder` | 1 | 0 | 1 |
-| `pg-core PgSelectBase` | 26 | 4 | 30 |
+| `pg-core PgSelectBase` | 28 | 4 | 32 |
 | `pg-core PgInsertBuilder` | 3 | 0 | 3 |
-| `pg-core PgInsertBase` | 7 | 4 | 11 |
+| `pg-core PgInsertBase` | 8 | 4 | 12 |
 | `pg-core PgUpdateBuilder` | 2 | 0 | 2 |
-| `pg-core PgUpdateBase` | 11 | 4 | 15 |
-| `pg-core PgDeleteBase` | 6 | 4 | 10 |
-| `pg-core PgDatabase` | 11 | 0 | 11 |
-| `pg-core PgTransaction` | 13 | 0 | 13 |
+| `pg-core PgUpdateBase` | 12 | 4 | 16 |
+| `pg-core PgDeleteBase` | 7 | 4 | 11 |
+| `pg-core PgDatabase` | 14 | 0 | 14 |
+| `pg-core PgTransaction` | 16 | 0 | 16 |
 | `pg-core PgPreparedQuery` | 3 | 0 | 3 |
-| `pg-core PgColumnBuilder` | 6 | 0 | 6 |
-| `pg-core PgTimestampBuilder` | 7 | 0 | 7 |
-| `pg-core PgUUIDBuilder` | 7 | 0 | 7 |
-| `pg-core PgIntegerBuilder` | 8 | 0 | 8 |
+| `pg-core PgColumnBuilder` | 11 | 0 | 11 |
+| `pg-core PgTimestampBuilder` | 12 | 0 | 12 |
+| `pg-core PgUUIDBuilder` | 12 | 0 | 12 |
+| `pg-core PgIntegerBuilder` | 13 | 0 | 13 |
 | `pg-core PgRefreshMaterializedView` | 6 | 4 | 10 |
-| `pg-core QueryBuilder` | 4 | 0 | 4 |
+| `pg-core QueryBuilder` | 5 | 0 | 5 |
 | `pg-core IndexBuilder` | 3 | 1 | 4 |
 | `pg-core IndexBuilderOn` | 3 | 0 | 3 |
 | `pg-core ForeignKeyBuilder` | 2 | 0 | 2 |
@@ -127,20 +127,20 @@ Polską nazwę ma 770 z 849 nazw publicznego API (mierzone: `drizzle-orm`, `sqli
 | `pg-core MaterializedViewBuilder` | 5 | 0 | 5 |
 | `pg-core ManualMaterializedViewBuilder` | 6 | 0 | 6 |
 | `mysql-core MySqlSelectBuilder` | 1 | 0 | 1 |
-| `mysql-core MySqlSelectBase` | 25 | 4 | 29 |
+| `mysql-core MySqlSelectBase` | 27 | 4 | 31 |
 | `mysql-core MySqlInsertBuilder` | 3 | 0 | 3 |
-| `mysql-core MySqlInsertBase` | 5 | 5 | 10 |
+| `mysql-core MySqlInsertBase` | 7 | 5 | 12 |
 | `mysql-core MySqlUpdateBuilder` | 1 | 0 | 1 |
-| `mysql-core MySqlUpdateBase` | 7 | 5 | 12 |
-| `mysql-core MySqlDeleteBase` | 6 | 4 | 10 |
-| `mysql-core MySqlDatabase` | 9 | 0 | 9 |
-| `mysql-core MySqlTransaction` | 10 | 0 | 10 |
+| `mysql-core MySqlUpdateBase` | 8 | 5 | 13 |
+| `mysql-core MySqlDeleteBase` | 7 | 4 | 11 |
+| `mysql-core MySqlDatabase` | 12 | 0 | 12 |
+| `mysql-core MySqlTransaction` | 13 | 0 | 13 |
 | `mysql-core MySqlPreparedQuery` | 1 | 1 | 2 |
-| `mysql-core MySqlColumnBuilder` | 5 | 0 | 5 |
-| `mysql-core MySqlColumnBuilderWithAutoIncrement` | 6 | 0 | 6 |
-| `mysql-core MySqlTimestampBuilder` | 7 | 0 | 7 |
-| `mysql-core MySqlDateTimeBuilder` | 5 | 0 | 5 |
-| `mysql-core QueryBuilder` | 3 | 0 | 3 |
+| `mysql-core MySqlColumnBuilder` | 10 | 0 | 10 |
+| `mysql-core MySqlColumnBuilderWithAutoIncrement` | 11 | 0 | 11 |
+| `mysql-core MySqlTimestampBuilder` | 12 | 0 | 12 |
+| `mysql-core MySqlDateTimeBuilder` | 10 | 0 | 10 |
+| `mysql-core QueryBuilder` | 4 | 0 | 4 |
 | `mysql-core IndexBuilder` | 3 | 1 | 4 |
 | `mysql-core IndexBuilderOn` | 1 | 0 | 1 |
 | `mysql-core ForeignKeyBuilder` | 2 | 0 | 2 |
@@ -148,16 +148,25 @@ Polską nazwę ma 770 z 849 nazw publicznego API (mierzone: `drizzle-orm`, `sqli
 | `mysql-core UniqueOnConstraintBuilder` | 1 | 0 | 1 |
 | `mysql-core ViewBuilder` | 4 | 0 | 4 |
 | `mysql-core ManualViewBuilder` | 5 | 0 | 5 |
-| `funkcje sqlite-core` | 25 | 0 | 25 |
-| `funkcje pg-core` | 52 | 7 | 59 |
-| `funkcje mysql-core` | 46 | 1 | 47 |
-| `typy drizzle-orm` | 115 | 0 | 115 |
-| `opcje i wyniki drizzle-orm` | 78 | 14 | 92 |
+| `drizzle-orm/sqlite-core` | 91 | 0 | 91 |
+| `drizzle-orm/pg-core` | 197 | 7 | 204 |
+| `drizzle-orm/mysql-core` | 152 | 1 | 153 |
+| `typy drizzle-orm` | 116 | 0 | 116 |
+| `typy drizzle-orm/sqlite-core` | 113 | 0 | 113 |
+| `typy drizzle-orm/pg-core` | 167 | 0 | 167 |
+| `typy drizzle-orm/mysql-core` | 145 | 0 | 145 |
+| `opcje i wyniki drizzle-orm` | 87 | 14 | 101 |
+| `opcje i wyniki drizzle-orm/sqlite-core` | 124 | 51 | 175 |
+| `opcje i wyniki drizzle-orm/pg-core` | 204 | 54 | 258 |
+| `opcje i wyniki drizzle-orm/mysql-core` | 145 | 55 | 200 |
 
 - to samo słowo lub skrót po polsku: `sql`
 - wymaga tego protokół języka lub biblioteka szuka tej nazwy sama (`then`; własny dziennik, koder i `SQLWrapper` implementujesz Ty, a drizzle je woła): `then`, `catch`, `finally`, `logQuery`, `write`, `mapFromDriverValue`, `mapToDriverValue`, `shouldOmitSQLParens`
-- pola i metody wewnętrzne drizzle (metadane relacji i widoków, aliasowanie, pola `protected`): `brand`, `build`, `dbName`, `protected`, `replaceOriginalName`, `selectedFields`, `tableNamesMap`, `tables`, `tsName`
+- pola i metody wewnętrzne drizzle (metadane relacji i widoków, aliasowanie, pola `protected`): `brand`, `$brand`, `$relationBrand`, `$columns`, `$MySqlViewBrand`, `build`, `dbName`, `protected`, `replaceOriginalName`, `tableNamesMap`, `tsName`
 - to samo słowo lub skrót po polsku: `iterator`
 - nazwa typu danych SQL, pisana tak samo po polsku: `cidr`, `inet`, `json`, `jsonb`, `macaddr`, `macaddr8`, `uuid`
-- Polskie klucze konfiguracji i opcji kolumn przyjmują polskie funkcje i metody (`tekst`, `przyKonflikciePopraw`, `znajdźWiele`, `transakcja`), nie ich angielskie odpowiedniki. Wartości (`'cascade'`, `'immediate'`) i nazwy z bazy zostają. Mierzone są funkcje tabel i kolumn z modułów dialektów, a nie ich typy ani narzędzia wewnętrzne.
+- to samo słowo lub skrót po polsku: `srid`
+- metody dialektów i sesji, które drizzle woła sam przy budowaniu i wykonywaniu zapytań (`sqlToQuery` ma polską nazwę `naZapytanie`): `buildDeleteQuery`, `buildFromTable`, `buildIndex`, `buildInsertQuery`, `buildJoins`, `buildLimit`, `buildOrderBy`, `buildRefreshMaterializedViewQuery`, `buildRelationalQuery`, `buildRelationalQueryWithoutLateralSubqueries`, `buildRelationalQueryWithoutPK`, `buildSelectQuery`, `buildSelection`, `buildSetOperationQuery`, `buildSetOperations`, `buildUpdateQuery`, `buildUpdateSet`, `buildWithCTE`, `escapeName`, `escapeParam`, `escapeString`, `migrate`, `prepareTyping`, `prepareQuery`, `prepareOneTimeQuery`, `getSetTransactionSQL`, `getStartTransactionSQL`
+- pola prywatne i chronione budowniczych, sesji i kolumn własnych oraz konfiguracja przekazywana między konstruktorami (Ty podajesz ją funkcjami budowniczych): `authToken`, `baseBuilder`, `cacheConfig`, `createJoin`, `createSetOperator`, `customTypeParams`, `dialect`, `dialectConfig`, `distinct`, `executeMethod`, `fieldConfig`, `foreignKeyConfigs`, `fullSchema`, `getDialect`, `intervalConfig`, `isPartialSelect`, `joinsNotNullableMap`, `mapFrom`, `mapTo`, `mysqlConfig`, `nestedIndex`, `overridingSystemValue_`, `pgConfig`, `queryMetadata`, `resultKind`, `session`, `shouldIgnore`, `sqlName`, `tableName`, `usedTables`, `withList`
+- Polskie klucze konfiguracji i opcji kolumn przyjmują polskie funkcje i metody (`tekst`, `przyKonflikciePopraw`, `znajdźWiele`, `transakcja`), nie ich angielskie odpowiedniki. Wartości (`'cascade'`, `'immediate'`) i nazwy z bazy zostają. Klasy, funkcje i typy z modułów `sqlite-core`, `pg-core` i `mysql-core` mają polskie nazwy w tych samych modułach.
 <!-- /po-angielsku -->

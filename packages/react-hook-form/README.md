@@ -85,7 +85,7 @@ Uruchomienie: `pltsn plik.pltsx` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 544 z 613 nazw publicznego API (mierzone: `react-hook-form`, `UseFormReturn`, `UseFieldArrayReturn`, `FormState`, `typy react-hook-form`, `opcje i wyniki react-hook-form`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 544 z 616 nazw publicznego API (mierzone: `react-hook-form`, `UseFormReturn`, `UseFieldArrayReturn`, `FormState`, `typy react-hook-form`, `opcje i wyniki react-hook-form`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -94,11 +94,12 @@ Polską nazwę ma 544 z 613 nazw publicznego API (mierzone: `react-hook-form`, `
 | `UseFieldArrayReturn` | 9 | 0 | 9 |
 | `FormState` | 15 | 0 | 15 |
 | `typy react-hook-form` | 151 | 0 | 151 |
-| `opcje i wyniki react-hook-form` | 332 | 69 | 401 |
+| `opcje i wyniki react-hook-form` | 332 | 72 | 404 |
 
 - to samo słowo lub skrót po polsku: `id`, `nonce`
 - atrybuty standardów ARIA, RDFa i mikrodanych, które `FormularzWysyłany` przekazuje dosłownie do `<form>`: `about`, `aria-activedescendant`, `aria-atomic`, `aria-autocomplete`, `aria-braillelabel`, `aria-brailleroledescription`, `aria-busy`, `aria-checked`, `aria-colcount`, `aria-colindex`, `aria-colindextext`, `aria-colspan`, `aria-controls`, `aria-current`, `aria-describedby`, `aria-description`, `aria-details`, `aria-disabled`, `aria-dropeffect`, `aria-errormessage`, `aria-expanded`, `aria-flowto`, `aria-grabbed`, `aria-haspopup`, `aria-hidden`, `aria-invalid`, `aria-keyshortcuts`, `aria-label`, `aria-labelledby`, `aria-level`, `aria-live`, `aria-modal`, `aria-multiline`, `aria-multiselectable`, `aria-orientation`, `aria-owns`, `aria-placeholder`, `aria-posinset`, `aria-pressed`, `aria-readonly`, `aria-relevant`, `aria-required`, `aria-roledescription`, `aria-rowcount`, `aria-rowindex`, `aria-rowindextext`, `aria-rowspan`, `aria-selected`, `aria-setsize`, `aria-sort`, `aria-valuemax`, `aria-valuemin`, `aria-valuenow`, `aria-valuetext`, `datatype`, `inlist`, `itemID`, `itemProp`, `itemRef`, `itemScope`, `itemType`, `property`, `resource`, `typeof`, `vocab`
 - pole elementu Reacta, które tworzy i czyta sam React: `props`
 - react-hook-form sam szuka tej ścieżki w nazwach pól i błędów (`root.*`): `root`
+- pola typów `File` i `FileList` przepisanych w react-hook-form; to obiekty przeglądarki, więc polskie nazwy dają im globalne typy `@polishts/wbudowane`: `item`, `lastModified`, `length`
 - Wynik `zarejestruj` rozkłada się na `<input>`, więc jego klucze (`onChange`, `name`, `ref`) zostają angielskie. `pole` kontrolera i `błędy` mają polskie nazwy obok angielskich, ale `ref` zostaje: tej nazwy szuka React.
 <!-- /po-angielsku -->

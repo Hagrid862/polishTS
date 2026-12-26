@@ -132,6 +132,7 @@ export const WYJATKI = {
   'wbudowane select zaznaczenie': 'nazwa zdarzenia jest rzeczownikiem, a nie czynnością',
   'wbudowane update aktualizacja': 'nazwa zdarzenia jest rzeczownikiem, a nie czynnością',
   'wbudowane read odczytaj': '`read` strumieni i czytników nazywa się jak w słowniku składowych (`odczytaj`)',
+  'wbudowane type typ': '`StyleMedia.type` to typ nośnika (rzeczownik), nie pisanie na klawiaturze',
   'wbudowane type rodzajZdarzenia': '`Event.type` to rodzaj zdarzenia, nie pisanie na klawiaturze',
   'wbudowane click kliknięcie': 'nazwa zdarzenia jest rzeczownikiem; czynność to `kliknij`',
   'wbudowane reset zresetowanie': 'nazwa zdarzenia jest rzeczownikiem',

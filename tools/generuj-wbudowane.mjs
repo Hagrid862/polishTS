@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { pary } from './nazwy.mjs';
 import { globalne, podział } from './lib-globalne.mjs';
 import { opcje } from './generuj-opcje.mjs';
+import { STATYSTYKI } from './lib-slowniki.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'packages/wbudowane/src');
@@ -230,7 +231,7 @@ function plikOpcji(g) {
     ...Object.values(globalne).flatMap(([a, w, s = []]) => [a, w, ...s.flatMap((m) => m.slice(1))]),
   ];
   // Opcje nasłuchu przekłada ręcznie `dom.ts`.
-  const kształty = O.kształtyDla(g === 'dom' ? [...opisy, 'AddEventListenerOptions EventListenerOptions'] : opisy);
+  const kształty = O.kształtyDla([...opisy, ...(g === 'dom' ? ['AddEventListenerOptions EventListenerOptions ClientQueryOptions', STATYSTYKI.join(' ')] : g === 'node' ? ['NodeJS.GCOptions'] : [])]);
   const linie = (obiekt) => Object.entries(obiekt).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n');
   return `${NAGŁÓWEK}import type { Globalne, Kształty, Składowa } from './opcje.js';
 

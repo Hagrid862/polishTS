@@ -41,8 +41,6 @@ const NAZWY = [
   ['NIEBEZPIECZNE_zWłaściwościamiGranicyBłędów', 'UNSAFE_withErrorBoundaryProps'],
   ['NIEBEZPIECZNE_zWłaściwościamiZastępczegoNawodnienia', 'UNSAFE_withHydrateFallbackProps'],
   ['niestabilne_TrasownikHistorii', 'unstable_HistoryRouter'],
-  ['niestabilne_TrasownikStatycznyRSC', 'unstable_RSCStaticRouter'],
-  ['niestabilne_trasujŻądanieSerweraRSC', 'unstable_routeRSCServerRequest'],
   ['niestabilne_ustawHakiSerweraDeweloperskiego', 'unstable_setDevServerHooks'],
   ['niestabilne_useTrasa', 'unstable_useRoute'],
 ] as const;
@@ -52,4 +50,16 @@ test('wewnętrzne i niestabilne eksporty mają polskie nazwy', () => {
     assert.notEqual(oryginał[angielska], undefined, angielska);
     assert.equal(polskie[polska], oryginał[angielska], polska);
   }
+});
+
+// Funkcje RSC przyjmują polskie klucze, więc to opakowania, a nie te same funkcje.
+test('funkcje RSC przyjmują polskie klucze opcji', async () => {
+  const odpowiedź = await polskie.niestabilne_trasujŻądanieSerweraRSC({
+    żądanie: new Request('http://localhost/strona.rsc'),
+    odpowiedźSerwera: new Response('dane', { headers: { 'content-type': 'text/x-component' } }),
+    utwórzZeStrumienia: async () => ({}),
+    renderujHtml: () => new ReadableStream(),
+  });
+  assert.equal(await odpowiedź.text(), 'dane');
+  assert.equal(typeof polskie.niestabilne_TrasownikStatycznyRSC, 'function');
 });

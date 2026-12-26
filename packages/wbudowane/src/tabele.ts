@@ -8,6 +8,8 @@ export interface Tabela {
   /** Interfejs TypeScriptu, do którego trafiają członkowie, razem z parametrami typu. */
   typ: string;
   obiekt: () => object | undefined;
+  /** Uzupełnia tylko niektóre składowe (najczęściej typy), więc nie obejmuje całego obiektu. */
+  częściowa?: boolean;
   aliasy: Aliasy;
   /** Nazwy oznaczane w deklaracji jako `readonly`. */
   stałe?: string[];
@@ -41,6 +43,29 @@ export const TABELE: Record<string, Tabela> = {
       zmodyfikowana: 'toSpliced', zZamienionym: 'with',
     },
     tylkoOdczyt: { typ: 'ReadonlyArray<T>', bez: ['copyWithin', 'fill', 'pop', 'push', 'reverse', 'shift', 'unshift', 'sort', 'splice'] },
+  },
+  szablon: {
+    typ: 'TemplateStringsArray', częściowa: true, stałe: ['surowe'],
+    obiekt: () => Array.prototype,
+    aliasy: { surowe: 'raw' },
+  },
+  widokBufora: {
+    typ: 'ArrayBufferView<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike>', częściowa: true, stałe: ['bufor', 'długośćBajtów', 'przesunięcieBajtów'],
+    typy: { bufor: 'TArrayBuffer', długośćBajtów: 'number', przesunięcieBajtów: 'number' },
+    obiekt: () => undefined,
+    aliasy: { bufor: 'buffer', długośćBajtów: 'byteLength', przesunięcieBajtów: 'byteOffset' },
+  },
+  funkcjaGeneratora: {
+    typ: 'GeneratorFunction', częściowa: true, stałe: ['nazwa', 'długość', 'prototyp'],
+    typy: { nazwa: 'string', długość: 'number', prototyp: 'Generator' },
+    obiekt: () => Object.getPrototypeOf(function* () {}) as object,
+    aliasy: { nazwa: 'name', długość: 'length', prototyp: 'prototype' },
+  },
+  funkcjaGeneratoraAsynchronicznego: {
+    typ: 'AsyncGeneratorFunction', częściowa: true, stałe: ['nazwa', 'długość', 'prototyp'],
+    typy: { nazwa: 'string', długość: 'number', prototyp: 'AsyncGenerator' },
+    obiekt: () => Object.getPrototypeOf(async function* () {}) as object,
+    aliasy: { nazwa: 'name', długość: 'length', prototyp: 'prototype' },
   },
   tablicaStatyczna: {
     typ: 'ArrayConstructor',

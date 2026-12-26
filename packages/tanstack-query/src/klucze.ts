@@ -1,6 +1,6 @@
 /** `useZapytanie` i `useMutacja` z polskimi kluczami opcji i polami wyniku. Angielskie też działają. */
 import { spolszcz, type ZPolskimi } from '@polishts/klucze';
-import { przełóż, zKluczami, type FunkcjaZapytaniaPoPolsku, type KontekstMutacji } from './kontekst.js';
+import { przełóż, zKluczami, type FunkcjaZapytaniaPoPolsku, type KontekstMutacji, type KontekstZapytania } from './kontekst.js';
 import {
   useMutation,
   useQuery,
@@ -93,7 +93,11 @@ export interface PolskieOpcjeZapytania<F = unknown, E = DefaultError, D = F, K e
   metadane?: Zapytanie<F, E, D, K>['meta'];
   skrótZapytania?: string;
   funkcjaSkrótuKlucza?: Zapytanie<F, E, D, K>['queryKeyHashFn'];
-  utrwalacz?: Zapytanie<F, E, D, K>['persister'];
+  utrwalacz?: (
+    funkcjaZapytania: Parameters<NonNullable<Zapytanie<F, E, D, K>['persister']>>[0],
+    kontekst: KontekstZapytania<K>,
+    zapytanie: Parameters<NonNullable<Zapytanie<F, E, D, K>['persister']>>[2],
+  ) => F | Promise<F>;
   współdzielenieStruktury?: Zapytanie<F, E, D, K>['structuralSharing'];
   powiadamiajOZmianach?: Zapytanie<F, E, D, K>['notifyOnChangeProps'];
   rzucajBłędy?: Zapytanie<F, E, D, K>['throwOnError'];

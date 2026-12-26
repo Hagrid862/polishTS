@@ -40,8 +40,6 @@ export {
   UNSAFE_withErrorBoundaryProps as NIEBEZPIECZNE_zWłaściwościamiGranicyBłędów,
   UNSAFE_withHydrateFallbackProps as NIEBEZPIECZNE_zWłaściwościamiZastępczegoNawodnienia,
   unstable_HistoryRouter as niestabilne_TrasownikHistorii,
-  unstable_RSCStaticRouter as niestabilne_TrasownikStatycznyRSC,
-  unstable_routeRSCServerRequest as niestabilne_trasujŻądanieSerweraRSC,
   unstable_setDevServerHooks as niestabilne_ustawHakiSerweraDeweloperskiego,
   unstable_useRoute as niestabilne_useTrasa,
 } from 'react-router';
@@ -50,5 +48,6 @@ export {
 export type {
   UNSAFE_DataWithResponseInit as NIEBEZPIECZNE_DaneZUstawieniamiOdpowiedzi,
   unstable_getRequest as niestabilne_pobierzŻądanie,
-  unstable_matchRSCServerRequest as niestabilne_dopasujŻądanieSerweraRSC,
 } from 'react-router';
+
+export * from './rsc.js';

@@ -15,6 +15,8 @@ import { biblioteki, czyKształt, nazywanie, polaKształtu, przodkowie } from '.
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { TYPE_NAMES } = await import(pathToFileURL(path.join(ROOT, 'packages/core/dist/index.js')).href);
+const modułWbudowanych = (plik) => import(pathToFileURL(path.join(ROOT, 'packages/wbudowane/dist', plik)).href);
+const TABELE_RĘCZNE = [...Object.values((await modułWbudowanych('tabele.js')).TABELE), ...Object.values((await modułWbudowanych('tabele-dom.js')).TABELE_DOM)];
 
 /** Nazwy każdej powierzchni, odczytane kompilatorem z zainstalowanej wersji biblioteki. */
 export function nazwyPowierzchni(paczka) {
@@ -75,8 +77,8 @@ export function nazwyPowierzchni(paczka) {
         })
         .map((s) => s.name);
     }
-    // `$connect` to nazwa publiczna Prismy, nie pole wewnętrzne.
-    const ukryte = p.literały ? /^(?:_|__@|~|#)/ : /^(?:_|\$|__@|~|#)/;
+    // `$count` czy `$connect` to nazwy publiczne (drizzle, Prisma), więc pomijane są tylko wewnętrzne.
+    const ukryte = /^(?:_|\$\$|__@|~|#)/;
     return [p.id, [...new Set(nazwy)].filter((n) => n !== 'default' && !ukryte.test(n) && !p.pomiń?.test(n)).sort()];
   }));
 }
@@ -116,7 +118,7 @@ function szczegóły(checker, eksporty, powierzchnie) {
       const zwracany = checker.getReturnTypeOfSignature(sygnatura);
       for (const o of obiekty(checker.getAwaitedType(zwracany) ?? zwracany)) {
         if (mierzonaOsobno(o)) continue;
-        for (const s of checker.getPropertiesOfType(o)) if (własna(s) && s.valueDeclaration) wynik.add(s.name);
+        for (const s of checker.getPropertiesOfType(o)) if (własna(s)) wynik.add(s.name);
       }
     }
   };
@@ -127,7 +129,7 @@ function szczegóły(checker, eksporty, powierzchnie) {
     }
     if (powierzchnie.some((p) => p.typ === eksport.name && !p.literały)) {
       for (const składowa of checker.getPropertiesOfType(checker.getDeclaredTypeOfSymbol(cel))) {
-        if (własna(składowa) && składowa.valueDeclaration) funkcja(checker.getTypeOfSymbolAtLocation(składowa, składowa.valueDeclaration));
+        if (własna(składowa)) funkcja(checker.getTypeOfSymbol(składowa));
       }
     }
   }
@@ -165,6 +167,11 @@ function nazwyZdarzeń() {
 function polaKształtów() {
   // Tabele, których używa program, a nie to, co dałoby się wyprowadzić ze słowników.
   const obsługiwane = new Map();
+  for (const tabela of TABELE_RĘCZNE) {
+    const nazwa = tabela.typ.replace(/<.*$/, '');
+    const zbiór = obsługiwane.get(nazwa) ?? obsługiwane.set(nazwa, new Set()).get(nazwa);
+    Object.values(tabela.aliasy).forEach((a) => zbiór.add(a));
+  }
   for (const g of ['es', 'dom', 'node']) {
     const tekst = readFileSync(path.join(ROOT, `packages/wbudowane/src/gen-opcje-${g}.ts`), 'utf8');
     for (const [, nazwa, wpis] of tekst.slice(0, tekst.indexOf('export const SKŁADOWE_OPCJI')).matchAll(/^  ("[^"]+"): (\[.*\]),$/gm)) {
@@ -247,6 +254,7 @@ export async function pokrycie(paczka) {
     for (const n of lista) if (!polskie.has(n) && wpis(n)) zbędne.delete(wpis(n));
     return {
       id: p.id,
+      lista,
       wszystkie: lista.length,
       przetłumaczone: lista.filter((n) => polskie.has(n)).length,
       opisane: lista.filter((n) => !polskie.has(n) && (wpis(n) || toSame(n))).length,

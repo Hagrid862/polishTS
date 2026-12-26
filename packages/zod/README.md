@@ -71,11 +71,11 @@ Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 779 z 913 nazw publicznego API (mierzone: `zod`, `ZodType`, `ZodString`, `ZodNumber`, `ZodArray`, `ZodObject`, `ZodDate`, `typy zod`, `opcje i wyniki zod`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 782 z 925 nazw publicznego API (mierzone: `zod`, `ZodType`, `ZodString`, `ZodNumber`, `ZodArray`, `ZodObject`, `ZodDate`, `typy zod`, `opcje i wyniki zod`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
-| `zod` | 227 | 26 | 253 |
+| `zod` | 230 | 26 | 256 |
 | `ZodType` | 45 | 0 | 45 |
 | `ZodString` | 68 | 21 | 89 |
 | `ZodNumber` | 64 | 1 | 65 |
@@ -83,17 +83,16 @@ Polską nazwę ma 779 z 913 nazw publicznego API (mierzone: `zod`, `ZodType`, `Z
 | `ZodObject` | 60 | 0 | 60 |
 | `ZodDate` | 49 | 0 | 49 |
 | `typy zod` | 39 | 0 | 39 |
-| `opcje i wyniki zod` | 177 | 85 | 262 |
+| `opcje i wyniki zod` | 177 | 94 | 271 |
 
 - to samo słowo lub skrót po polsku: `element`, `emoji`, `format`, `symbol`
 - nazwy formatów i standardów bez polskiego odpowiednika (UUID, JWT, IPv4, JSON, HTML…): `base64`, `base64url`, `cidrv4`, `cidrv6`, `cuid`, `cuid2`, `e164`, `guid`, `hex`, `iban`, `ipv4`, `ipv6`, `iso`, `json`, `jwt`, `ksuid`, `mac`, `nanoid`, `ulid`, `uuid`, `uuidv4`, `uuidv6`, `uuidv7`, `xid`
 - to samo słowo lub skrót po polsku: `alg`, `id`, `minimum`, `uri`
-- słowa kluczowe standardu JSON Schema, które `doSchematuJson` i `zeSchematuJson` piszą i czytają dosłownie: `additionalItems`, `additionalProperties`, `allOf`, `anyOf`, `const`, `contains`, `contentEncoding`, `contentMediaType`, `contentSchema`, `dependentRequired`, `dependentSchemas`, `deprecated`, `else`, `examples`, `exclusiveMaximum`, `exclusiveMinimum`, `if`, `items`, `maxContains`, `maxItems`, `maxProperties`, `maximum`, `minContains`, `minItems`, `minProperties`, `not`, `oneOf`, `patternProperties`, `prefixItems`, `propertyNames`, `readOnly`, `then`, `title`, `unevaluatedItems`, `unevaluatedProperties`, `uniqueItems`, `writeOnly`
+- słowa kluczowe standardu JSON Schema, które `doSchematuJson` i `zeSchematuJson` piszą i czytają dosłownie: `$anchor`, `$comment`, `$defs`, `$dynamicAnchor`, `$dynamicRef`, `$id`, `$ref`, `$schema`, `$vocabulary`, `additionalItems`, `additionalProperties`, `allOf`, `anyOf`, `const`, `contains`, `contentEncoding`, `contentMediaType`, `contentSchema`, `dependentRequired`, `dependentSchemas`, `deprecated`, `else`, `examples`, `exclusiveMaximum`, `exclusiveMinimum`, `if`, `items`, `maxContains`, `maxItems`, `maxProperties`, `maximum`, `minContains`, `minItems`, `minProperties`, `not`, `oneOf`, `patternProperties`, `prefixItems`, `propertyNames`, `readOnly`, `then`, `title`, `unevaluatedItems`, `unevaluatedProperties`, `uniqueItems`, `writeOnly`
 - pola klasy `Error`, których szuka sam język: `name`, `stack`
 - wewnętrzne pole definicji schematu (`schemat.def`), które ustawia sam zod: `catchValue`, `checks`, `defaultValue`, `discriminator`, `entries`, `fn`, `getter`, `innerType`, `left`, `parts`, `reverseTransform`, `right`
 - metody interfejsu `$ZodMemoizer`, które zod sam wywołuje na zapamiętywaczu: `alloc`, `attach`, `guard`
 - wewnętrzne pole parametrów parsera, sprawdzeń (`_zod`) albo konfiguracji (`@internal`), które czyta sam zod: `Err`, `callee`, `issc`, `onattach`, `postProcessor`
 - Parametry po polsku (`komunikat`, `przerwij`) przyjmują `schemat.*`, polskie metody i polskie funkcje; `z.*` i angielskie metody chcą kluczy angielskich.
-- Funkcje `parsujSchematemBezpiecznie` i pokrewne oddają wynik zoda (`success`, `data`); `sukces` i `dane` ma wynik metody `parsujBezpiecznie`.
 - Wynik `doSchematuJson` to JSON Schema, a `meta` zapisuje w nim pola pod nazwami standardu (`title`, `examples`).
 <!-- /po-angielsku -->

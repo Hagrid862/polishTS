@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import * as z from 'zod';
-import { schemat, wyłączPolskieBłędy, ustawPolskieBłędy, type Wywnioskuj } from '../src/index.js';
+import { $marka, $wejście, $wyjście, parsujSchematemBezpiecznie, schemat, wyłączPolskieBłędy, ustawPolskieBłędy, type Wywnioskuj } from '../src/index.js';
 
 /** Nie przechodzi sprawdzania typów, jeśli te dwa typy nie są identyczne. */
 type Równe<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
@@ -120,5 +120,30 @@ describe('@polishts/zod', () => {
     assert.deepEqual(komunikaty(schemat.tablica(schemat.liczba()).maksimum(1).parsujBezpiecznie([1, 2])), ['Za dużo elementów: musi ich być co najwyżej 1']);
     assert.deepEqual(komunikaty(schemat.email().parsujBezpiecznie('x')), ['Nieprawidłow(y/a/e) adres email']);
     assert.deepEqual(komunikaty(schemat.ciąg().minimum(2, 'Za krótkie imię').parsujBezpiecznie('a')), ['Za krótkie imię']);
+  });
+});
+
+describe('@polishts/zod: symbole typów', () => {
+  it('to te same symbole co w zodzie', () => {
+    assert.ok($marka === z.$brand);
+    assert.ok($wejście === z.$input);
+    assert.ok($wyjście === z.$output);
+  });
+});
+
+describe('@polishts/zod: pola wyniku parsowania funkcjami i kodekami', () => {
+  it('ma `sukces`, `dane` i `błąd` obok angielskich', async () => {
+    const udany = parsujSchematemBezpiecznie(z.string(), 'a');
+    assert.equal(udany.sukces, true);
+    if (udany.sukces) {
+      potwierdź<Równe<typeof udany.dane, string>>();
+      assert.equal(udany.dane, 'a');
+    }
+    assert.equal(udany.success, true);
+    const nieudany = parsujSchematemBezpiecznie(z.string(), 1);
+    assert.equal(nieudany.sukces, false);
+    if (!nieudany.sukces) assert.ok(nieudany.błąd === nieudany.error);
+    const metodą = z.number().zakodujBezpiecznie(1);
+    assert.equal(metodą.sukces && metodą.dane, 1);
   });
 });

@@ -81,7 +81,12 @@ type KonfiguracjaProcesu = NodeJS.ProcessConfig;
 type Proces = NodeJS.Process;
 var wszystkieDopasowania: typeof global;
 var proces: typeof process;
-var odśmieć: typeof gc;
+// @tłumaczy gc
+var odśmieć: {
+    (minor?: boolean): void;
+    (options: (NodeJS.GCOptions | polskie.We_NodeJS_GCOptions) & { execution: "async" }): Promise<void>;
+    (options: (NodeJS.GCOptions | polskie.We_NodeJS_GCOptions)): void;
+  } & typeof gc;
 var ustawNatychmiastowe: typeof setImmediate;
 var wyczyśćNatychmiastowe: typeof clearImmediate;
 // @tłumaczy URLPattern
@@ -421,6 +426,12 @@ interface Wy_URLPatternResult {
 }
 interface We_WebSocketInit {
   
+}
+interface We_NodeJS_GCOptions {
+  wykonanie?: NodeJS.GCOptions['execution'];
+  odmiana?: NodeJS.GCOptions['flavor'];
+  typ?: NodeJS.GCOptions['type'];
+  nazwaPliku?: NodeJS.GCOptions['filename'];
 }
 }
 }

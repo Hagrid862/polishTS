@@ -12,7 +12,7 @@ import {
   type Type,
   type VersioningOptions,
 } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, type AbstractHttpAdapter } from '@nestjs/core';
 import { przełóż, spolszcz, type Przełożone, type ZPolami, type ZPolskimi } from '@polishts/klucze';
 import {
   ADAPTER,
@@ -22,6 +22,7 @@ import {
   MIKROUSŁUGA_METODY,
   MODUŁ_DYNAMICZNY,
   OPCJE_APLIKACJI,
+  OPCJE_APLIKACJI_Z_INSTRUMENTACJĄ,
   PRZEDROSTEK_GLOBALNY,
   WERSJONOWANIE,
 } from './klucze.js';
@@ -166,7 +167,9 @@ interface ZPrzełożeniem {
 
 type Pozostałe = { [N in Exclude<keyof typeof APLIKACJA, keyof ZPrzełożeniem>]: INestApplication[(typeof APLIKACJA)[N]] } & ZPrzełożeniem;
 
-export type OpcjeAplikacji = ZPolskimi<NestApplicationOptions, typeof OPCJE_APLIKACJI>;
+export type OpcjeAplikacji = ZPolskimi<NestApplicationOptions, typeof OPCJE_APLIKACJI> & {
+  instrumentacja?: { dekoratorInstancji: (instancja: unknown) => unknown };
+};
 
 export type Aplikacja = INestApplication & Pozostałe & {
   nasłuchuj(port: number | string, host?: string): Promise<unknown>;
@@ -180,7 +183,11 @@ export type Aplikacja = INestApplication & Pozostałe & {
 
 /** @tłumaczy listen */
 export async function utwórzAplikację(moduł: Type<unknown>, opcje: OpcjeAplikacji = {}): Promise<Aplikacja> {
-  const aplikacja = (await NestFactory.create(moduł, przełóż(opcje, OPCJE_APLIKACJI))) as unknown as Aplikacja;
+  return spolszczAplikację(await NestFactory.create(moduł, przełóż(opcje, OPCJE_APLIKACJI_Z_INSTRUMENTACJĄ) as NestApplicationOptions));
+}
+
+function spolszczAplikację(utworzona: INestApplication): Aplikacja {
+  const aplikacja = utworzona as unknown as Aplikacja;
   const metody: Omit<Aplikacja, keyof INestApplication | keyof Pozostałe> = {
     nasłuchuj: (port: number | string, host?: string) => (host ? aplikacja.listen(port, host) : aplikacja.listen(port)),
     zamknij: () => aplikacja.close(),
@@ -205,6 +212,24 @@ export async function utwórzAplikację(moduł: Type<unknown>, opcje: OpcjeAplik
   return aplikacja;
 }
 
+declare module '@nestjs/core/nest-factory.js' {
+  interface NestFactoryStatic {
+    /** `NestFactory.create` z polskimi opcjami i polskimi metodami aplikacji. */
+    utwórz(moduł: Type<unknown>, opcje?: OpcjeAplikacji): Promise<Aplikacja>;
+    utwórz(moduł: Type<unknown>, adapter: AbstractHttpAdapter, opcje?: OpcjeAplikacji): Promise<Aplikacja>;
+  }
+}
+
+Object.defineProperty(Object.getPrototypeOf(NestFactory) as object, 'utwórz', {
+  configurable: true,
+  writable: true,
+  value: async (moduł: Type<unknown>, ...reszta: unknown[]) =>
+    spolszczAplikację(await (NestFactory.create as (...argumenty: unknown[]) => Promise<INestApplication>)(
+      moduł,
+      ...reszta.map((a) => przełóż(a, OPCJE_APLIKACJI_Z_INSTRUMENTACJĄ)),
+    )),
+});
+
 /** Tworzy aplikację i zaczyna nasłuchiwać. */
 export async function uruchom(moduł: Type<unknown>, port: number | string = 3000, opcje?: OpcjeAplikacji): Promise<Aplikacja> {
   const aplikacja = await utwórzAplikację(moduł, opcje);
@@ -212,4 +237,5 @@ export async function uruchom(moduł: Type<unknown>, port: number | string = 300
   return aplikacja;
 }
 export * from './reszta.js';
+export * from './rdzen.js';
 export type * from './typy-pl.js';

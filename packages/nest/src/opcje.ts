@@ -92,7 +92,7 @@ declare module '@nestjs/common' {
 }
 
 /** Polskie metody na prototypie; wołają angielskie na tym samym obiekcie, więc nadpisania działają. */
-function metody(prototyp: object, tabela: Record<string, string>): void {
+export function metody(prototyp: object, tabela: Record<string, string>): void {
   for (const [polska, angielska] of Object.entries(tabela)) {
     Object.defineProperty(prototyp, polska, {
       configurable: true,

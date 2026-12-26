@@ -10,8 +10,6 @@ const NAZWY = [
   ['utwórzPomocnikiRelacjiTabeli', 'createTableRelationsHelpers'],
   ['rodzajEncji', 'entityKind'],
   ['wyodrębnijKonfiguracjęRelacjiTabel', 'extractTablesRelationalConfig'],
-  ['pobierzOperatory', 'getOperators'],
-  ['pobierzOperatorySortowania', 'getOrderByOperators'],
   ['maWłasnyRodzajEncji', 'hasOwnEntityKind'],
   ['czyMająTeSameKlucze', 'haveSameKeys'],
   ['czyKoderWartościSterownika', 'isDriverValueEncoder'],
@@ -30,4 +28,12 @@ test('wewnętrzne eksporty drizzle mają polskie nazwy', () => {
     assert.notEqual(oryginał[angielska], undefined, angielska);
     assert.equal(polskie[polska], oryginał[angielska], polska);
   }
+});
+
+// Te dwie dokładają polskie klucze do operatorów, więc nie są tą samą funkcją co w drizzle.
+test('pobierzOperatory oddaje operatory drizzle z polskimi nazwami', () => {
+  const operatory = polskie.pobierzOperatory();
+  assert.ok(operatory.eq === oryginał.eq);
+  assert.ok(operatory.równe === oryginał.eq);
+  assert.ok(polskie.pobierzOperatorySortowania().rosnąco === oryginał.asc);
 });

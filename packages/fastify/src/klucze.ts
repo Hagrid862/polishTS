@@ -306,7 +306,10 @@ const trasy = Object.fromEntries(
 const dekorator: Przełożenie = (argumenty) =>
   argumenty.map((a: any, i) => (i === 1 && (typeof a?.pobieracz === 'function' || typeof a?.ustawiacz === 'function') ? przełóż(a, DEKORATOR) : a));
 
-export const Z_OPCJAMI: Record<string, readonly [string, Przełożenie]> = {
+/** Pola trasy oddanej przez `findRoute`. */
+export const WYNIK_TRASY = { obsługa: 'handler', parametry: 'params', parametryZapytania: 'searchParams' } as const;
+
+export const Z_OPCJAMI: Record<string, readonly [string, Przełożenie, ((wynik: any) => unknown)?]> = {
   ...trasy,
   nasłuchuj: ['listen', pod(0, NASŁUCHIWANIE)],
   zarejestruj: ['register', pod(1, REJESTRACJA)],
@@ -316,7 +319,7 @@ export const Z_OPCJAMI: Record<string, readonly [string, Przełożenie]> = {
   ustawKontrolerSchematów: ['setSchemaController', pod(0, KONTROLER_SCHEMATÓW)],
   dodajStrategięOgraniczeń: ['addConstraintStrategy', pod(0, STRATEGIA_OGRANICZEŃ)],
   maTrasę: ['hasRoute', pod(0, TRASA)],
-  znajdźTrasę: ['findRoute', pod(0, TRASA)],
+  znajdźTrasę: ['findRoute', pod(0, TRASA), (trasa) => trasa && spolszcz(trasa, WYNIK_TRASY)],
   ozdób: ['decorate', dekorator],
   ozdóbŻądanie: ['decorateRequest', dekorator],
   ozdóbOdpowiedź: ['decorateReply', dekorator],

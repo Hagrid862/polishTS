@@ -16,10 +16,12 @@ import type { SQLiteRelationalQueryKind } from 'drizzle-orm/sqlite-core/query-bu
 import type { PgRelationalQuery } from 'drizzle-orm/pg-core/query-builders/query';
 import type { Przełożone } from '@polishts/klucze';
 import {
-  AKCJE, BLOKADA, GENEROWANA, KLUCZA, KONFLIKT, TRANSAKCJI, przełóżZapytanie,
+  AKCJE, BLOKADA, GENEROWANA, KLUCZA, KONFLIKT, PAMIĘĆ_ZAPYTANIA, TRANSAKCJI, przełóżZapytanie,
+  dodajNazwyWyrażeń, type BudowniczyWyrażeniaPg, type BudowniczyWyrażeniaSqlite, type PamięćZapytań, type ZKonfiguracjąPamięci,
   type PolskieZapytanie, type ZapytaniePoAngielsku, type ZDrugim, type ZKonfiguracją,
 } from './konfiguracja.js';
 import './metody-mysql.js';
+import './obiekty-dialektow.js';
 import * as pgWidoki from 'drizzle-orm/pg-core/view';
 import * as sqlite from 'drizzle-orm/sqlite-core';
 import { RelationalQueryBuilder as RelacyjnePg } from 'drizzle-orm/pg-core/query-builders/query';
@@ -88,6 +90,18 @@ declare module 'drizzle-orm/query-promise' {
     zBlokadą: ZDrugim<Pole<this, 'for'>, typeof BLOKADA>;
     pobierzSql: Pole<this, 'getSQL'>;
     ustawToken: Pole<this, 'setToken'>;
+    $dynamicznie: Pole<this, '$dynamic'>;
+    $zPamięcią: ZKonfiguracjąPamięci<Pole<this, '$withCache'>>;
+    $zwracającIdentyfikatory: Pole<this, '$returningId'>;
+  }
+}
+
+declare module 'drizzle-orm/table' {
+  interface Table<T> {
+    /** Typ wiersza odczytanego z tabeli: `typeof autorzy.$typWiersza`. Istnieje tylko w typach. */
+    readonly $typWiersza: this['$inferSelect'];
+    /** Typ wiersza do wstawienia. Istnieje tylko w typach. */
+    readonly $typNowegoWiersza: this['$inferInsert'];
   }
 }
 
@@ -107,6 +121,11 @@ declare module 'drizzle-orm/column-builder' {
     domyślnieTeraz: Pole<this, 'defaultNow'>;
     domyślnieLosowo: Pole<this, 'defaultRandom'>;
     ustawNazwę: Pole<this, 'setName'>;
+    $typ: Pole<this, '$type'>;
+    $domyślnie: Pole<this, '$default'>;
+    $domyślnaZFunkcji: Pole<this, '$defaultFn'>;
+    $przyAktualizacji: Pole<this, '$onUpdate'>;
+    $przyAktualizacjiFunkcją: Pole<this, '$onUpdateFn'>;
   }
 }
 
@@ -134,6 +153,9 @@ declare module 'drizzle-orm/sqlite-core/db' {
     pobierz: this['get'];
     wartości: this['values'];
     zWyrażeniami: ZPolskimiZapytaniami<this['with']>;
+    $wyrażenie: BudowniczyWyrażeniaSqlite;
+    $zlicz: this['$count'];
+    $pamięć: PamięćZapytań<Pole<this, '$cache'>>;
   }
 }
 
@@ -159,6 +181,9 @@ declare module 'drizzle-orm/pg-core/db' {
     wybierzUnikalneWg: this['selectDistinctOn'];
     zWyrażeniami: ZPolskimiZapytaniami<this['with']>;
     odświeżWidokZmaterializowany: this['refreshMaterializedView'];
+    $wyrażenie: BudowniczyWyrażeniaPg;
+    $zlicz: this['$count'];
+    $pamięć: PamięćZapytań<Pole<this, '$cache'>>;
   }
 }
 
@@ -240,6 +265,7 @@ declare module 'drizzle-orm/pg-core/query-builders/query' {
 
 declare module 'drizzle-orm/sqlite-core/query-builders/query-builder' {
   interface QueryBuilder {
+    $wyrażenie: BudowniczyWyrażeniaSqlite;
     wybierz: this['select'];
     wybierzUnikalne: this['selectDistinct'];
     zWyrażeniami: ZPolskimiZapytaniami<this['with']>;
@@ -248,6 +274,7 @@ declare module 'drizzle-orm/sqlite-core/query-builders/query-builder' {
 
 declare module 'drizzle-orm/pg-core/query-builders/query-builder' {
   interface QueryBuilder {
+    $wyrażenie: BudowniczyWyrażeniaPg;
     wybierz: this['select'];
     wybierzUnikalne: this['selectDistinct'];
     wybierzUnikalneWg: this['selectDistinctOn'];
@@ -355,26 +382,51 @@ declare module 'drizzle-orm/sqlite-core/view' {
   }
 }
 
+/** Parametry `zParametrami` widoków PostgreSQL pod polskimi nazwami. */
+export interface ParametryWidokuPg {
+  opcjaSprawdzania?: 'local' | 'cascaded';
+  barieraBezpieczeństwa?: boolean;
+  uprawnieniaWywołującego?: boolean;
+  współczynnikWypełnienia?: number;
+  docelowyRozmiarToast?: number;
+  procesyRównoległe?: number;
+  autoodkurzanie?: boolean;
+  odkurzanieIndeksów?: 'auto' | 'off' | 'on';
+  przycinanieOdkurzaniem?: boolean;
+  progAutoodkurzania?: number;
+  skalaAutoodkurzania?: number;
+  opóźnienieKosztuAutoodkurzania?: number;
+  limitKosztuAutoodkurzania?: number;
+  minimalnyWiekZamrożenia?: number;
+  maksymalnyWiekZamrożenia?: number;
+  wiekZamrożeniaTabeli?: number;
+  minimalnyWiekZamrożeniaMultixact?: number;
+  maksymalnyWiekZamrożeniaMultixact?: number;
+  wiekZamrożeniaMultixactTabeli?: number;
+  dziennikAutoodkurzaniaOd?: number;
+  tabelaKataloguUżytkownika?: boolean;
+}
+
 declare module 'drizzle-orm/pg-core/view' {
   interface ViewBuilder<TName extends string = string> {
     jako: this['as'];
-    zParametrami: this['with'];
+    zParametrami: this['with'] & ((parametry: ParametryWidokuPg) => ReturnType<this['with']>);
   }
   interface ManualViewBuilder<TName extends string = string, TColumns extends Record<string, KolumnyPg> = Record<string, KolumnyPg>> {
     jako: this['as'];
-    zParametrami: this['with'];
+    zParametrami: this['with'] & ((parametry: ParametryWidokuPg) => ReturnType<this['with']>);
     istniejący: this['existing'];
   }
   interface MaterializedViewBuilder<TName extends string = string> {
     jako: this['as'];
-    zParametrami: this['with'];
+    zParametrami: this['with'] & ((parametry: ParametryWidokuPg) => ReturnType<this['with']>);
     używając: this['using'];
     przestrzeńTabel: this['tablespace'];
     bezDanych: this['withNoData'];
   }
   interface ManualMaterializedViewBuilder<TName extends string = string, TColumns extends Record<string, KolumnyPg> = Record<string, KolumnyPg>> {
     jako: this['as'];
-    zParametrami: this['with'];
+    zParametrami: this['with'] & ((parametry: ParametryWidokuPg) => ReturnType<this['with']>);
     używając: this['using'];
     przestrzeńTabel: this['tablespace'];
     bezDanych: this['withNoData'];
@@ -426,6 +478,9 @@ const ZAPYTANIE = {
   pobierzSql: 'getSQL',
   ustawToken: 'setToken',
   przyPowtórzonymKluczuPopraw: 'onDuplicateKeyUpdate',
+  $dynamicznie: '$dynamic',
+  $zPamięcią: '$withCache',
+  $zwracającIdentyfikatory: '$returningId',
 };
 
 const BAZA = {
@@ -442,6 +497,7 @@ const BAZA = {
   wartości: 'values',
   wybierzUnikalneWg: 'selectDistinctOn',
   odświeżWidokZmaterializowany: 'refreshMaterializedView',
+  $zlicz: '$count',
 };
 
 const KOLUMNA = {
@@ -459,6 +515,11 @@ const KOLUMNA = {
   ustawNazwę: 'setName',
   zAutonumerem: 'autoincrement',
   przyAktualizacjiTeraz: 'onUpdateNow',
+  $typ: '$type',
+  $domyślnie: '$default',
+  $domyślnaZFunkcji: '$defaultFn',
+  $przyAktualizacji: '$onUpdate',
+  $przyAktualizacjiFunkcją: '$onUpdateFn',
 };
 
 const RELACYJNE = { znajdźWiele: 'findMany', znajdźPierwszy: 'findFirst' };
@@ -501,8 +562,33 @@ const WIDOK = {
   współbieżnie: 'concurrently',
 };
 
+/** Parametry `WITH` widoków PostgreSQL; drizzle zapisuje je w SQL pod nazwami `snake_case`. */
+const PARAMETRY_WIDOKU = {
+  opcjaSprawdzania: 'checkOption',
+  barieraBezpieczeństwa: 'securityBarrier',
+  uprawnieniaWywołującego: 'securityInvoker',
+  współczynnikWypełnienia: 'fillfactor',
+  docelowyRozmiarToast: 'toastTupleTarget',
+  procesyRównoległe: 'parallelWorkers',
+  autoodkurzanie: 'autovacuumEnabled',
+  odkurzanieIndeksów: 'vacuumIndexCleanup',
+  przycinanieOdkurzaniem: 'vacuumTruncate',
+  progAutoodkurzania: 'autovacuumVacuumThreshold',
+  skalaAutoodkurzania: 'autovacuumVacuumScaleFactor',
+  opóźnienieKosztuAutoodkurzania: 'autovacuumVacuumCostDelay',
+  limitKosztuAutoodkurzania: 'autovacuumVacuumCostLimit',
+  minimalnyWiekZamrożenia: 'autovacuumFreezeMinAge',
+  maksymalnyWiekZamrożenia: 'autovacuumFreezeMaxAge',
+  wiekZamrożeniaTabeli: 'autovacuumFreezeTableAge',
+  minimalnyWiekZamrożeniaMultixact: 'autovacuumMultixactFreezeMinAge',
+  maksymalnyWiekZamrożeniaMultixact: 'autovacuumMultixactFreezeMaxAge',
+  wiekZamrożeniaMultixactTabeli: 'autovacuumMultixactFreezeTableAge',
+  dziennikAutoodkurzaniaOd: 'logAutovacuumMinDuration',
+  tabelaKataloguUżytkownika: 'userCatalogTable',
+} as const;
+
 type Przekład = ((argument: unknown) => unknown) | undefined;
-const zTabelą = (tabela: Record<string, string>): Przekład => (argument) => przełóż(argument, tabela);
+const zTabelą = (tabela: Parameters<typeof przełóż>[1]): Przekład => (argument) => przełóż(argument, tabela);
 
 /** Metody z obiektem konfiguracji: jak przełożyć kolejne argumenty. */
 const PRZEKŁADY: Record<string, readonly Przekład[]> = {
@@ -516,6 +602,7 @@ const PRZEKŁADY: Record<string, readonly Przekład[]> = {
   odwołujeSięDo: [undefined, zTabelą(AKCJE)],
   generowanaZawszeJako: [undefined, zTabelą(GENEROWANA)],
   kluczGłówny: [zTabelą(KLUCZA)],
+  $zPamięcią: [zTabelą(PAMIĘĆ_ZAPYTANIA)],
 };
 
 function przelotki(klasa: unknown, tabela: Record<string, string>): void {
@@ -574,6 +661,11 @@ przelotki(sqlite.SQLiteInsertBuilder, { wybierz: 'select' });
 przelotki(pg.PgInsertBuilder, { wybierz: 'select', nadpisującWartościSystemowe: 'overridingSystemValue' });
 przelotki(ColumnBuilder, KOLUMNA);
 
+/** `$with` i `$cache` to pola egzemplarza, więc polskie nazwy sięgają po nie przez `this`. */
+const bazy = [sqlite.BaseSQLiteDatabase, pg.PgDatabase, mysql.MySqlDatabase];
+for (const klasa of bazy) dodajNazwyWyrażeń(klasa.prototype);
+for (const klasa of [sqlite.QueryBuilder, pg.QueryBuilder, mysql.QueryBuilder]) dodajNazwyWyrażeń(klasa.prototype);
+
 /** `with(...)` zwracający obiekt z polskimi nazwami zapytań. */
 function zWyrażeniami(klasa: { prototype: object }): void {
   Object.defineProperty(klasa.prototype, 'zWyrażeniami', {
@@ -602,6 +694,15 @@ for (const klasa of [
   pgWidoki.ViewBuilder, pgWidoki.ManualViewBuilder, pgWidoki.MaterializedViewBuilder, pgWidoki.ManualMaterializedViewBuilder,
   pg.PgRefreshMaterializedView,
 ]) przelotki(klasa, WIDOK);
+for (const klasa of [pgWidoki.ViewBuilder, pgWidoki.ManualViewBuilder, pgWidoki.MaterializedViewBuilder, pgWidoki.ManualMaterializedViewBuilder]) {
+  Object.defineProperty(klasa.prototype, 'zParametrami', {
+    configurable: true,
+    writable: true,
+    value(this: { with(parametry: unknown): unknown }, parametry: unknown) {
+      return this.with(przełóż(parametry, PARAMETRY_WIDOKU));
+    },
+  });
+}
 
 for (const klasa of [sqlite.BaseSQLiteDatabase, pg.PgDatabase]) {
   przelotki(klasa, BAZA);

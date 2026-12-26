@@ -39,8 +39,6 @@ export {
   createTableRelationsHelpers as utwórzPomocnikiRelacjiTabeli,
   entityKind as rodzajEncji,
   extractTablesRelationalConfig as wyodrębnijKonfiguracjęRelacjiTabel,
-  getOperators as pobierzOperatory,
-  getOrderByOperators as pobierzOperatorySortowania,
   hasOwnEntityKind as maWłasnyRodzajEncji,
   haveSameKeys as czyMająTeSameKlucze,
   isDriverValueEncoder as czyKoderWartościSterownika,
@@ -53,3 +51,42 @@ export {
   normalizeRelation as znormalizujRelację,
   textDecoder as dekoderTekstu,
 } from 'drizzle-orm';
+
+// Klasy drizzle-orm: te same obiekty pod polskimi nazwami, więc `instanceof` działa z oboma.
+export {
+  Column as Kolumna,
+  ColumnBuilder as BudowniczyKolumny,
+  Table as Tabela,
+  View as Widok,
+  Subquery as Podzapytanie,
+  WithSubquery as PodzapytanieZWyrażeniem,
+  QueryPromise as ObietnicaZapytania,
+  SQL as ZapytanieSql,
+  Name as Nazwa,
+  Param as Parametr,
+  FakePrimitiveParam as PozornyParametrProsty,
+  Placeholder as MiejsceNaWartość,
+  StringChunk as FragmentTekstu,
+  Relation as Relacja,
+  Relations as ZbiórRelacji,
+  One as RelacjaDoJednego,
+  Many as RelacjaDoWielu,
+  DrizzleError as BłądDrizzle,
+  DrizzleQueryError as BłądZapytaniaDrizzle,
+  TransactionRollbackError as BłądWycofaniaTransakcji,
+  ConsoleLogWriter as PisarzKonsoli,
+  NoopLogger as DziennikBezczynny,
+  ColumnAliasProxyHandler as PośrednikAliasuKolumny,
+  TableAliasProxyHandler as PośrednikAliasuTabeli,
+  RelationTableAliasProxyHandler as PośrednikAliasuTabeliRelacji,
+} from 'drizzle-orm';
+
+import { getOperators, getOrderByOperators } from 'drizzle-orm';
+import { spolszcz } from '@polishts/klucze';
+import { OPERATORY, type PolskieOperatory } from './konfiguracja.js';
+
+/** `getOperators` i `getOrderByOperators`; operatory mają też polskie nazwy. @tłumaczy getOperators getOrderByOperators */
+export const pobierzOperatory = (): ReturnType<typeof getOperators> & PolskieOperatory<ReturnType<typeof getOperators>> =>
+  spolszcz(getOperators(), OPERATORY) as ReturnType<typeof getOperators> & PolskieOperatory<ReturnType<typeof getOperators>>;
+export const pobierzOperatorySortowania = (): ReturnType<typeof getOrderByOperators> & PolskieOperatory<ReturnType<typeof getOrderByOperators>> =>
+  spolszcz(getOrderByOperators(), { rosnąco: 'asc', malejąco: 'desc' }) as ReturnType<typeof getOrderByOperators> & PolskieOperatory<ReturnType<typeof getOrderByOperators>>;

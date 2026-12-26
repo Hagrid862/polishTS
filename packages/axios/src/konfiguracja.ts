@@ -6,13 +6,16 @@ import type {
   InternalAxiosRequestConfig,
   RawAxiosRequestHeaders,
 } from 'axios';
-import { przełóż } from '@polishts/klucze';
+import { przełóż, type ZPolskimi } from '@polishts/klucze';
 import {
   SERIALIZATOR,
   SERIALIZATOR_PARAMETRÓW,
   type OpcjeSerializatoraFormularza,
   type OpcjeSerializatoraParametrów,
 } from './naglowki.js';
+
+/** Klasy i `fetch`, które dostaje adapter (`env`). */
+const ŚRODOWISKO = { DaneFormularza: 'FormData', pobierzZasób: 'fetch', ŻądanieHttp: 'Request', OdpowiedźHttp: 'Response' } as const;
 
 export interface PolskieOpcje<D = any> {
   adres?: AxiosRequestConfig['url'];
@@ -35,7 +38,7 @@ export interface PolskieOpcje<D = any> {
   przedPrzekierowaniem?: AxiosRequestConfig['beforeRedirect'];
   tokenAnulowania?: AxiosRequestConfig['cancelToken'];
   dekompresja?: AxiosRequestConfig['decompress'];
-  środowisko?: AxiosRequestConfig['env'];
+  środowisko?: ZPolskimi<NonNullable<AxiosRequestConfig['env']>, typeof ŚRODOWISKO>;
   rodzinaAdresów?: AxiosRequestConfig['family'];
   opcjeFetch?: AxiosRequestConfig['fetchOptions'];
   politykaNagłówkówFormularza?: AxiosRequestConfig['formDataHeaderPolicy'];
@@ -130,6 +133,7 @@ export function naKonfiguracjęAxios<D = any>(konfiguracja: Konfiguracja<D> = {}
   }
   const auth = wynik['auth'] as { użytkownik?: string; hasło?: string } | undefined;
   if (auth?.użytkownik !== undefined) wynik['auth'] = { username: auth.użytkownik, password: auth.hasło };
+  if (wynik['env']) wynik['env'] = przełóż(wynik['env'], ŚRODOWISKO);
   if (wynik['formSerializer']) wynik['formSerializer'] = przełóż(wynik['formSerializer'], SERIALIZATOR);
   if (wynik['paramsSerializer']) wynik['paramsSerializer'] = przełóż(wynik['paramsSerializer'], SERIALIZATOR_PARAMETRÓW);
   return wynik as AxiosRequestConfig<D>;

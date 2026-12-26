@@ -1,5 +1,6 @@
 /** Polskie klucze parametrów i pola wyników zoda: `{ polska: 'angielska' }`. Angielskie też działają. */
-import { przełóż, type Tabela, type ZPolskimi } from '@polishts/klucze';
+import type * as z from 'zod';
+import { przełóż, spolszcz, type Tabela, type ZPolami, type ZPolskimi } from '@polishts/klucze';
 
 /** Parametry schematów i sprawdzeń (drugi argument `minimum`, `email` i podobnych). */
 export const PARAMETRY = {
@@ -55,3 +56,12 @@ export function przełóżArgument(argumenty: unknown[], gdzie: number, tabela: 
   if (argumenty.length > gdzie) argumenty[gdzie] = przełóż(argumenty[gdzie], tabela);
   return argumenty;
 }
+
+/** Pola wyniku `safeParse`, `safeEncode` i `safeDecode` obok angielskich. */
+export const POLA_WYNIKU = { sukces: 'success', dane: 'data', błąd: 'error' } as const;
+
+export function zPolamiWyniku(wynik: any): any {
+  return typeof wynik?.then === 'function' ? wynik.then(zPolamiWyniku) : spolszcz(wynik, POLA_WYNIKU);
+}
+
+export type WynikZoda<T> = ZPolami<z.ZodSafeParseResult<T>, typeof POLA_WYNIKU>;

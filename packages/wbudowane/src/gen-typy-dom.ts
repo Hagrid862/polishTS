@@ -8624,7 +8624,42 @@ interface WebGLRenderingContextBase {
   // @tłumaczy getContextAttributes
   pobierzAtrybutyKontekstu(): (WebGLContextAttributes & polskie.Wy_WebGLContextAttributes) | null;
   pobierzBłąd: WebGLRenderingContextBase['getError'];
-  pobierzRozszerzenie: WebGLRenderingContextBase['getExtension'];
+  // @tłumaczy getExtension
+  pobierzRozszerzenie(extensionName: "ANGLE_instanced_arrays"): (ANGLE_instanced_arrays & polskie.Wy_ANGLE_instanced_arrays) | null;
+  pobierzRozszerzenie(extensionName: "EXT_blend_minmax"): (EXT_blend_minmax & polskie.Wy_EXT_blend_minmax) | null;
+  pobierzRozszerzenie(extensionName: "EXT_color_buffer_float"): EXT_color_buffer_float | null;
+  pobierzRozszerzenie(extensionName: "EXT_color_buffer_half_float"): (EXT_color_buffer_half_float & polskie.Wy_EXT_color_buffer_half_float) | null;
+  pobierzRozszerzenie(extensionName: "EXT_float_blend"): EXT_float_blend | null;
+  pobierzRozszerzenie(extensionName: "EXT_frag_depth"): EXT_frag_depth | null;
+  pobierzRozszerzenie(extensionName: "EXT_sRGB"): (EXT_sRGB & polskie.Wy_EXT_sRGB) | null;
+  pobierzRozszerzenie(extensionName: "EXT_shader_texture_lod"): EXT_shader_texture_lod | null;
+  pobierzRozszerzenie(extensionName: "EXT_texture_compression_bptc"): (EXT_texture_compression_bptc & polskie.Wy_EXT_texture_compression_bptc) | null;
+  pobierzRozszerzenie(extensionName: "EXT_texture_compression_rgtc"): (EXT_texture_compression_rgtc & polskie.Wy_EXT_texture_compression_rgtc) | null;
+  pobierzRozszerzenie(extensionName: "EXT_texture_filter_anisotropic"): (EXT_texture_filter_anisotropic & polskie.Wy_EXT_texture_filter_anisotropic) | null;
+  pobierzRozszerzenie(extensionName: "KHR_parallel_shader_compile"): (KHR_parallel_shader_compile & polskie.Wy_KHR_parallel_shader_compile) | null;
+  pobierzRozszerzenie(extensionName: "OES_element_index_uint"): OES_element_index_uint | null;
+  pobierzRozszerzenie(extensionName: "OES_fbo_render_mipmap"): OES_fbo_render_mipmap | null;
+  pobierzRozszerzenie(extensionName: "OES_standard_derivatives"): (OES_standard_derivatives & polskie.Wy_OES_standard_derivatives) | null;
+  pobierzRozszerzenie(extensionName: "OES_texture_float"): OES_texture_float | null;
+  pobierzRozszerzenie(extensionName: "OES_texture_float_linear"): OES_texture_float_linear | null;
+  pobierzRozszerzenie(extensionName: "OES_texture_half_float"): (OES_texture_half_float & polskie.Wy_OES_texture_half_float) | null;
+  pobierzRozszerzenie(extensionName: "OES_texture_half_float_linear"): OES_texture_half_float_linear | null;
+  pobierzRozszerzenie(extensionName: "OES_vertex_array_object"): (OES_vertex_array_object & polskie.Wy_OES_vertex_array_object) | null;
+  pobierzRozszerzenie(extensionName: "OVR_multiview2"): (OVR_multiview2 & polskie.Wy_OVR_multiview2) | null;
+  pobierzRozszerzenie(extensionName: "WEBGL_color_buffer_float"): (WEBGL_color_buffer_float & polskie.Wy_WEBGL_color_buffer_float) | null;
+  pobierzRozszerzenie(extensionName: "WEBGL_compressed_texture_astc"): (WEBGL_compressed_texture_astc & polskie.Wy_WEBGL_compressed_texture_astc) | null;
+  pobierzRozszerzenie(extensionName: "WEBGL_compressed_texture_etc"): (WEBGL_compressed_texture_etc & polskie.Wy_WEBGL_compressed_texture_etc) | null;
+  pobierzRozszerzenie(extensionName: "WEBGL_compressed_texture_etc1"): (WEBGL_compressed_texture_etc1 & polskie.Wy_WEBGL_compressed_texture_etc1) | null;
+  pobierzRozszerzenie(extensionName: "WEBGL_compressed_texture_pvrtc"): (WEBGL_compressed_texture_pvrtc & polskie.Wy_WEBGL_compressed_texture_pvrtc) | null;
+  pobierzRozszerzenie(extensionName: "WEBGL_compressed_texture_s3tc"): (WEBGL_compressed_texture_s3tc & polskie.Wy_WEBGL_compressed_texture_s3tc) | null;
+  pobierzRozszerzenie(extensionName: "WEBGL_compressed_texture_s3tc_srgb"): (WEBGL_compressed_texture_s3tc_srgb & polskie.Wy_WEBGL_compressed_texture_s3tc_srgb) | null;
+  pobierzRozszerzenie(extensionName: "WEBGL_debug_renderer_info"): (WEBGL_debug_renderer_info & polskie.Wy_WEBGL_debug_renderer_info) | null;
+  pobierzRozszerzenie(extensionName: "WEBGL_debug_shaders"): (WEBGL_debug_shaders & polskie.Wy_WEBGL_debug_shaders) | null;
+  pobierzRozszerzenie(extensionName: "WEBGL_depth_texture"): (WEBGL_depth_texture & polskie.Wy_WEBGL_depth_texture) | null;
+  pobierzRozszerzenie(extensionName: "WEBGL_draw_buffers"): (WEBGL_draw_buffers & polskie.Wy_WEBGL_draw_buffers) | null;
+  pobierzRozszerzenie(extensionName: "WEBGL_lose_context"): (WEBGL_lose_context & polskie.Wy_WEBGL_lose_context) | null;
+  pobierzRozszerzenie(extensionName: "WEBGL_multi_draw"): (WEBGL_multi_draw & polskie.Wy_WEBGL_multi_draw) | null;
+  pobierzRozszerzenie(name: string): any;
   pobierzParametrZałącznikaBuforaRamki: WebGLRenderingContextBase['getFramebufferAttachmentParameter'];
   pobierzParametr: WebGLRenderingContextBase['getParameter'];
   pobierzDziennikProgramu: WebGLRenderingContextBase['getProgramInfoLog'];
@@ -10425,6 +10460,203 @@ interface Wy_PlaneLayout {
   readonly przesunięcie: PlaneLayout['offset'];
   readonly skokWiersza: PlaneLayout['stride'];
 }
+interface Wy_ANGLE_instanced_arrays {
+  rysujTabliceInstancjamiANGLE(mode: GLenum, first: GLint, count: GLsizei, primcount: GLsizei): void;
+  rysujElementyInstancjamiANGLE(mode: GLenum, count: GLsizei, type: GLenum, offset: GLintptr, primcount: GLsizei): void;
+  ustawDzielnikAtrybutuWierzchołkaANGLE(index: GLuint, divisor: GLuint): void;
+  readonly DZIELNIK_TABLICY_ATRYBUTU_WIERZCHOŁKA_ANGLE: ANGLE_instanced_arrays['VERTEX_ATTRIB_ARRAY_DIVISOR_ANGLE'];
+}
+interface Wy_EXT_blend_minmax {
+  readonly MINIMUM_EXT: EXT_blend_minmax['MIN_EXT'];
+  readonly MAKSIMUM_EXT: EXT_blend_minmax['MAX_EXT'];
+}
+interface Wy_EXT_color_buffer_half_float {
+  readonly TYP_SKŁADOWYCH_ZAŁĄCZNIKA_BUFORA_RAMKI_EXT: EXT_color_buffer_half_float['FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE_EXT'];
+  readonly ZNORMALIZOWANE_BEZ_ZNAKU_EXT: EXT_color_buffer_half_float['UNSIGNED_NORMALIZED_EXT'];
+}
+interface Wy_EXT_sRGB {
+  readonly SRGB_ALFA_EXT: EXT_sRGB['SRGB_ALPHA_EXT'];
+  readonly SRGB8_ALFA8_EXT: EXT_sRGB['SRGB8_ALPHA8_EXT'];
+  readonly KODOWANIE_KOLORU_ZAŁĄCZNIKA_BUFORA_RAMKI_EXT: EXT_sRGB['FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING_EXT'];
+}
+interface Wy_EXT_texture_compression_bptc {
+  readonly SKOMPRESOWANY_RGBA_BPTC_UNORM_EXT: EXT_texture_compression_bptc['COMPRESSED_RGBA_BPTC_UNORM_EXT'];
+  readonly SKOMPRESOWANY_SRGB_ALFA_BPTC_UNORM_EXT: EXT_texture_compression_bptc['COMPRESSED_SRGB_ALPHA_BPTC_UNORM_EXT'];
+  readonly SKOMPRESOWANY_RGB_BPTC_ZMIENNY_ZE_ZNAKIEM_EXT: EXT_texture_compression_bptc['COMPRESSED_RGB_BPTC_SIGNED_FLOAT_EXT'];
+  readonly SKOMPRESOWANY_RGB_BPTC_ZMIENNY_BEZ_ZNAKU_EXT: EXT_texture_compression_bptc['COMPRESSED_RGB_BPTC_UNSIGNED_FLOAT_EXT'];
+}
+interface Wy_EXT_texture_compression_rgtc {
+  readonly SKOMPRESOWANY_CZERWONY_RGTC1_EXT: EXT_texture_compression_rgtc['COMPRESSED_RED_RGTC1_EXT'];
+  readonly SKOMPRESOWANY_ZE_ZNAKIEM_CZERWONY_RGTC1_EXT: EXT_texture_compression_rgtc['COMPRESSED_SIGNED_RED_RGTC1_EXT'];
+  readonly SKOMPRESOWANY_CZERWONY_ZIELONY_RGTC2_EXT: EXT_texture_compression_rgtc['COMPRESSED_RED_GREEN_RGTC2_EXT'];
+  readonly SKOMPRESOWANY_ZE_ZNAKIEM_CZERWONY_ZIELONY_RGTC2_EXT: EXT_texture_compression_rgtc['COMPRESSED_SIGNED_RED_GREEN_RGTC2_EXT'];
+}
+interface Wy_EXT_texture_filter_anisotropic {
+  readonly MAKS_ANIZOTROPIA_TEKSTURY_EXT: EXT_texture_filter_anisotropic['TEXTURE_MAX_ANISOTROPY_EXT'];
+  readonly MAKS_MAKSYMALNA_ANIZOTROPIA_TEKSTURY_EXT: EXT_texture_filter_anisotropic['MAX_TEXTURE_MAX_ANISOTROPY_EXT'];
+}
+interface Wy_KHR_parallel_shader_compile {
+  readonly STAN_UKOŃCZENIA_KHR: KHR_parallel_shader_compile['COMPLETION_STATUS_KHR'];
+}
+interface Wy_OES_standard_derivatives {
+  readonly WSKAZÓWKA_POCHODNYCH_SHADERA_FRAGMENTÓW_OES: OES_standard_derivatives['FRAGMENT_SHADER_DERIVATIVE_HINT_OES'];
+}
+interface Wy_OES_texture_half_float {
+  readonly ZMIENNOPRZECINKOWY_POŁÓWKOWY_OES: OES_texture_half_float['HALF_FLOAT_OES'];
+}
+interface Wy_OES_draw_buffers_indexed {
+  ustawOsobneRównaniaMieszaniaiOES(buf: GLuint, modeRGB: GLenum, modeAlpha: GLenum): void;
+  ustawRównanieMieszaniaiOES(buf: GLuint, mode: GLenum): void;
+  ustawOsobneFunkcjeMieszaniaiOES(buf: GLuint, srcRGB: GLenum, dstRGB: GLenum, srcAlpha: GLenum, dstAlpha: GLenum): void;
+  ustawFunkcjęMieszaniaiOES(buf: GLuint, src: GLenum, dst: GLenum): void;
+  ustawMaskęKolorówiOES(buf: GLuint, r: GLboolean, g: GLboolean, b: GLboolean, a: GLboolean): void;
+  dezaktywujiOES(target: GLenum, index: GLuint): void;
+  aktywujiOES(target: GLenum, index: GLuint): void;
+}
+interface Wy_OES_vertex_array_object {
+  dowiążTablicęWierzchołkówOES(arrayObject: WebGLVertexArrayObjectOES | null): void;
+  utwórzTablicęWierzchołkówOES(): WebGLVertexArrayObjectOES;
+  skasujTablicęWierzchołkówOES(arrayObject: WebGLVertexArrayObjectOES | null): void;
+  czyTablicaWierzchołkówOES(arrayObject: WebGLVertexArrayObjectOES | null): GLboolean;
+  readonly DOWIĄZANIE_TABLICY_WIERZCHOŁKÓW_OES: OES_vertex_array_object['VERTEX_ARRAY_BINDING_OES'];
+}
+interface Wy_OVR_multiview2 {
+  podłączTeksturęWielowidokowąOVR(target: GLenum, attachment: GLenum, texture: WebGLTexture | null, level: GLint, baseViewIndex: GLint, numViews: GLsizei): void;
+  readonly LICZBA_WIDOKÓW_TEKSTURY_ZAŁĄCZNIKA_BUFORA_RAMKI_OVR: OVR_multiview2['FRAMEBUFFER_ATTACHMENT_TEXTURE_NUM_VIEWS_OVR'];
+  readonly INDEKS_WIDOKU_BAZOWEGO_TEKSTURY_ZAŁĄCZNIKA_BUFORA_RAMKI_OVR: OVR_multiview2['FRAMEBUFFER_ATTACHMENT_TEXTURE_BASE_VIEW_INDEX_OVR'];
+  readonly MAKS_WIDOKI_OVR: OVR_multiview2['MAX_VIEWS_OVR'];
+  readonly NIEKOMPLETNE_CELE_WIDOKÓW_BUFORA_RAMKI_OVR: OVR_multiview2['FRAMEBUFFER_INCOMPLETE_VIEW_TARGETS_OVR'];
+}
+interface Wy_WEBGL_color_buffer_float {
+  readonly TYP_SKŁADOWYCH_ZAŁĄCZNIKA_BUFORA_RAMKI_EXT: WEBGL_color_buffer_float['FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE_EXT'];
+  readonly ZNORMALIZOWANE_BEZ_ZNAKU_EXT: WEBGL_color_buffer_float['UNSIGNED_NORMALIZED_EXT'];
+}
+interface Wy_WEBGL_compressed_texture_astc {
+  pobierzObsługiwaneProfile(): string[];
+  readonly SKOMPRESOWANY_RGBA_ASTC_4x4_KHR: WEBGL_compressed_texture_astc['COMPRESSED_RGBA_ASTC_4x4_KHR'];
+  readonly SKOMPRESOWANY_RGBA_ASTC_5x4_KHR: WEBGL_compressed_texture_astc['COMPRESSED_RGBA_ASTC_5x4_KHR'];
+  readonly SKOMPRESOWANY_RGBA_ASTC_5x5_KHR: WEBGL_compressed_texture_astc['COMPRESSED_RGBA_ASTC_5x5_KHR'];
+  readonly SKOMPRESOWANY_RGBA_ASTC_6x5_KHR: WEBGL_compressed_texture_astc['COMPRESSED_RGBA_ASTC_6x5_KHR'];
+  readonly SKOMPRESOWANY_RGBA_ASTC_6x6_KHR: WEBGL_compressed_texture_astc['COMPRESSED_RGBA_ASTC_6x6_KHR'];
+  readonly SKOMPRESOWANY_RGBA_ASTC_8x5_KHR: WEBGL_compressed_texture_astc['COMPRESSED_RGBA_ASTC_8x5_KHR'];
+  readonly SKOMPRESOWANY_RGBA_ASTC_8x6_KHR: WEBGL_compressed_texture_astc['COMPRESSED_RGBA_ASTC_8x6_KHR'];
+  readonly SKOMPRESOWANY_RGBA_ASTC_8x8_KHR: WEBGL_compressed_texture_astc['COMPRESSED_RGBA_ASTC_8x8_KHR'];
+  readonly SKOMPRESOWANY_RGBA_ASTC_10x5_KHR: WEBGL_compressed_texture_astc['COMPRESSED_RGBA_ASTC_10x5_KHR'];
+  readonly SKOMPRESOWANY_RGBA_ASTC_10x6_KHR: WEBGL_compressed_texture_astc['COMPRESSED_RGBA_ASTC_10x6_KHR'];
+  readonly SKOMPRESOWANY_RGBA_ASTC_10x8_KHR: WEBGL_compressed_texture_astc['COMPRESSED_RGBA_ASTC_10x8_KHR'];
+  readonly SKOMPRESOWANY_RGBA_ASTC_10x10_KHR: WEBGL_compressed_texture_astc['COMPRESSED_RGBA_ASTC_10x10_KHR'];
+  readonly SKOMPRESOWANY_RGBA_ASTC_12x10_KHR: WEBGL_compressed_texture_astc['COMPRESSED_RGBA_ASTC_12x10_KHR'];
+  readonly SKOMPRESOWANY_RGBA_ASTC_12x12_KHR: WEBGL_compressed_texture_astc['COMPRESSED_RGBA_ASTC_12x12_KHR'];
+  readonly SKOMPRESOWANY_SRGB8_ALFA8_ASTC_4x4_KHR: WEBGL_compressed_texture_astc['COMPRESSED_SRGB8_ALPHA8_ASTC_4x4_KHR'];
+  readonly SKOMPRESOWANY_SRGB8_ALFA8_ASTC_5x4_KHR: WEBGL_compressed_texture_astc['COMPRESSED_SRGB8_ALPHA8_ASTC_5x4_KHR'];
+  readonly SKOMPRESOWANY_SRGB8_ALFA8_ASTC_5x5_KHR: WEBGL_compressed_texture_astc['COMPRESSED_SRGB8_ALPHA8_ASTC_5x5_KHR'];
+  readonly SKOMPRESOWANY_SRGB8_ALFA8_ASTC_6x5_KHR: WEBGL_compressed_texture_astc['COMPRESSED_SRGB8_ALPHA8_ASTC_6x5_KHR'];
+  readonly SKOMPRESOWANY_SRGB8_ALFA8_ASTC_6x6_KHR: WEBGL_compressed_texture_astc['COMPRESSED_SRGB8_ALPHA8_ASTC_6x6_KHR'];
+  readonly SKOMPRESOWANY_SRGB8_ALFA8_ASTC_8x5_KHR: WEBGL_compressed_texture_astc['COMPRESSED_SRGB8_ALPHA8_ASTC_8x5_KHR'];
+  readonly SKOMPRESOWANY_SRGB8_ALFA8_ASTC_8x6_KHR: WEBGL_compressed_texture_astc['COMPRESSED_SRGB8_ALPHA8_ASTC_8x6_KHR'];
+  readonly SKOMPRESOWANY_SRGB8_ALFA8_ASTC_8x8_KHR: WEBGL_compressed_texture_astc['COMPRESSED_SRGB8_ALPHA8_ASTC_8x8_KHR'];
+  readonly SKOMPRESOWANY_SRGB8_ALFA8_ASTC_10x5_KHR: WEBGL_compressed_texture_astc['COMPRESSED_SRGB8_ALPHA8_ASTC_10x5_KHR'];
+  readonly SKOMPRESOWANY_SRGB8_ALFA8_ASTC_10x6_KHR: WEBGL_compressed_texture_astc['COMPRESSED_SRGB8_ALPHA8_ASTC_10x6_KHR'];
+  readonly SKOMPRESOWANY_SRGB8_ALFA8_ASTC_10x8_KHR: WEBGL_compressed_texture_astc['COMPRESSED_SRGB8_ALPHA8_ASTC_10x8_KHR'];
+  readonly SKOMPRESOWANY_SRGB8_ALFA8_ASTC_10x10_KHR: WEBGL_compressed_texture_astc['COMPRESSED_SRGB8_ALPHA8_ASTC_10x10_KHR'];
+  readonly SKOMPRESOWANY_SRGB8_ALFA8_ASTC_12x10_KHR: WEBGL_compressed_texture_astc['COMPRESSED_SRGB8_ALPHA8_ASTC_12x10_KHR'];
+  readonly SKOMPRESOWANY_SRGB8_ALFA8_ASTC_12x12_KHR: WEBGL_compressed_texture_astc['COMPRESSED_SRGB8_ALPHA8_ASTC_12x12_KHR'];
+}
+interface Wy_WEBGL_compressed_texture_etc {
+  readonly SKOMPRESOWANY_R11_EAC: WEBGL_compressed_texture_etc['COMPRESSED_R11_EAC'];
+  readonly SKOMPRESOWANY_ZE_ZNAKIEM_R11_EAC: WEBGL_compressed_texture_etc['COMPRESSED_SIGNED_R11_EAC'];
+  readonly SKOMPRESOWANY_RG11_EAC: WEBGL_compressed_texture_etc['COMPRESSED_RG11_EAC'];
+  readonly SKOMPRESOWANY_ZE_ZNAKIEM_RG11_EAC: WEBGL_compressed_texture_etc['COMPRESSED_SIGNED_RG11_EAC'];
+  readonly SKOMPRESOWANY_RGB8_ETC2: WEBGL_compressed_texture_etc['COMPRESSED_RGB8_ETC2'];
+  readonly SKOMPRESOWANY_SRGB8_ETC2: WEBGL_compressed_texture_etc['COMPRESSED_SRGB8_ETC2'];
+  readonly SKOMPRESOWANY_RGB8_PRZEBIJAJĄCA_ALFA1_ETC2: WEBGL_compressed_texture_etc['COMPRESSED_RGB8_PUNCHTHROUGH_ALPHA1_ETC2'];
+  readonly SKOMPRESOWANY_SRGB8_PRZEBIJAJĄCA_ALFA1_ETC2: WEBGL_compressed_texture_etc['COMPRESSED_SRGB8_PUNCHTHROUGH_ALPHA1_ETC2'];
+  readonly SKOMPRESOWANY_RGBA8_ETC2_EAC: WEBGL_compressed_texture_etc['COMPRESSED_RGBA8_ETC2_EAC'];
+  readonly SKOMPRESOWANY_SRGB8_ALFA8_ETC2_EAC: WEBGL_compressed_texture_etc['COMPRESSED_SRGB8_ALPHA8_ETC2_EAC'];
+}
+interface Wy_WEBGL_compressed_texture_etc1 {
+  readonly SKOMPRESOWANY_RGB_ETC1_WEBGL: WEBGL_compressed_texture_etc1['COMPRESSED_RGB_ETC1_WEBGL'];
+}
+interface Wy_WEBGL_compressed_texture_pvrtc {
+  readonly SKOMPRESOWANY_RGB_PVRTC_4BPPV1_IMG: WEBGL_compressed_texture_pvrtc['COMPRESSED_RGB_PVRTC_4BPPV1_IMG'];
+  readonly SKOMPRESOWANY_RGB_PVRTC_2BPPV1_IMG: WEBGL_compressed_texture_pvrtc['COMPRESSED_RGB_PVRTC_2BPPV1_IMG'];
+  readonly SKOMPRESOWANY_RGBA_PVRTC_4BPPV1_IMG: WEBGL_compressed_texture_pvrtc['COMPRESSED_RGBA_PVRTC_4BPPV1_IMG'];
+  readonly SKOMPRESOWANY_RGBA_PVRTC_2BPPV1_IMG: WEBGL_compressed_texture_pvrtc['COMPRESSED_RGBA_PVRTC_2BPPV1_IMG'];
+}
+interface Wy_WEBGL_compressed_texture_s3tc {
+  readonly SKOMPRESOWANY_RGB_S3TC_DXT1_EXT: WEBGL_compressed_texture_s3tc['COMPRESSED_RGB_S3TC_DXT1_EXT'];
+  readonly SKOMPRESOWANY_RGBA_S3TC_DXT1_EXT: WEBGL_compressed_texture_s3tc['COMPRESSED_RGBA_S3TC_DXT1_EXT'];
+  readonly SKOMPRESOWANY_RGBA_S3TC_DXT3_EXT: WEBGL_compressed_texture_s3tc['COMPRESSED_RGBA_S3TC_DXT3_EXT'];
+  readonly SKOMPRESOWANY_RGBA_S3TC_DXT5_EXT: WEBGL_compressed_texture_s3tc['COMPRESSED_RGBA_S3TC_DXT5_EXT'];
+}
+interface Wy_WEBGL_compressed_texture_s3tc_srgb {
+  readonly SKOMPRESOWANY_SRGB_S3TC_DXT1_EXT: WEBGL_compressed_texture_s3tc_srgb['COMPRESSED_SRGB_S3TC_DXT1_EXT'];
+  readonly SKOMPRESOWANY_SRGB_ALFA_S3TC_DXT1_EXT: WEBGL_compressed_texture_s3tc_srgb['COMPRESSED_SRGB_ALPHA_S3TC_DXT1_EXT'];
+  readonly SKOMPRESOWANY_SRGB_ALFA_S3TC_DXT3_EXT: WEBGL_compressed_texture_s3tc_srgb['COMPRESSED_SRGB_ALPHA_S3TC_DXT3_EXT'];
+  readonly SKOMPRESOWANY_SRGB_ALFA_S3TC_DXT5_EXT: WEBGL_compressed_texture_s3tc_srgb['COMPRESSED_SRGB_ALPHA_S3TC_DXT5_EXT'];
+}
+interface Wy_WEBGL_debug_renderer_info {
+  readonly NIEZAMASKOWANY_DOSTAWCA_WEBGL: WEBGL_debug_renderer_info['UNMASKED_VENDOR_WEBGL'];
+  readonly NIEZAMASKOWANY_MECHANIZM_RENDERUJĄCY_WEBGL: WEBGL_debug_renderer_info['UNMASKED_RENDERER_WEBGL'];
+}
+interface Wy_WEBGL_debug_shaders {
+  pobierzPrzetłumaczonyKodShadera(shader: WebGLShader): string;
+}
+interface Wy_WEBGL_depth_texture {
+  readonly CAŁKOWITA_BEZ_ZNAKU_24_8_WEBGL: WEBGL_depth_texture['UNSIGNED_INT_24_8_WEBGL'];
+}
+interface Wy_WEBGL_draw_buffers {
+  rysujDoBuforówWEBGL(buffers: GLenum[]): void;
+  rysujDoBuforówWEBGL(buffers: Iterable<GLenum>): void;
+  readonly ZAŁĄCZNIK_KOLORU0_WEBGL: WEBGL_draw_buffers['COLOR_ATTACHMENT0_WEBGL'];
+  readonly ZAŁĄCZNIK_KOLORU1_WEBGL: WEBGL_draw_buffers['COLOR_ATTACHMENT1_WEBGL'];
+  readonly ZAŁĄCZNIK_KOLORU2_WEBGL: WEBGL_draw_buffers['COLOR_ATTACHMENT2_WEBGL'];
+  readonly ZAŁĄCZNIK_KOLORU3_WEBGL: WEBGL_draw_buffers['COLOR_ATTACHMENT3_WEBGL'];
+  readonly ZAŁĄCZNIK_KOLORU4_WEBGL: WEBGL_draw_buffers['COLOR_ATTACHMENT4_WEBGL'];
+  readonly ZAŁĄCZNIK_KOLORU5_WEBGL: WEBGL_draw_buffers['COLOR_ATTACHMENT5_WEBGL'];
+  readonly ZAŁĄCZNIK_KOLORU6_WEBGL: WEBGL_draw_buffers['COLOR_ATTACHMENT6_WEBGL'];
+  readonly ZAŁĄCZNIK_KOLORU7_WEBGL: WEBGL_draw_buffers['COLOR_ATTACHMENT7_WEBGL'];
+  readonly ZAŁĄCZNIK_KOLORU8_WEBGL: WEBGL_draw_buffers['COLOR_ATTACHMENT8_WEBGL'];
+  readonly ZAŁĄCZNIK_KOLORU9_WEBGL: WEBGL_draw_buffers['COLOR_ATTACHMENT9_WEBGL'];
+  readonly ZAŁĄCZNIK_KOLORU10_WEBGL: WEBGL_draw_buffers['COLOR_ATTACHMENT10_WEBGL'];
+  readonly ZAŁĄCZNIK_KOLORU11_WEBGL: WEBGL_draw_buffers['COLOR_ATTACHMENT11_WEBGL'];
+  readonly ZAŁĄCZNIK_KOLORU12_WEBGL: WEBGL_draw_buffers['COLOR_ATTACHMENT12_WEBGL'];
+  readonly ZAŁĄCZNIK_KOLORU13_WEBGL: WEBGL_draw_buffers['COLOR_ATTACHMENT13_WEBGL'];
+  readonly ZAŁĄCZNIK_KOLORU14_WEBGL: WEBGL_draw_buffers['COLOR_ATTACHMENT14_WEBGL'];
+  readonly ZAŁĄCZNIK_KOLORU15_WEBGL: WEBGL_draw_buffers['COLOR_ATTACHMENT15_WEBGL'];
+  readonly BUFOR_RYSOWANIA0_WEBGL: WEBGL_draw_buffers['DRAW_BUFFER0_WEBGL'];
+  readonly BUFOR_RYSOWANIA1_WEBGL: WEBGL_draw_buffers['DRAW_BUFFER1_WEBGL'];
+  readonly BUFOR_RYSOWANIA2_WEBGL: WEBGL_draw_buffers['DRAW_BUFFER2_WEBGL'];
+  readonly BUFOR_RYSOWANIA3_WEBGL: WEBGL_draw_buffers['DRAW_BUFFER3_WEBGL'];
+  readonly BUFOR_RYSOWANIA4_WEBGL: WEBGL_draw_buffers['DRAW_BUFFER4_WEBGL'];
+  readonly BUFOR_RYSOWANIA5_WEBGL: WEBGL_draw_buffers['DRAW_BUFFER5_WEBGL'];
+  readonly BUFOR_RYSOWANIA6_WEBGL: WEBGL_draw_buffers['DRAW_BUFFER6_WEBGL'];
+  readonly BUFOR_RYSOWANIA7_WEBGL: WEBGL_draw_buffers['DRAW_BUFFER7_WEBGL'];
+  readonly BUFOR_RYSOWANIA8_WEBGL: WEBGL_draw_buffers['DRAW_BUFFER8_WEBGL'];
+  readonly BUFOR_RYSOWANIA9_WEBGL: WEBGL_draw_buffers['DRAW_BUFFER9_WEBGL'];
+  readonly BUFOR_RYSOWANIA10_WEBGL: WEBGL_draw_buffers['DRAW_BUFFER10_WEBGL'];
+  readonly BUFOR_RYSOWANIA11_WEBGL: WEBGL_draw_buffers['DRAW_BUFFER11_WEBGL'];
+  readonly BUFOR_RYSOWANIA12_WEBGL: WEBGL_draw_buffers['DRAW_BUFFER12_WEBGL'];
+  readonly BUFOR_RYSOWANIA13_WEBGL: WEBGL_draw_buffers['DRAW_BUFFER13_WEBGL'];
+  readonly BUFOR_RYSOWANIA14_WEBGL: WEBGL_draw_buffers['DRAW_BUFFER14_WEBGL'];
+  readonly BUFOR_RYSOWANIA15_WEBGL: WEBGL_draw_buffers['DRAW_BUFFER15_WEBGL'];
+  readonly MAKS_ZAŁĄCZNIKI_KOLORU_WEBGL: WEBGL_draw_buffers['MAX_COLOR_ATTACHMENTS_WEBGL'];
+  readonly MAKS_BUFORY_RYSOWANIA_WEBGL: WEBGL_draw_buffers['MAX_DRAW_BUFFERS_WEBGL'];
+}
+interface Wy_WEBGL_lose_context {
+  utraćKontekst(): void;
+  przywróćKontekst(): void;
+}
+interface Wy_WEBGL_multi_draw {
+  rysujWieleTablicInstancjamiWEBGL(mode: GLenum, firstsList: Int32Array<ArrayBufferLike> | GLint[], firstsOffset: number, countsList: Int32Array<ArrayBufferLike> | GLsizei[], countsOffset: number, instanceCountsList: Int32Array<ArrayBufferLike> | GLsizei[], instanceCountsOffset: number, drawcount: GLsizei): void;
+  rysujWieleTablicInstancjamiWEBGL(mode: GLenum, firstsList: Int32Array<ArrayBufferLike> | Iterable<GLint>, firstsOffset: number, countsList: Int32Array<ArrayBufferLike> | Iterable<GLsizei>, countsOffset: number, instanceCountsList: Int32Array<ArrayBufferLike> | Iterable<GLsizei>, instanceCountsOffset: number, drawcount: GLsizei): void;
+  rysujWieleTablicWEBGL(mode: GLenum, firstsList: Int32Array<ArrayBufferLike> | GLint[], firstsOffset: number, countsList: Int32Array<ArrayBufferLike> | GLsizei[], countsOffset: number, drawcount: GLsizei): void;
+  rysujWieleTablicWEBGL(mode: GLenum, firstsList: Int32Array<ArrayBufferLike> | Iterable<GLint>, firstsOffset: number, countsList: Int32Array<ArrayBufferLike> | Iterable<GLsizei>, countsOffset: number, drawcount: GLsizei): void;
+  rysujWieleElementówInstancjamiWEBGL(mode: GLenum, countsList: Int32Array<ArrayBufferLike> | GLsizei[], countsOffset: number, type: GLenum, offsetsList: Int32Array<ArrayBufferLike> | GLsizei[], offsetsOffset: number, instanceCountsList: Int32Array<ArrayBufferLike> | GLsizei[], instanceCountsOffset: number, drawcount: GLsizei): void;
+  rysujWieleElementówInstancjamiWEBGL(mode: GLenum, countsList: Int32Array<ArrayBufferLike> | Iterable<GLsizei>, countsOffset: number, type: GLenum, offsetsList: Int32Array<ArrayBufferLike> | Iterable<GLsizei>, offsetsOffset: number, instanceCountsList: Int32Array<ArrayBufferLike> | Iterable<GLsizei>, instanceCountsOffset: number, drawcount: GLsizei): void;
+  rysujWieleElementówWEBGL(mode: GLenum, countsList: Int32Array<ArrayBufferLike> | GLsizei[], countsOffset: number, type: GLenum, offsetsList: Int32Array<ArrayBufferLike> | GLsizei[], offsetsOffset: number, drawcount: GLsizei): void;
+  rysujWieleElementówWEBGL(mode: GLenum, countsList: Int32Array<ArrayBufferLike> | Iterable<GLsizei>, countsOffset: number, type: GLenum, offsetsList: Int32Array<ArrayBufferLike> | Iterable<GLsizei>, offsetsOffset: number, drawcount: GLsizei): void;
+}
 interface We_WebTransportCloseInfo {
   kodZamknięcia?: WebTransportCloseInfo['closeCode'];
   powód?: WebTransportCloseInfo['reason'];
@@ -11597,6 +11829,184 @@ interface We_AddEventListenerOptions {
 }
 interface We_EventListenerOptions {
   przechwytywanie?: EventListenerOptions['capture'];
+}
+interface Wy_RTCStats {
+  readonly sygnaturaCzasowa: RTCStats['timestamp'];
+  readonly typ: RTCStats['type'];
+}
+interface Wy_RTCIceCandidatePairStats {
+  readonly dostępnaPrzepływnośćPrzychodząca?: RTCIceCandidatePairStats['availableIncomingBitrate'];
+  readonly dostępnaPrzepływnośćWychodząca?: RTCIceCandidatePairStats['availableOutgoingBitrate'];
+  readonly bajtyOdrzuconePrzyWysyłaniu?: RTCIceCandidatePairStats['bytesDiscardedOnSend'];
+  readonly odebraneBajty?: RTCIceCandidatePairStats['bytesReceived'];
+  readonly wysłaneBajty?: RTCIceCandidatePairStats['bytesSent'];
+  readonly wysłaneŻądaniaZgody?: RTCIceCandidatePairStats['consentRequestsSent'];
+  readonly bieżącyCzasObiegu?: RTCIceCandidatePairStats['currentRoundTripTime'];
+  readonly czasOdebraniaOstatniegoPakietu?: RTCIceCandidatePairStats['lastPacketReceivedTimestamp'];
+  readonly czasWysłaniaOstatniegoPakietu?: RTCIceCandidatePairStats['lastPacketSentTimestamp'];
+  readonly idLokalnegoKandydata: RTCIceCandidatePairStats['localCandidateId'];
+  readonly nominowany?: RTCIceCandidatePairStats['nominated'];
+  readonly pakietyOdrzuconePrzyWysyłaniu?: RTCIceCandidatePairStats['packetsDiscardedOnSend'];
+  readonly odebranePakiety?: RTCIceCandidatePairStats['packetsReceived'];
+  readonly wysłanePakiety?: RTCIceCandidatePairStats['packetsSent'];
+  readonly idZdalnegoKandydata: RTCIceCandidatePairStats['remoteCandidateId'];
+  readonly odebraneŻądania?: RTCIceCandidatePairStats['requestsReceived'];
+  readonly wysłaneŻądania?: RTCIceCandidatePairStats['requestsSent'];
+  readonly odebraneOdpowiedzi?: RTCIceCandidatePairStats['responsesReceived'];
+  readonly wysłaneOdpowiedzi?: RTCIceCandidatePairStats['responsesSent'];
+  readonly stan: RTCIceCandidatePairStats['state'];
+  readonly całkowityCzasObiegu?: RTCIceCandidatePairStats['totalRoundTripTime'];
+  readonly idTransportu: RTCIceCandidatePairStats['transportId'];
+  readonly sygnaturaCzasowa: RTCIceCandidatePairStats['timestamp'];
+  readonly typ: RTCIceCandidatePairStats['type'];
+}
+interface Wy_RTCInboundRtpStreamStats {
+  readonly poziomDźwięku?: RTCInboundRtpStreamStats['audioLevel'];
+  readonly odebraneBajty?: RTCInboundRtpStreamStats['bytesReceived'];
+  readonly zamaskowanePróbki?: RTCInboundRtpStreamStats['concealedSamples'];
+  readonly zdarzeniaMaskowania?: RTCInboundRtpStreamStats['concealmentEvents'];
+  readonly implementacjaDekodera?: RTCInboundRtpStreamStats['decoderImplementation'];
+  readonly szacowanyZnacznikCzasuOdtworzenia?: RTCInboundRtpStreamStats['estimatedPlayoutTimestamp'];
+  readonly odebraneBajtyFEC?: RTCInboundRtpStreamStats['fecBytesReceived'];
+  readonly odrzuconePakietyFEC?: RTCInboundRtpStreamStats['fecPacketsDiscarded'];
+  readonly odebranePakietyFEC?: RTCInboundRtpStreamStats['fecPacketsReceived'];
+  readonly ssrcFEC?: RTCInboundRtpStreamStats['fecSsrc'];
+  readonly liczbaŻądańFIR?: RTCInboundRtpStreamStats['firCount'];
+  readonly wysokośćKlatki?: RTCInboundRtpStreamStats['frameHeight'];
+  readonly szerokośćKlatki?: RTCInboundRtpStreamStats['frameWidth'];
+  readonly klatkiZłożoneZWieluPakietów?: RTCInboundRtpStreamStats['framesAssembledFromMultiplePackets'];
+  readonly zdekodowaneKlatki?: RTCInboundRtpStreamStats['framesDecoded'];
+  readonly porzuconeKlatki?: RTCInboundRtpStreamStats['framesDropped'];
+  readonly klatkiNaSekundę?: RTCInboundRtpStreamStats['framesPerSecond'];
+  readonly odebraneKlatki?: RTCInboundRtpStreamStats['framesReceived'];
+  readonly wyrenderowaneKlatki?: RTCInboundRtpStreamStats['framesRendered'];
+  readonly liczbaZamrożeń?: RTCInboundRtpStreamStats['freezeCount'];
+  readonly odebraneBajtyNagłówków?: RTCInboundRtpStreamStats['headerBytesReceived'];
+  readonly próbkiWstawioneDlaSpowolnienia?: RTCInboundRtpStreamStats['insertedSamplesForDeceleration'];
+  readonly opóźnienieBuforaFluktuacji?: RTCInboundRtpStreamStats['jitterBufferDelay'];
+  readonly liczbaWyemitowanychZBuforaFluktuacji?: RTCInboundRtpStreamStats['jitterBufferEmittedCount'];
+  readonly minimalneOpóźnienieBuforaFluktuacji?: RTCInboundRtpStreamStats['jitterBufferMinimumDelay'];
+  readonly docelowyCzasOpóźnieniaBuforaFluktuacji?: RTCInboundRtpStreamStats['jitterBufferTargetDelay'];
+  readonly zdekodowaneKlatkiKluczowe?: RTCInboundRtpStreamStats['keyFramesDecoded'];
+  readonly czasOdebraniaOstatniegoPakietu?: RTCInboundRtpStreamStats['lastPacketReceivedTimestamp'];
+  readonly identyfikatorŚcieżkiSDP?: RTCInboundRtpStreamStats['mid'];
+  readonly liczbaNACK?: RTCInboundRtpStreamStats['nackCount'];
+  readonly odrzuconePakiety?: RTCInboundRtpStreamStats['packetsDiscarded'];
+  readonly liczbaWstrzymań?: RTCInboundRtpStreamStats['pauseCount'];
+  readonly idOdtwarzania?: RTCInboundRtpStreamStats['playoutId'];
+  readonly liczbaPLI?: RTCInboundRtpStreamStats['pliCount'];
+  readonly sumaQP?: RTCInboundRtpStreamStats['qpSum'];
+  readonly zdalneId?: RTCInboundRtpStreamStats['remoteId'];
+  readonly próbkiUsunięteDlaPrzyspieszenia?: RTCInboundRtpStreamStats['removedSamplesForAcceleration'];
+  readonly odebraneBajtyRetransmisji?: RTCInboundRtpStreamStats['retransmittedBytesReceived'];
+  readonly odebranePakietyRetransmisji?: RTCInboundRtpStreamStats['retransmittedPacketsReceived'];
+  readonly ssrcRetransmisji?: RTCInboundRtpStreamStats['rtxSsrc'];
+  readonly cicheZamaskowanePróbki?: RTCInboundRtpStreamStats['silentConcealedSamples'];
+  readonly całkowityCzasSkładania?: RTCInboundRtpStreamStats['totalAssemblyTime'];
+  readonly całkowitaEnergiaDźwięku?: RTCInboundRtpStreamStats['totalAudioEnergy'];
+  readonly całkowityCzasDekodowania?: RTCInboundRtpStreamStats['totalDecodeTime'];
+  readonly całkowityCzasZamrożeń?: RTCInboundRtpStreamStats['totalFreezesDuration'];
+  readonly całkowiteOpóźnienieMiędzyKlatkami?: RTCInboundRtpStreamStats['totalInterFrameDelay'];
+  readonly całkowityCzasWstrzymań?: RTCInboundRtpStreamStats['totalPausesDuration'];
+  readonly całkowiteOpóźnieniePrzetwarzania?: RTCInboundRtpStreamStats['totalProcessingDelay'];
+  readonly całkowityCzasTrwaniaPróbek?: RTCInboundRtpStreamStats['totalSamplesDuration'];
+  readonly wszystkieOdebranePróbki?: RTCInboundRtpStreamStats['totalSamplesReceived'];
+  readonly sumaKwadratówOpóźnieńMiędzyKlatkami?: RTCInboundRtpStreamStats['totalSquaredInterFrameDelay'];
+  readonly identyfikatorŚcieżki: RTCInboundRtpStreamStats['trackIdentifier'];
+  readonly fluktuacjaOpóźnień?: RTCInboundRtpStreamStats['jitter'];
+  readonly utraconePakiety?: RTCInboundRtpStreamStats['packetsLost'];
+  readonly odebranePakiety?: RTCInboundRtpStreamStats['packetsReceived'];
+  readonly identyfikatorKodeka?: RTCInboundRtpStreamStats['codecId'];
+  readonly rodzaj: RTCInboundRtpStreamStats['kind'];
+  readonly idTransportu?: RTCInboundRtpStreamStats['transportId'];
+  readonly sygnaturaCzasowa: RTCInboundRtpStreamStats['timestamp'];
+  readonly typ: RTCInboundRtpStreamStats['type'];
+}
+interface Wy_RTCOutboundRtpStreamStats {
+  readonly aktywny?: RTCOutboundRtpStreamStats['active'];
+  readonly liczbaŻądańFIR?: RTCOutboundRtpStreamStats['firCount'];
+  readonly wysokośćKlatki?: RTCOutboundRtpStreamStats['frameHeight'];
+  readonly szerokośćKlatki?: RTCOutboundRtpStreamStats['frameWidth'];
+  readonly zakodowaneKlatki?: RTCOutboundRtpStreamStats['framesEncoded'];
+  readonly klatkiNaSekundę?: RTCOutboundRtpStreamStats['framesPerSecond'];
+  readonly wysłaneKlatki?: RTCOutboundRtpStreamStats['framesSent'];
+  readonly wysłaneBajtyNagłówków?: RTCOutboundRtpStreamStats['headerBytesSent'];
+  readonly wysłaneOgromneKlatki?: RTCOutboundRtpStreamStats['hugeFramesSent'];
+  readonly zakodowaneKlatkiKluczowe?: RTCOutboundRtpStreamStats['keyFramesEncoded'];
+  readonly idŹródłaMediów?: RTCOutboundRtpStreamStats['mediaSourceId'];
+  readonly identyfikatorŚcieżkiSDP?: RTCOutboundRtpStreamStats['mid'];
+  readonly liczbaNACK?: RTCOutboundRtpStreamStats['nackCount'];
+  readonly liczbaPLI?: RTCOutboundRtpStreamStats['pliCount'];
+  readonly sumaQP?: RTCOutboundRtpStreamStats['qpSum'];
+  readonly czasyOgraniczeniaJakości?: RTCOutboundRtpStreamStats['qualityLimitationDurations'];
+  readonly powódOgraniczeniaJakości?: RTCOutboundRtpStreamStats['qualityLimitationReason'];
+  readonly zmianyRozdzielczościZOgraniczeniaJakości?: RTCOutboundRtpStreamStats['qualityLimitationResolutionChanges'];
+  readonly zdalneId?: RTCOutboundRtpStreamStats['remoteId'];
+  readonly wysłaneBajtyRetransmisji?: RTCOutboundRtpStreamStats['retransmittedBytesSent'];
+  readonly wysłanePakietyRetransmisji?: RTCOutboundRtpStreamStats['retransmittedPacketsSent'];
+  readonly ssrcRetransmisji?: RTCOutboundRtpStreamStats['rtxSsrc'];
+  readonly trybSkalowalności?: RTCOutboundRtpStreamStats['scalabilityMode'];
+  readonly docelowaPrzepływność?: RTCOutboundRtpStreamStats['targetBitrate'];
+  readonly całkowityCzasKodowania?: RTCOutboundRtpStreamStats['totalEncodeTime'];
+  readonly docelowaLiczbaZakodowanychBajtów?: RTCOutboundRtpStreamStats['totalEncodedBytesTarget'];
+  readonly całkowiteOpóźnienieWysyłaniaPakietów?: RTCOutboundRtpStreamStats['totalPacketSendDelay'];
+  readonly wysłaneBajty?: RTCOutboundRtpStreamStats['bytesSent'];
+  readonly wysłanePakiety?: RTCOutboundRtpStreamStats['packetsSent'];
+  readonly identyfikatorKodeka?: RTCOutboundRtpStreamStats['codecId'];
+  readonly rodzaj: RTCOutboundRtpStreamStats['kind'];
+  readonly idTransportu?: RTCOutboundRtpStreamStats['transportId'];
+  readonly sygnaturaCzasowa: RTCOutboundRtpStreamStats['timestamp'];
+  readonly typ: RTCOutboundRtpStreamStats['type'];
+}
+interface Wy_RTCReceivedRtpStreamStats {
+  readonly fluktuacjaOpóźnień?: RTCReceivedRtpStreamStats['jitter'];
+  readonly utraconePakiety?: RTCReceivedRtpStreamStats['packetsLost'];
+  readonly odebranePakiety?: RTCReceivedRtpStreamStats['packetsReceived'];
+  readonly identyfikatorKodeka?: RTCReceivedRtpStreamStats['codecId'];
+  readonly rodzaj: RTCReceivedRtpStreamStats['kind'];
+  readonly idTransportu?: RTCReceivedRtpStreamStats['transportId'];
+  readonly sygnaturaCzasowa: RTCReceivedRtpStreamStats['timestamp'];
+  readonly typ: RTCReceivedRtpStreamStats['type'];
+}
+interface Wy_RTCRtpStreamStats {
+  readonly identyfikatorKodeka?: RTCRtpStreamStats['codecId'];
+  readonly rodzaj: RTCRtpStreamStats['kind'];
+  readonly idTransportu?: RTCRtpStreamStats['transportId'];
+  readonly sygnaturaCzasowa: RTCRtpStreamStats['timestamp'];
+  readonly typ: RTCRtpStreamStats['type'];
+}
+interface Wy_RTCSentRtpStreamStats {
+  readonly wysłaneBajty?: RTCSentRtpStreamStats['bytesSent'];
+  readonly wysłanePakiety?: RTCSentRtpStreamStats['packetsSent'];
+  readonly identyfikatorKodeka?: RTCSentRtpStreamStats['codecId'];
+  readonly rodzaj: RTCSentRtpStreamStats['kind'];
+  readonly idTransportu?: RTCSentRtpStreamStats['transportId'];
+  readonly sygnaturaCzasowa: RTCSentRtpStreamStats['timestamp'];
+  readonly typ: RTCSentRtpStreamStats['type'];
+}
+interface Wy_RTCTransportStats {
+  readonly odebraneBajty?: RTCTransportStats['bytesReceived'];
+  readonly wysłaneBajty?: RTCTransportStats['bytesSent'];
+  readonly szyfrDtls?: RTCTransportStats['dtlsCipher'];
+  readonly rolaDtls?: RTCTransportStats['dtlsRole'];
+  readonly stanDtls: RTCTransportStats['dtlsState'];
+  readonly lokalnyFragmentNazwyUżytkownikaICE?: RTCTransportStats['iceLocalUsernameFragment'];
+  readonly rolaICE?: RTCTransportStats['iceRole'];
+  readonly stanICE?: RTCTransportStats['iceState'];
+  readonly idLokalnegoCertyfikatu?: RTCTransportStats['localCertificateId'];
+  readonly odebranePakiety?: RTCTransportStats['packetsReceived'];
+  readonly wysłanePakiety?: RTCTransportStats['packetsSent'];
+  readonly idZdalnegoCertyfikatu?: RTCTransportStats['remoteCertificateId'];
+  readonly zmianyWybranejParyKandydatów?: RTCTransportStats['selectedCandidatePairChanges'];
+  readonly idWybranejParyKandydatów?: RTCTransportStats['selectedCandidatePairId'];
+  readonly szyfrSRTP?: RTCTransportStats['srtpCipher'];
+  readonly wersjaTLS?: RTCTransportStats['tlsVersion'];
+  readonly sygnaturaCzasowa: RTCTransportStats['timestamp'];
+  readonly typ: RTCTransportStats['type'];
+}
+interface We_ClientQueryOptions {
+  uwzględnijNiekontrolowane?: ClientQueryOptions['includeUncontrolled'];
+  typ?: ClientQueryOptions['type'];
 }
 interface We_OpusEncoderConfig {
   złożoność?: OpusEncoderConfig['complexity'];

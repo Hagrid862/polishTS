@@ -96,7 +96,9 @@ export function pary(plik) {
     } else if (ts.isPropertyAssignment(węzeł) && (ts.isIdentifier(węzeł.name) || ts.isStringLiteral(węzeł.name))) {
       const v = węzeł.initializer;
       // Napisy liczą się tylko w tabelach tłumaczeń (same napisy), nie w opcjach typu `{ order: 'post' }`.
-      const tabela = węzeł.parent.properties.every((p) => ts.isPropertyAssignment(p) && ts.isStringLiteral(p.initializer));
+      // `typy: { długość: 'number' }` to opisy typów, nie tłumaczenia.
+      const opisTypów = ts.isPropertyAssignment(węzeł.parent.parent) && węzeł.parent.parent.name.getText() === 'typy';
+      const tabela = !opisTypów && węzeł.parent.properties.every((p) => ts.isPropertyAssignment(p) && ts.isStringLiteral(p.initializer));
       const angielskie = ts.isStringLiteral(v) ? (tabela ? v.text : undefined)
         : ts.isPropertyAccessExpression(v) ? v.name.text
         : ts.isArrowFunction(v) || ts.isFunctionExpression(v) ? wołana(v.body)

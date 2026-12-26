@@ -112,8 +112,8 @@ Tak działają nazwy polskie: metoda pod polską nazwą (\`naCiągLokalny\`), ko
 
 ## Co zostaje po angielsku
 
-- Nazwy przekazywane dosłownie: rozszerzenia WebGL, zapis JSON z WebAuthn, JWK i Web Push, identyfikatory statystyk WebRTC, konfiguracja GYP (\`process.config\`).
-- To, co silnik lub język czyta po nazwie: \`then\`, \`handleEvent\`, \`length\` obiektu tablicopodobnego, operacje na zbiorach, kontekst dekoratorów, \`import.meta\`, \`arguments\`.
+- Nazwy przekazywane dosłownie: zapis JSON z WebAuthn, JWK i Web Push, konfiguracja GYP (\`process.config\`).
+- To, co silnik lub język czyta po nazwie: \`then\`, \`handleEvent\`, \`length\` obiektu tablicopodobnego, operacje na zbiorach, kontekst dekoratorów, \`import.meta\`, \`arguments\` (zwykłe obiekty bez własnego prototypu).
 - Pełna lista pól z powodami: \`tools/zostaje.mjs\` (klucz \`wbudowane\`); pilnuje jej \`node tools/pokrycie.mjs wbudowane\`.
 - \`require\`, \`module\`, \`exports\`, \`__dirname\`, \`__filename\`: istnieją tylko w modułach CommonJS, nie w \`globalThis\`.
 - Nazwy standardów takie same po polsku (np. \`URL\`, \`JSON\`, \`CSS\`, \`status\`).
@@ -157,7 +157,7 @@ ${Object.entries(TABELE_NODE['emiter']!.aliasy).map(([polska, angielska]) => `  
 }
 
 declare global {
-${deklaracje(Object.fromEntries(Object.entries(tabeleNode).filter(([, t]) => !t.typ.startsWith('NodeJS.'))))}}
+${deklaracje(Object.fromEntries(Object.entries(tabeleNode).filter(([, t]) => !t.typ.includes('.'))))}}
 
 declare global {
   namespace NodeJS {
@@ -171,6 +171,9 @@ ${Object.values(tabeleNode).filter((t) => t.typ.startsWith('NodeJS.')).map((t) =
   }
 }
 
+${['tty', 'net'].map((moduł) => `declare module '${moduł}' {
+${Object.values(tabeleNode).filter((t) => t.typ.startsWith(`${moduł}.`)).map((t) => interfejs(t.typ.slice(moduł.length + 1), t.typ.slice(moduł.length + 1), t)).join('')}}
+`).join('\n')}
 // Klasy z modułu \`stream\` implementują interfejsy wyżej, więc dostają te same nazwy.
 declare module 'stream' {
 ${klasaStrumienia('Readable', ['strumieńOdczytu'])}

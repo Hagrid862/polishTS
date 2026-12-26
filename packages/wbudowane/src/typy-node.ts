@@ -125,6 +125,66 @@ declare global {
   }
 }
 
+declare module 'tty' {
+    interface ReadStream {
+      czySurowy: ReadStream['isRaw'];
+      ustawTrybSurowy: ReadStream['setRawMode'];
+    }
+    interface WriteStream {
+      wyczyśćWiersz: WriteStream['clearLine'];
+      wyczyśćEkranWDół: WriteStream['clearScreenDown'];
+      przenieśKursorDo: WriteStream['cursorTo'];
+      przesuńKursor: WriteStream['moveCursor'];
+      pobierzGłębięKolorów: WriteStream['getColorDepth'];
+      maKolory: WriteStream['hasColors'];
+      pobierzRozmiarOkna: WriteStream['getWindowSize'];
+      kolumny: WriteStream['columns'];
+      liczbaWierszy: WriteStream['rows'];
+    }
+}
+
+declare module 'net' {
+    interface Socket {
+      zapisz: Socket['write'];
+      zakończ: Socket['end'];
+      podłącz: Socket['connect'];
+      zniszczWkrótce: Socket['destroySoon'];
+      zresetujIZniszcz: Socket['resetAndDestroy'];
+      ustawBezOpóźnienia: Socket['setNoDelay'];
+      ustawPodtrzymywanie: Socket['setKeepAlive'];
+      pobierzTypUsługi: Socket['getTypeOfService'];
+      ustawTypUsługi: Socket['setTypeOfService'];
+      adresKontaktowy: Socket['address'];
+      ustawLimitCzasu: Socket['setTimeout'];
+      adresyPróbowanePrzyWyborzeRodziny: Socket['autoSelectFamilyAttemptedAddresses'];
+      rozmiarBufora: Socket['bufferSize'];
+      odczytaneBajty: Socket['bytesRead'];
+      zapisaneBajty: Socket['bytesWritten'];
+      łączenie: Socket['connecting'];
+      oczekujący: Socket['pending'];
+      zniszczony: Socket['destroyed'];
+      adresLokalny: Socket['localAddress'];
+      portLokalny: Socket['localPort'];
+      rodzinaLokalna: Socket['localFamily'];
+      stanGotowości: Socket['readyState'];
+      adresZdalny: Socket['remoteAddress'];
+      rodzinaZdalna: Socket['remoteFamily'];
+      portZdalny: Socket['remotePort'];
+      limitCzasu: Socket['timeout'];
+    }
+    interface Server {
+      nasłuchuj: Server['listen'];
+      zamknij: Server['close'];
+      adresKontaktowy: Server['address'];
+      pobierzLiczbęPołączeń: Server['getConnections'];
+      podtrzymajProces: Server['ref'];
+      niePodtrzymujProcesu: Server['unref'];
+      maksLiczbaPołączeń: Server['maxConnections'];
+      liczbaPołączeń: Server['connections'];
+      czyNasłuchuje: Server['listening'];
+    }
+}
+
 // Klasy z modułu `stream` implementują interfejsy wyżej, więc dostają te same nazwy.
 declare module 'stream' {
   interface Readable {

@@ -71,7 +71,7 @@ Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 245 z 259 nazw publicznego API (mierzone: `axios`, `AxiosInstance`, `AxiosRequestConfig`, `AxiosResponse`, `AxiosError`, `typy axios`, `opcje i wyniki axios`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 246 z 259 nazw publicznego API (mierzone: `axios`, `AxiosInstance`, `AxiosRequestConfig`, `AxiosResponse`, `AxiosError`, `typy axios`, `opcje i wyniki axios`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -81,12 +81,11 @@ Polską nazwę ma 245 z 259 nazw publicznego API (mierzone: `axios`, `AxiosInsta
 | `AxiosResponse` | 6 | 1 | 7 |
 | `AxiosError` | 7 | 2 | 9 |
 | `typy axios` | 49 | 0 | 49 |
-| `opcje i wyniki axios` | 104 | 9 | 113 |
+| `opcje i wyniki axios` | 105 | 8 | 113 |
 
 - to samo słowo lub skrót po polsku: `adapter`, `transport`, `status`
 - wymaga tego protokół języka (Promise, `toJSON`): `toJSON`
 - wymaga tego protokół języka (`Error.name`, `toString`): `name`, `toString`
 - standardowe składowe `FormData` i formularza HTML, które axios woła lub czyta sam na przekazanym obiekcie: `append`, `submit`
-- nazwa klasy standardu WHATWG przekazywana dosłownie: `Blob`
 - Polskie pola mają obiekty z polskiego klienta (`domyślne`, konfiguracja w `przechwytywacze`, odpowiedzi i błędy), nie zwykła instancja z `axios.create()`.
 <!-- /po-angielsku -->

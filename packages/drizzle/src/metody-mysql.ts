@@ -6,7 +6,7 @@ import type { Przełożone } from '@polishts/klucze';
 import type { MySqlTable, SelectedFields } from 'drizzle-orm/mysql-core';
 import type { MySqlPreparedQueryConfig, MySqlQueryResultHKT, MySqlTransaction, MySqlTransactionConfig, PreparedQueryHKTBase } from 'drizzle-orm/mysql-core/session';
 import type { MySqlRelationalQuery } from 'drizzle-orm/mysql-core/query-builders/query';
-import type { PolskieZapytanie, TRANSAKCJI, ZapytaniePoAngielsku } from './konfiguracja.js';
+import type { BudowniczyWyrażeniaMySql, PamięćZapytań, PolskieZapytanie, TRANSAKCJI, ZapytaniePoAngielsku } from './konfiguracja.js';
 import type { ZPolskimiZapytaniami } from './metody.js';
 
 declare module 'drizzle-orm/mysql-core/db' {
@@ -30,6 +30,9 @@ declare module 'drizzle-orm/mysql-core/db' {
     zapytanie: MySqlDatabase<TQueryResult, TPreparedQueryHKT, TFullSchema, TSchema>['query'];
     wykonaj: MySqlDatabase<TQueryResult, TPreparedQueryHKT, TFullSchema, TSchema>['execute'];
     zWyrażeniami: ZPolskimiZapytaniami<MySqlDatabase<TQueryResult, TPreparedQueryHKT, TFullSchema, TSchema>['with']>;
+    $wyrażenie: BudowniczyWyrażeniaMySql;
+    $zlicz: MySqlDatabase<TQueryResult, TPreparedQueryHKT, TFullSchema, TSchema>['$count'];
+    $pamięć: PamięćZapytań<MySqlDatabase<TQueryResult, TPreparedQueryHKT, TFullSchema, TSchema>['$cache']>;
   }
 }
 
@@ -75,6 +78,7 @@ declare module 'drizzle-orm/mysql-core/query-builders/query-builder' {
     wybierz: this['select'];
     wybierzUnikalne: this['selectDistinct'];
     zWyrażeniami: ZPolskimiZapytaniami<this['with']>;
+    $wyrażenie: BudowniczyWyrażeniaMySql;
   }
 }
 

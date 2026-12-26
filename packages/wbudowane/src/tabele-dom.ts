@@ -15,6 +15,17 @@ const nasłuch = (opcje: string): string =>
   `<C extends EventTarget, K extends string>(this: C, rodzaj: K, nasłuch: ((this: C, zdarzenie: ZdarzenieDla<K, C>) => unknown) | EventListenerObject | null, opcje?: boolean | ${opcje} | polskie.We_${opcje}) => void`;
 
 export const TABELE_DOM: Record<string, Tabela> = {
+  // Przestarzałe `window.styleMedia`; jego prototyp nie ma globalnej nazwy.
+  multimediaStylów: {
+    typ: 'StyleMedia',
+    częściowa: true,
+    obiekt: () => {
+      const multimedia = (globalThis as any).styleMedia;
+      const prototypMultimediów = multimedia && Object.getPrototypeOf(multimedia);
+      return prototypMultimediów === Object.prototype ? undefined : prototypMultimediów;
+    },
+    aliasy: { typ: 'type', dopasujNośnik: 'matchMedium' },
+  },
   celZdarzeń: {
     typ: 'EventTarget',
     obiekt: prototyp('EventTarget'),

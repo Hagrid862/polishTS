@@ -4,6 +4,11 @@ import './typy.js';
 import type { ZdarzenieDla } from './zdarzenia-dom.js';
 
 declare global {
+    interface StyleMedia {
+      typ: StyleMedia['type'];
+      dopasujNośnik: StyleMedia['matchMedium'];
+    }
+
     interface EventTarget {
       dodajNasłuch: <C extends EventTarget, K extends string>(this: C, rodzaj: K, nasłuch: ((this: C, zdarzenie: ZdarzenieDla<K, C>) => unknown) | EventListenerObject | null, opcje?: boolean | AddEventListenerOptions | polskie.We_AddEventListenerOptions) => void;
       usuńNasłuch: <C extends EventTarget, K extends string>(this: C, rodzaj: K, nasłuch: ((this: C, zdarzenie: ZdarzenieDla<K, C>) => unknown) | EventListenerObject | null, opcje?: boolean | EventListenerOptions | polskie.We_EventListenerOptions) => void;

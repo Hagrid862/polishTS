@@ -102,6 +102,10 @@ export {
   ZodError as BłądWalidacji,
   prettifyError as czytelnyBłąd,
   treeifyError as drzewoBłędów,
+  // Symbole typów dla `brand` i rejestrów (`z.registry<{ opis: z.$wyjście }>()`).
+  $brand as $marka,
+  $input as $wejście,
+  $output as $wyjście,
 } from 'zod';
 export * from './reszta.js';
 export * from './dodatki.js';

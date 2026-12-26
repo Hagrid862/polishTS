@@ -83,6 +83,28 @@ declare global {
       zZamienionym: ReadonlyArray<T>['with'];
     }
 
+    interface TemplateStringsArray {
+      readonly surowe: TemplateStringsArray['raw'];
+    }
+
+    interface ArrayBufferView<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike> {
+      readonly bufor: TArrayBuffer;
+      readonly długośćBajtów: number;
+      readonly przesunięcieBajtów: number;
+    }
+
+    interface GeneratorFunction {
+      readonly nazwa: string;
+      readonly długość: number;
+      readonly prototyp: Generator;
+    }
+
+    interface AsyncGeneratorFunction {
+      readonly nazwa: string;
+      readonly długość: number;
+      readonly prototyp: AsyncGenerator;
+    }
+
     interface ArrayConstructor {
       jestTablicą: ArrayConstructor['isArray'];
       z: ArrayConstructor['from'];

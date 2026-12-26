@@ -9,6 +9,7 @@ import { Duplex } from 'node:stream';
 import { zainstaluj, zainstalujMetodę, zainstalujOpakowania, zainstalujWygenerowane } from './instalacja.js';
 import { zainstalujRęczne, zarejestrujGlobalne, zarejestrujKształty } from './opcje.js';
 import { TABELE_NODE, TABELE_STRUMIENI } from './tabele-node.js';
+import { spolszcz } from '@polishts/klucze';
 import { przełóżZdarzenie, ZDARZENIA_NODE } from './zdarzenia.js';
 
 export * from './index.js';
@@ -51,6 +52,27 @@ for (const [polska, angielska] of Object.entries(BŁĄD_SYSTEMOWY)) {
   });
 }
 zainstalujWygenerowane(CELE, ZMIENNE);
+
+// Części wyniku `WzorzecURL.wykonaj` (`wynik.ścieżka.grupy`); ten interfejs jest tylko w module `url`,
+// więc nie obejmują go tabele generowane z nazw globalnych.
+declare module 'url' {
+  interface URLPatternComponentResult {
+    readonly wejście: URLPatternComponentResult['input'];
+    readonly grupy: URLPatternComponentResult['groups'];
+  }
+}
+const CZĘŚĆ_WZORCA = { wejście: 'input', grupy: 'groups' } as const;
+const wzorzec = (globalThis as any).URLPattern?.prototype;
+for (const klucz of wzorzec ? ['exec', 'wykonaj'] : []) {
+  const wykonaj = wzorzec[klucz];
+  const zCzęściami = function (this: unknown, ...argumenty: unknown[]) {
+    const wynik = Reflect.apply(wykonaj, this, argumenty) as Record<string, object> | null;
+    for (const część of wynik ? ['protocol', 'username', 'password', 'hostname', 'port', 'pathname', 'search', 'hash'] : []) spolszcz(wynik![część]!, CZĘŚĆ_WZORCA);
+    return wynik;
+  };
+  Object.defineProperty(wzorzec, klucz, { configurable: true, enumerable: false, writable: true, value: zCzęściami });
+}
+
 
 export const Bufor = Buffer;
 export type Bufor = Buffer;

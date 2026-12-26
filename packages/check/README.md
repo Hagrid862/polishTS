@@ -51,7 +51,7 @@ Pozycje wejściowe to indeksy UTF-16 (`przesunięcieZPozycji` przelicza wiersz i
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 56 z 56 nazw publicznego API (mierzone: `@polishts/check`, `PltsProject`, `Mapping`, `flagi pltsc`, `typy @polishts/check`, `opcje i wyniki @polishts/check`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 58 z 58 nazw publicznego API (mierzone: `@polishts/check`, `PltsProject`, `Mapping`, `flagi pltsc`, `typy @polishts/check`, `opcje i wyniki @polishts/check`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -60,7 +60,7 @@ Polską nazwę ma 56 z 56 nazw publicznego API (mierzone: `@polishts/check`, `Pl
 | `Mapping` | 4 | 0 | 4 |
 | `flagi pltsc` | 5 | 0 | 5 |
 | `typy @polishts/check` | 8 | 0 | 8 |
-| `opcje i wyniki @polishts/check` | 19 | 0 | 19 |
+| `opcje i wyniki @polishts/check` | 21 | 0 | 21 |
 
 - Polskie pola wyników (`plik`, `komunikat`, `wiersz`…) są niewyliczalne: `JSON.stringify` i rozkładanie `{...}` widzą tylko angielskie, które czyta rozszerzenie VS Code. Wartości (`'error'`, `'polish-keyword'`) zostają.
 <!-- /po-angielsku -->

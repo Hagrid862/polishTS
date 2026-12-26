@@ -94,12 +94,28 @@ W TypeScript takie nadpisanie jest publiczne (`protected` w podklasie zgłosi b�
 | `ParsujPlik`, `WalidatorRozmiaruPliku`, `WalidatorTypuPliku` | `plikWymagany`, `walidatory`, `maksRozmiar`, `typPliku`, `komunikatBłędu` |
 | `Kontroler`, `Wstrzykiwalny` | `ścieżka`, `wersja`, `zasięg`, `trwały` |
 | `DziennikKonsolowy`, `Dziennik` | `poziomyDziennika`, `sygnaturaCzasowa`, `przedrostek`, `jakoJson`, `kolory`, `kontekst` i pozostałe |
-| `utwórzAplikację` | `dziennik`, `przerwijPrzyBłędzie` |
+| `utwórzAplikację`, `FabrykaNest.utwórz*` | `dziennik`, `przerwijPrzyBłędzie`, `buforujDzienniki`, `parserTreści`, `surowaTreść`, `opcjeHttps`, `instrumentacja` i pozostałe |
 | `włączWersjonowanie` | `rodzaj`, `domyślnaWersja`, `nagłówek`, `klucz`, `wyodrębniacz`, `przedrostek` |
 | `ustawPrefiks`, `znajdź`, `rozwiąż` | `wyklucz`, `ścisły`, `każdy` |
 | `importy` z modułem dynamicznym | `moduł`, `globalny`, `importy`, `kontrolery`, `dostawcy`, `eksporty` |
 
 `Dziennik` ma metody `wypisz`, `błąd`, `ostrzeż`, `debuguj`, `szczegółowo` i `krytyczny`, a `pobierzAdapterHttp()` zwraca adapter z metodami `pobierz`, `dodaj`, `użyj`, `zamknij` itd.
+
+## `@nestjs/core`
+
+Klasy są te same (`Reflektor === Reflector`), więc wstrzykuje się je pod dowolną nazwą.
+
+| PolishTS | Nest |
+|---|---|
+| `FabrykaNest.utwórz`, `.utwórzKontekstAplikacji`, `.utwórzMikrousługę` | `NestFactory.create`, `.createApplicationContext`, `.createMicroservice` |
+| `OdwołanieModułu`: `znajdź`, `rozwiąż`, `utwórz`, `zbadaj` | `ModuleRef`: `get`, `resolve`, `create`, `introspect` |
+| `Reflektor`: `pobierz`, `pobierzWszystkieZNadpisaniem`, `utwórzDekorator` | `Reflector`: `get`, `getAllAndOverride`, `createDecorator` |
+| `GospodarzAdapteraHttp.adapterHttp.odpowiedz` | `HttpAdapterHost.httpAdapter.reply` |
+| `LeniwyŁadowaczModułów.załaduj`, `ModułRoutera.zarejestruj`, `UsługaOdkrywania` | `LazyModuleLoader.load`, `RouterModule.register`, `DiscoveryService` |
+| `STRAŻNIK_APLIKACJI`, `POTOK_APLIKACJI`, `FILTR_APLIKACJI`, `PRZECHWYTYWACZ_APLIKACJI` | `APP_GUARD`, `APP_PIPE`, `APP_FILTER`, `APP_INTERCEPTOR` |
+| `KontekstWykonania`: `przełączNaHttp().pobierzŻądanie()`, `pobierzObsługę`, `pobierzKlasę` | `ExecutionContext`: `switchToHttp().getRequest()`, `getHandler`, `getClass` |
+| `ObsługaWywołania.obsłuż` | `CallHandler.handle` |
+| `BazowyFiltrWyjątków.przechwyć` | `BaseExceptionFilter.catch` |
 
 ## Ograniczenia
 
@@ -114,18 +130,30 @@ W TypeScript takie nadpisanie jest publiczne (`protected` w podklasie zgłosi b�
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 475 z 497 nazw publicznego API (mierzone: `@nestjs/common`, `INestApplication`, `typy @nestjs/common`, `opcje i wyniki @nestjs/common`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 702 z 894 nazw publicznego API (mierzone: `@nestjs/common`, `INestApplication`, `@nestjs/core`, `NestFactory (obiekt)`, `ContextIdFactory (obiekt)`, `Reflector (obiekt)`, `RouterModule (obiekt)`, `DiscoveryService (obiekt)`, `kontekst wywołania`, `typy @nestjs/common`, `typy @nestjs/core`, `opcje i wyniki @nestjs/common`, `opcje i wyniki @nestjs/core`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `@nestjs/common` | 112 | 0 | 112 |
 | `INestApplication` | 25 | 0 | 25 |
+| `@nestjs/core` | 31 | 0 | 31 |
+| `NestFactory (obiekt)` | 3 | 0 | 3 |
+| `ContextIdFactory (obiekt)` | 3 | 0 | 3 |
+| `Reflector (obiekt)` | 1 | 0 | 1 |
+| `RouterModule (obiekt)` | 1 | 0 | 1 |
+| `DiscoveryService (obiekt)` | 1 | 0 | 1 |
+| `kontekst wywołania` | 16 | 0 | 16 |
 | `typy @nestjs/common` | 83 | 0 | 83 |
-| `opcje i wyniki @nestjs/common` | 255 | 22 | 277 |
+| `typy @nestjs/core` | 18 | 0 | 18 |
+| `opcje i wyniki @nestjs/common` | 256 | 21 | 277 |
+| `opcje i wyniki @nestjs/core` | 152 | 171 | 323 |
 
-- to samo słowo lub skrót po polsku: `host`, `id`, `separator`
-- wymaga tego protokół języka (Promise, `toJSON`): `prototype`
-- metoda interfejsu lub klasy bazowej, którą implementujesz, a Nest sam woła ją pod tą nazwą: `bindClientConnect`, `bindClientDisconnect`, `bindMessageHandlers`, `buildErrorMessage`, `closeClient`, `create`, `intercept`, `isValid`
+- to samo słowo lub skrót po polsku: `cors`, `host`, `id`, `separator`
+- wymaga tego protokół języka (Promise, `toJSON`): `prototype`, `toJSON`, `toString`
+- metoda interfejsu lub klasy bazowej, którą implementujesz, a Nest sam woła ją pod tą nazwą: `bindClientConnect`, `bindClientDisconnect`, `bindMessageHandlers`, `buildErrorMessage`, `closeClient`, `intercept`, `isValid`
 - prywatna składowa klasy Nest: `constructInjectionTokenString`, `createConfigurableModuleCls`, `createTypeProxy`, `matchesFileType`, `registerLocalInstanceRef`, `response`, `stream`, `thereAreNoFilesIn`, `validateFilesOrFile`, `validateOrThrow`
+- wnętrze Nest: kontener wstrzykiwania, graf, skanowanie i rozruch aplikacji (`NestContainer`, `GraphInspector`, `SerializedGraph`, `ExternalContextCreator`, `MiddlewareBuilder`, `NestApplication`); wołają je same paczki Nest, nie kod aplikacji: `addController`, `addDynamicMetadata`, `addDynamicModules`, `addExportedProviderOrModule`, `addGlobalModule`, `addImport`, `addInjectable`, `addModule`, `addProvider`, `applicationConfig`, `applyOptions`, `bindGlobalModuleToModule`, `bindGlobalScope`, `bindGlobalsToImports`, `contextOptions`, `createGuardsFn`, `createPipesFn`, `createServer`, `exchangeKeysForValues`, `flushLogsOnOverride`, `getContextModuleKey`, `getDynamicMetadataByToken`, `getHttpAdapterHostRef`, `getHttpAdapterRef`, `getInternalCoreModuleRef`, `getMetadata`, `getModuleByKey`, `getModuleCompiler`, `getModuleTokenFactory`, `getNodeById`, `getParamValue`, `getServedRoutes`, `getUnderlyingHttpServer`, `insertAttachedEnhancer`, `insertClassNode`, `insertEdge`, `insertEnhancerMetadataCache`, `insertEntrypoint`, `insertEntrypointDefinition`, `insertNode`, `insertOrphanedEnhancer`, `inspectInstanceWrapper`, `inspectModules`, `isGlobalModule`, `metadata`, `registerCoreModuleRef`, `registerHttpServer`, `registerModules`, `registerPartial`, `registerRequestProvider`, `registerRouter`, `registerRouterHooks`, `registerWsModule`, `removeModules`, `replace`, `replaceModule`, `selectContextModule`, `serializedGraph`, `setHttpAdapter`, `transformToResult`
+- prywatna albo chroniona składowa klasy `@nestjs/core`, której w aplikacji się nie dziedziczy: `activeShutdownSignals`, `appOptions`, `applyFunctionDecoratorIfRegistered`, `applyInstanceDecoratorIfRegistered`, `assertNotInPreviewMode`, `buildModules`, `builtModules`, `cachedScannedPrototypes`, `callBeforeShutdownHook`, `callBootstrapHook`, `callDestroyHook`, `callInitHook`, `callShutdownHook`, `config`, `container`, `contextModule`, `contextUtils`, `createLazyModulesContainer`, `deepCloneRoutes`, `dependenciesScanner`, `dispose`, `dynamicModulesMetadata`, `edges`, `enhancersMetadataCache`, `entrypoints`, `externalErrorProxy`, `filtersContextCreator`, `find`, `formatAddress`, `generateUuidByEdgeDefinition`, `getHostModuleKey`, `getModulesToTriggerHooksOn`, `getProtocol`, `getTargetModuleRef`, `globalFilters`, `globalGuards`, `globalInterceptors`, `globalModules`, `globalPipes`, `globalPrefix`, `globalPrefixOptions`, `globalRequestFilters`, `globalRequestGuards`, `globalRequestInterceptors`, `globalRequestPipes`, `graph`, `graphInspector`, `guardsConsumer`, `guardsContextCreator`, `handlerMetadataStorage`, `includeWhitelisted`, `initializationPromise`, `initialize`, `injector`, `insertClassNodes`, `insertClassToClassEdge`, `insertEnhancerEdge`, `insertModuleNode`, `insertModuleToModuleEdges`, `instanceLinksHost`, `instanceLoader`, `instantiateClass`, `interceptorsConsumer`, `interceptorsContextCreator`, `internalCoreModule`, `internalProvidersStorage`, `ioAdapter`, `isInitialized`, `isListening`, `isWsModuleRegistered`, `listenToShutdownSignals`, `microservices`, `microservicesModule`, `middlewareCollection`, `middlewareContainer`, `middlewareModule`, `moduleCompiler`, `moduleOverrides`, `modules`, `modulesContainer`, `modulesInBuild`, `nodes`, `pipesConsumer`, `pipesContextCreator`, `printInPreviewModeWarning`, `registerLoggerConfiguration`, `registerMiddleware`, `registerModulePathMetadata`, `resolvePerContext`, `routeInfoPathExtractor`, `routes`, `routesMapper`, `routesResolver`, `servedRoutes`, `setModule`, `shouldFlushLogsOnOverride`, `shouldInitOnPreview`, `shutdownCleanupRef`, `socketModule`, `unsubscribeFromProcessSignals`, `updateTargetModulesCache`, `versioningOptions`
 - Metody wymagane przez Nest (`canActivate`, `transform`, `onModuleInit`) i pola dostawców (`provide`, `useClass`) zostają. Polskie klucze opcji przyjmują polskie klasy, dekoratory i metody (`PotokWalidacji`, `Kontroler`, `włączWersjonowanie`), nie ich angielskie odpowiedniki. Metody klas Nest mają też polskie nazwy (`formatujKomunikat`, `czyWalidować`); w TypeScript nadpisanie metody chronionej pod polską nazwą musi być publiczne.
+- Klasy `@nestjs/core` to te same klasy pod polską nazwą (`OdwołanieModułu`, `Reflektor`, `FabrykaNest`). Poza pomiarem zostają m.in. `InstanceWrapper` (wynik `pobierzDostawców`), zagnieżdżone opcje `cors` i opcje transportów mikrousług.
 <!-- /po-angielsku -->

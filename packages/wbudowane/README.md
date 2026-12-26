@@ -53,8 +53,8 @@ Tak działają nazwy polskie: metoda pod polską nazwą (`naCiągLokalny`), kons
 
 ## Co zostaje po angielsku
 
-- Nazwy przekazywane dosłownie: rozszerzenia WebGL, zapis JSON z WebAuthn, JWK i Web Push, identyfikatory statystyk WebRTC, konfiguracja GYP (`process.config`).
-- To, co silnik lub język czyta po nazwie: `then`, `handleEvent`, `length` obiektu tablicopodobnego, operacje na zbiorach, kontekst dekoratorów, `import.meta`, `arguments`.
+- Nazwy przekazywane dosłownie: zapis JSON z WebAuthn, JWK i Web Push, konfiguracja GYP (`process.config`).
+- To, co silnik lub język czyta po nazwie: `then`, `handleEvent`, `length` obiektu tablicopodobnego, operacje na zbiorach, kontekst dekoratorów, `import.meta`, `arguments` (zwykłe obiekty bez własnego prototypu).
 - Pełna lista pól z powodami: `tools/zostaje.mjs` (klucz `wbudowane`); pilnuje jej `node tools/pokrycie.mjs wbudowane`.
 - `require`, `module`, `exports`, `__dirname`, `__filename`: istnieją tylko w modułach CommonJS, nie w `globalThis`.
 - Nazwy standardów takie same po polsku (np. `URL`, `JSON`, `CSS`, `status`).
@@ -64,6 +64,22 @@ Tak działają nazwy polskie: metoda pod polską nazwą (`naCiągLokalny`), kons
 ### `Array<T>`
 
 `naCiąg` → `toString`, `naCiągLokalny` → `toLocaleString`, `długość` → `length`, `naPozycji` → `at`, `złącz` → `concat`, `kopiujWewnątrz` → `copyWithin`, `wypełnij` → `fill`, `znajdź` → `find`, `znajdźIndeks` → `findIndex`, `znajdźOstatni` → `findLast`, `znajdźOstatniIndeks` → `findLastIndex`, `ostatniIndeks` → `lastIndexOf`, `indeks` → `indexOf`, `zdejmij` → `pop`, `dodaj` → `push`, `odwróć` → `reverse`, `zdejmijPierwszy` → `shift`, `dodajNaPoczątek` → `unshift`, `wytnij` → `slice`, `sortuj` → `sort`, `zmodyfikuj` → `splice`, `zawiera` → `includes`, `połącz` → `join`, `klucze` → `keys`, `pary` → `entries`, `wartości` → `values`, `dlaKażdego` → `forEach`, `filtruj` → `filter`, `spłaszcz` → `flat`, `mapujISpłaszcz` → `flatMap`, `mapuj` → `map`, `każdy` → `every`, `któryś` → `some`, `zredukuj` → `reduce`, `zredukujOdPrawej` → `reduceRight`, `odwrócona` → `toReversed`, `posortowana` → `toSorted`, `zmodyfikowana` → `toSpliced`, `zZamienionym` → `with`.
+
+### `TemplateStringsArray`
+
+`surowe` → `raw`.
+
+### `ArrayBufferView<TArrayBuffer extends ArrayBufferLike = ArrayBufferLike>`
+
+`bufor` → `buffer`, `długośćBajtów` → `byteLength`, `przesunięcieBajtów` → `byteOffset`.
+
+### `GeneratorFunction`
+
+`nazwa` → `name`, `długość` → `length`, `prototyp` → `prototype`.
+
+### `AsyncGeneratorFunction`
+
+`nazwa` → `name`, `długość` → `length`, `prototyp` → `prototype`.
 
 ### `ArrayConstructor`
 
@@ -205,6 +221,10 @@ Po angielsku: `port` (to samo słowo po polsku).
 
 ## DOM (`/dom`)
 
+### `StyleMedia`
+
+`typ` → `type`, `dopasujNośnik` → `matchMedium`.
+
 ### `EventTarget`
 
 `dodajNasłuch` → `addEventListener`, `usuńNasłuch` → `removeEventListener`, `wyślijZdarzenie` → `dispatchEvent`.
@@ -308,6 +328,22 @@ Po angielsku: 15 nazw, np. `asciiSlice` (wnętrze Node.js).
 ### `NodeJS.Immediate`
 
 `maReferencję` → `hasRef`, `podtrzymajProces` → `ref`, `niePodtrzymujProcesu` → `unref`.
+
+### `tty.ReadStream`
+
+`czySurowy` → `isRaw`, `ustawTrybSurowy` → `setRawMode`.
+
+### `tty.WriteStream`
+
+`wyczyśćWiersz` → `clearLine`, `wyczyśćEkranWDół` → `clearScreenDown`, `przenieśKursorDo` → `cursorTo`, `przesuńKursor` → `moveCursor`, `pobierzGłębięKolorów` → `getColorDepth`, `maKolory` → `hasColors`, `pobierzRozmiarOkna` → `getWindowSize`, `kolumny` → `columns`, `liczbaWierszy` → `rows`.
+
+### `net.Socket`
+
+`zapisz` → `write`, `zakończ` → `end`, `podłącz` → `connect`, `zniszczWkrótce` → `destroySoon`, `zresetujIZniszcz` → `resetAndDestroy`, `ustawBezOpóźnienia` → `setNoDelay`, `ustawPodtrzymywanie` → `setKeepAlive`, `pobierzTypUsługi` → `getTypeOfService`, `ustawTypUsługi` → `setTypeOfService`, `adresKontaktowy` → `address`, `ustawLimitCzasu` → `setTimeout`, `adresyPróbowanePrzyWyborzeRodziny` → `autoSelectFamilyAttemptedAddresses`, `rozmiarBufora` → `bufferSize`, `odczytaneBajty` → `bytesRead`, `zapisaneBajty` → `bytesWritten`, `łączenie` → `connecting`, `oczekujący` → `pending`, `zniszczony` → `destroyed`, `adresLokalny` → `localAddress`, `portLokalny` → `localPort`, `rodzinaLokalna` → `localFamily`, `stanGotowości` → `readyState`, `adresZdalny` → `remoteAddress`, `rodzinaZdalna` → `remoteFamily`, `portZdalny` → `remotePort`, `limitCzasu` → `timeout`.
+
+### `net.Server`
+
+`nasłuchuj` → `listen`, `zamknij` → `close`, `adresKontaktowy` → `address`, `pobierzLiczbęPołączeń` → `getConnections`, `podtrzymajProces` → `ref`, `niePodtrzymujProcesu` → `unref`, `maksLiczbaPołączeń` → `maxConnections`, `liczbaPołączeń` → `connections`, `czyNasłuchuje` → `listening`.
 
 ### `URLPattern`
 

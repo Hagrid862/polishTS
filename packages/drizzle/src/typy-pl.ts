@@ -1,5 +1,6 @@
 // Plik generowany przez tools/generuj-typy.mjs — nie edytuj ręcznie.
 export type {
+  $Type as $Typ,
   AnyColumn as DowolnaKolumna,
   AnyTable as DowolnaTabela,
   Assume as Załóż,

@@ -1,8 +1,9 @@
 import { Buffer } from 'node:buffer';
 import { EventEmitter } from 'node:events';
-import { Socket } from 'node:net';
+import { Server, Socket } from 'node:net';
 import { Readable, Writable } from 'node:stream';
 import { clearImmediate, clearTimeout, setImmediate, setTimeout } from 'node:timers';
+import { ReadStream, WriteStream } from 'node:tty';
 import type { Tabela } from './tabele.js';
 
 export const TABELE_NODE: Record<string, Tabela> = {
@@ -55,6 +56,44 @@ export const TABELE_NODE: Record<string, Tabela> = {
       return Object.getPrototypeOf(zadanie);
     },
     aliasy: { maReferencję: 'hasRef', podtrzymajProces: 'ref', niePodtrzymujProcesu: 'unref' },
+  },
+  // Klasy modułów `node:tty` i `node:net`, czyli m.in. `process.stdout` i gniazda serwerów.
+  terminalOdczytu: {
+    typ: 'tty.ReadStream', częściowa: true,
+    obiekt: () => ReadStream.prototype,
+    aliasy: { czySurowy: 'isRaw', ustawTrybSurowy: 'setRawMode' },
+  },
+  terminalZapisu: {
+    typ: 'tty.WriteStream', częściowa: true,
+    obiekt: () => WriteStream.prototype,
+    aliasy: {
+      wyczyśćWiersz: 'clearLine', wyczyśćEkranWDół: 'clearScreenDown', przenieśKursorDo: 'cursorTo', przesuńKursor: 'moveCursor',
+      pobierzGłębięKolorów: 'getColorDepth', maKolory: 'hasColors', pobierzRozmiarOkna: 'getWindowSize',
+      kolumny: 'columns', liczbaWierszy: 'rows',
+    },
+  },
+  gniazdoSieciowe: {
+    typ: 'net.Socket', częściowa: true,
+    obiekt: () => Socket.prototype,
+    aliasy: {
+      zapisz: 'write', zakończ: 'end', podłącz: 'connect', zniszczWkrótce: 'destroySoon', zresetujIZniszcz: 'resetAndDestroy',
+      ustawBezOpóźnienia: 'setNoDelay', ustawPodtrzymywanie: 'setKeepAlive', pobierzTypUsługi: 'getTypeOfService',
+      ustawTypUsługi: 'setTypeOfService', adresKontaktowy: 'address', ustawLimitCzasu: 'setTimeout',
+      adresyPróbowanePrzyWyborzeRodziny: 'autoSelectFamilyAttemptedAddresses', rozmiarBufora: 'bufferSize',
+      odczytaneBajty: 'bytesRead', zapisaneBajty: 'bytesWritten', łączenie: 'connecting', oczekujący: 'pending',
+      zniszczony: 'destroyed', adresLokalny: 'localAddress', portLokalny: 'localPort', rodzinaLokalna: 'localFamily',
+      stanGotowości: 'readyState', adresZdalny: 'remoteAddress', rodzinaZdalna: 'remoteFamily', portZdalny: 'remotePort',
+      limitCzasu: 'timeout',
+    },
+  },
+  serwerSieciowy: {
+    typ: 'net.Server', częściowa: true,
+    obiekt: () => Server.prototype,
+    aliasy: {
+      nasłuchuj: 'listen', zamknij: 'close', adresKontaktowy: 'address', pobierzLiczbęPołączeń: 'getConnections',
+      podtrzymajProces: 'ref', niePodtrzymujProcesu: 'unref', maksLiczbaPołączeń: 'maxConnections',
+      liczbaPołączeń: 'connections', czyNasłuchuje: 'listening',
+    },
   },
   wzorzecURL: {
     typ: 'URLPattern',

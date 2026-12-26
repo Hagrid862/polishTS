@@ -69,13 +69,13 @@ Po zaimportowaniu paczki pierwszy wiersz błędu zapytania jest po polsku (`Nie 
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 201 z 205 nazw publicznego API (mierzone: `@testing-library/react`, `typy @testing-library/react`, `opcje i wyniki @testing-library/react`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 249 z 253 nazw publicznego API (mierzone: `@testing-library/react`, `typy @testing-library/react`, `opcje i wyniki @testing-library/react`). Składowe, klucze opcji i pola wyników liczone są po nazwie; powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `@testing-library/react` | 77 | 0 | 77 |
 | `typy @testing-library/react` | 66 | 0 | 66 |
-| `opcje i wyniki @testing-library/react` | 58 | 4 | 62 |
+| `opcje i wyniki @testing-library/react` | 106 | 4 | 110 |
 
 - tych właściwości szuka sam React w elemencie przekazanym do `render`: `children`, `key`, `props`
 - metody o tej nazwie szuka sam język przy zamianie obiektu na tekst: `toString`

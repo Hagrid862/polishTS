@@ -1,6 +1,9 @@
 /** Tabele i kolumny SQLite. Działa z każdym sterownikiem SQLite z drizzle-orm. */
 import './metody.js';
 import './pola.js';
+import type { BaseSQLiteDatabase, SQLiteWithReplicas } from 'drizzle-orm/sqlite-core';
+import { getTableConfig, getViewConfig, withReplicas } from 'drizzle-orm/sqlite-core';
+import { konfiguracjaTabeli, konfiguracjaWidoku, zReplikami as repliki, type KonfiguracjaWidokuPoPolsku } from './obiekty-dialektow.js';
 import {
   blob,
   customType,
@@ -43,9 +46,6 @@ export {
   uniqueIndex as indeksUnikalny,
   check as sprawdzenie,
   alias as aliasTabeli,
-  getTableConfig as pobierzKonfiguracjęTabeli,
-  getViewConfig as pobierzKonfiguracjęWidoku,
-  withReplicas as zReplikami,
 } from 'drizzle-orm/sqlite-core';
 // `view` to ta sama funkcja co `sqliteView`, a `int` co `integer`.
 // @tłumaczy view int
@@ -80,3 +80,88 @@ export const kluczZłożony: typeof primaryKey & ((opcje: { nazwa?: string; kolu
 export const kluczObcy: typeof foreignKey & ((opcje: { nazwa?: string; kolumny: Kolumny; kolumnyObce: Kolumny }) => ForeignKeyBuilder) = zOpcjami(foreignKey);
 /** Własny typ kolumny; definicję można podać jako `typDanych`, `doSterownika`, `zeSterownika`. */
 export const typWłasny: typeof customType & (<T extends CustomTypeValues = CustomTypeValues>(definicja: Przełożone<CustomTypeParams<T>, typeof OPCJE>) => ReturnType<typeof customType<T>>) = zOpcjami(customType);
+
+// Konfiguracje i repliki oddają zwykłe obiekty, więc dostają polskie pola przy wywołaniu.
+// @tłumaczy getTableConfig getViewConfig withReplicas
+export const pobierzKonfiguracjęTabeli = konfiguracjaTabeli(getTableConfig);
+export const pobierzKonfiguracjęWidoku = konfiguracjaWidoku(getViewConfig) as <N extends string, I extends boolean = boolean>(widok: Parameters<typeof getViewConfig<N, I>>[0]) => KonfiguracjaWidokuPoPolsku<ReturnType<typeof getViewConfig<N, I>>>;
+/** `withReplicas`; obok angielskich nazw ma `wybierz`, `dodaj`, `transakcja`, `$główna` i `$repliki`. */
+export const zReplikami = repliki(withReplicas) as <Q extends BaseSQLiteDatabase<any, any, any, any>>(
+  główna: Q,
+  repliki: [Q, ...Q[]],
+  wybierzReplikę?: (repliki: Q[]) => Q,
+) => SQLiteWithReplicas<Q> & { readonly $główna: Q; readonly $repliki: Q[] };
+
+export {
+  extractUsedTable as wyodrębnijUżytąTabelę,
+  uniqueKeyName as nazwaKluczaUnikalnego,
+} from 'drizzle-orm/sqlite-core';
+
+// Klasy dialektu: te same obiekty co w drizzle-orm, więc `instanceof` działa z oboma nazwami.
+export {
+  CheckBuilder as BudowniczySprawdzenia,
+  Check as Sprawdzenie,
+  SQLiteBigIntBuilder as BudowniczyKolumnyDużejLiczbySQLite,
+  SQLiteBigInt as KolumnaDużejLiczbySQLite,
+  SQLiteBlobJsonBuilder as BudowniczyKolumnyBinarnejJsonSQLite,
+  SQLiteBlobJson as KolumnaBinarnaJsonSQLite,
+  SQLiteBlobBufferBuilder as BudowniczyKolumnyBinarnejBuforaSQLite,
+  SQLiteBlobBuffer as KolumnaBinarnaBuforaSQLite,
+  SQLiteColumnBuilder as BudowniczyKolumnySQLite,
+  SQLiteColumn as KolumnaSQLite,
+  SQLiteCustomColumnBuilder as BudowniczyKolumnyWłasnejSQLite,
+  SQLiteCustomColumn as KolumnaWłasnaSQLite,
+  SQLiteBaseIntegerBuilder as BudowniczyKolumnyBazowejCałkowitejSQLite,
+  SQLiteBaseInteger as KolumnaBazowaCałkowitaSQLite,
+  SQLiteIntegerBuilder as BudowniczyKolumnyCałkowitejSQLite,
+  SQLiteInteger as KolumnaCałkowitaSQLite,
+  SQLiteTimestampBuilder as BudowniczyKolumnyZnacznikaCzasuSQLite,
+  SQLiteTimestamp as KolumnaZnacznikaCzasuSQLite,
+  SQLiteBooleanBuilder as BudowniczyKolumnyLogicznejSQLite,
+  SQLiteBoolean as KolumnaLogicznaSQLite,
+  SQLiteNumericBuilder as BudowniczyKolumnyNumerycznejSQLite,
+  SQLiteNumeric as KolumnaNumerycznaSQLite,
+  SQLiteNumericNumberBuilder as BudowniczyKolumnyNumerycznejJakoLiczbaSQLite,
+  SQLiteNumericNumber as KolumnaNumerycznaJakoLiczbaSQLite,
+  SQLiteNumericBigIntBuilder as BudowniczyKolumnyNumerycznejJakoDużaLiczbaSQLite,
+  SQLiteNumericBigInt as KolumnaNumerycznaJakoDużaLiczbaSQLite,
+  SQLiteRealBuilder as BudowniczyKolumnyRzeczywistejSQLite,
+  SQLiteReal as KolumnaRzeczywistaSQLite,
+  SQLiteTextBuilder as BudowniczyKolumnyTekstowejSQLite,
+  SQLiteText as KolumnaTekstowaSQLite,
+  SQLiteTextJsonBuilder as BudowniczyKolumnyTekstowejJsonSQLite,
+  SQLiteTextJson as KolumnaTekstowaJsonSQLite,
+  BaseSQLiteDatabase as BazowaBazaDanychSQLite,
+  SQLiteDialect as DialektSQLite,
+  SQLiteSyncDialect as SynchronicznyDialektSQLite,
+  SQLiteAsyncDialect as AsynchronicznyDialektSQLite,
+  ForeignKeyBuilder as BudowniczyKluczaObcego,
+  ForeignKey as KluczObcy,
+  IndexBuilderOn as BudowniczyKolumnIndeksu,
+  IndexBuilder as BudowniczyIndeksu,
+  Index as Indeks,
+  PrimaryKeyBuilder as BudowniczyKluczaGłównego,
+  PrimaryKey as KluczGłówny,
+  SQLiteDeleteBase as BazaKasowaniaSQLite,
+  SQLiteInsertBuilder as BudowniczyWstawianiaSQLite,
+  SQLiteInsertBase as BazaWstawianiaSQLite,
+  QueryBuilder as BudowniczyZapytań,
+  SQLiteSelectBuilder as BudowniczyWyboruSQLite,
+  SQLiteSelectQueryBuilderBase as BazaBudowniczegoZapytaniaWyboruSQLite,
+  SQLiteSelectBase as BazaWyboruSQLite,
+  SQLiteUpdateBuilder as BudowniczyPoprawianiaSQLite,
+  SQLiteUpdateBase as BazaPoprawianiaSQLite,
+  ExecuteResultSync as SynchronicznyWynikWykonania,
+  SQLitePreparedQuery as PrzygotowaneZapytanieSQLite,
+  SQLiteSession as SesjaSQLite,
+  SQLiteTransaction as TransakcjaSQLite,
+  SQLiteTable as TabelaSQLite,
+  UniqueConstraintBuilder as BudowniczyOgraniczeniaUnikalności,
+  UniqueOnConstraintBuilder as BudowniczyKolumnOgraniczeniaUnikalności,
+  UniqueConstraint as OgraniczenieUnikalności,
+  ViewBuilderCore as RdzeńBudowniczegoWidoku,
+  ViewBuilder as BudowniczyWidoku,
+  ManualViewBuilder as RęcznyBudowniczyWidoku,
+  SQLiteView as WidokSQLite,
+} from 'drizzle-orm/sqlite-core';
+export type * from './typy-sqlite.js';

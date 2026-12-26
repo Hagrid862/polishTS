@@ -131,13 +131,18 @@ export function nazywanie(ręczne) {
  * Kształty, których pól z zasady nie tłumaczymy, z powodem. Tę samą listę (imiennie) ma
  * `tools/zostaje.mjs`, a `pokrycie.mjs` sprawdza, że się zgadzają.
  */
-export const BEZ_TŁUMACZENIA = /^(RTC\w*Stats|ANGLE_\w+|EXT_\w+|OES_\w+|OVR_\w+|KHR_\w+|WEBGL_\w+|\w+JSON|JsonWebKey|RsaOtherPrimesInfo|CredentialPropertiesOutput|NodeJS\.ProcessConfig|PromiseLike|ArrayLike|ArrayBufferView|ConcatArray|ReadonlySetLike|EventListenerObject|IArguments|TemplateStringsArray|ImportMeta|ImportCallOptions|CallableFunction|NewableFunction|WeakKeyTypes|ArrayBufferTypes|WebAssembly\.ValueTypeMap|HTMLTableDataCellElement|HTMLTableHeaderCellElement|StyleMedia|GeneratorFunction|GeneratorFunctionConstructor|AsyncGeneratorFunction|AsyncGeneratorFunctionConstructor|NodeJS\.GCOptions|NodeJS\.RequireResolveOptions|NodeJS\.RequireResolve|ClientQueryOptions|[\w.]*Registry|\w*Decorator(Context|Target|Result))$/;
+export const BEZ_TŁUMACZENIA = /^(\w+JSON|JsonWebKey|RsaOtherPrimesInfo|CredentialPropertiesOutput|NodeJS\.ProcessConfig|PromiseLike|ArrayLike|ArrayBufferView|ConcatArray|ReadonlySetLike|EventListenerObject|IArguments|TemplateStringsArray|ImportMeta|ImportCallOptions|CallableFunction|NewableFunction|WeakKeyTypes|ArrayBufferTypes|WebAssembly\.ValueTypeMap|HTMLTableDataCellElement|HTMLTableHeaderCellElement|StyleMedia|GeneratorFunction|GeneratorFunctionConstructor|AsyncGeneratorFunction|AsyncGeneratorFunctionConstructor|NodeJS\.RequireResolveOptions|NodeJS\.RequireResolve|[\w.]*Registry|\w*Decorator(Context|Target|Result))$/;
+
+/** Słowniki, które są wartościami `RTCStatsReport`. */
+export const STATYSTYKI = ['RTCStats', 'RTCIceCandidatePairStats', 'RTCInboundRtpStreamStats', 'RTCOutboundRtpStreamStats', 'RTCReceivedRtpStreamStats', 'RTCRtpStreamStats', 'RTCSentRtpStreamStats', 'RTCTransportStats'];
 
 const ITERATORY = /^(Iterable|IterableIterator|Iterator|IteratorObject|ArrayIterator|MapIterator|SetIterator|AsyncIterable|AsyncIterableIterator|AsyncIterator|AsyncIteratorObject|RegExpStringIterator|SegmentIterator|Intl\.SegmentIterator|NodeJS\.Iterator|NodeJS\.AsyncIterator)$/;
 /** Typ deklaruje ogólny kształt, a silnik zwraca albo przyjmuje także jego odmiany. */
 const ODMIANY = {
   Algorithm: ['RTCCertificateExpiration'],
   KeyAlgorithm: ['AesKeyAlgorithm', 'EcKeyAlgorithm', 'HmacKeyAlgorithm', 'RsaHashedKeyAlgorithm', 'RsaKeyAlgorithm'],
+  // `getExtension('OES_draw_buffers_indexed')` nie ma w `lib.dom` własnego przeciążenia.
+  OES_vertex_array_object: ['OES_draw_buffers_indexed'],
 };
 /** Globalne interfejsy, które składowe biorą z klasy modułu Node.js (`lib.dom` ich nie ma). */
 const Z_KLAS_MODUŁÓW = ['URLPattern'];
@@ -311,6 +316,11 @@ export function użycia() {
     zOpisu(f);
     f.statyczne.forEach(zOpisu);
   }
+  // Wartości `RTCStatsReport` mają w typach `any`; nazywa je ręczne opakowanie `getStats` w `dom.ts`.
+  for (const nazwa of STATYSTYKI) zaznacz(nazwa, 'zwraca');
+  // `globalThis.gc` i `clients.matchAll` mają ręczne opakowania w `node.ts` i `dom.ts`.
+  zaznacz('NodeJS.GCOptions', 'we');
+  zaznacz('ClientQueryOptions', 'we');
   // Nasłuch ma ręczne opakowanie w `dom.ts`.
   zaznacz('AddEventListenerOptions', 'we');
   zaznacz('EventListenerOptions', 'we');
