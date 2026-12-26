@@ -85,13 +85,16 @@ export declare const App: FC<{ tytuł: string }>;
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 57 z 59 nazw publicznego API (mierzone: `react`, `react-dom`, `react-dom/client`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 299 z 301 nazw publicznego API (mierzone: `react`, `react-dom`, `react-dom/client`, `typy react`, `typy react-dom`, `typy react-dom/client`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `react` | 41 | 2 | 43 |
 | `react-dom` | 14 | 0 | 14 |
 | `react-dom/client` | 2 | 0 | 2 |
+| `typy react` | 222 | 0 | 222 |
+| `typy react-dom` | 13 | 0 | 13 |
+| `typy react-dom/client` | 7 | 0 | 7 |
 
 - to samo słowo lub skrót po polsku: `Fragment`, `Profiler`
 - Atrybuty JSX (`onClick`, `className`, `style`) zostają: to DOM, którego oczekuje React.

@@ -165,6 +165,7 @@ export interface Odpowiedź extends Response, Omit<Aliasy<Response, typeof ODPOW
 }
 
 export type Dalej = NextFunction;
+/** `Handler`. @tłumaczy Handler */
 export type Obsługa = (żądanie: Żądanie, odpowiedź: Odpowiedź, dalej: Dalej) => unknown;
 export type ObsługaBłędu = (błąd: any, żądanie: Żądanie, odpowiedź: Odpowiedź, dalej: Dalej) => unknown;
 
@@ -185,6 +186,7 @@ export interface MetodyPolskie {
   użyj(...obsługi: (Ścieżka | Obsługa | ObsługaBłędu | Router | express.RequestHandler)[]): this;
 }
 
+/** `Application`. @tłumaczy Application */
 export type Aplikacja = Express & MetodyPolskie & Aliasy<Express, typeof APLIKACJA> & { nasłuchuj: Express['listen'] };
 export type Trasownik = Router & MetodyPolskie & Aliasy<Router, typeof TRASOWNIK>;
 
@@ -320,3 +322,4 @@ export {
   request as prototypŻądania,
   response as prototypOdpowiedzi,
 } from 'express';
+export type * from './typy-pl.js';

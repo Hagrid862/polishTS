@@ -244,11 +244,12 @@ Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 257 z 257 nazw publicznego API (mierzone: `date-fns`, `Duration`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 531 z 532 nazw publicznego API (mierzone: `date-fns`, `Duration`, `typy date-fns`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `date-fns` | 250 | 0 | 250 |
 | `Duration` | 7 | 0 | 7 |
+| `typy date-fns` | 274 | 1 | 275 |
 
 <!-- /po-angielsku -->

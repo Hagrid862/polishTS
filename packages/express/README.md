@@ -27,7 +27,7 @@ Domyślna strona 404 aplikacji z `utwórzAplikację` mówi `Nie znaleziono: GET 
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 151 z 156 nazw publicznego API (mierzone: `express`, `Application`, `Request`, `Response`, `Router`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 169 z 175 nazw publicznego API (mierzone: `express`, `Application`, `Request`, `Response`, `Router`, `typy express`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -36,6 +36,7 @@ Polską nazwę ma 151 z 156 nazw publicznego API (mierzone: `express`, `Applicat
 | `Request` | 30 | 3 | 33 |
 | `Response` | 25 | 2 | 27 |
 | `Router` | 34 | 0 | 34 |
+| `typy express` | 18 | 1 | 19 |
 
 - to samo słowo lub skrót po polsku: `host`, `ip`, `status`
 - nazwy formatów i standardów (email, UUID, IPv4, JSON…): `jsonp`, `xhr`

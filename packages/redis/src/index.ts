@@ -162,3 +162,4 @@ export function utwórzKlienta<
   return spolszcz(createClient(angielskie as typeof opcje)) as unknown as ZPolskimiNazwami<RedisClientType<M, F, S, RESP, T>>;
 }
 export * from './reszta.js';
+export type * from './typy-pl.js';

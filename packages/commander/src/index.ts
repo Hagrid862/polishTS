@@ -296,3 +296,4 @@ export const program: Polecenie = new Polecenie();
 export { przetłumaczBłądPolecenia } from './komunikaty.js';
 export { CommanderError as BłądCommandera, InvalidArgumentError as NieprawidłowyArgument } from 'commander';
 export * from './reszta.js';
+export type * from './typy-pl.js';

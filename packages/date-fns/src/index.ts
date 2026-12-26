@@ -213,3 +213,4 @@ export type {
 } from 'date-fns';
 export * from './reszta.js';
 export type { CzasTrwania } from './klucze.js';
+export type * from './typy-pl.js';

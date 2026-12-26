@@ -46,7 +46,7 @@ Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 536 z 612 nazw publicznego API (mierzone: `zod`, `ZodType`, `ZodString`, `ZodNumber`, `ZodArray`, `ZodObject`, `ZodDate`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 575 z 651 nazw publicznego API (mierzone: `zod`, `ZodType`, `ZodString`, `ZodNumber`, `ZodArray`, `ZodObject`, `ZodDate`, `typy zod`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -57,6 +57,7 @@ Polską nazwę ma 536 z 612 nazw publicznego API (mierzone: `zod`, `ZodType`, `Z
 | `ZodArray` | 47 | 4 | 51 |
 | `ZodObject` | 56 | 4 | 60 |
 | `ZodDate` | 44 | 5 | 49 |
+| `typy zod` | 39 | 0 | 39 |
 
 - nazwy formatów i standardów (email, UUID, IPv4, JSON…): `base64`, `base64url`, `cidrv4`, `cidrv6`, `cuid`, `cuid2`, `e164`, `email`, `emoji`, `guid`, `hex`, `iban`, `ipv4`, `ipv6`, `iso`, `json`, `jwt`, `ksuid`, `mac`, `nanoid`, `symbol`, `ulid`, `uuid`, `uuidv4`, `uuidv6`, `uuidv7`, `xid`
 - właściwości, które zod ustawia na każdej instancji (metody aliasów ich nie obejmują): `def`, `description`, `type`, `format`, `isFinite`, `isInt`, `maxValue`, `minValue`, `element`, `shape`, `maxDate`, `minDate`

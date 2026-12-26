@@ -203,3 +203,4 @@ export type Aplikacja<E extends Env = Env, S extends Schema = {}, BasePath exten
 export type Kontekst<E extends Env = any, P extends string = any, I extends Input = {}> = Context<E, P, I>;
 export type { Next as Dalej, Handler as Obsługa, MiddlewareHandler as ObsługaPośrednia, Env as Środowisko } from 'hono';
 export { HTTPException as WyjątekHttp } from 'hono/http-exception';
+export type * from './typy-pl.js';

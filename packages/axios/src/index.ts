@@ -185,3 +185,4 @@ export {
   mergeConfig as połączKonfiguracje,
 } from 'axios';
 export * from './reszta.js';
+export type * from './typy-pl.js';

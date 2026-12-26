@@ -60,3 +60,4 @@ export {
 export type { StateCreator as TwórcaStanu, StoreApi as ApiMagazynu } from 'zustand';
 export type { StateStorage as SchowekStanu, PersistOptions as OpcjeUtrwalania } from 'zustand/middleware';
 export * from './reszta.js';
+export type * from './typy-pl.js';

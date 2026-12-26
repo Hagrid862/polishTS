@@ -249,11 +249,12 @@ Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 304 z 304 nazw publicznego API (mierzone: `lodash-es`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 308 z 308 nazw publicznego API (mierzone: `lodash-es`, `typy lodash-es`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `lodash-es` | 304 | 0 | 304 |
+| `typy lodash-es` | 4 | 0 | 4 |
 
 - Opcje funkcji (`leading`, `trailing`, `maxWait`) oraz metody łańcucha i obiektu `_` nie są przetłumaczone ani mierzone.
 <!-- /po-angielsku -->

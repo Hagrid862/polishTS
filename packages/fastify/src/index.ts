@@ -475,3 +475,4 @@ export type {
   FastifyServerOptions as OpcjeSerwera,
   RouteShorthandOptions as OpcjeTrasy,
 } from 'fastify';
+export type * from './typy-pl.js';

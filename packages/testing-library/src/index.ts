@@ -69,6 +69,7 @@ type Cechy = typeof CECHY;
 type Angielskie = `${Rodzaje[keyof Rodzaje]}${Cechy[keyof Cechy]}`;
 
 /** `pobierzPoRoli` = getByRole, `znajdźWszystkiePoTekście` = findAllByText and so on. */
+/** `Queries`. @tłumaczy Queries */
 export type Zapytania = {
   [K in `${keyof Rodzaje}|${keyof Cechy}` as K extends `${infer R}|${infer C}` ? `${R}${C}` : never]:
     K extends `${infer R extends keyof Rodzaje}|${infer C extends keyof Cechy}`
@@ -167,3 +168,4 @@ export const renderujHook: typeof renderHook = renderHook;
 /** Unmounts everything; automatic in Jest and Vitest with globals, manual elsewhere. */
 export const posprzątaj: typeof cleanup = cleanup;
 export * from './reszta.js';
+export type * from './typy-pl.js';

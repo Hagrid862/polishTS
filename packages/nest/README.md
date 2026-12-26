@@ -85,12 +85,13 @@ Nazwy metod narzucane przez Nest (`canActivate`, `transform`, `onModuleInit` itd
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 137 z 137 nazw publicznego API (mierzone: `@nestjs/common`, `INestApplication`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 220 z 220 nazw publicznego API (mierzone: `@nestjs/common`, `INestApplication`, `typy @nestjs/common`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `@nestjs/common` | 112 | 0 | 112 |
 | `INestApplication` | 25 | 0 | 25 |
+| `typy @nestjs/common` | 83 | 0 | 83 |
 
 - Metody wymagane przez Nest (`canActivate`, `transform`, `onModuleInit`) i pola dostawców (`provide`, `useClass`) zostają.
 <!-- /po-angielsku -->

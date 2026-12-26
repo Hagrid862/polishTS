@@ -88,10 +88,12 @@ export const schemat = {
   },
 };
 
-/** Type of a parsed value (`z.infer`): `Wywnioskuj<typeof Osoba>`. */
+/** @tłumaczy infer
+ * Type of a parsed value (`z.infer`): `Wywnioskuj<typeof Osoba>`. */
 export type Wywnioskuj<T> = z.output<T>;
 /** Type accepted as input (`z.input`). */
 export type WywnioskujWejście<T> = z.input<T>;
+/** `Schema`. @tłumaczy Schema */
 export type Schemat<Wyjście = unknown, Wejście = unknown> = z.ZodType<Wyjście, Wejście>;
 
 export {
@@ -102,3 +104,4 @@ export {
   toJSONSchema as doSchematuJson,
 } from 'zod';
 export * from './reszta.js';
+export type * from './typy-pl.js';

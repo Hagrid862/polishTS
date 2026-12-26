@@ -287,3 +287,4 @@ export function utwórzSerwer<
 }
 
 export type { Server as Serwer, Socket as Gniazdo, Namespace as PrzestrzeńNazw, ServerOptions as OpcjeSerwera } from 'socket.io';
+export type * from './typy-pl.js';

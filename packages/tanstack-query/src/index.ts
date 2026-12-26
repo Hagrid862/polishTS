@@ -43,3 +43,4 @@ export type {
 } from '@tanstack/react-query';
 export * from './reszta.js';
 export * from './klucze.js';
+export type * from './typy-pl.js';

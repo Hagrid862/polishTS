@@ -71,12 +71,14 @@ Drugie wyjście to `next build --webpack` i `next dev --webpack`, gdzie granica 
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 26 z 26 nazw publicznego API (mierzone: `next/navigation`, `next/server`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 31 z 31 nazw publicznego API (mierzone: `next/navigation`, `next/server`, `typy next/navigation`, `typy next/server`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `next/navigation` | 17 | 0 | 17 |
 | `next/server` | 9 | 0 | 9 |
+| `typy next/navigation` | 0 | 0 | 0 |
+| `typy next/server` | 5 | 0 | 5 |
 
 - Eksporty, których nazw szuka Next (`GET`, `metadata`, `dynamic`, `generateStaticParams`), muszą zostać po angielsku.
 <!-- /po-angielsku -->

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Sprawdza nazwy we wszystkich paczkach-nakładkach:
+// Aliasy typów (typy-pl.ts) to rzeczowniki, więc reguła słownika (czasowniki) ich nie dotyczy.
 //  1. żaden eksport nie jest słowem ze słownika @polishts/core (translator by go podmienił),
 //  2. znane znaczenia nazywają się tak, jak w tools/slownik.mjs.
 // Uruchamiaj po `pnpm -r build` (czyta DICTIONARY z packages/core/dist).
@@ -45,7 +46,7 @@ for (const paczka of paczki) {
   for (const nazwa of new Set(eksporty(wejścia(katalog)))) {
     if (Object.hasOwn(DICTIONARY, nazwa)) błędy.push(`${paczka}: eksport "${nazwa}" koliduje ze słowem PolishTS (→ ${DICTIONARY[nazwa]})`);
   }
-  for (const plik of readdirSync(path.join(katalog, 'src'), { recursive: true }).filter((p) => /\.tsx?$/.test(p))) {
+  for (const plik of readdirSync(path.join(katalog, 'src'), { recursive: true }).filter((p) => /\.tsx?$/.test(p) && p !== 'typy-pl.ts')) {
     for (const [angielskie, polskie] of pary(path.join(katalog, 'src', plik))) {
       const słowo = polskie && oczekiwane(angielskie, polskie);
       if (!słowo) continue;

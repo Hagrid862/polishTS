@@ -67,7 +67,7 @@ Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 92 z 97 nazw publicznego API (mierzone: `axios`, `AxiosInstance`, `AxiosRequestConfig`, `AxiosResponse`, `AxiosError`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 141 z 146 nazw publicznego API (mierzone: `axios`, `AxiosInstance`, `AxiosRequestConfig`, `AxiosResponse`, `AxiosError`, `typy axios`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -76,6 +76,7 @@ Polską nazwę ma 92 z 97 nazw publicznego API (mierzone: `axios`, `AxiosInstanc
 | `AxiosRequestConfig` | 49 | 2 | 51 |
 | `AxiosResponse` | 6 | 1 | 7 |
 | `AxiosError` | 7 | 2 | 9 |
+| `typy axios` | 49 | 0 | 49 |
 
 - to samo słowo lub skrót po polsku: `adapter`, `transport`, `status`
 - wymaga tego protokół języka (Promise, `toJSON`): `toJSON`

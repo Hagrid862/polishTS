@@ -360,11 +360,12 @@ pnpm test
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 10 z 10 nazw publicznego API (mierzone: `@polishts/core`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 14 z 14 nazw publicznego API (mierzone: `@polishts/core`, `typy @polishts/core`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `@polishts/core` | 10 | 0 | 10 |
+| `typy @polishts/core` | 4 | 0 | 4 |
 
 - Pola opcji i wyników (`jsx`, `parser`, `code`, `map`, `location`) zostają: czytają je wtyczki Vite, webpacka i edytor. Słowa języka opisuje `LANGUAGE.md`.
 <!-- /po-angielsku -->

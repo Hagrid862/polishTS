@@ -299,3 +299,4 @@ export function żądanie(aplikacja: Aplikacja): Klient {
 export function sesja(aplikacja: Aplikacja): Klient {
   return klient(supertest.agent(aplikacja) as unknown as Metody);
 }
+export type * from './typy-pl.js';

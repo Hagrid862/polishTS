@@ -54,3 +54,4 @@ export type {
 } from 'react';
 export * from './reszta.js';
 export { version as wersjaReacta } from 'react';
+export type * from './typy-pl.js';

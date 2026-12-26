@@ -3,7 +3,7 @@
 
 // `wyrażenie`: składowe typu wyrażenia, np. wyniku `expect(x)`.
 
-/** @typedef {{ id: string, moduł: string, typ?: string, wyrażenie?: string, pomiń?: RegExp, tylkoFunkcje?: boolean }} Powierzchnia */
+/** @typedef {{ id: string, moduł: string, typ?: string, wyrażenie?: string, pomiń?: RegExp, tylkoFunkcje?: boolean, typy?: boolean }} Powierzchnia */
 
 const e = (moduł, dodatkowe = {}) => ({ id: moduł, moduł, ...dodatkowe });
 const t = (moduł, typ, dodatkowe = {}) => ({ id: typ, moduł, typ, ...dodatkowe });
@@ -50,6 +50,14 @@ export const POWIERZCHNIE = {
   zod: [{ ...e('zod'), tabele: ['schemat'] }, t('zod', 'ZodType'), t('zod', 'ZodString'), t('zod', 'ZodNumber'), t('zod', 'ZodArray'), t('zod', 'ZodObject'), t('zod', 'ZodDate')],
   zustand: [e('zustand'), e('zustand/middleware'), t('zustand', 'StoreApi')],
 };
+
+// Każdy mierzony moduł ma też po polsku nazwać swoje typy.
+for (const powierzchnie of Object.values(POWIERZCHNIE)) {
+  for (const moduł of new Set(powierzchnie.flatMap((p) => p.moduł ?? []))) {
+    const własna = powierzchnie.some((p) => p.moduł === moduł && p.własna);
+    powierzchnie.push({ id: `typy ${moduł}`, moduł, typy: true, ...(własna ? { własna } : {}) });
+  }
+}
 
 /** Paczki, w których nie ma czego mierzyć tym narzędziem, z powodem. */
 export const BEZ_POWIERZCHNI = {

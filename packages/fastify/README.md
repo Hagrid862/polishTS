@@ -44,13 +44,14 @@ W serwerze z `utwórzSerwer` domyślna odpowiedź 404 i najczęstsze błędy wal
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 132 z 137 nazw publicznego API (mierzone: `FastifyInstance`, `FastifyRequest`, `FastifyReply`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 232 z 237 nazw publicznego API (mierzone: `FastifyInstance`, `FastifyRequest`, `FastifyReply`, `typy fastify`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `FastifyInstance` | 76 | 0 | 76 |
 | `FastifyRequest` | 25 | 4 | 29 |
 | `FastifyReply` | 31 | 1 | 32 |
+| `typy fastify` | 100 | 0 | 100 |
 
 - to samo słowo lub skrót po polsku: `host`, `id`, `ip`, `port`
 - wymaga tego protokół języka (Promise, `toJSON`): `then`

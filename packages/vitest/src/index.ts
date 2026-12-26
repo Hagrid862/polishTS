@@ -30,3 +30,4 @@ export const przedWszystkimi = api.przedWszystkimi;
 export const przedKażdym = api.przedKażdym;
 export const poWszystkich = api.poWszystkich;
 export const poKażdym = api.poKażdym;
+export type * from './typy-pl.js';

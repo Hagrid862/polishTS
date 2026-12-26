@@ -167,3 +167,4 @@ export const czyNaruszaUnikalność = (błąd: unknown): błąd is PrismaClientK
 export const czyBrakRekordu = (błąd: unknown): błąd is PrismaClientKnownRequestError => maKod(błąd, 'P2025');
 /** P2003: złamany klucz obcy. */
 export const czyNaruszaKluczObcy = (błąd: unknown): błąd is PrismaClientKnownRequestError => maKod(błąd, 'P2003');
+export type * from './typy-pl.js';

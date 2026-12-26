@@ -38,7 +38,7 @@ Uruchomienie: `pltsn serwer.plts` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 109 z 112 nazw publicznego API (mierzone: `Server`, `Namespace`, `Socket`, `BroadcastOperator`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 114 z 117 nazw publicznego API (mierzone: `Server`, `Namespace`, `Socket`, `BroadcastOperator`, `typy socket.io`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -46,6 +46,7 @@ Polską nazwę ma 109 z 112 nazw publicznego API (mierzone: `Server`, `Namespace
 | `Namespace` | 24 | 1 | 25 |
 | `Socket` | 37 | 1 | 38 |
 | `BroadcastOperator` | 14 | 0 | 14 |
+| `typy socket.io` | 5 | 0 | 5 |
 
 - to samo słowo lub skrót po polsku: `adapter`, `id`
 - Dane zdarzeń i opcje klienta `socket.io-client` zostają po angielsku.

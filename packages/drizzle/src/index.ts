@@ -43,3 +43,4 @@ export {
   sql,
 } from 'drizzle-orm';
 export * from './reszta.js';
+export type * from './typy-pl.js';

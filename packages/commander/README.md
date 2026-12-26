@@ -49,7 +49,7 @@ Błędy parsowania (`błąd: brak wymaganego argumentu 'co'`), nagłówki pomocy
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 117 z 118 nazw publicznego API (mierzone: `commander`, `Command`, `Option`, `Argument`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 130 z 131 nazw publicznego API (mierzone: `commander`, `Command`, `Option`, `Argument`, `typy commander`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -57,6 +57,7 @@ Polską nazwę ma 117 z 118 nazw publicznego API (mierzone: `commander`, `Comman
 | `Command` | 65 | 1 | 66 |
 | `Option` | 29 | 0 | 29 |
 | `Argument` | 12 | 0 | 12 |
+| `typy commander` | 13 | 0 | 13 |
 
 - to samo słowo lub skrót po polsku: `argument`
 <!-- /po-angielsku -->

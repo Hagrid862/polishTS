@@ -202,3 +202,4 @@ export type {
   UseFormProps as OpcjeFormularza,
 } from 'react-hook-form';
 export * from './reszta.js';
+export type * from './typy-pl.js';

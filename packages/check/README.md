@@ -50,12 +50,13 @@ Pozycje wejściowe to indeksy UTF-16 (`positionToOffset` przelicza linię i kolu
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 20 z 20 nazw publicznego API (mierzone: `@polishts/check`, `PltsProject`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 28 z 28 nazw publicznego API (mierzone: `@polishts/check`, `PltsProject`, `typy @polishts/check`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `@polishts/check` | 9 | 0 | 9 |
 | `PltsProject` | 11 | 0 | 11 |
+| `typy @polishts/check` | 8 | 0 | 8 |
 
 - Pola wyników (`file`, `line`, `message`, `severity`, …) i opcji (`locale`) to dane czytane przez inne narzędzia; polskie nazwy mają eksporty i składowe `PltsProject`.
 <!-- /po-angielsku -->

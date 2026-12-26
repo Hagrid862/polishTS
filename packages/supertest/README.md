@@ -36,11 +36,12 @@ Nieudane sprawdzenia (`sprawdźStatus`, `sprawdźNagłówek`, `sprawdźTreść`)
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 39 z 49 nazw publicznego API (mierzone: `Test`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 46 z 59 nazw publicznego API (mierzone: `Test`, `typy supertest`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `Test` | 39 | 10 | 49 |
+| `typy supertest` | 7 | 3 | 10 |
 
 - wewnętrzne elementy biblioteki, nie do użytku w aplikacji: `agent`, `app`, `req`, `res`
 - wymaga tego protokół języka (Promise, `toJSON`): `then`, `catch`, `finally`, `toJSON`

@@ -55,7 +55,7 @@ Uruchomienie: `pltsn plik.pltsx` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 61 z 61 nazw publicznego API (mierzone: `react-hook-form`, `UseFormReturn`, `UseFieldArrayReturn`, `FormState`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 212 z 212 nazw publicznego API (mierzone: `react-hook-form`, `UseFormReturn`, `UseFieldArrayReturn`, `FormState`, `typy react-hook-form`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -63,6 +63,7 @@ Polską nazwę ma 61 z 61 nazw publicznego API (mierzone: `react-hook-form`, `Us
 | `UseFormReturn` | 19 | 0 | 19 |
 | `UseFieldArrayReturn` | 9 | 0 | 9 |
 | `FormState` | 15 | 0 | 15 |
+| `typy react-hook-form` | 151 | 0 | 151 |
 
 - Właściwości `Kontroler` i `useKontroler` (`control`, `name`, `rules`) oraz reguły walidacji (`required`, `pattern`) zostają po angielsku.
 <!-- /po-angielsku -->

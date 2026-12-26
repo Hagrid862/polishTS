@@ -74,7 +74,7 @@ atrapa.moduł("node:os", () => ({ hostname: atrapa.funkcja().zwraca("atrapa") })
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 133 z 239 nazw publicznego API (mierzone: `Assertion`, `MockInstance`, `VitestUtils`, `vitest`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 284 z 392 nazw publicznego API (mierzone: `Assertion`, `MockInstance`, `VitestUtils`, `vitest`, `typy vitest`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
@@ -82,6 +82,7 @@ Polską nazwę ma 133 z 239 nazw publicznego API (mierzone: `Assertion`, `MockIn
 | `MockInstance` | 17 | 0 | 17 |
 | `VitestUtils` | 43 | 0 | 43 |
 | `vitest` | 20 | 3 | 23 |
+| `typy vitest` | 151 | 2 | 153 |
 
 - styl asercji Chai (łańcuchy `to.be.a…`); w PolishTS używaj dopasowań `będzie`, `równy`, `zawiera`…: `Arguments`, `NaN`, `Throw`, `a`, `above`, `all`, `an`, `and`, `approximately`, `arguments`, `at`, `be`, `been`, `below`, `but`, `change`, `changes`, `closeTo`, `contain`, `containSubset`, `contains`, `decrease`, `decreases`, `deep`, `does`, `empty`, `eq`, `eql`, `eqls`, `equal`, `equals`, `exist`, `extensible`, `false`, `finite`, `frozen`, `greaterThan`, `greaterThanOrEqual`, `gt`, `gte`, `has`, `have`, `haveOwnProperty`, `haveOwnPropertyDescriptor`, `include`, `includes`, `increase`, `increases`, `instanceOf`, `instanceof`, `is`, `itself`, `key`, `keys`, `least`, `length`, `lengthOf`, `lessThan`, `lessThanOrEqual`, `lt`, `lte`, `match`, `matches`, `members`, `most`, `nested`, `null`, `of`, `ok`, `oneOf`, `ordered`, `own`, `ownProperty`, `ownPropertyDescriptor`, `property`, `respondTo`, `respondsTo`, `same`, `satisfies`, `satisfy`, `sealed`, `string`, `that`, `throw`, `throws`, `to`, `true`, `undefined`, `which`, `with`, `within`
 - przestarzałe lub zdublowane nazwy z czasów Jest; mają polski odpowiednik pod nazwą podstawową: `lastCalledWith`, `lastReturnedWith`, `matchSnapshot`, `nthCalledWith`, `nthReturnedWith`, `toBeCalled`, `toBeCalledTimes`, `toBeCalledWith`, `toReturn`, `toReturnTimes`, `toReturnWith`, `toThrowError`

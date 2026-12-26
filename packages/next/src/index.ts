@@ -108,3 +108,4 @@ export function zPolishTS(konfiguracja: KonfiguracjaNext | FunkcjaKonfiguracji =
 }
 
 export default zPolishTS;
+export type * from './typy-pl.js';

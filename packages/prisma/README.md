@@ -47,13 +47,14 @@ Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 35 z 36 nazw publicznego API (mierzone: `Operation`, `PrismaClient`, `błędy`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 173 z 174 nazw publicznego API (mierzone: `Operation`, `PrismaClient`, `błędy`, `typy @prisma/client/runtime/library`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `Operation` | 24 | 0 | 24 |
 | `PrismaClient` | 6 | 1 | 7 |
 | `błędy` | 5 | 0 | 5 |
+| `typy @prisma/client/runtime/library` | 138 | 0 | 138 |
 
 - przestarzały middleware, usunięty w nowszej Prismie; użyj `rozszerz`: `$use`
 - Argumenty zapytań i pola wyników (`where`, `data`, `select`, `include`, `orderBy`) zostają: to typy wygenerowane z Twojego schematu.

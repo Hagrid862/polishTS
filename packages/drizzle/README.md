@@ -53,11 +53,12 @@ Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 59 z 79 nazw publicznego API (mierzone: `drizzle-orm`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 174 z 194 nazw publicznego API (mierzone: `drizzle-orm`, `typy drizzle-orm`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `drizzle-orm` | 59 | 20 | 79 |
+| `typy drizzle-orm` | 115 | 0 | 115 |
 
 - to samo słowo lub skrót po polsku: `sql`
 - wewnętrzne elementy biblioteki, nie do użytku w aplikacji: `ViewBaseConfig`, `aliasedRelation`, `bindIfParam`, `createTableRelationsHelpers`, `entityKind`, `extractTablesRelationalConfig`, `getOperators`, `getOrderByOperators`, `hasOwnEntityKind`, `haveSameKeys`, `isDriverValueEncoder`, `mapColumnsInAliasedSQLToAlias`, `mapColumnsInSQLToAlias`, `mapRelationalRow`, `noopDecoder`, `noopEncoder`, `noopMapper`, `normalizeRelation`, `textDecoder`

@@ -57,6 +57,7 @@ export const DOPASOWANIA = {
   pasujeDoMigawkiZPliku: 'toMatchFileSnapshot',
 } as const;
 
+/** @tłumaczy Matchers */
 export interface Dopasowania<R = void> {
   /** .not */
   nie: Dopasowania<R>;
@@ -167,6 +168,7 @@ export type Hak = (ciało: Ciało, limit?: number) => void;
 type Funkcja = (...argumenty: any[]) => any;
 
 /** A mock function: still an ordinary jest.fn()/vi.fn(), with Polish methods added. */
+/** @tłumaczy Mock */
 export type Atrapa<F extends Funkcja = Funkcja> = F & {
   zwraca(wartość: ReturnType<F>): Atrapa<F>;
   zwracaRaz(wartość: ReturnType<F>): Atrapa<F>;

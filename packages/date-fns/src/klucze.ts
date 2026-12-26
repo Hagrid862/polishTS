@@ -34,6 +34,7 @@ type PoPolsku<T, Tabela extends Record<string, string>> = {
 /** Opcje funkcji date-fns z kluczami po angielsku lub po polsku. */
 export type Opcje<O> = O & PoPolsku<O, typeof KLUCZE_OPCJI>;
 /** `{ dni: 2, godziny: 5 }` albo `{ days: 2, hours: 5 }`. */
+/** `Duration` po polsku. @tłumaczy Duration */
 export type CzasTrwania = Duration & PoPolsku<Duration, typeof KLUCZE_CZASU>;
 
 /** Kopia z angielskimi kluczami; obiekt bez polskich kluczy wraca ten sam. */

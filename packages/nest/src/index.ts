@@ -144,3 +144,4 @@ export async function uruchom(moduł: Type<unknown>, port: number | string = 300
   return aplikacja;
 }
 export * from './reszta.js';
+export type * from './typy-pl.js';

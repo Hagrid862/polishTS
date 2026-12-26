@@ -41,7 +41,10 @@ export function nazwyPowierzchni(paczka) {
       .filter((s) => !(s.declarations ?? []).every((d) => ts.getCombinedModifierFlags(d) & (ts.ModifierFlags.Private | ts.ModifierFlags.Protected)))
       .map((s) => s.name);
     let nazwy;
-    if (p.literały) {
+    if (p.typy) {
+      // Tylko czyste typy; klasy i wartości z typem liczą się w powierzchni eksportów.
+      nazwy = eksporty.filter((s) => !(rozwiń(s).flags & ts.SymbolFlags.Value) && rozwiń(s).flags & ts.SymbolFlags.Type).map((s) => s.name);
+    } else if (p.literały) {
       const symbol = eksporty.find((s) => s.name === p.typ);
       if (!symbol) throw new Error(`${paczka}: ${p.moduł} nie ma typu ${p.typ}`);
       nazwy = checker.getDeclaredTypeOfSymbol(rozwiń(symbol)).types.map((t) => t.value);
@@ -95,6 +98,8 @@ export async function pokrycie(paczka) {
   const wszystkiePary = paryPaczki(paczka).filter(([, polskie, tabela]) => tabela !== 'eksport' || wystawione.has(polskie));
   const nazwy = nazwyPowierzchni(paczka);
   const zostaje = ZOSTAJE[paczka] ?? [];
+  // Typ, który po polsku nazywa się tak samo, ma w tools/typy.json tę samą nazwę po obu stronach.
+  const toSamoTypy = new Set(Object.entries(JSON.parse(readFileSync(path.join(ROOT, 'tools/typy.json'), 'utf8'))).filter(([a, b]) => a === b).map(([a]) => a));
   const opisane = new Set(zostaje.flatMap((z) => z.nazwy));
   const zbędne = new Set(opisane);
   const powierzchnie = POWIERZCHNIE[paczka].map((p) => {
@@ -105,13 +110,14 @@ export async function pokrycie(paczka) {
       lista = lista.filter((n) => !aliasy.has(n));
     }
     const polskie = pokryte(p, wszystkiePary);
+    const toSame = (n) => Boolean(p.typy) && toSamoTypy.has(n);
     for (const n of lista) if (!polskie.has(n)) zbędne.delete(n);
     return {
       id: p.id,
       wszystkie: lista.length,
       przetłumaczone: lista.filter((n) => polskie.has(n)).length,
-      opisane: lista.filter((n) => !polskie.has(n) && opisane.has(n)).length,
-      braki: lista.filter((n) => !polskie.has(n) && !opisane.has(n)),
+      opisane: lista.filter((n) => !polskie.has(n) && (opisane.has(n) || toSame(n))).length,
+      braki: lista.filter((n) => !polskie.has(n) && !opisane.has(n) && !toSame(n)),
     };
   });
   return { paczka, powierzchnie, zbędne: [...zbędne], zostaje };
