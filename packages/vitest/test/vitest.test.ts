@@ -28,6 +28,12 @@ describe('@polishts/vitest', () => {
     assert.doesNotMatch(output, /dist[/\\]api\.js/);
   });
 
+  it('ma polskie łańcuchy Chai', () => {
+    const result = run('lancuchy');
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /5 passed/);
+  });
+
   it('przenosi atrapy modułów nad importy i rozwiązuje importy .plts', () => {
     const result = run('atrapy');
     assert.equal(result.status, 0, result.stdout + result.stderr);

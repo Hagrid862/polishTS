@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as oryginał from 'redis';
+import * as polskie from '../dist/index.js';
+
+const NAZWY = [
+  ['KANAŁY', 'CHANNELS'],
+  ['FILTRY_ROZŁĄCZANIA_KLIENTÓW', 'CLIENT_KILL_FILTERS'],
+  ['STANY_SLOTÓW_KLASTRA', 'CLUSTER_SLOT_STATES'],
+  ['FILTRY_LISTY_POLECEŃ', 'COMMAND_LIST_FILTER_BY'],
+  ['TRYBY_PRZEŁĄCZANIA_AWARYJNEGO', 'FAILOVER_MODES'],
+  ['REDUKTORY_GRUPOWANIA_FT', 'FT_AGGREGATE_GROUP_BY_REDUCERS'],
+  ['KROKI_AGREGACJI_FT', 'FT_AGGREGATE_STEPS'],
+  ['DANE_W_ODPOWIEDZI_GEO', 'GEO_REPLY_WITH'],
+  ['JĘZYKI_REDISEARCH', 'REDISEARCH_LANGUAGE'],
+  ['TRYBY_CZYSZCZENIA_REDISA', 'REDIS_FLUSH_MODES'],
+  ['TYPY_RESP', 'RESP_TYPES'],
+  ['TYPY_PÓL_SCHEMATU', 'SCHEMA_FIELD_TYPE'],
+  ['ALGORYTMY_FONETYCZNE_PÓL_TEKSTOWYCH', 'SCHEMA_TEXT_FIELD_PHONETIC'],
+  ['ALGORYTMY_PÓL_WEKTOROWYCH', 'SCHEMA_VECTOR_FIELD_ALGORITHM'],
+  ['RODZAJE_AGREGACJI_SZEREGÓW_CZASOWYCH', 'TIME_SERIES_AGGREGATION_TYPE'],
+  ['ZNACZNIKI_CZASU_PRZEDZIAŁU', 'TIME_SERIES_BUCKET_TIMESTAMP'],
+  ['ZASADY_DUPLIKATÓW_SZEREGÓW_CZASOWYCH', 'TIME_SERIES_DUPLICATE_POLICIES'],
+  ['KODOWANIA_SZEREGÓW_CZASOWYCH', 'TIME_SERIES_ENCODING'],
+  ['REDUKTORY_SZEREGÓW_CZASOWYCH', 'TIME_SERIES_REDUCERS'],
+] as const;
+
+test('stałe protokołu Redis mają polskie nazwy', () => {
+  for (const [polska, angielska] of NAZWY) {
+    assert.notEqual(oryginał[angielska], undefined, angielska);
+    assert.equal(polskie[polska], oryginał[angielska], polska);
+  }
+});

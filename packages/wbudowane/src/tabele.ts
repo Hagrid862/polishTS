@@ -1,19 +1,19 @@
 /**
- * Polish name → built-in name. `generuj.ts` turns these tables into type
- * declarations; `zostaje` lists what is deliberately left in English.
+ * Polska nazwa → nazwa wbudowana. `generuj.ts` zamienia te tabele w deklaracje
+ * typów; `zostaje` wymienia to, co celowo zostaje po angielsku.
  */
 import type { Aliasy } from './instalacja.js';
 
 export interface Tabela {
-  /** TypeScript interface the members are added to, with its type parameters. */
+  /** Interfejs TypeScriptu, do którego trafiają członkowie, razem z parametrami typu. */
   typ: string;
   obiekt: () => object | undefined;
   aliasy: Aliasy;
-  /** Names the declaration marks `readonly`. */
+  /** Nazwy oznaczane w deklaracji jako `readonly`. */
   stałe?: string[];
-  /** Types of members this TypeScript version's library does not declare yet. */
+  /** Typy członków, których biblioteka tej wersji TypeScriptu jeszcze nie deklaruje. */
   typy?: Record<string, string>;
-  /** Read-only twin of the interface and the names that would mutate it. */
+  /** Bliźniak interfejsu tylko do odczytu i nazwy, które by go modyfikowały. */
   tylkoOdczyt?: { typ: string; bez: string[] };
 }
 
@@ -249,7 +249,7 @@ export const TABELE: Record<string, Tabela> = {
   },
 };
 
-/** Members that stay English, per table, with the reason. */
+/** Członkowie zostający po angielsku w poszczególnych tabelach, z powodem. */
 export const ZOSTAJE: Record<string, Record<string, string>> = {
   ciąg: {
     'anchor big blink bold fontcolor fontsize fixed italics link small strike sub sup': 'przestarzałe metody HTML',

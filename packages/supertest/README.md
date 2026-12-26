@@ -33,18 +33,20 @@ Działa z `@polishts/jest`, `@polishts/vitest` i `node:test`.
 
 Nieudane sprawdzenia (`sprawdźStatus`, `sprawdźNagłówek`, `sprawdźTreść`) zgłaszane są po polsku, np. `oczekiwano statusu 404 "Not Found", otrzymano 200 "OK"`. Nazwy statusów HTTP i błędy sieci zostają po angielsku.
 
+Pola `app`, `req` i `res` żądania to `aplikacja`, `żądanie` i `odpowiedź`.
+
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 46 z 59 nazw publicznego API (mierzone: `Test`, `typy supertest`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 49 z 59 nazw publicznego API (mierzone: `Test`, `typy supertest`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
-| `Test` | 39 | 10 | 49 |
+| `Test` | 42 | 7 | 49 |
 | `typy supertest` | 7 | 3 | 10 |
 
-- wewnętrzne elementy biblioteki, nie do użytku w aplikacji: `agent`, `app`, `req`, `res`
+- to samo słowo lub skrót po polsku: `agent`
+- nazwy formatów i standardów bez polskiego odpowiednika (UUID, JWT, IPv4, JSON, HTML…): `http2`, `pfx`
 - wymaga tego protokół języka (Promise, `toJSON`): `then`, `catch`, `finally`, `toJSON`
-- to samo słowo lub skrót po polsku: `http2`, `pfx`
 - Teksty statusów HTTP i błędy sieci zostają po angielsku.
 <!-- /po-angielsku -->

@@ -43,6 +43,8 @@ export const WYJĄTKI = [
   [/./, '@tłumaczy', 'adnotacja czytana przez tools/nazwy.mjs'],
   [/^packages\/drizzle\/test\//, '', 'SQL', /create table|select|insert|limit \$/],
   [/^tools\/(generuj-[a-z-]+|nowa-paczka)\.mjs$/, '', 'kod wstawiany do plików', /\b(import|export)\b.*\bfrom\b|\bimport \{/],
+  [/^packages\/wbudowane\/(generuj\.ts|test\/dom-node\.test\.ts)$/, '', 'kod w napisie', /\b(import|defineProperty)\b/],
+  [/^packages\/wbudowane\/src\/tabele[a-z-]*\.ts$/, '', 'listy nazw wbudowanych', /^[\w$\s]+$/],
   [/^tools\/zostaje\.mjs$/, '', 'listy nazw z bibliotek', /^[\w$\s`(),]+$/],
 ];
 

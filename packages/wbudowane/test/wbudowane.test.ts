@@ -7,7 +7,7 @@ import '../src/index.js';
 import { TABELE, ZOSTAJE } from '../src/tabele.js';
 
 describe('@polishts/wbudowane', () => {
-  it('runs an example written in PolishTS', () => {
+  it('uruchamia przykład napisany w PolishTS', () => {
     const skrypt = `
       const { przykład } = await import('./test/przyklad.plts');
       console.log(JSON.stringify(await przykład()));
@@ -20,7 +20,7 @@ describe('@polishts/wbudowane', () => {
     });
   });
 
-  it('gives a Polish name to every member of the built-ins it covers', () => {
+  it('nadaje polską nazwę każdemu członkowi obejmowanych obiektów wbudowanych', () => {
     const pominięte = new Set(['constructor', 'prototype', 'length', 'name', 'caller', 'arguments']);
     const brakujące: string[] = [];
     for (const [nazwa, tabela] of Object.entries(TABELE)) {
@@ -36,7 +36,7 @@ describe('@polishts/wbudowane', () => {
     assert.deepEqual(brakujące, []);
   });
 
-  it('adds nothing that iteration, copying or serialisation can see', () => {
+  it('nie dodaje niczego, co widać przy iterowaniu, kopiowaniu lub serializacji', () => {
     const tablica = [1, 2];
     const klucze: string[] = [];
     for (const klucz in tablica) klucze.push(klucz);
@@ -47,7 +47,7 @@ describe('@polishts/wbudowane', () => {
     assert.equal(Object.getOwnPropertyNames(Object.prototype).some((n) => /[ąćęłńóśźż]/.test(n)), false);
   });
 
-  it('writes through properties and keeps third-party members of the same name', () => {
+  it('zapisuje przez właściwości i zachowuje cudze pola o tej samej nazwie', () => {
     const tablica = [1, 2, 3] as any;
     tablica.długość = 1;
     assert.equal(tablica.join(), "1");
@@ -63,7 +63,7 @@ describe('@polishts/wbudowane', () => {
     assert.equal(błąd.cause, 'c');
 
     class Własna extends Array<number> {
-      // @ts-expect-error A third party's own member under the same name, with its own meaning.
+      // @ts-expect-error Cudze pole o tej samej nazwie, z własnym znaczeniem.
       mapuj = (): string => 'pole';
       override filter(): any { return 'nadpisane'; }
     }
@@ -72,7 +72,7 @@ describe('@polishts/wbudowane', () => {
     assert.equal(własna.filtruj(), 'nadpisane');
   });
 
-  it('keeps the generated declarations current', () => {
+  it('pilnuje aktualności wygenerowanych deklaracji', () => {
     assert.ok(deklaracje(TABELE).includes('mapuj'));
     for (const [plik, treść] of Object.entries(PLIKI)) assert.equal(readFileSync(new URL(`../${plik}`, import.meta.url), 'utf8'), treść, `${plik}: uruchom pnpm generuj`);
   });

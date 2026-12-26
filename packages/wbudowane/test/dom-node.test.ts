@@ -12,14 +12,14 @@ const uruchom = (skrypt: string): unknown => {
 };
 
 describe('@polishts/wbudowane/dom', () => {
-  it('works on a real DOM', () => {
+  it('działa na prawdziwym DOM', () => {
     const wynik = uruchom(`
       const { JSDOM } = await import('jsdom');
       const { window } = new JSDOM('<body></body>', { url: 'http://localhost/' });
       for (const nazwa of Object.getOwnPropertyNames(window)) {
         if (!(nazwa in globalThis)) Object.defineProperty(globalThis, nazwa, { configurable: true, get: () => window[nazwa] });
       }
-      // Node has its own versions of these; the DOM ones are the subject here.
+      // Node ma własne wersje tych obiektów; tu sprawdzamy te z DOM.
       for (const nazwa of ['Event', 'EventTarget', 'Storage', 'localStorage']) Object.defineProperty(globalThis, nazwa, { configurable: true, get: () => window[nazwa] });
       const { przykład } = await import('./test/dom.plts');
       console.log(JSON.stringify(przykład()));
@@ -27,7 +27,7 @@ describe('@polishts/wbudowane/dom', () => {
     assert.deepEqual(wynik, { tekst: 'Kliknij', klasy: 'duży czerwony', atrybut: '1', kliknięcia: 1, pozycja: 0, zapisane: 'abc' });
   });
 
-  it('only names members its interfaces have', () => {
+  it('nazywa tylko członków, których mają jego interfejsy', () => {
     const skrypt = `
       const { JSDOM } = await import('jsdom');
       const { window } = new JSDOM('', { url: 'http://localhost/' });
@@ -36,7 +36,7 @@ describe('@polishts/wbudowane/dom', () => {
       for (const [nazwa, tabela] of Object.entries(TABELE_DOM)) {
         const prototyp = window[tabela.typ]?.prototype;
         for (const angielska of Object.values(tabela.aliasy)) {
-          // Window members live on the object itself, and jsdom lacks layout APIs.
+          // Członkowie Window leżą na samym obiekcie, a jsdom nie ma API układu strony.
           if (nazwa !== 'okno' && !(angielska in prototyp)) brakujące.push(nazwa + '.' + angielska);
         }
       }
@@ -47,7 +47,7 @@ describe('@polishts/wbudowane/dom', () => {
 });
 
 describe('@polishts/wbudowane/node', () => {
-  it('gives EventEmitter and Buffer Polish names, including event names', () => {
+  it('nadaje polskie nazwy EventEmitter i Buffer, także nazwom zdarzeń', () => {
     const wynik = uruchom(`
       const { przykład } = await import('./test/node.plts');
       console.log(JSON.stringify(przykład()));
@@ -55,7 +55,7 @@ describe('@polishts/wbudowane/node', () => {
     assert.deepEqual(wynik, { zebrane: ['a', 'b'], liczba: 1, po: 0, bufor: Buffer.from('zażółć').toString('base64'), bajty: 2 });
   });
 
-  it('gives a Polish name to every member it covers', () => {
+  it('nadaje polską nazwę każdemu członkowi, którego obejmuje', () => {
     const pominięte = new Set(['constructor', 'prototype', 'length', 'name', 'caller', 'arguments']);
     const brakujące: string[] = [];
     for (const [nazwa, tabela] of Object.entries(TABELE_NODE)) {

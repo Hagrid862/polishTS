@@ -16,3 +16,10 @@ export const przedWszystkimi = api.przedWszystkimi;
 export const przedKażdym = api.przedKażdym;
 export const poWszystkich = api.poWszystkich;
 export const poKażdym = api.poKażdym;
+
+/** Skróty Jest dla `it.only`, `it.skip`, `describe.only` i `describe.skip`. @tłumaczy fit xit xtest fdescribe xdescribe */
+export const toTylko = api.to.tylko;
+export const toPomiń = api.to.pomiń;
+export const testPomiń = api.test.pomiń;
+export const opiszTylko = api.opisz.tylko;
+export const opiszPomiń = api.opisz.pomiń;

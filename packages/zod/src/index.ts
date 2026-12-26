@@ -73,6 +73,7 @@ export const schemat = {
   czasTrwaniaIso: z.iso.duration,
 
   email: z.email,
+  adresEmail: z.email,
   adresUrl: z.url,
   uuid: z.uuid,
   dataIso: z.iso.date,

@@ -66,5 +66,6 @@ export type {
   RouteObject as ObiektTrasy,
 } from 'react-router';
 export * from './reszta.js';
+export * from './niebezpieczne.js';
 export * from './trasy.js';
 export type * from './typy-pl.js';

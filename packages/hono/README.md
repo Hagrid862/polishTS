@@ -50,6 +50,6 @@ Polską nazwę ma 79 z 83 nazw publicznego API (mierzone: `Hono`, `Context`, `Ho
 | `HonoRequest` | 19 | 2 | 21 |
 | `typy hono` | 18 | 0 | 18 |
 
-- nazwy formatów i standardów (email, UUID, IPv4, JSON…): `html`, `json`, `blob`
+- nazwy formatów i standardów bez polskiego odpowiednika (UUID, JWT, IPv4, JSON, HTML…): `html`, `json`, `blob`
 - Opcje konstruktora i middleware zostają po angielsku.
 <!-- /po-angielsku -->

@@ -168,4 +168,6 @@ export const renderujHook: typeof renderHook = renderHook;
 /** Odmontowuje wszystko; w Jest i Vitest z globalnymi funkcjami dzieje się to samo, gdzie indziej wywołaj ręcznie. */
 export const posprzątaj: typeof cleanup = cleanup;
 export * from './reszta.js';
+// Jest tylko w deklaracjach Testing Library, więc polską nazwę ma sam typ.
+export type { computeHeadingLevel as obliczPoziomNagłówka } from '@testing-library/react';
 export type * from './typy-pl.js';

@@ -56,6 +56,6 @@ Polską nazwę ma 173 z 174 nazw publicznego API (mierzone: `Operation`, `Prisma
 | `błędy` | 5 | 0 | 5 |
 | `typy @prisma/client/runtime/library` | 138 | 0 | 138 |
 
-- przestarzały middleware, usunięty w nowszej Prismie; użyj `rozszerz`: `$use`
+- nazwy nie ma ani w czasie działania, ani w typach (middleware usunięty z Prismy; użyj `rozszerz`): `$use`
 - Argumenty zapytań i pola wyników (`where`, `data`, `select`, `include`, `orderBy`) zostają: to typy wygenerowane z Twojego schematu.
 <!-- /po-angielsku -->

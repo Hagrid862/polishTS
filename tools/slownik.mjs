@@ -91,6 +91,7 @@ export const WYJATKI = {
   'redis end koniec': 'nazwa zdarzenia jest rzeczownikiem; metoda to `zakończ`',
   'express get nagłówek': 'w Express `req.get(nazwa)` czyta nagłówek, to nie HTTP GET',
   'react use useZasób': 'hooki muszą zachować przedrostek `use`',
+  'zod type rodzaj': '`schemat.type` to rodzaj schematu, nie pisanie na klawiaturze',
   'supertest type typ': '`type` to tu Content-Type, nie pisanie na klawiaturze',
   'nest get znajdź': '`app.get(klucz)` to wyszukanie w kontenerze DI',
   'node parse czytajJson': '`pliki.czytajJson` czyta plik i parsuje; nazwa mówi o czytaniu',

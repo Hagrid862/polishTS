@@ -50,7 +50,7 @@ export type Przerywacz = AbortController;
 
 export const konsola = console;
 
-// Wrappers rather than references, so fake timers installed later still apply.
+// Opakowania zamiast referencji, żeby działały też sztuczne timery zainstalowane później.
 const wywołaj = (nazwa: string) => (...argumenty: unknown[]): any => (globalThis as any)[nazwa](...argumenty);
 
 export const ustawLimitCzasu: typeof setTimeout = wywołaj('setTimeout') as typeof setTimeout;

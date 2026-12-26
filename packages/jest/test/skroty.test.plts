@@ -1,0 +1,20 @@
+importuj { opisz, to, opiszTylko, opiszPomiń, toTylko, toPomiń, testPomiń } z "@polishts/jest";
+
+stała porażka = () => {
+  rzuć nowy Error("ten test powinien być pominięty");
+};
+
+opiszTylko("skróty", () => {
+  toTylko("uruchamia tylko ten", () => {});
+  to("pominięty przez toTylko", porażka);
+  toPomiń("toPomiń", porażka);
+  testPomiń("testPomiń", porażka);
+});
+
+opisz("poza opiszTylko", () => {
+  to("pominięty", porażka);
+});
+
+opiszPomiń("opiszPomiń", () => {
+  to("pominięty", porażka);
+});

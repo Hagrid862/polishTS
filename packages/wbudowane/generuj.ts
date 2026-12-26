@@ -1,4 +1,4 @@
-// `pnpm --filter @polishts/wbudowane generuj`: declarations for the alias tables.
+// `pnpm --filter @polishts/wbudowane generuj`: deklaracje dla tabel aliasów.
 import { writeFileSync } from 'node:fs';
 import { TABELE_DOM } from './src/tabele-dom.js';
 import { TABELE_NODE, ZOSTAJE_NODE } from './src/tabele-node.js';
@@ -22,7 +22,7 @@ export function deklaracje(tabele: Record<string, Tabela>): string {
 
 const kod = (tekst: string): string => `\`${tekst}\``;
 
-/** One row per table: which names it adds, and what stays English there and why. */
+/** Jedna sekcja na tabelę: jakie nazwy dodaje, co zostaje w niej po angielsku i dlaczego. */
 function spis(tabele: Record<string, Tabela>, zostaje: Record<string, Record<string, string>>): string {
   return Object.entries(tabele).map(([nazwa, tabela]) => {
     const pary = Object.entries(tabela.aliasy).map(([polska, angielska]) => `${kod(polska)} → ${kod(angielska)}`).join(', ');
@@ -99,7 +99,7 @@ import './typy.js';
 
 declare global {
   namespace NodeJS {
-    // The constraint and default spelled out, as @types/node keeps their names private.
+    // Ograniczenie i wartość domyślna wypisane wprost, bo @types/node nie eksportuje ich nazw.
     interface EventEmitter<T extends Record<keyof T, any[]> | [never] = [never]> {
 ${Object.entries(TABELE_NODE['emiter']!.aliasy).map(([polska, angielska]) => `      ${polska}: EventEmitter<T>['${angielska}'];`).join('\n')}
     }

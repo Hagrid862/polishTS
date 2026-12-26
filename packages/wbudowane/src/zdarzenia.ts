@@ -1,4 +1,4 @@
-/** Polish event names understood by the Polish-named listener methods. Other names pass through. */
+/** Polskie nazwy zdarzeń rozumiane przez metody nasłuchu o polskich nazwach. Inne nazwy przechodzą bez zmian. */
 export const ZDARZENIA_DOM = {
   kliknięcie: 'click', podwójneKliknięcie: 'dblclick', menuKontekstowe: 'contextmenu',
   wciśnięcieKlawisza: 'keydown', zwolnienieKlawisza: 'keyup', wpisywanie: 'input', zmiana: 'change',

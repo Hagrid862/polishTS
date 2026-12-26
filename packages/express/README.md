@@ -39,6 +39,6 @@ Polską nazwę ma 169 z 175 nazw publicznego API (mierzone: `express`, `Applicat
 | `typy express` | 18 | 1 | 19 |
 
 - to samo słowo lub skrót po polsku: `host`, `ip`, `status`
-- nazwy formatów i standardów (email, UUID, IPv4, JSON…): `jsonp`, `xhr`
+- nazwy formatów i standardów bez polskiego odpowiednika (UUID, JWT, IPv4, JSON, HTML…): `jsonp`, `xhr`
 - Nie są przetłumaczone ustawienia `app.set(...)` ani opcje `express.json()`, `urlencoded()` i `static()`.
 <!-- /po-angielsku -->

@@ -3,7 +3,7 @@ import './typy.js';
 
 declare global {
   namespace NodeJS {
-    // The constraint and default spelled out, as @types/node keeps their names private.
+    // Ograniczenie i wartość domyślna wypisane wprost, bo @types/node nie eksportuje ich nazw.
     interface EventEmitter<T extends Record<keyof T, any[]> | [never] = [never]> {
       na: EventEmitter<T>['on'];
       raz: EventEmitter<T>['once'];

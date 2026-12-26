@@ -86,6 +86,33 @@ describe('@polishts/zod', () => {
     assert.equal(schemat.całkowita32().parsuj(5), 5);
   });
 
+  it('ma polskie nazwy pól instancji', () => {
+    const liczba = schemat.liczba().większyLubRówny(1).maksimum(5);
+    assert.equal(liczba.rodzaj, 'number');
+    assert.equal(liczba.definicja, liczba.def);
+    assert.equal(liczba.wartośćMinimalna, 1);
+    assert.equal(liczba.wartośćMaksymalna, 5);
+    assert.equal(liczba.czyCałkowita, false);
+    assert.equal(schemat.liczba().całkowita().czyCałkowita, true);
+    assert.equal(liczba.czySkończona, true);
+    assert.equal(schemat.ciąg().opisz('imię').opis, 'imię');
+    const dzień = new Date('2026-01-01');
+    assert.deepEqual(schemat.data().minimum(dzień).dataMinimalna, dzień);
+    assert.deepEqual(schemat.data().maksimum(dzień).dataMaksymalna, dzień);
+    const Osoba = schemat.obiekt({ imie: schemat.ciąg() });
+    assert.equal(Osoba.kształt, Osoba.shape);
+    potwierdź<Równe<typeof Osoba.kształt, typeof Osoba.shape>>();
+    assert.equal(Osoba.kształt.imie.rodzaj, 'string');
+    // Także schematy zbudowane przez samego zoda i inne klasy.
+    assert.equal(z.email().rodzaj, 'string');
+    assert.equal(schemat.tablica(schemat.liczba()).rodzaj, 'array');
+  });
+
+  it('ma adresEmail obok email', () => {
+    assert.equal(schemat.adresEmail().parsuj('a@b.pl'), 'a@b.pl');
+    assert.equal(schemat.ciąg().adresEmail().parsujBezpiecznie('x').sukces, false);
+  });
+
   it('zgłasza błędy po polsku', () => {
     assert.deepEqual(komunikaty(schemat.ciąg().parsujBezpiecznie(5)), ['Nieprawidłowe dane: oczekiwano ciąg znaków, otrzymano liczba']);
     assert.deepEqual(komunikaty(schemat.obiekt({ a: schemat.logiczna() }).parsujBezpiecznie({})), ['Nieprawidłowe dane: oczekiwano wartość logiczna, otrzymano brak wartości']);

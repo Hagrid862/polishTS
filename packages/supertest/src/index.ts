@@ -1,4 +1,5 @@
 /** Supertest z polskim łańcuchem żądań. Pod spodem zwykłe żądanie supertest. */
+import type { ClientRequest, IncomingMessage } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import supertest, { type Response, type Test } from 'supertest';
 
@@ -56,7 +57,7 @@ function spolszczBłąd(błąd: any): void {
   }
 }
 
-/** @tłumaczy end getHeader method url cookies serverAddress */
+/** @tłumaczy end getHeader method url cookies serverAddress app req res */
 /** @tłumaczy abort buffer ca cert key clearTimeout connect disableTLSCerts maxResponseSize ok parse responseType retry serialize sortQuery trustLocalhost unset use withCredentials write lookup */
 /** Jedno żądanie. Poczekaj na nie (`oczekuj`), żeby je wysłać i dostać {@link Odpowiedź}. */
 export class Zapytanie implements PromiseLike<Odpowiedź> {
@@ -218,6 +219,32 @@ export class Zapytanie implements PromiseLike<Odpowiedź> {
   }
   get ciasteczka(): string {
     return (this.oryginał as any).cookies;
+  }
+  /** Pole `app`: serwer, do którego trafia żądanie. */
+  get aplikacja(): Aplikacja {
+    return (this.oryginał as any).app;
+  }
+  /** Pole `req`: `http.ClientRequest`, dostępne po wysłaniu. */
+  get żądanie(): ClientRequest | undefined {
+    return (this.oryginał as any).req;
+  }
+  /** Pole `res`: surowa odpowiedź, dostępna po jej otrzymaniu. */
+  get odpowiedź(): IncomingMessage | undefined {
+    return (this.oryginał as any).res;
+  }
+
+  // Te nazwy brzmią tak samo po polsku.
+  agent(...argumenty: Parameters<Test['agent']>): this {
+    (this.oryginał as any).agent(...argumenty);
+    return this;
+  }
+  http2(włączone?: boolean): this {
+    (this.oryginał as any).http2(włączone);
+    return this;
+  }
+  pfx(...argumenty: Parameters<Test['pfx']>): this {
+    (this.oryginał as any).pfx(...argumenty);
+    return this;
   }
   adresSerwera(...argumenty: Parameters<Test['serverAddress']>): string {
     return this.oryginał.serverAddress(...argumenty);

@@ -3,7 +3,7 @@ import type { Tabela } from './tabele.js';
 
 const prototyp = (nazwa: string) => (): object | undefined => (globalThis as any)[nazwa]?.prototype;
 
-// Members of the `ParentNode` mixin, which three interfaces share.
+// Członkowie domieszki `ParentNode`, wspólnej dla trzech interfejsów.
 const rodzicielskie: Aliasy = {
   znajdź: 'querySelector', znajdźWszystkie: 'querySelectorAll', dołącz: 'append', dołączNaPoczątek: 'prepend',
   zastąpDzieci: 'replaceChildren', dzieci: 'children', liczbaDzieci: 'childElementCount',

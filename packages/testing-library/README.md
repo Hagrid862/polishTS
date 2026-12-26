@@ -52,13 +52,12 @@ Po zaimportowaniu paczki pierwszy wiersz błędu zapytania jest po polsku (`Nie 
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 142 z 143 nazw publicznego API (mierzone: `@testing-library/react`, `typy @testing-library/react`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 143 z 143 nazw publicznego API (mierzone: `@testing-library/react`, `typy @testing-library/react`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
-| `@testing-library/react` | 76 | 1 | 77 |
+| `@testing-library/react` | 77 | 0 | 77 |
 | `typy @testing-library/react` | 66 | 0 | 66 |
 
-- typ z deklaracji, którego nie ma w czasie działania: `computeHeadingLevel`
 - Role i opcje zapytań (`"button"`, `name`, `exact`) zostają: pochodzą z ARIA i DOM.
 <!-- /po-angielsku -->

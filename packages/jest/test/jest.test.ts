@@ -28,6 +28,12 @@ describe('@polishts/jest', () => {
     assert.doesNotMatch(result.stderr, /dist[/\\]api\.cjs/);
   });
 
+  it('ma polskie nazwy skrótów Jest', () => {
+    const result = run('skroty');
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /5 skipped, 1 passed/);
+  });
+
   it('przenosi atrapy modułów nad importy i rozwiązuje importy .plts', () => {
     const result = run('atrapy');
     assert.equal(result.status, 0, result.stderr);

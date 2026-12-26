@@ -1,7 +1,7 @@
-/** Polish aliases are non-enumerable accessors: nothing that iterates, copies or serialises sees them. */
+/** Polskie aliasy to niewyliczalne akcesory: nie widzi ich iterowanie, kopiowanie ani serializacja. */
 export type Aliasy = Record<string, string>;
 
-/** A function stored as data somewhere on the chain. Accessors (`onabort`) are properties. */
+/** Funkcja zapisana jako dana gdzieś w łańcuchu prototypów. Akcesory (`onabort`) to właściwości. */
 function jestMetodą(obiekt: object, nazwa: string): boolean {
   for (let cel: object | null = obiekt; cel; cel = Object.getPrototypeOf(cel)) {
     const opis = Object.getOwnPropertyDescriptor(cel, nazwa);
@@ -10,11 +10,11 @@ function jestMetodą(obiekt: object, nazwa: string): boolean {
   return false;
 }
 
-/** `this.angielska`, read at call time, so subclasses and replaced methods keep working. */
+/** `this.angielska` czytane w chwili wywołania, więc podklasy i podmienione metody nadal działają. */
 export function zainstaluj(cel: object | undefined, aliasy: Aliasy): void {
   if (!cel) return;
   for (const [polska, angielska] of Object.entries(aliasy)) {
-    // Somebody else's property of that name wins.
+    // Cudza właściwość o tej nazwie ma pierwszeństwo.
     if (Object.prototype.hasOwnProperty.call(cel, polska)) continue;
     Object.defineProperty(cel, polska, {
       configurable: true,
@@ -23,8 +23,8 @@ export function zainstaluj(cel: object | undefined, aliasy: Aliasy): void {
         return this[angielska];
       },
       set(this: Record<string, unknown>, wartość: unknown) {
-        // Assigning over a property (`długość`, `tekst`, `przyczyna`) writes it; over a
-        // method it gives this object its own member and leaves the English one alone.
+        // Przypisanie do właściwości (`długość`, `tekst`, `przyczyna`) zapisuje ją; przypisanie do
+        // metody daje temu obiektowi własne pole i nie rusza angielskiego.
         if (jestMetodą(this, angielska)) Object.defineProperty(this, polska, { configurable: true, enumerable: true, writable: true, value: wartość });
         else this[angielska] = wartość;
       },
@@ -32,7 +32,7 @@ export function zainstaluj(cel: object | undefined, aliasy: Aliasy): void {
   }
 }
 
-/** Like `zainstaluj`, for members whose arguments need translating. */
+/** Jak `zainstaluj`, dla członków, których argumenty trzeba przełożyć. */
 export function zainstalujMetodę(cel: object | undefined, polska: string, metoda: (this: any, ...argumenty: any[]) => unknown): void {
   if (!cel || Object.prototype.hasOwnProperty.call(cel, polska)) return;
   Object.defineProperty(cel, polska, { configurable: true, enumerable: false, writable: true, value: metoda });

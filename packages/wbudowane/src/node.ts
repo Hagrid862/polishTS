@@ -9,12 +9,12 @@ import { przełóżZdarzenie, ZDARZENIA_NODE } from './zdarzenia.js';
 export * from './index.js';
 export { ZDARZENIA_NODE };
 
-// These take an event name first, so a Polish one can be translated on the way through.
+// Te metody przyjmują najpierw nazwę zdarzenia, więc polską można po drodze przełożyć.
 const zNazwąZdarzenia = ['na', 'raz', 'wyłącz', 'emituj', 'dodajNasłuch', 'usuńNasłuch', 'dodajNaPoczątek', 'razNaPoczątek', 'liczbaNasłuchów', 'nasłuchy', 'surowe', 'usuńWszystkieNasłuchy'];
 for (const polska of zNazwąZdarzenia) {
   const angielska = TABELE_NODE['emiter']!.aliasy[polska]!;
   zainstalujMetodę(EventEmitter.prototype, polska, function (this: any, ...argumenty: unknown[]) {
-    // `usuńWszystkieNasłuchy()` without a name must stay without one.
+    // `usuńWszystkieNasłuchy()` wywołane bez nazwy musi zostać bez niej.
     if (argumenty.length) argumenty[0] = przełóżZdarzenie(ZDARZENIA_NODE, argumenty[0]);
     return this[angielska](...argumenty);
   });

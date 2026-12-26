@@ -68,19 +68,26 @@ atrapa.moduł("node:os", () => ({ hostname: atrapa.funkcja().zwraca("atrapa") })
 - Preset ustawia `transform` tylko dla `.plts`/`.pltsx`. Jeśli masz też pliki TS lub ESM, dodaj dla nich własny wpis `transform`.
 - Brak polskich odpowiedników migawek w linii (`toMatchInlineSnapshot`).
 
+## Skróty Jest
+
+| PolishTS | Jest |
+|---|---|
+| `toTylko` | `fit` |
+| `toPomiń`, `testPomiń` | `xit`, `xtest` |
+| `opiszTylko`, `opiszPomiń` | `fdescribe`, `xdescribe` |
+
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 116 z 121 nazw publicznego API (mierzone: `expect()`, `jest.fn()`, `jest`, `@jest/globals`, `typy @jest/globals`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 121 z 121 nazw publicznego API (mierzone: `expect()`, `jest.fn()`, `jest`, `@jest/globals`, `typy @jest/globals`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `expect()` | 39 | 0 | 39 |
 | `jest.fn()` | 18 | 0 | 18 |
 | `jest` | 50 | 0 | 50 |
-| `@jest/globals` | 9 | 5 | 14 |
+| `@jest/globals` | 14 | 0 | 14 |
 | `typy @jest/globals` | 0 | 0 | 0 |
 
-- skróty Jest dla `it.only` i `it.skip`; użyj `test.tylko` i `test.pomiń`: `fdescribe`, `fit`, `xdescribe`, `xit`, `xtest`
 - Pliki konfiguracji i opcje `jest.config` zostają po angielsku.
 <!-- /po-angielsku -->

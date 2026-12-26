@@ -45,15 +45,18 @@ Resztę (np. tryb frameworkowy) importuj wprost z `react-router`.
 
 Uruchomienie: `pltsn plik.pltsx` z paczki `@polishts/node`.
 
+## Wewnętrzne i niestabilne API
+
+`UNSAFE_*` mają przedrostek `NIEBEZPIECZNE_`, a `unstable_*` przedrostek `niestabilne_` (np. `NIEBEZPIECZNE_utwórzTrasownik`, `niestabilne_usePytanie`). Jak oryginały, mogą zniknąć w każdej wersji.
+
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 250 z 296 nazw publicznego API (mierzone: `react-router`, `typy react-router`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 296 z 296 nazw publicznego API (mierzone: `react-router`, `typy react-router`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
-| `react-router` | 86 | 46 | 132 |
+| `react-router` | 132 | 0 | 132 |
 | `typy react-router` | 164 | 0 | 164 |
 
-- wewnętrzne lub eksperymentalne API (`UNSAFE_*`, `unstable_*`, `experimental_*`), może zniknąć w każdej wersji: `UNSAFE_AwaitContextProvider`, `UNSAFE_DataRouterContext`, `UNSAFE_DataRouterStateContext`, `UNSAFE_DataWithResponseInit`, `UNSAFE_ErrorResponseImpl`, `UNSAFE_FetchersContext`, `UNSAFE_FrameworkContext`, `UNSAFE_LocationContext`, `UNSAFE_NavigationContext`, `UNSAFE_RSCDefaultRootErrorBoundary`, `UNSAFE_RemixErrorBoundary`, `UNSAFE_RouteContext`, `UNSAFE_ServerMode`, `UNSAFE_SingleFetchRedirectSymbol`, `UNSAFE_ViewTransitionContext`, `UNSAFE_WithComponentProps`, `UNSAFE_WithErrorBoundaryProps`, `UNSAFE_WithHydrateFallbackProps`, `UNSAFE_createBrowserHistory`, `UNSAFE_createClientRoutes`, `UNSAFE_createClientRoutesWithHMRRevalidationOptOut`, `UNSAFE_createHashHistory`, `UNSAFE_createMemoryHistory`, `UNSAFE_createRouter`, `UNSAFE_decodeViaTurboStream`, `UNSAFE_getHydrationData`, `UNSAFE_getPatchRoutesOnNavigationFunction`, `UNSAFE_getTurboStreamSingleFetchDataStrategy`, `UNSAFE_hydrationRouteProperties`, `UNSAFE_invariant`, `UNSAFE_mapRouteProperties`, `UNSAFE_shouldHydrateRouteLoader`, `UNSAFE_useFogOFWarDiscovery`, `UNSAFE_useScrollRestoration`, `UNSAFE_withComponentProps`, `UNSAFE_withErrorBoundaryProps`, `UNSAFE_withHydrateFallbackProps`, `unstable_HistoryRouter`, `unstable_RSCStaticRouter`, `unstable_getRequest`, `unstable_matchRSCServerRequest`, `unstable_routeRSCServerRequest`, `unstable_setDevServerHooks`, `unstable_usePrompt`, `unstable_useRoute`, `unstable_useRouterState`
 <!-- /po-angielsku -->

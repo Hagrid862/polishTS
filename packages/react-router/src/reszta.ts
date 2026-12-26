@@ -1,4 +1,4 @@
-/** Pozostałe publiczne eksporty react-routera (bez wewnętrznych `UNSAFE_*`). */
+/** Pozostałe publiczne eksporty react-routera (wewnętrzne `UNSAFE_*` i `unstable_*` są w `niebezpieczne.ts`). */
 export {
   IDLE_BLOCKER as BEZCZYNNA_BLOKADA,
   IDLE_FETCHER as BEZCZYNNY_POBIERACZ,

@@ -57,7 +57,17 @@ declare module 'zod' {
     wstępnie(wartość: core.input<this> | (() => core.input<this>)): z.ZodPrefault<this>;
   }
 
+  interface ZodType<out Output, out Input, out Internals extends core.$ZodTypeInternals<Output, Input>> {
+    /** `def` */
+    readonly definicja: Internals['def'];
+    /** `type` */
+    readonly rodzaj: Internals['def']['type'];
+    /** `description` */
+    readonly opis: string | undefined;
+  }
+
   interface ZodString {
+    adresEmail: this['email'];
     dataCzasIso: this['datetime'];
     dataIso: this['date'];
     czasIso: this['time'];
@@ -100,9 +110,21 @@ declare module 'zod' {
     skończona: this['finite'];
     bezpieczna: this['safe'];
     krok: this['step'];
+    /** `isInt` */
+    readonly czyCałkowita: this['isInt'];
+    /** `isFinite` */
+    readonly czySkończona: this['isFinite'];
+    /** `minValue` */
+    readonly wartośćMinimalna: this['minValue'];
+    /** `maxValue` */
+    readonly wartośćMaksymalna: this['maxValue'];
   }
 
   interface _ZodDate<T extends core.$ZodDateInternals> {
+    /** `minDate` */
+    readonly dataMinimalna: this['minDate'];
+    /** `maxDate` */
+    readonly dataMaksymalna: this['maxDate'];
     minimum(data: number | Date, params?: Parametry<core.$ZodCheckGreaterThanParams>): this;
     maksimum(data: number | Date, params?: Parametry<core.$ZodCheckLessThanParams>): this;
   }
@@ -120,6 +142,8 @@ declare module 'zod' {
     out Shape extends core.$ZodShape,
     out Config extends core.$ZodObjectConfig,
   > {
+    /** `shape` */
+    readonly kształt: this['shape'];
     rozszerz<U extends core.$ZodLooseShape>(kształt: U): z.ZodObject<core.util.Extend<Shape, core.util.Writeable<U>>, Config>;
     wybierz<M extends core.util.Mask<keyof Shape>>(maska: M & Record<Exclude<keyof M, keyof Shape>, never>): z.ZodObject<core.util.Flatten<Pick<Shape, Extract<keyof Shape, keyof M>>>, Config>;
     pomiń<M extends core.util.Mask<keyof Shape>>(maska: M & Record<Exclude<keyof M, keyof Shape>, never>): z.ZodObject<core.util.Flatten<Omit<Shape, Extract<keyof Shape, keyof M>>>, Config>;
@@ -176,6 +200,7 @@ const WŁASNE = {
     maksymalnaDługość: 'maxLength',
   },
   ZodString: {
+    adresEmail: 'email',
     dataCzasIso: 'datetime',
     dataIso: 'date',
     czasIso: 'time',
@@ -201,6 +226,34 @@ const WŁASNE = {
   },
 } as const;
 
+
+/** Pola, które zod ustawia na instancjach: polska nazwa → angielska. */
+const POLA = {
+  definicja: 'def',
+  rodzaj: 'type',
+  opis: 'description',
+  czyCałkowita: 'isInt',
+  czySkończona: 'isFinite',
+  wartośćMinimalna: 'minValue',
+  wartośćMaksymalna: 'maxValue',
+  dataMinimalna: 'minDate',
+  dataMaksymalna: 'maxDate',
+  kształt: 'shape',
+} as const;
+
+/**
+ * Pola powstają na instancji, więc polskie nazwy to gettery na prototypie każdej klasy schematu
+ * (zod nie ma dla nich wspólnej klasy bazowej).
+ */
+function zainstalujPola(): void {
+  const gettery: PropertyDescriptorMap = Object.fromEntries(Object.entries(POLA).map(([polska, angielska]) => [polska, {
+    configurable: true,
+    get(this: Cel) { return this[angielska]; },
+  }]));
+  for (const [nazwa, klasa] of Object.entries(z)) {
+    if (/^_?Zod(?!.*Error$)/.test(nazwa) && typeof klasa === 'function' && klasa.prototype) Object.defineProperties(klasa.prototype, gettery);
+  }
+}
 
 const wynik = (w: z.ZodSafeParseResult<unknown>): Wynik<unknown> =>
   w.success ? { sukces: true, dane: w.data } : { sukces: false, błąd: w.error };
@@ -294,4 +347,5 @@ export function zainstalujMetody(): void {
   przelotki(z.ZodNumber, WŁASNE.ZodNumber);
   przelotki(z.ZodArray, WŁASNE.ZodArray);
   przelotki(z.ZodObject, WŁASNE.ZodObject);
+  zainstalujPola();
 }

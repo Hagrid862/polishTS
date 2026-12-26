@@ -32,4 +32,7 @@ export {
   unsetMarker as znacznikBrakuUstawienia,
   useIsRestoring as useCzyPrzywracanie,
   usePrefetchInfiniteQuery as usePobranieNieskończoneZWyprzedzeniem,
+  dataTagErrorSymbol as symbolOznaczeniaBłędu,
+  dataTagSymbol as symbolOznaczeniaDanych,
+  experimental_streamedQuery as eksperymentalne_zapytanieStrumieniowane,
 } from '@tanstack/react-query';

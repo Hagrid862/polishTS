@@ -1,0 +1,90 @@
+importuj { expect } z "vitest";
+importuj { opisz, to, sprawdź, atrapa } z "@polishts/vitest";
+
+opisz("łańcuchy Chai po polsku", () => {
+  to("ma słowa łączące i porównania", () => {
+    expect(2).aby.być.równy(2);
+    expect(2).nie.równy(3);
+    expect(2).aby.nie.być.równy(3);
+    sprawdź(2).aby.być.równy(2);
+    expect({ a: 1 }).aby.głęboko.równy({ a: 1 });
+    expect({ a: 1 }).aby.być.głębokoRówny({ a: 1 });
+    expect(5).jest.większyNiż(4).oraz.mniejszyNiż(6);
+    expect(5).aby.być.przynajmniej(5).oraz.najwyżej(5);
+    expect(5).aby.być.większyLubRówny(5).oraz.mniejszyLubRówny(5).oraz.wPrzedziale(1, 9);
+    expect(1.5).aby.być.bliski(1.4, 0.2).oraz.około(1.5, 0.1);
+    expect(2).aby.być.jednymZ([1, 2]);
+    expect("a").aby.być.typu("string").co.zostało.z.przy.spośród.teSame.ale.czy.sam;
+  });
+
+  to("ma asercje bez argumentów", () => {
+    expect(1).aby.być.prawdziwy;
+    expect(prawda).aby.być.prawdą;
+    expect(fałsz).aby.być.fałszem;
+    expect(pustka).aby.być.pustką;
+    expect(nieokreślony).aby.być.nieokreślony;
+    expect(NaN).aby.być.nieLiczbą;
+    expect(0).aby.istnieć;
+    expect([]).aby.być.pusty;
+    expect(1).aby.być.skończony;
+    expect({}).aby.być.rozszerzalny;
+    expect(Object.seal({})).aby.być.zapieczętowany;
+    expect(Object.freeze({})).aby.być.zamrożony;
+    (funkcja () {
+      expect(arguments).aby.być.argumentami;
+    })();
+    // Porażka asercji-właściwości nadal jest błędem.
+    sprawdź(() => expect(fałsz).aby.być.prawdą).rzuca();
+  });
+
+  to("sprawdza zawartość", () => {
+    stała osoba = { imie: "Ola", adres: { miasto: "Łódź" } };
+    expect([1, 2, 3]).aby.zawiera(2);
+    expect({ a: 1, b: 2 }).aby.zawiera.klucze("a");
+    expect({ a: 1, b: 2 }).aby.mieć.wszystkie.klucze("a", "b");
+    expect({ a: 1 }).aby.mieć.dowolne.klucze("a", "x");
+    expect({ a: 1 }).aby.mieć.klucz("a");
+    expect([1, 2]).aby.mieć.teSame.elementy([1, 2]);
+    expect([1, 2]).aby.mieć.uporządkowane.elementy([1, 2]);
+    expect([1, 2]).aby.mieć.długość(2);
+    expect([1, 2]).aby.mieć.długość.większyNiż(1);
+    expect("abc").aby.zawiera("b").oraz.ma.ciąg("bc").oraz.pasuje(/^a/);
+    expect(osoba).aby.mieć.właściwość("imie", "Ola");
+    expect(osoba).aby.mieć.własnąWłaściwość("imie");
+    expect(osoba).aby.mieć.deskryptorWłasnejWłaściwości("imie");
+    expect(osoba).aby.mieć.zagnieżdżone.właściwość("adres.miasto");
+    expect(osoba).aby.mieć.głęboko.własne.właściwość("adres", { miasto: "Łódź" });
+    expect(osoba).aby.zawieraPodzbiór({ adres: { miasto: "Łódź" } });
+    expect(osoba).który.ma.właściwość("imie");
+    expect([]).aby.być.instancją(Array);
+  });
+
+  to("sprawdza zachowanie", asynchroniczna () => {
+    stała licznik = { n: 0 };
+    expect(() => {
+      rzuć nowy Error("bum");
+    }).aby.rzuca("bum");
+    expect({ rób() {} }).aby.odpowiadaNa("rób");
+    expect(1).aby.spełnia((n: liczba) => n większe 0);
+    expect(() => licznik.n++).aby.zmienia(licznik, "n").o(1);
+    expect(() => licznik.n++).aby.zwiększa(licznik, "n");
+    expect(() => licznik.n--).aby.zmniejsza(licznik, "n");
+    oczekuj expect(Promise.resolve(1)).rozwiązana.aby.być.równy(1);
+    oczekuj expect(Promise.reject(nowy Error("nie ma"))).odrzucona.aby.być.instancją(Error);
+  });
+
+  to("ma polskie nazwy przestarzałych dopasowań", () => {
+    stała f = atrapa.funkcja((x: liczba) => x);
+    f(1);
+    expect(f).wywołana();
+    expect(f).wywołanaRazy(1);
+    expect(f).wywołanaZ(1);
+    expect(f).ostatnioWywołanaZ(1);
+    expect(f).zaKtórymśRazemZ(1, 1);
+    expect(f).zwróciła();
+    expect(f).zwróciłaRazy(1);
+    expect(f).zwróciłaWartość(1);
+    expect(f).ostatnioZwróciła(1);
+    expect(f).zaKtórymśRazemZwróciła(1, 1);
+  });
+});

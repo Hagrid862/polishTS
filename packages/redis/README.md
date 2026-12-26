@@ -46,13 +46,13 @@ Uruchomienie: `pltsn plik.plts` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 75 z 96 nazw publicznego API (mierzone: `redis`, `typy redis`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 94 z 96 nazw publicznego API (mierzone: `redis`, `typy redis`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
-| `redis` | 27 | 20 | 47 |
+| `redis` | 46 | 1 | 47 |
 | `typy redis` | 48 | 1 | 49 |
 
-- stałe protokołu Redis i OpenTelemetry, przekazywane serwerowi dosłownie: `CHANNELS`, `CLIENT_KILL_FILTERS`, `CLUSTER_SLOT_STATES`, `COMMAND_LIST_FILTER_BY`, `FAILOVER_MODES`, `FT_AGGREGATE_GROUP_BY_REDUCERS`, `FT_AGGREGATE_STEPS`, `GEO_REPLY_WITH`, `OpenTelemetry`, `REDISEARCH_LANGUAGE`, `REDIS_FLUSH_MODES`, `RESP_TYPES`, `SCHEMA_FIELD_TYPE`, `SCHEMA_TEXT_FIELD_PHONETIC`, `SCHEMA_VECTOR_FIELD_ALGORITHM`, `TIME_SERIES_AGGREGATION_TYPE`, `TIME_SERIES_BUCKET_TIMESTAMP`, `TIME_SERIES_DUPLICATE_POLICIES`, `TIME_SERIES_ENCODING`, `TIME_SERIES_REDUCERS`
+- nazwy formatów i standardów bez polskiego odpowiednika (UUID, JWT, IPv4, JSON, HTML…): `OpenTelemetry`
 - Przetłumaczona jest tylko część poleceń Redis (tabela w `src/index.ts`); pozostałe i ich opcje (`EX`, `NX`) wywołujesz po angielsku. Polecenia nie są mierzone.
 <!-- /po-angielsku -->

@@ -57,15 +57,13 @@ Uruchomienie: `pltsn plik.pltsx` z paczki `@polishts/node`.
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 248 z 251 nazw publicznego API (mierzone: `@tanstack/react-query`, `QueryClient`, `typy @tanstack/react-query`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 251 z 251 nazw publicznego API (mierzone: `@tanstack/react-query`, `QueryClient`, `typy @tanstack/react-query`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
-| `@tanstack/react-query` | 60 | 3 | 63 |
+| `@tanstack/react-query` | 63 | 0 | 63 |
 | `QueryClient` | 34 | 0 | 34 |
 | `typy @tanstack/react-query` | 154 | 0 | 154 |
 
-- wewnętrzne elementy biblioteki, nie do użytku w aplikacji: `dataTagErrorSymbol`, `dataTagSymbol`
-- wewnętrzne lub eksperymentalne API (`UNSAFE_*`, `unstable_*`, `experimental_*`), może zniknąć w każdej wersji: `experimental_streamedQuery`
 - Polskie klucze opcji i wyników mają `useZapytanie` i `useMutacja`; `useInfiniteQuery`, `useQueries` i `QueryClient` przyjmują opcje po angielsku.
 <!-- /po-angielsku -->
