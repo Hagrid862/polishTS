@@ -2,12 +2,12 @@ import { transpileWithMap, isPolishJsx } from '@polishts/core';
 import { transformSync, type TransformOptions } from 'esbuild';
 
 export interface CompileOptions {
-  /** Module format of the produced JavaScript. */
+  /** Format modułu w wygenerowanym JavaScripcie. */
   format?: 'esm' | 'cjs';
   esbuild?: TransformOptions;
 }
 
-/** `.plts`/`.pltsx` source to runnable JavaScript with a source map onto the Polish text. */
+/** Zamienia źródło `.plts`/`.pltsx` na działający JavaScript z mapą źródeł na polski tekst. */
 export function compile(source: string, filename: string, options: CompileOptions = {}): { code: string; map: string } {
   const jsx = isPolishJsx(filename);
   const typescript = transpileWithMap(source, { jsx, filename });

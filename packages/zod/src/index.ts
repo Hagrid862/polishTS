@@ -1,4 +1,4 @@
-/** Zod 4 with Polish names. Every schema is an ordinary zod schema, so types and libraries keep working. */
+/** Zod 4 z polskimi nazwami. Każdy schemat to zwykły schemat zoda, więc typy i biblioteki działają dalej. */
 import * as z from 'zod';
 import { zainstalujMetody } from './metody.js';
 import { ustawPolskieBłędy } from './bledy.js';
@@ -10,7 +10,7 @@ ustawPolskieBłędy();
 export { ustawPolskieBłędy, wyłączPolskieBłędy } from './bledy.js';
 export type { Wynik } from './metody.js';
 
-/** Schema builders: `schemat.obiekt({ imie: schemat.ciąg() })`. */
+/** Budowniczowie schematów: `schemat.obiekt({ imie: schemat.ciąg() })`. */
 export const schemat = {
   ciąg: z.string,
   liczba: z.number,
@@ -78,7 +78,7 @@ export const schemat = {
   dataIso: z.iso.date,
   dataCzasIso: z.iso.datetime,
 
-  /** Converts the input first, like `z.coerce`. */
+  /** Najpierw konwertuje dane wejściowe, jak `z.coerce`. */
   wymuś: {
     ciąg: z.coerce.string,
     liczba: z.coerce.number,
@@ -89,9 +89,9 @@ export const schemat = {
 };
 
 /** @tłumaczy infer
- * Type of a parsed value (`z.infer`): `Wywnioskuj<typeof Osoba>`. */
+ * Typ sparsowanej wartości (`z.infer`): `Wywnioskuj<typeof Osoba>`. */
 export type Wywnioskuj<T> = z.output<T>;
-/** Type accepted as input (`z.input`). */
+/** Typ przyjmowany na wejściu (`z.input`). */
 export type WywnioskujWejście<T> = z.input<T>;
 /** `Schema`. @tłumaczy Schema */
 export type Schemat<Wyjście = unknown, Wejście = unknown> = z.ZodType<Wyjście, Wejście>;

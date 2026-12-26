@@ -23,7 +23,7 @@ await serwer.zamknij();
 `;
 
 describe('@polishts/fastify', () => {
-  it('serves an app written in PolishTS', () => {
+  it('obsługuje żądania do aplikacji napisanej w PolishTS', () => {
     const wynik = spawnSync(process.execPath, ['--import', '@polishts/node/register', '--input-type=module', '-e', skrypt], { encoding: 'utf8', timeout: 20000 });
     assert.equal(wynik.status, 0, wynik.stderr);
     assert.deepEqual(JSON.parse(wynik.stdout), [

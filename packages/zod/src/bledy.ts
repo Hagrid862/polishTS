@@ -1,4 +1,4 @@
-/** Polish error messages: zod's own `pl` locale, with the parts it leaves in English filled in. */
+/** Polskie komunikaty błędów: lokalizacja `pl` z samego zoda, uzupełniona o to, co zostawia po angielsku. */
 import * as z from 'zod';
 import { util, type $ZodErrorMap } from 'zod/v4/core';
 

@@ -7,8 +7,8 @@ import * as babelParser from '@babel/parser';
 import { describe, it } from 'node:test';
 import { transpile } from '../src/index.js';
 
-describe('TypeScript compatibility', () => {
-  it('translates common type forms and emits code accepted by TypeScript', () => {
+describe('zgodność z TypeScriptem', () => {
+  it('tłumaczy typowe formy typów na kod, który TypeScript akceptuje', () => {
     const source = `
 typ Status = "ready" | "waiting";
 interfejs Named { readonly name: ciąg; }
@@ -60,18 +60,18 @@ void instance;
     }
   });
 
-  it('allows a caller to supply a pinned parser adapter', () => {
+  it('pozwala podać własny adapter parsera', () => {
     let selectedVersion = '';
     const output = transpile('stała liczbaWynik: liczba przypisz 1;', {
       parser: {
-        version: 'caller-pinned',
+        version: 'przypięty',
         parse(code, options) {
-          selectedVersion = 'caller-pinned';
+          selectedVersion = 'przypięty';
           return babelParser.parse(code, options);
         },
       },
     });
-    assert.equal(selectedVersion, 'caller-pinned');
+    assert.equal(selectedVersion, 'przypięty');
     assert.equal(output, 'const liczbaWynik: number = 1;');
   });
 });

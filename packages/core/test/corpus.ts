@@ -1,4 +1,4 @@
-/** Round-trips real TypeScript files: TS → Polish (from Babel's AST) → `translate` → same AST. */
+/** Tam i z powrotem na prawdziwych plikach: TS → polski (z AST Babel) → `translate` → to samo AST. */
 import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import * as path from 'node:path';
 import { translate } from '../src/translator.js';
@@ -27,9 +27,9 @@ export function collect(root: string, limit = Infinity): string[] {
   return files;
 }
 
-export interface Failure { file: string; stage: 'polish' | 'pass-through'; detail: string }
+export interface Failure { file: string; stage: 'polski' | 'bez-zmian'; detail: string }
 
-/** With `disguised`, declared names are first renamed to dictionary words. */
+/** Z `disguised` zadeklarowane nazwy są najpierw zmieniane na słowa ze słownika. */
 export function roundTrip(files: string[], disguised = false): { checked: number; skipped: number; replaced: number; bytes: number; failures: Failure[] } {
   const failures: Failure[] = [];
   let checked = 0, skipped = 0, replaced = 0, bytes = 0;
@@ -43,13 +43,13 @@ export function roundTrip(files: string[], disguised = false): { checked: number
       expected = shape(parseTs(code, jsx));
       polish = toPolish(code, jsx);
     } catch {
-      skipped++; // Babel does not accept the original
+      skipped++; // Babel nie przyjmuje oryginału
       continue;
     }
     checked++;
     replaced += polish.replaced;
     bytes += polish.polish.length;
-    for (const [stage, input] of [['polish', polish.polish], ['pass-through', code]] as const) {
+    for (const [stage, input] of [['polski', polish.polish], ['bez-zmian', code]] as const) {
       const output = translate(input, { jsx }).code;
       let detail = '';
       try {
@@ -64,10 +64,10 @@ export function roundTrip(files: string[], disguised = false): { checked: number
   return { checked, skipped, replaced, bytes, failures };
 }
 
-/** The first place where the two texts differ, ignoring layout. */
+/** Pierwsze miejsce, w którym teksty się różnią, z pominięciem formatowania. */
 function difference(expected: string, actual: string): string {
   const a = expected.replace(/\s+/g, ''), b = actual.replace(/\s+/g, '');
   let i = 0;
   while (i < a.length && a[i] === b[i]) i++;
-  return `expected ${JSON.stringify(a.slice(Math.max(0, i - 60), i + 40))} got ${JSON.stringify(b.slice(Math.max(0, i - 60), i + 40))}`;
+  return `oczekiwano ${JSON.stringify(a.slice(Math.max(0, i - 60), i + 40))}, jest ${JSON.stringify(b.slice(Math.max(0, i - 60), i + 40))}`;
 }

@@ -1,6 +1,6 @@
 /**
- * Polish methods on zod's own schema classes. zod copies `Klasa.prototype` onto every
- * schema it creates, so schemas built with `z.*` and after chaining get them too.
+ * Polskie metody na klasach schematów samego zoda. zod kopiuje `Klasa.prototype` na każdy
+ * tworzony schemat, więc mają je także schematy zbudowane przez `z.*` i po łączeniu metod.
  */
 import * as z from 'zod';
 import type * as core from 'zod/v4/core';
@@ -116,7 +116,7 @@ declare module 'zod' {
   }
 
   interface ZodObject<
-    /** @ts-ignore Cast variance */
+    /** @ts-ignore rzutowanie zmienia wariancję */
     out Shape extends core.$ZodShape,
     out Config extends core.$ZodObjectConfig,
   > {
@@ -205,7 +205,7 @@ const WŁASNE = {
 const wynik = (w: z.ZodSafeParseResult<unknown>): Wynik<unknown> =>
   w.success ? { sukces: true, dane: w.data } : { sukces: false, błąd: w.error };
 
-/** Adds methods to a zod class; each one calls the English method on the schema itself. */
+/** Dodaje metody do klasy zoda; każda woła angielską metodę na samym schemacie. */
 function dodajMetody(klasa: unknown, metody: Record<string, (this: Cel, ...argumenty: any[]) => unknown>): void {
   Object.assign((klasa as { prototype: object }).prototype, metody);
 }

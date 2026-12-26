@@ -23,7 +23,7 @@ console.log(JSON.stringify(przykład()));
 `;
 
 describe('@polishts/react-router', () => {
-  it('runs an example written in PolishTS', () => {
+  it('uruchamia przykład napisany w PolishTS', () => {
     const wynik = spawnSync(process.execPath, ['--import', '@polishts/node/register', '--input-type=module', '-e', skrypt], { encoding: 'utf8', timeout: 20000 });
     assert.equal(wynik.status, 0, wynik.stderr);
     const html = JSON.parse(wynik.stdout).replaceAll('<!-- -->', '');
@@ -31,7 +31,7 @@ describe('@polishts/react-router', () => {
     assert.match(html, /<p>O nas<\/p>$/);
   });
 
-  it('runs loaders, actions, redirects and navigation', async () => {
+  it('uruchamia ładowarki, akcje, przekierowania i nawigację', async () => {
     let przejdź!: ReturnType<typeof useNawigacja>;
     function Lista() {
       przejdź = useNawigacja();
@@ -81,7 +81,7 @@ describe('@polishts/react-router', () => {
     trasownik.dispose();
   });
 
-  it('builds and matches paths with typed parameters', () => {
+  it('buduje i dopasowuje ścieżki z typowanymi parametrami', () => {
     assert.equal(wygenerujŚcieżkę('/u/:id', { id: '7' }), '/u/7');
     assert.equal(dopasujŚcieżkę('/u/:id', '/u/7')?.params.id, '7');
     const sprawdzTypy = () => {

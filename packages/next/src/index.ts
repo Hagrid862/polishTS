@@ -1,4 +1,4 @@
-/** Teaches Next.js to build `.plts` and `.pltsx` files. */
+/** Uczy Next.js budować pliki `.plts` i `.pltsx`. */
 import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
 
@@ -6,12 +6,12 @@ const loader = fileURLToPath(new URL('./loader.cjs', import.meta.url));
 
 const STRONY = ['tsx', 'ts', 'jsx', 'js'];
 const POLSKIE = ['pltsx', 'plts'];
-/** Turbopack replaces its default list, so the defaults have to be repeated. */
+/** Turbopack zastępuje swoją domyślną listę, więc trzeba powtórzyć wartości domyślne. */
 const ROZSZERZENIA = ['.tsx', '.ts', '.jsx', '.js', '.mjs', '.json', '.node'];
 
 const bezPowtórzeń = (lista: string[]): string[] => [...new Set(lista)];
 
-/** Evaluates a webpack condition against a file name; Next mostly writes them as `{ or: [...] }`. */
+/** Sprawdza warunek webpacka na nazwie pliku; Next zapisuje je zwykle jako `{ or: [...] }`. */
 function pasuje(warunek: any, plik: string): boolean {
   if (warunek instanceof RegExp) return new RegExp(warunek.source, warunek.flags).test(plik);
   if (Array.isArray(warunek)) return warunek.some((część) => pasuje(część, plik));
@@ -19,9 +19,9 @@ function pasuje(warunek: any, plik: string): boolean {
 }
 
 /**
- * Next's webpack rules pick files with expressions such as `/\.(tsx|ts|js)$/`.
- * Every rule that handles TypeScript has to handle PolishTS too, otherwise
- * 'use client', 'use server' and the React transform would skip these files.
+ * Reguły webpacka w Next wybierają pliki wyrażeniami takimi jak `/\.(tsx|ts|js)$/`.
+ * Każda reguła obsługująca TypeScript musi obsługiwać też PolishTS, inaczej
+ * 'use client', 'use server' i transformacja Reacta pominęłyby te pliki.
  */
 function rozszerzReguły(reguły: any[]): void {
   for (const reguła of reguły) {
@@ -78,8 +78,8 @@ function skonfiguruj(podana: KonfiguracjaNext): NextConfig {
     turbopack: {
       ...turbopack,
       rules: {
-        // `as` is what lets Next's transforms run. It also renames the module, so under Turbopack
-        // a server component cannot reference a `.pltsx` 'use client' file directly (see README).
+        // Dzięki `as` działają transformacje Next. Zmienia to też nazwę modułu, więc w Turbopacku
+        // komponent serwerowy nie może wprost wskazać pliku `.pltsx` z 'use client' (zob. README).
         '*.plts': { loaders: [loader], as: '*.js' },
         '*.pltsx': { loaders: [loader], as: '*.jsx' },
         ...turbopack?.rules,
@@ -90,7 +90,7 @@ function skonfiguruj(podana: KonfiguracjaNext): NextConfig {
       const wynik = webpack ? webpack(config, kontekst) : config;
       wynik.resolve.extensions = bezPowtórzeń([...wynik.resolve.extensions, ...POLSKIE.map((r) => `.${r}`)]);
       rozszerzReguły(wynik.module.rules);
-      // `pre` runs before Next's loaders, which then receive plain JavaScript.
+      // `pre` działa przed loaderami Next, które dostają już zwykły JavaScript.
       wynik.module.rules.push({ test: /\.pltsx?$/, enforce: 'pre', use: [{ loader }] });
       return wynik;
     },
@@ -99,7 +99,7 @@ function skonfiguruj(podana: KonfiguracjaNext): NextConfig {
 
 type FunkcjaKonfiguracji = (faza: string, kontekst: { defaultConfig: NextConfig }) => KonfiguracjaNext | Promise<KonfiguracjaNext>;
 
-/** Wrap `next.config`: `export default zPolishTS({ ... })`. Accepts an object or a config function. */
+/** Opakowuje `next.config`: `export default zPolishTS({ ... })`. Przyjmuje obiekt albo funkcję konfiguracyjną. */
 export function zPolishTS(konfiguracja?: KonfiguracjaNext): NextConfig;
 export function zPolishTS(konfiguracja: FunkcjaKonfiguracji): (faza: string, kontekst: { defaultConfig: NextConfig }) => Promise<NextConfig>;
 export function zPolishTS(konfiguracja: KonfiguracjaNext | FunkcjaKonfiguracji = {}) {

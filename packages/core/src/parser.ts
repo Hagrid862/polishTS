@@ -1,15 +1,16 @@
 /**
- * A recursive descent pass over PolishTS whose only job is to say which words
- * stand in a keyword position. It builds no tree and validates nothing: Babel
- * parses the translated text and reports every syntax error.
+ * Przebieg metodą rekurencyjnego zejścia po PolishTS, którego jedynym zadaniem
+ * jest wskazać słowa stojące w pozycji słowa kluczowego. Nie buduje drzewa i
+ * niczego nie sprawdza: przetłumaczony tekst parsuje Babel i to on zgłasza
+ * wszystkie błędy składni.
  *
- * `take()` consumes a word as a keyword (it gets translated); `skip()` consumes
- * it as anything else (a name, a literal, punctuation).
+ * `take()` pobiera słowo jako słowo kluczowe (zostanie przetłumaczone); `skip()`
+ * pobiera je jako cokolwiek innego (nazwę, literał, interpunkcję).
  */
 import { DICTIONARY, TYPE_NAMES } from './dictionary.js';
 import { scan, scanRegex, scanTemplateChunk, type Token } from './lexer.js';
 
-// A Map, so that `toString` or `constructor` are not found on a prototype.
+// Map, żeby `toString` ani `constructor` nie znalazły się w prototypie.
 const words = new Map(Object.entries(DICTIONARY));
 const typeNames = new Set(Object.keys(TYPE_NAMES));
 
@@ -21,11 +22,11 @@ const typeKeywords = set('number string boolean any unknown void never object bi
 const declarable = set('const let var function class abstract type interface enum namespace module global async');
 const memberModifiers = set('public private protected static readonly abstract override declare accessor async get set');
 const parameterModifiers = set('public private protected readonly override');
-/** After one of these a statement keyword is just a variable: `zwróć = 1`, `typ.name`. */
+/** Przed którymś z nich słowo instrukcji jest zwykłą zmienną: `zwróć = 1`, `typ.name`. */
 const continuesName = set('. ?. , ) ] : ?');
 const notAfterModifier = set('( = ; : < ? ! } ,');
 
-/** Thrown when the input does not fit; used both for backtracking and for error recovery. */
+/** Rzucane, gdy wejście nie pasuje; służy i do nawrotów, i do wychodzenia z błędów. */
 const FAIL = Symbol('fail');
 
 export interface Binding {
@@ -46,13 +47,13 @@ interface Checkpoint {
 }
 
 export class Classifier {
-  /** Tokens that stand in a keyword position and are spelled in the dictionary. */
+  /** Tokeny w pozycji słowa kluczowego, które są w słowniku. */
   readonly marks: Token[] = [];
-  /** Declarations whose name is also a dictionary word. */
+  /** Deklaracje, których nazwa jest zarazem słowem ze słownika. */
   readonly bindings: Binding[] = [];
   private t: Token;
   private readonly notArrows = new Set<number>();
-  /** Bounds the backtracking on input nobody would write. */
+  /** Ogranicza nawroty na wejściu, którego nikt by nie napisał. */
   private budget: number;
   private depth = 0;
   private varDepth = 0;
@@ -77,24 +78,24 @@ export class Classifier {
         this.statement();
       } catch (error) {
         if (error !== FAIL) {
-          // Absurdly deep nesting overflows the stack; Babel reports it.
+          // Absurdalnie głębokie zagnieżdżenie przepełnia stos; zgłosi to Babel.
           if (error instanceof RangeError) return;
           throw error;
         }
-        // The abandoned scopes never closed: let their names count everywhere
-        // rather than be claimed by the next scope at the same depth.
+        // Porzucone zakresy nie zostały zamknięte: ich nazwy mają obowiązywać wszędzie,
+        // zamiast przypaść następnemu zakresowi na tej samej głębokości.
         for (const binding of this.bindings) if (binding.to === Infinity) binding.depth = 0;
         this.depth = 0;
         this.noIn = false;
         this.inConsequent = false;
-        // Carry on behind the offending token so the rest of the file still gets translated.
+        // Idź dalej za kłopotliwym tokenem, żeby reszta pliku też została przetłumaczona.
         if (this.t.start === before) this.skip();
       }
     }
     this.closeScope(0);
   }
 
-  // ---------------------------------------------------------------- tokens
+  // ---------------------------------------------------------------- tokeny
 
   private norm(token: Token): string {
     return token.kind === 'name' ? words.get(token.value) ?? token.value : token.kind === 'punct' ? token.value : '';
@@ -125,7 +126,7 @@ export class Classifier {
     this.skip();
   }
 
-  /** Consume a built-in generic type name, translating it unless the file owns the name. */
+  /** Pobiera nazwę wbudowanego typu generycznego i tłumaczy ją, chyba że plik ma własną taką nazwę. */
   private typeName(): boolean {
     const next = this.peek();
     if (!typeNames.has(this.t.value) || next.nl || !/^<<?$/.test(next.value) || this.bound(this.t, 'type')) return false;
@@ -148,7 +149,7 @@ export class Classifier {
     throw FAIL;
   }
 
-  /** Continue scanning at a raw offset (after template, regex or JSX text). */
+  /** Skanuje dalej od podanej pozycji (po szablonie, wyrażeniu regularnym lub tekście JSX). */
   private jump(offset: number): void {
     this.t = scan(this.source, offset);
   }
@@ -174,7 +175,7 @@ export class Classifier {
     }
   }
 
-  // ---------------------------------------------------------------- scopes
+  // ---------------------------------------------------------------- zakresy
 
   private bind(token: Token, space: 'value' | 'type' | 'both' = 'value', depth = this.depth): void {
     if (token.kind !== 'name' || (!words.has(token.value) && !typeNames.has(token.value))) return;
@@ -201,13 +202,13 @@ export class Classifier {
   }
 
   private bound(token: Token, space: 'value' | 'type' = 'value'): boolean {
-    // During discovery a misread call such as `przerwij()` can abandon the
-    // entire arrow and lose its parameters. Use bindings already in scope.
+    // Podczas pierwszego przebiegu źle odczytane wywołanie, np. `przerwij()`, może porzucić
+    // całą funkcję strzałkową i zgubić jej parametry. Użyj wiązań znanych w zakresie.
     const bindings = this.known.length ? this.known : this.bindings;
     return bindings.some((b) => b.name === token.value && b.space === space && b.from <= token.start && token.start < b.to);
   }
 
-  // ---------------------------------------------------------------- statements
+  // ---------------------------------------------------------------- instrukcje
 
   private statement(): void {
     const t = this.t;
@@ -224,19 +225,19 @@ export class Classifier {
     if (this.isPunct(';')) this.skip();
   }
 
-  /** Is the current word, standing first in a statement, a keyword rather than a variable? */
+  /** Czy bieżące słowo na początku instrukcji to słowo kluczowe, a nie zmienna? */
   private leadsStatement(next: Token): boolean {
     if (!words.has(this.t.value) || next.kind === 'eof') return true;
     if (next.nl) return !((next.value === '.' || next.value === '?.') && this.bound(this.t));
     if (!this.operatorWord(next)) return true;
     const value = this.norm(next);
-    // `zwróć [x]` returns an array even where `zwróć` is also a name; `zwróć[0]` does not.
+    // `zwróć [x]` zwraca tablicę, nawet gdy `zwróć` jest też nazwą; `zwróć[0]` już nie.
     if (value === '[' && next.start > this.t.end) return true;
     if (this.bound(this.t)) {
       if (next.kind === 'name' && this.follows(next)) return false;
-      // Only these can be followed by `<` (JSX, `<T>x`); `kontynuuj<A>()` calls a function.
+      // Tylko po nich może stać `<` (JSX, `<T>x`); `kontynuuj<A>()` wywołuje funkcję.
       if (value === '<' && !/^(?:return|throw|await)$/.test(this.norm(this.t))) return false;
-      // A namespace import, re-export or generator may also use a star.
+      // Gwiazdki używają też import przestrzeni nazw, ponowny eksport i generator.
       if (value === '*') {
         const after = this.peek(next);
         const word = this.norm(this.t);
@@ -244,7 +245,7 @@ export class Classifier {
         if (word === 'export') return this.norm(after) === 'as' || this.norm(after) === 'from';
         if (word === 'function') return this.declares(word, after);
       }
-      // A binary operator without a unary form cannot start a return/throw operand.
+      // Operator dwuargumentowy bez formy jednoargumentowej nie zaczyna operandu `return`/`throw`.
       if (next.kind === 'punct' && binaryOperators.has(value) && !/^[+\-/<]$/.test(value)) return false;
       if (value === '++' || value === '--') {
         const after = this.peek(next);
@@ -256,17 +257,17 @@ export class Classifier {
   }
 
   /**
-   * Is `token` really the operator word it looks like, or a declared name such
-   * as `przypisz` in `stała przypisz przypisz 1`? An operator needs an operand.
+   * Czy `token` to naprawdę operator, na jaki wygląda, czy zadeklarowana nazwa,
+   * jak pierwsze `przypisz` w `stała przypisz przypisz 1`? Operator wymaga operandu.
    */
   private operatorWord(token: Token): boolean {
     if (token.kind !== 'name' || !words.has(token.value)) return true;
     const after = this.peek(token);
     if (after.kind === 'eof') return false;
     const value = this.norm(after);
-    if (value === '!' && this.peek(after).value === ':') return false; // let przypisz!: T
+    if (value === '!' && this.peek(after).value === ':') return false; // jak w `let przypisz!: T`
     if (this.bound(token)) {
-      // `nie równa i b`: a declared name followed by another operator word is that name.
+      // `nie równa i b`: zadeklarowana nazwa, po której stoi inny operator słowny, to nazwa.
       if (value === '(' || value === '[' || value === '<' || value === '`') return false;
       if (value === '!' && /^(?:\.|\?\.|\[|\()$/.test(this.peek(after).value)) return false;
       if (after.kind === 'name' && (binaryOperators.has(value) || assignmentOperators.has(value) || value === '?.' || value === 'as' || value === 'satisfies')) return false;
@@ -274,19 +275,19 @@ export class Classifier {
     return after.kind === 'punct' ? /^(?:[([{!~+\-`#<\/]|\+\+|--|\/=)$/.test(value) : !assignmentOperators.has(value);
   }
 
-  /** Is `next` a word such as `równa` or `jako`, applied to whatever stands before it? */
+  /** Czy `next` to słowo takie jak `równa` lub `jako`, odnoszące się do tego, co stoi przed nim? */
   private follows(next: Token): boolean {
     const value = this.norm(next);
     return (binaryOperators.has(value) || assignmentOperators.has(value) || value === '?.' || value === 'as' || value === 'satisfies')
       && this.operatorWord(next);
   }
 
-  /** `interfejs plus_równa {` and `importuj przypisz z "x"` declare oddly named things. */
+  /** `interfejs plus_równa {` i `importuj przypisz z "x"` deklarują rzeczy o dziwnych nazwach. */
   private declares(word: string, next: Token): boolean {
     if (next.kind !== 'name') return false;
     const after = this.peek(next);
     const value = this.norm(after);
-    // A variable called `moduł` can be assigned an object: `moduł przypisz {}`.
+    // Zmiennej o nazwie `moduł` można przypisać obiekt: `moduł przypisz {}`.
     if (word === 'namespace' || word === 'module') return (value === '{' || value === '.') && !(this.bound(this.t) && assignmentOperators.has(this.norm(next)));
     if (word === 'using') return value === '=' || value === ':';
     if (word === 'function') return value === '(' || value === '<';
@@ -303,12 +304,12 @@ export class Classifier {
     const named = next.kind === 'name' && !next.nl && !assigns;
 
     if (next.value === ':' && !this.inConsequent && word !== 'default') {
-      this.skip(); // label
+      this.skip(); // etykieta
       this.skip();
       this.statement();
       return true;
     }
-    // `eksportuj = x` cannot be an assignment to a variable nobody declared.
+    // `eksportuj = x` nie może być przypisaniem do zmiennej, której nikt nie zadeklarował.
     const exportsAssignment = word === 'export' && nextWord === '=' && !this.bound(this.t);
     if (!exportsAssignment && !this.declares(word, next) && !this.leadsStatement(next)) return false;
     const declares = next.kind === 'name' || nextWord === '{' || nextWord === '[';
@@ -364,7 +365,7 @@ export class Classifier {
       }
       case 'namespace': case 'module':
         if (next.nl || (next.kind !== 'name' && !/^["']/.test(next.value))) return false;
-        // `namespace A {` or `namespace A.B {`; otherwise `moduł` is a variable.
+        // `namespace A {` albo `namespace A.B {`; inaczej `moduł` to zmienna.
         if (next.kind === 'name' && !this.declares(word, next)) return false;
         this.namespace();
         break;
@@ -374,7 +375,7 @@ export class Classifier {
         this.block();
         break;
       case 'declare':
-        // Only a declaration can follow; anything else makes this a variable.
+        // Dalej może stać tylko deklaracja; cokolwiek innego oznacza, że to zmienna.
         if (!named || !declarable.has(nextWord)) return false;
         this.take();
         this.statement();
@@ -439,7 +440,7 @@ export class Classifier {
         this.eat(';');
         break;
       case 'debugger':
-        // A statement of its own: `debuguj()` calls a function of that name.
+        // Samodzielna instrukcja: `debuguj()` wywołuje funkcję o tej nazwie.
         if (this.bound(this.t) || !(next.kind === 'eof' || next.nl || next.value === ';' || next.value === '}')) return false;
         this.take();
         break;
@@ -543,7 +544,7 @@ export class Classifier {
         const word = this.norm(this.t);
         if (word === 'case' && this.leadsStatement(this.peek())) {
           this.take();
-          this.inConsequent = true; // the `:` closes the case, it is not a return type
+          this.inConsequent = true; // ten `:` zamyka `case`, to nie typ zwracany
           this.expression();
           this.inConsequent = false;
           this.expect(':');
@@ -580,7 +581,7 @@ export class Classifier {
     }
   }
 
-  // ---------------------------------------------------------------- modules
+  // ---------------------------------------------------------------- moduły
 
   private importDeclaration(): void {
     this.take();
@@ -596,7 +597,7 @@ export class Classifier {
       if (this.t.kind === 'name') {
         this.bind(this.t, 'both');
         this.skip();
-        if (this.eat('=')) { // import x = require("y") / A.B
+        if (this.eat('=')) { // postać `import x = require("y")` albo `= A.B`
           this.expression();
           this.eat(';');
           return;
@@ -624,7 +625,7 @@ export class Classifier {
     this.eat(';');
   }
 
-  /** `{ a, typ B jako c }`: every name is preserved. */
+  /** `{ a, typ B jako c }`: wszystkie nazwy zostają. */
   private specifiers(binds: boolean): void {
     this.expect('{');
     while (!this.isPunct('}')) {
@@ -661,7 +662,7 @@ export class Classifier {
       this.eat(';');
     } else if (word === 'as') {
       this.take();
-      this.take(); // namespace
+      this.take(); // słowo `namespace`
       this.skip();
       this.eat(';');
     } else if (word === 'import') {
@@ -686,7 +687,7 @@ export class Classifier {
   private exportDefaultValue(): void {
     const word = this.norm(this.t);
     const next = this.peek();
-    // `eksportuj domyślny funkcja;` exports something called `funkcja`.
+    // `eksportuj domyślny funkcja;` eksportuje coś o nazwie `funkcja`.
     const name = this.bound(this.t) && (next.value === ';' || next.kind === 'eof');
     if (!name && (word === 'function' || word === 'class' || word === 'abstract' || word === 'interface' || word === 'enum' || word === 'async' || this.isPunct('@'))) {
       this.statement();
@@ -696,7 +697,7 @@ export class Classifier {
     }
   }
 
-  // ---------------------------------------------------------------- declarations
+  // ---------------------------------------------------------------- deklaracje
 
   private interfaceDeclaration(): void {
     this.take();
@@ -755,7 +756,7 @@ export class Classifier {
     else this.eat(';');
   }
 
-  /** `function`, with the cursor on the keyword. */
+  /** `function`; kursor stoi na słowie kluczowym. */
   private functionExpression(declaration: boolean): void {
     this.take();
     if (this.isPunct('*')) this.skip();
@@ -768,7 +769,7 @@ export class Classifier {
     });
   }
 
-  /** Type parameters, parameters, return type and body: functions and methods alike. */
+  /** Parametry typu, parametry, typ zwracany i ciało; tak samo dla funkcji i metod. */
   private functionRest(): void {
     this.typeParameters();
     this.parameters();
@@ -798,7 +799,7 @@ export class Classifier {
         this.take();
       }
       if (this.isPunct('...')) this.skip();
-      // Only the first, typed `ten: T` is a receiver. Bare `ten` is a parameter.
+      // Tylko pierwszy, otypowany `ten: T` oznacza `this`. Samo `ten` to zwykły parametr.
       if (index === 0 && !arrow && this.is('this') && this.peek().value === ':' && !this.bound(this.t)) this.take();
       else this.pattern();
       if (this.isPunct('?')) this.skip();
@@ -813,7 +814,7 @@ export class Classifier {
     this.expect(')');
   }
 
-  /** A binding target. Its names are never translated. */
+  /** Cel wiązania. Jego nazwy nigdy nie są tłumaczone. */
   private pattern(depth = this.depth): void {
     if (this.t.kind === 'name') {
       this.bind(this.t, 'value', depth);
@@ -876,7 +877,7 @@ export class Classifier {
   private classExpression(declaration = true): void {
     this.take();
     const word = this.norm(this.t);
-    // `klasa rozszerza Base` is anonymous; `klasa rozszerza {` is a class called `rozszerza`.
+    // `klasa rozszerza Base` jest anonimowa; `klasa rozszerza {` to klasa o nazwie `rozszerza`.
     const heritage = (word === 'extends' || word === 'implements') && !/^(?:\{|<|extends|implements)$/.test(this.norm(this.peek()));
     const name = this.t.kind === 'name' && !heritage ? this.t : undefined;
     if (name && declaration) this.bind(name, 'both');
@@ -886,7 +887,7 @@ export class Classifier {
       this.typeParameters();
       if (this.is('extends')) {
         this.take();
-        // A base named e.g. `klasa` before an implements clause is a reference.
+        // Klasa bazowa o nazwie np. `klasa` przed klauzulą `implements` to odwołanie.
         if (this.bound(this.t) && this.norm(this.peek()) === 'implements') this.skip();
         else this.unary();
         if (this.startsTypeArguments()) this.typeArguments();
@@ -924,7 +925,7 @@ export class Classifier {
       this.decorators();
     }
     if (this.is('static') && this.peek().value === '{') this.take();
-    if (this.isPunct('{')) return this.functionBody(); // static block
+    if (this.isPunct('{')) return this.functionBody(); // blok statyczny
     if (this.isPunct('*')) this.skip();
     if (this.isPunct('[')) {
       const next = this.peek();
@@ -946,7 +947,7 @@ export class Classifier {
 
   private indexSignature(): void {
     this.skip(); // [
-    this.skip(); // name
+    this.skip(); // nazwa
     this.skip(); // :
     this.type();
     this.expect(']');
@@ -957,7 +958,7 @@ export class Classifier {
     if (this.isPunct(';') || this.isPunct(',')) this.skip();
   }
 
-  // ---------------------------------------------------------------- expressions
+  // ---------------------------------------------------------------- wyrażenia
 
   private expression(): void {
     this.assignment();
@@ -983,7 +984,7 @@ export class Classifier {
       return;
     }
     const operator = this.operator();
-    // `przypisz.on()` on its own line is the next statement, not an assignment.
+    // `przypisz.on()` w osobnej linii to następna instrukcja, nie przypisanie.
     if (assignmentOperators.has(operator.value) && (this.t.kind !== 'name' || !this.bound(this.t) || this.wordOperator())) {
       this.consumeOperator(operator.end);
       this.assignment();
@@ -1019,7 +1020,7 @@ export class Classifier {
     }
     if (this.isPunct('(')) return this.attemptArrow(() => this.arrowFunction());
     if (this.isPunct('<')) {
-      // In JSX a generic arrow has to be written `<T,>` or `<T extends U>`.
+      // W JSX generyczną funkcję strzałkową zapisuje się `<T,>` albo `<T extends U>`.
       if (this.jsx !== false) {
         let name = this.peek();
         if (this.norm(name) === 'const') name = this.peek(name);
@@ -1031,7 +1032,7 @@ export class Classifier {
     return false;
   }
 
-  /** Backtracking, remembering failures so that `(a = (b = (c = d)))` cannot take forever. */
+  /** Nawroty z pamięcią porażek, żeby `(a = (b = (c = d)))` nie trwało w nieskończoność. */
   private attemptArrow(parse: () => void): boolean {
     const key = this.t.start * 2 + Number(this.inConsequent);
     if (this.notArrows.has(key) || --this.budget < 0) return false;
@@ -1054,7 +1055,7 @@ export class Classifier {
       if (!this.isPunct('=>') || this.t.nl) this.fail();
       this.inConsequent = inConsequent;
       this.arrowBody();
-      // `a ? (b) : c => d`: that `:` belonged to the conditional, not to a return type.
+      // `a ? (b) : c => d`: ten `:` należał do wyrażenia warunkowego, nie do typu zwracanego.
       if (typed && inConsequent && !this.isPunct(':')) this.fail();
     });
   }
@@ -1065,7 +1066,7 @@ export class Classifier {
     else this.assignment();
   }
 
-  /** The punctuation at the cursor, with `>` joined to what follows it. */
+  /** Interpunkcja pod kursorem; `>` jest sklejony z tym, co po nim stoi. */
   private operator(): { value: string; end: number } {
     const t = this.t;
     if (t.kind === 'name') {
@@ -1085,11 +1086,11 @@ export class Classifier {
     this.jump(end);
   }
 
-  /** Is the word at the cursor, sitting where an operator goes, one? */
+  /** Czy słowo pod kursorem, stojące w miejscu operatora, jest operatorem? */
   private wordOperator(): boolean {
     const t = this.t;
     if (t.kind !== 'name' || !words.has(t.value) || !t.nl) return true;
-    // At the start of a line it may as well be the next statement: `i++`, `i = 0`.
+    // Na początku linii może to być równie dobrze następna instrukcja: `i++`, `i = 0`.
     const next = this.peek();
     if (next.nl || next.kind === 'eof') return false;
     if (next.kind === 'literal') return true;
@@ -1118,8 +1119,8 @@ export class Classifier {
   }
 
   /**
-   * Is the word at the cursor a prefix operator (`nie`, `nowy`, `usuń`, ...)?
-   * If the file declares it as a name, only an unmistakable operand makes it one.
+   * Czy słowo pod kursorem to operator przedrostkowy (`nie`, `nowy`, `usuń`, ...)?
+   * Jeśli plik deklaruje je jako nazwę, operatorem czyni je tylko jednoznaczny operand.
    */
   private prefixes(): boolean {
     const t = this.t;
@@ -1134,16 +1135,16 @@ export class Classifier {
     if (next.value === '`') return !declared;
     if (declared) return false;
     if (/^(?:\(|\[|\{|!|~|\/|#)$/.test(value)) return true;
-    // `nie--i` can only be an operator: nothing may follow `nie--` on the same line.
+    // `nie--i` może być tylko operatorem: po `nie--` w tej samej linii nic już nie może stać.
     if (value === '++' || value === '--') {
       const operand = this.peek(next);
       if (operand.kind === 'name' && !operand.nl && !binaryOperators.has(this.norm(operand))) return true;
     }
-    // `nic -1` is an operator, `nic - 1` and `nic-1` are not.
+    // `nic -1` to operator, a `nic - 1` i `nic-1` już nie.
     return /^(?:-|\+|--|\+\+)$/.test(value) && next.start > t.end && !/\s/.test(this.source[next.end] ?? ' ');
   }
 
-  /** `wydaj;` and `wydaj* inne()`, which have no operand for `prefixes` to see. */
+  /** `wydaj;` i `wydaj* inne()`, w których `prefixes` nie widzi operandu. */
   private bareYield(): boolean {
     const next = this.peek();
     if (this.bound(this.t)) return false;
@@ -1186,7 +1187,7 @@ export class Classifier {
         if (word === '?.' && !this.wordOperator()) return;
         this.take();
         if (this.isPunct('#')) this.skip();
-        if (this.t.kind === 'name') this.skip(); // a member name
+        if (this.t.kind === 'name') this.skip(); // nazwa składowej
       } else if (word === '[') {
         this.skip();
         const { noIn } = this;
@@ -1195,7 +1196,7 @@ export class Classifier {
         this.noIn = noIn;
         this.expect(']');
       } else if (word === '(' && calls) this.arguments();
-      else if (word === '!' && t.kind === 'punct' && !t.nl) this.skip(); // non-null assertion
+      else if (word === '!' && t.kind === 'punct' && !t.nl) this.skip(); // asercja `!` (wartość nie jest pusta)
       else if ((word === '++' || word === '--') && !t.nl) this.skip();
       else if (word === '`') this.template(false);
       else if (this.startsTypeArguments()) {
@@ -1204,7 +1205,7 @@ export class Classifier {
     }
   }
 
-  /** `f<T>(x)` as opposed to `a < b`: TypeScript's own rule. */
+  /** `f<T>(x)` w odróżnieniu od `a < b`: reguła samego TypeScriptu. */
   private instantiation(): void {
     this.typeArguments();
     const t = this.t;
@@ -1326,7 +1327,7 @@ export class Classifier {
     this.skip();
   }
 
-  /** What follows `new`: a member chain, then at most one argument list. */
+  /** To, co stoi po `new`: łańcuch składowych, potem najwyżej jedna lista argumentów. */
   private unaryCallee(): void {
     this.primary();
     this.suffixes(false);
@@ -1363,7 +1364,7 @@ export class Classifier {
     else if (this.isPunct(':')) {
       this.skip();
       this.assignment();
-    } else if (this.eat('=')) this.assignment(); // a default in a destructuring assignment
+    } else if (this.eat('=')) this.assignment(); // wartość domyślna w przypisaniu destrukturyzującym
   }
 
   private template(isType: boolean): void {
@@ -1372,8 +1373,8 @@ export class Classifier {
       const chunk = scanTemplateChunk(this.source, from);
       this.jump(chunk.end);
       if (!chunk.interpolation) return;
-      // A substitution that cannot be parsed must not derail the scan: losing the
-      // closing backtick would swallow later, hoisted declarations.
+      // Podstawienie, którego nie da się sparsować, nie może wykoleić skanowania: zgubienie
+      // zamykającego grawisa połknęłoby późniejsze, wynoszone deklaracje.
       const parsed = this.attempt(() => {
         if (isType) this.type();
         else this.expression();
@@ -1384,7 +1385,7 @@ export class Classifier {
     }
   }
 
-  /** Move to the `}` that closes the current `${`. */
+  /** Przechodzi do `}`, który zamyka bieżące `${`. */
   private skipSubstitution(): void {
     for (let open = 0; !(open === 0 && this.isPunct('}'));) {
       if (this.t.kind === 'eof') this.fail();
@@ -1397,7 +1398,7 @@ export class Classifier {
     }
   }
 
-  /** `<` where an operand is expected: JSX, or a type assertion. */
+  /** `<` w miejscu operandu: JSX albo asercja typu. */
   private angle(): void {
     const element = (): void => {
       this.jump(this.element(this.t.start));
@@ -1408,7 +1409,7 @@ export class Classifier {
     this.unary();
   }
 
-  /** Parses the element starting at `<` and returns the offset behind it. Names and text stay as they are. */
+  /** Parsuje element zaczynający się od `<` i zwraca pozycję za nim. Nazwy i tekst zostają bez zmian. */
   private element(open: number): number {
     const name = /[$_\p{ID_Start}][$\-\p{ID_Continue}]*(?:[.:][$\-\p{ID_Continue}]+)*/uy;
     const readName = (): void => {
@@ -1434,7 +1435,7 @@ export class Classifier {
         this.skip();
         const quote = this.t.value[0];
         if (quote === '"' || quote === "'") {
-          // Attribute strings have no escapes and may span lines.
+          // Napisy w atrybutach nie mają sekwencji ucieczki i mogą zajmować wiele linii.
           const close = this.source.indexOf(quote, this.t.start + 1);
           if (close < 0) this.fail();
           this.jump(close + 1);
@@ -1451,7 +1452,7 @@ export class Classifier {
         return this.t.end;
       }
     }
-    // Children. `at` walks the raw text.
+    // Dzieci elementu. `at` przechodzi po surowym tekście.
     let at = this.t.end;
     const text = /[^<{]*/y;
     for (;;) {
@@ -1480,16 +1481,16 @@ export class Classifier {
     }
   }
 
-  // ---------------------------------------------------------------- types
+  // ---------------------------------------------------------------- typy
 
   private type(conditional = true): void {
     const word = this.norm(this.t);
-    // Operator words such as `mniejsze` are never punctuation in a type.
+    // Operatory słowne, np. `mniejsze`, nigdy nie są w typie interpunkcją.
     if (this.isPunct('<')) return this.signatureType();
     if (word === 'new' || (word === 'abstract' && this.norm(this.peek()) === 'new')) {
       if (word === 'abstract') this.take();
       const next = this.peek();
-      // `): nowy<T> {` names a type that happens to be called `nowy`.
+      // `): nowy<T> {` to typ, który po prostu nazywa się `nowy`.
       if ((next.value === '(' || next.value === '<') && this.attempt(() => {
         this.take();
         this.signatureType();
@@ -1504,7 +1505,7 @@ export class Classifier {
       else this.typeOperand(conditional);
     }
     if (conditional && !this.t.nl && this.is('extends')) {
-      // A type introduced with infer is unavailable in the false branch.
+      // Typ wprowadzony przez `infer` nie istnieje w gałęzi fałszu.
       this.scoped(() => {
         this.take();
         const outer = this.inferDepth;
@@ -1522,7 +1523,7 @@ export class Classifier {
     }
   }
 
-  /** `<T>(a: T) => T`, after an optional `new`. */
+  /** `<T>(a: T) => T`, po opcjonalnym `new`. */
   private signatureType(): void {
     this.scoped(() => {
       this.typeParameters();
@@ -1532,7 +1533,7 @@ export class Classifier {
     });
   }
 
-  /** `rozszerza` / `implementuj` take names only, so `klucze {` is a type called `klucze`. */
+  /** `rozszerza` i `implementuj` przyjmują tylko nazwy, więc `klucze {` to typ o nazwie `klucze`. */
   private heritageType(): void {
     if (this.t.kind !== 'name') this.fail();
     if (!this.typeName()) this.skip();
@@ -1547,8 +1548,8 @@ export class Classifier {
     const t = this.t;
     const word = this.norm(t);
     const next = this.peek();
-    // `klucze is T`: a parameter's name, whatever it spells.
-    // A type has to follow, or this is `typeof jest>` with a value of that name.
+    // `klucze is T`: to nazwa parametru, niezależnie od pisowni.
+    // Dalej musi stać typ, inaczej to `typeof jest>` z wartością o tej nazwie.
     if (this.norm(next) === 'is' && !next.nl && this.bound(t) && !/^[>,)\]};|&=?:.<]?$/.test(this.peek(next).value)) {
       this.skip();
       this.take();
@@ -1556,11 +1557,11 @@ export class Classifier {
       return;
     }
     const assigned = next.kind === 'name' && assignmentOperators.has(this.norm(next)) && this.operatorWord(next);
-    // `readonly` only takes arrays and tuples, so `): modyfikator {` names a type.
-    // A declared name can start an array or indexed access: klucze[], klucze['id'].
+    // `readonly` przyjmuje tylko tablice i krotki, więc `): modyfikator {` to nazwa typu.
+    // Zadeklarowana nazwa może zaczynać tablicę lub dostęp indeksowany: klucze[], klucze['id'].
     const array = next.value === '[' && this.bound(t, 'type') && (next.start === t.end || this.peek(next).value === ']');
     const opener = next.value === '{' ? !this.bound(t, 'type') : /^[([`]$/.test(next.value);
-    // A declared type before `extends` opens a conditional type.
+    // Zadeklarowany typ przed `extends` otwiera typ warunkowy.
     const tested = this.bound(t, 'type') && this.norm(next) === 'extends';
     const operand = !next.nl && !assigned && !array && !tested && (next.kind === 'name' || next.kind === 'literal' || opener);
     if ((word === 'keyof' || word === 'unique' || word === 'readonly') && operand) {
@@ -1571,7 +1572,7 @@ export class Classifier {
       this.take();
       this.bind(this.t, 'type', this.inferDepth);
       this.skip();
-      // `infer U extends C`, unless that `extends` opens a conditional type.
+      // `infer U extends C`, chyba że to `extends` otwiera typ warunkowy.
       if (this.is('extends')) {
         this.attempt(() => {
           this.take();
@@ -1659,7 +1660,7 @@ export class Classifier {
       if (this.isPunct('...')) this.skip();
       const next = this.peek();
       if (this.t.kind === 'name' && (next.value === ':' || (next.value === '?' && this.peek(next).value === ':'))) {
-        this.skip(); // label
+        this.skip(); // etykieta
         if (this.isPunct('?')) this.skip();
         this.skip();
       }
@@ -1676,7 +1677,7 @@ export class Classifier {
   }
 
   private typeArguments(): void {
-    // `<<T>(x: T) => T>` opens with what the scanner reads as a shift.
+    // `<<T>(x: T) => T>` zaczyna się od czegoś, co skaner czyta jako przesunięcie.
     if (this.isPunct('<<')) this.jump(this.t.start + 1);
     else this.expect('<');
     while (!this.isPunct('>')) {
@@ -1756,7 +1757,7 @@ export class Classifier {
       this.skip(); // [
       this.bind(this.t, 'type');
       this.skip();
-      this.take(); // in
+      this.take(); // słowo `in`
       this.type();
       if (this.is('as')) {
         this.take();

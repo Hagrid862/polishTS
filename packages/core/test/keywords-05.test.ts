@@ -10,8 +10,8 @@ const check = (polish: string, typescript: string): void => {
 };
 const unchanged = (code: string): void => assert.equal(translate(code).code, code);
 
-describe('words added in 0.5', () => {
-  test('class members', () => {
+describe('słowa dodane w 0.5', () => {
+  test('składowe klas', () => {
     check(
       'klasa A rozszerza B { konstruktor() { nadklasa(); } nadpisuje m() { nadklasa.m(); } pobieracz x() { zwróć 1 } ustawiacz x(v) {} statyczny akcesor y = 1; zadeklaruj z: liczba }',
       'class A extends B { constructor() { super(); } override m() { super.m(); } get x() { return 1 } set x(v) {} static accessor y = 1; declare z: number }',
@@ -20,7 +20,7 @@ describe('words added in 0.5', () => {
     check('stała o = { pobieracz x() { zwróć 1 } };', 'const o = { get x() { return 1 } };');
   });
 
-  test('loops, generators and statements', () => {
+  test('pętle, generatory i instrukcje', () => {
     check('dla (stała k w o) {} dla (stała v spośród lista) {}', 'for (const k in o) {} for (const v of lista) {}');
     check('jeżeli ("a" w o) {}', 'if ("a" in o) {}');
     check('funkcja* g() { wydaj 1; wydaj; wydaj* h(); }', 'function* g() { yield 1; yield; yield* h(); }');
@@ -31,7 +31,7 @@ describe('words added in 0.5', () => {
     check('funkcja f() { zwróć nowy.cel }', 'function f() { return new.target }');
   });
 
-  test('modules and declarations', () => {
+  test('moduły i deklaracje', () => {
     check('zadeklaruj globalny { interfejs W { x: liczba } }', 'declare global { interface W { x: number } }');
     check('zadeklaruj moduł "x" {} przestrzeń_nazw N.M {}', 'declare module "x" {} namespace N.M {}');
     check('eksportuj jako przestrzeń_nazw F;', 'export as namespace F;');
@@ -40,7 +40,7 @@ describe('words added in 0.5', () => {
     check('importuj odroczony * jako q z "q";', 'import defer * as q from "q";');
   });
 
-  test('types', () => {
+  test('typy', () => {
     check('funkcja f(x: dowolny): x jest ciąg {}', 'function f(x: any): x is string {}');
     check('funkcja f(x: dowolny): zapewnia x jest liczba {}', 'function f(x: any): asserts x is number {}');
     check('typ E<T> = T rozszerza (wywnioskuj U)[] ? U : nigdy;', 'type E<T> = T extends (infer U)[] ? U : never;');
@@ -48,7 +48,7 @@ describe('words added in 0.5', () => {
     check('typ U<S> = wbudowany;', 'type U<S> = intrinsic;');
   });
 
-  test('built-in generic types', () => {
+  test('wbudowane typy generyczne', () => {
     for (const [polish, typescript] of Object.entries(TYPE_NAMES)) {
       check(`typ X = ${polish}<A>;`, `type X = ${typescript}<A>;`);
     }
@@ -56,7 +56,7 @@ describe('words added in 0.5', () => {
     check('asynchroniczna funkcja f(): Obietnica<Tablica<liczba>> {}', 'async function f(): Promise<Array<number>> {}');
   });
 
-  test('a built-in type name the file owns, or one without arguments, stays', () => {
+  test('nazwa typu wbudowanego zadeklarowana w pliku albo bez argumentów zostaje', () => {
     unchanged('import { Rekord } from "x"; const a: Rekord<A> = y;');
     unchanged('type Parametry<T> = T; const p: Parametry<A> = q;');
     unchanged('const p: Parametry = q; const r: Tablica.Wpis<A> = s;');
@@ -64,7 +64,7 @@ describe('words added in 0.5', () => {
     unchanged('const a = new Tablica<A>(); Rekord<A>(1);');
   });
 
-  test('TypeScript that uses the new words as names is left alone', () => {
+  test('nie rusza TypeScriptu, w którym nowe słowa są nazwami', () => {
     unchanged('const w = 1; w(w + w); const x = { w, jest: 1 }; x.jest = w;');
     unchanged('jest.fn(); expect(jest).toBe(1); moduł.exports = 1; cel = 2; globalny.x = 1;');
     unchanged('const moduł = 1; moduł = { a: 1 }; let debuguj = () => 1; debuguj();');
@@ -73,7 +73,7 @@ describe('words added in 0.5', () => {
     unchanged('import { przestrzeń_nazw } from "x"; class K extends przestrzeń_nazw {}');
   });
 
-  test('every word is spelled once', () => {
+  test('żadne słowo nie powtarza się w obu słownikach', () => {
     assert.deepEqual(Object.keys(TYPE_NAMES).filter((word) => word in DICTIONARY), []);
   });
 });

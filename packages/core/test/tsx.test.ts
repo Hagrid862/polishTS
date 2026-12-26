@@ -25,8 +25,8 @@ eksportuj funkcja Greeting<T extends string = string>({ name, value }: Props<T>)
 }
 `;
 
-describe('TSX and React syntax', () => {
-  it('translates component code while preserving JSX text, tags, and props', () => {
+describe('składnia TSX i React', () => {
+  it('tłumaczy komponent, zachowując tekst, znaczniki i propsy JSX', () => {
     const output = transpile(component, { jsx: true });
     assert.match(output, /type Props<T extends string = string>/);
     assert.match(output, /export function Greeting/);
@@ -39,12 +39,12 @@ describe('TSX and React syntax', () => {
     assert.doesNotMatch(output, /React\.createElement/);
   });
 
-  it('requires explicit TSX mode for JSX in a .plts source', () => {
+  it('wymaga trybu TSX dla JSX w pliku .plts', () => {
     assert.throws(() => transpile('eksportuj funkcja App() { zwróć <div />; }'));
     assert.match(transpile('eksportuj funkcja App() { zwróć <div />; }', { jsx: true }), /<div \/>/);
   });
 
-  it('emits TypeScript accepted with react-jsx, react, and preserve modes', () => {
+  it('daje kod akceptowany w trybach react-jsx, react i preserve', () => {
     const output = transpile(component, { jsx: true });
     const dir = mkdtempSync(path.join(tmpdir(), 'polishts-tsx-'));
     try {

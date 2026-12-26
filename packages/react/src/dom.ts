@@ -1,4 +1,4 @@
-/** Browser helpers. Kept apart from the main entry so that it never pulls in react-dom. */
+/** Pomocniki dla przeglądarki. Osobno od głównego wejścia, żeby nigdy nie ładowało ono react-dom. */
 import type { ReactNode } from 'react';
 import { createRoot, hydrateRoot, type HydrationOptions, type Root, type RootOptions } from 'react-dom/client';
 
@@ -28,7 +28,7 @@ function znajdź(kontener: Element | string): Element {
   return element;
 }
 
-/** Renders into an element or CSS selector. Calling it again for the same element reuses its root. */
+/** Renderuje do elementu albo selektora CSS. Ponowne wywołanie dla tego samego elementu używa istniejącego korzenia. */
 export function renderuj(węzeł: ReactNode, kontener: Element | string = '#root', opcje?: RootOptions): Root {
   const element = znajdź(kontener);
   let korzeń = korzenie.get(element);
@@ -38,7 +38,7 @@ export function renderuj(węzeł: ReactNode, kontener: Element | string = '#root
 }
 
 /** @tłumaczy hydrateRoot */
-/** `hydrateRoot` for markup rendered on the server. */
+/** `hydrateRoot` dla kodu HTML wyrenderowanego na serwerze. */
 export function nawodnij(węzeł: ReactNode, kontener: Element | string = '#root', opcje?: HydrationOptions): Root {
   const element = znajdź(kontener);
   const korzeń = hydrateRoot(element, węzeł, opcje);

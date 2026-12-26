@@ -1,6 +1,6 @@
 /**
- * Test oracle: TypeScript → PolishTS. It knows nothing about the translator;
- * the keyword positions come from Babel's AST of the original file.
+ * Wyrocznia testów: TypeScript → PolishTS. Nic nie wie o translatorze;
+ * pozycje słów kluczowych bierze z AST Babel dla oryginalnego pliku.
  */
 import { parse, type ParserOptions } from '@babel/parser';
 import { TYPE_NAMES } from '../src/dictionary.js';
@@ -10,7 +10,7 @@ export function parseTs(code: string, jsx: boolean): any {
   return parse(code, { sourceType: 'module', plugins: plugins as NonNullable<ParserOptions['plugins']>, tokens: true });
 }
 
-/** A comparable form of an AST: positions, comments and formatting details removed. */
+/** Porównywalna postać AST: bez pozycji, komentarzy i szczegółów formatowania. */
 export function shape(ast: any): string {
   const drop = new Set(['start', 'end', 'loc', 'range', 'extra', 'comments', 'tokens', 'leadingComments', 'trailingComments', 'innerComments', 'errors']);
   return JSON.stringify(ast.program, (key, value) => (drop.has(key) ? undefined : typeof value === 'bigint' ? `${value}n` : value));
@@ -39,7 +39,7 @@ export function toPolish(code: string, jsx: boolean): { polish: string; replaced
   const tokens: any[] = ast.tokens.filter((t: any) => typeof t.type === 'object' && !/Comment/.test(t.type.label));
   const replacements = new Map<number, { end: number; text: string }>();
   let counter = 0;
-  // A file that declares one of these names keeps it, so it is left alone here too.
+  // Plik, który deklaruje taką nazwę, zachowuje ją, więc tu też zostaje bez zmian.
   const owns = (name: string): boolean => new RegExp(`\\b(?:type|interface|class|enum|namespace|function|const|let|var|infer)\\s+${name}\\b|\\bimport\\b[^;'"]*\\b${name}\\b|[<,]\\s*${name}\\s*(?:extends\\b|[,>=])`).test(code);
   const builtin = (name: any, typeArguments: unknown): void => {
     if (typeArguments && name?.type === 'Identifier' && typeNames.has(name.name) && !owns(typeNames.get(name.name)!) && !owns(name.name)) {
@@ -68,7 +68,7 @@ export function toPolish(code: string, jsx: boolean): { polish: string; replaced
   const operator = (op: string, from: number, to: number): void => {
     if (!operators[op]) return;
     if (op[0] === '>' && op.length > 1) {
-      // Babel splits `>=` into two tokens in some positions.
+      // W niektórych miejscach Babel dzieli `>=` na dwa tokeny.
       const first = find('>', from, to);
       if (first && code.startsWith(op, first.start)) return put({ start: first.start, end: first.start + op.length }, operators[op]!);
     }
@@ -139,7 +139,7 @@ export function toPolish(code: string, jsx: boolean): { polish: string; replaced
         break;
       case 'FunctionDeclaration': case 'FunctionExpression': case 'TSDeclareFunction': {
         const until = node.id?.start ?? node.params[0]?.start ?? node.body?.start ?? end;
-        // Object and class methods are not functions with a keyword.
+        // Metody obiektów i klas to nie funkcje ze słowem kluczowym.
         if (node.async) word('async', start, until, 'asynchroniczna');
         word('function', start, until, 'funkcja');
         break;
@@ -214,9 +214,9 @@ export function toPolish(code: string, jsx: boolean): { polish: string; replaced
         break;
       case 'ThisExpression': put(tokens[firstAt(start)], 'ten'); break;
       case 'Identifier':
-        // Only typed `this:` has a Polish spelling. Bare `ten` binds a normal parameter.
+        // Tylko otypowane `this:` ma polską formę. Samo `ten` to zwykły parametr.
         if (node.name === 'this' && node.typeAnnotation && parent.params?.includes(node)) put(tokens[firstAt(start)], 'ten');
-        // A reference to `undefined`, as opposed to a property or binding of that name.
+        // Odwołanie do `undefined`, a nie właściwość ani deklaracja o tej nazwie.
         if (node.name === 'undefined' && !['key', 'property', 'id', 'params', 'local', 'imported', 'exported', 'left', 'right'].includes(key)
           && !(parent.type === 'ObjectProperty' && parent.shorthand)) put(tokens[firstAt(start)], 'nieokreślony');
         break;
@@ -323,7 +323,7 @@ export function toPolish(code: string, jsx: boolean): { polish: string; replaced
     const glued = /[\p{ID_Continue}$]/u;
     polish += code.slice(copied, start) + (glued.test(code[start - 1] ?? '') || code[start - 1] === '?' ? ' ' : '') + value
       + (glued.test(code[end] ?? '') || /[?!=]/.test(code[end] ?? '') ? ' ' : '');
-    // An operator written without spaces still needs them around a word.
+    // Operator zapisany bez spacji potrzebuje ich wokół słowa.
     copied = end;
   }
   return { polish: polish + code.slice(copied), replaced: replacements.size };

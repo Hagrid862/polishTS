@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { utwórzPolecenie } from '../src/index.js';
 
-test('Polish hook names and member aliases', () => {
+test('polskie nazwy haków i aliasy składowych', () => {
   let ślad = '';
   const główne = utwórzPolecenie('x');
   główne.dodajHak('przedAkcją', () => { ślad += '>'; }).dodajHak('poAkcji', () => { ślad += '<'; });

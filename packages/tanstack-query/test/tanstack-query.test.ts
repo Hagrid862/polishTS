@@ -20,13 +20,13 @@ console.log(JSON.stringify(await przykład()));
 `;
 
 describe('@polishts/tanstack-query', () => {
-  it('runs an example written in PolishTS', () => {
+  it('uruchamia przykład napisany w PolishTS', () => {
     const wynik = spawnSync(process.execPath, ['--import', '@polishts/node/register', '--input-type=module', '-e', skrypt], { encoding: 'utf8', timeout: 20000 });
     assert.equal(wynik.status, 0, wynik.stderr);
     assert.equal(JSON.parse(wynik.stdout), 'kawa <ul><li>kawa</li></ul>');
   });
 
-  it('fetches, mutates and invalidates', async () => {
+  it('pobiera, modyfikuje i unieważnia', async () => {
     const dane = ['a'];
     const opcje = opcjeZapytania({ queryKey: ['x'], queryFn: async () => dane.join('') });
     // Bez timerów sprzątania pamięci, które trzymałyby proces testów.
@@ -69,7 +69,7 @@ describe('@polishts/tanstack-query', () => {
     klient.wyczyść();
   });
 
-  it('keeps the data types of the query key', () => {
+  it('zachowuje typy danych klucza zapytania', () => {
     const opcje = opcjeZapytania({ queryKey: ['x'], queryFn: async () => 1 });
     const sprawdzTypy = (klient: KlientZapytań) => {
       const n: number | undefined = klient.pobierzDaneZapytania(opcje.queryKey);

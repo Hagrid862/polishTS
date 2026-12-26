@@ -30,7 +30,7 @@ export function formatDiagnostic(diagnostic: PltsDiagnostic, options: { cwd?: st
   }
   const line = lines[location.line - 1] ?? '';
   const end = location.endLine === location.line ? location.endColumn : line.length + 1;
-  // Keep tabs so the marker stays aligned with the code above it.
+  // Zachowujemy tabulatory, żeby znacznik stał pod właściwym miejscem kodu.
   const indent = line.slice(0, location.column - 1).replace(/[^\t]/g, ' ');
   frame.push(`${' '.repeat(width)} | ${indent}${paint(31, '^'.repeat(Math.max(end - location.column, 1)))}`);
   return `${header}\n\n${frame.join('\n')}`;

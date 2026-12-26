@@ -4,6 +4,7 @@ Uruchamia pliki `.plts` bezpośrednio w Node.js (>= 22.15) i daje polskie API dl
 
 ```sh
 pltsn serwer.plts
+pltsn --obserwuj serwer.plts   # ponowne uruchomienie po zmianach (skrót: -w)
 # albo
 node --import @polishts/node/register serwer.plts
 ```
@@ -12,11 +13,11 @@ node --import @polishts/node/register serwer.plts
 importuj { utwórzSerwer, konsola } z "@polishts/node";
 
 utwórzSerwer((żądanie, odpowiedź) => odpowiedź.json({ cześć: żądanie.adres.pathname }))
-  .listen(3000, () => konsola.wypisz("Działa na :3000"));
+  .nasłuchuj(3000, () => konsola.wypisz("Działa na :3000"));
 ```
 
 Eksporty: `pliki`, `ścieżki`, `konsola`, `proces`, `śpij`, `utwórzSerwer`.
-Ładowarka nie sprawdza typów; do tego użyj `plts --project` i `tsc`.
+Ładowarka nie sprawdza typów; do tego użyj `pltsc` albo `plts --projekt` i `tsc`.
 
 ## Komunikaty po polsku
 
@@ -26,4 +27,4 @@ Nieobsłużone błędy najczęstszych rodzajów (V8 i Node.js: `Nie można odczy
 
 - `Buffer`, `EventEmitter` i pozostałe wbudowane API Node.js: polskie nazwy daje `@polishts/wbudowane/node`, ta paczka ich nie dubluje.
 - Nazwy narzucone przez Node.js w obiektach i opcjach (`req.url`, `statusCode`, `AbortSignal`) oraz kody błędów (`ENOENT`, `EADDRINUSE`).
-- Polecenie nazywa się `pltsn`, a flagi Node.js przekazujesz po angielsku.
+- Polecenie nazywa się `pltsn`. Polskie nazwy mają flagi `--obserwuj` (`--watch`) i `--pomoc` (`--help`); pozostałe flagi Node.js przekazujesz po angielsku.

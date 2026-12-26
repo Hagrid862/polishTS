@@ -1,6 +1,6 @@
 import { TRANSLATIONS } from '@polishts/core';
 
-/** Polish keywords and type names with the TypeScript spelling each one stands for. */
+/** Polskie słowa kluczowe i nazwy typów wraz z ich zapisem w TypeScripcie. */
 export const POLISH_KEYWORDS: ReadonlyArray<{ polish: string; typescript: string }> = Object.entries(TRANSLATIONS)
   .filter(([polish, typescript]) => polish !== typescript)
   .map(([polish, typescript]) => ({ polish, typescript }));

@@ -5,7 +5,7 @@ export interface SourceLocation {
 
 export type TranspileErrorKind = 'parse' | 'transform';
 
-/** A user-facing failure while parsing or transforming PolishTS source. */
+/** Błąd parsowania lub przekształcania źródła PolishTS, przeznaczony dla użytkownika. */
 export class TranspileError extends Error {
   readonly kind: TranspileErrorKind;
   readonly location?: SourceLocation;

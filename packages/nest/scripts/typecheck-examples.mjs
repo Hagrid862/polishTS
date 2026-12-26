@@ -1,4 +1,4 @@
-// Like ../../scripts/typecheck-examples.mjs, but with the decorator flags Nest needs and support for imports between .plts files.
+// Jak ../../scripts/typecheck-examples.mjs, ale z flagami dekoratorów wymaganymi przez Nest i obsługą importów między plikami .plts.
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';

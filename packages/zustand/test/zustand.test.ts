@@ -12,7 +12,7 @@ console.log(JSON.stringify(przykład()));
 `;
 
 describe('@polishts/zustand', () => {
-  it('runs an example written in PolishTS', () => {
+  it('uruchamia przykład napisany w PolishTS', () => {
     const wynik = spawnSync(process.execPath, ['--import', '@polishts/node/register', '--input-type=module', '-e', skrypt], { encoding: 'utf8', timeout: 20000 });
     assert.equal(wynik.status, 0, wynik.stderr);
     const { licznik, zapisane, html } = JSON.parse(wynik.stdout);
@@ -21,7 +21,7 @@ describe('@polishts/zustand', () => {
     assert.equal(html.replaceAll('<!-- -->', ''), '<p>Licznik: 0, krok: 2</p>');
   });
 
-  it('rerenders components when the store changes', async () => {
+  it('renderuje komponenty ponownie po zmianie magazynu', async () => {
     const useLicznik = utwórzMagazyn(połączStan({ n: 0 }, (ustaw) => ({ dodaj: () => ustaw((s) => ({ n: s.n + 1 })) })));
     const osobny = utwórzMagazynBezReacta<{ tekst: string }>()(() => ({ tekst: 'a' }));
     function Widok() {
@@ -42,7 +42,7 @@ describe('@polishts/zustand', () => {
     act(() => korzeń.unmount());
   });
 
-  it('keeps middleware behaviour and types', () => {
+  it('zachowuje działanie i typy middleware’u', () => {
     const magazyn = utwórzMagazynBezReacta(subskrypcjaZWyborem(() => ({ a: 1, b: 1 })));
     const widziane: number[] = [];
     const przestań = magazyn.subskrybuj((s) => s.a, (a) => widziane.push(a));

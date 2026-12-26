@@ -18,7 +18,7 @@ footer { border-top: 1px solid var(--linia); color: var(--cichy); font-size: 0.9
 h1, h2, h3 { line-height: 1.25; }
 h2 { margin-top: 2.25rem; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
-:not(pre) > code { background: var(--panel); border-radius: 4px; padding: 0.1em 0.3em; overflow-wrap: anywhere; }
+:not(pre) > code { background: var(--panel); border-radius: 4px; padding: 0.1em 0.3em; overflow-wrap: anywhere; } /* kod wewnątrz zdania, także długą nazwę, można złamać */
 pre { background: var(--panel); border-radius: 8px; padding: 1rem; overflow-x: auto; line-height: 1.5; }
 .tabela { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; }

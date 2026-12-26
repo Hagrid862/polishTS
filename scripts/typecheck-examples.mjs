@@ -1,4 +1,4 @@
-// Run from a package directory: translate test/*.plts(x) and type-check the result with tsc --strict.
+// Uruchamiany z katalogu paczki: tłumaczy test/*.plts(x) i sprawdza typy wyniku przez tsc --strict.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';

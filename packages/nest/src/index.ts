@@ -1,36 +1,36 @@
-/** Polish names for the everyday parts of NestJS. Everything underneath stays ordinary Nest. */
+/** Polskie nazwy najczęściej używanych części NestJS. Pod spodem pozostaje zwykły Nest. */
 import 'reflect-metadata';
 import { Module, type INestApplication, type ModuleMetadata, type NestApplicationOptions, type Type } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
 export {
-  // Classes and injection
+  // Klasy i wstrzykiwanie
   Controller as Kontroler,
   Injectable as Wstrzykiwalny,
   Inject as Wstrzyknij,
   Global as Globalny,
   Optional as Opcjonalny,
   forwardRef as odwołanieWprzód,
-  // HTTP methods
+  // Metody HTTP
   Get as Pobierz,
   Post as Dodaj,
   Put as Zastąp,
   Patch as Popraw,
   Delete as Skasuj,
   All as Wszystkie,
-  // Request parameters
+  // Parametry żądania
   Body as Treść,
   Param as Parametr,
   Query as Zapytanie,
   Headers as Nagłówki,
   Req as Żądanie,
   Res as Odpowiedź,
-  // Response
+  // Odpowiedź
   HttpCode as KodHttp,
   Header as UstawNagłówek,
   Redirect as Przekieruj,
   HttpStatus as Status,
-  // Pipes, guards, filters, interceptors
+  // Potoki, strażnicy, filtry, przechwytywacze
   UseGuards as UżyjStrażników,
   UsePipes as UżyjPotoków,
   UseFilters as UżyjFiltrów,
@@ -42,7 +42,7 @@ export {
   ParseUUIDPipe as ParsujUUID,
   DefaultValuePipe as WartośćDomyślna,
   ValidationPipe as PotokWalidacji,
-  // Exceptions
+  // Wyjątki
   HttpException as WyjątekHttp,
   BadRequestException as BłędneŻądanie,
   UnauthorizedException as BrakUwierzytelnienia,
@@ -74,7 +74,7 @@ export interface OpisModułu extends ModuleMetadata {
 
 const KLUCZE = { importy: 'imports', kontrolery: 'controllers', dostawcy: 'providers', eksporty: 'exports' } as const;
 
-/** `@Module` that also accepts Polish keys. */
+/** `@Module`, który przyjmuje także polskie klucze. */
 export function Moduł(opis: OpisModułu): ClassDecorator {
   const metadane = Object.fromEntries(
     Object.entries(opis).map(([klucz, wartość]) => [KLUCZE[klucz as keyof typeof KLUCZE] ?? klucz, wartość]),
@@ -128,7 +128,7 @@ export async function utwórzAplikację(moduł: Type<unknown>, opcje: NestApplic
     użyjGlobalnychPotoków: (...potoki: Parameters<INestApplication['useGlobalPipes']>) => void aplikacja.useGlobalPipes(...potoki),
     włączCors: (...argumenty: Parameters<INestApplication['enableCors']>) => aplikacja.enableCors(...argumenty),
   };
-  // Nest returns a proxy that rejects plain assignment of new properties, so define them instead.
+  // Nest zwraca pośrednika, który odrzuca zwykłe przypisanie nowych właściwości, więc je definiujemy.
   for (const [nazwa, value] of Object.entries(metody)) Object.defineProperty(aplikacja, nazwa, { value, configurable: true, writable: true });
   for (const [polska, angielska] of Object.entries(APLIKACJA)) {
     const value = (...argumenty: unknown[]) => (aplikacja as any)[angielska](...argumenty);
@@ -137,7 +137,7 @@ export async function utwórzAplikację(moduł: Type<unknown>, opcje: NestApplic
   return aplikacja;
 }
 
-/** Creates the application and starts listening. */
+/** Tworzy aplikację i zaczyna nasłuchiwać. */
 export async function uruchom(moduł: Type<unknown>, port: number | string = 3000, opcje?: NestApplicationOptions): Promise<Aplikacja> {
   const aplikacja = await utwórzAplikację(moduł, opcje);
   await aplikacja.nasłuchuj(port);

@@ -1,4 +1,4 @@
-/** Polish names for request options. The English ones keep working; a Polish one wins. */
+/** Polskie nazwy opcji żądania. Angielskie nadal działają; gdy są obie, wygrywa polska. */
 import type { AxiosBasicCredentials, AxiosRequestConfig } from 'axios';
 
 export interface PolskieOpcje<D = any> {
@@ -107,7 +107,7 @@ const OPCJE = {
   nazwaNagłówkaXsrf: 'xsrfHeaderName',
 } as const;
 
-/** Turns a config with Polish keys into a plain axios config. */
+/** Zamienia konfigurację z polskimi kluczami na zwykłą konfigurację axiosa. */
 export function naKonfiguracjęAxios<D = any>(konfiguracja: Konfiguracja<D> = {}): AxiosRequestConfig<D> {
   const wynik: Record<string, unknown> = { ...konfiguracja };
   for (const [polska, angielska] of Object.entries(OPCJE)) {

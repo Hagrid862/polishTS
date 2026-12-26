@@ -12,13 +12,13 @@ const run = (filter: string) => spawnSync(process.execPath, [vitest, 'run', '--r
 });
 
 describe('@polishts/vitest', () => {
-  it('runs a .test.plts file', () => {
+  it('uruchamia plik .test.plts', () => {
     const result = run('przyklad');
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.match(result.stdout, /6 passed/);
   });
 
-  it('reports failing assertions at the Polish line', () => {
+  it('wskazuje polską linię przy nieudanych asercjach', () => {
     const result = run('porazka');
     const output = result.stdout + result.stderr;
     assert.equal(result.status, 1, output);
@@ -28,7 +28,7 @@ describe('@polishts/vitest', () => {
     assert.doesNotMatch(output, /dist[/\\]api\.js/);
   });
 
-  it('hoists module mocks and resolves .plts imports', () => {
+  it('przenosi atrapy modułów nad importy i rozwiązuje importy .plts', () => {
     const result = run('atrapy');
     assert.equal(result.status, 0, result.stdout + result.stderr);
   });

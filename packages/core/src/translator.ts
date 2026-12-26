@@ -3,25 +3,24 @@ import { Classifier } from './parser.js';
 
 export interface TranslatedSource {
   code: string;
-  /** For each generated UTF-16 offset, the corresponding original source offset. */
+  /** Dla każdej pozycji UTF-16 w wyniku odpowiadająca jej pozycja w oryginalnym źródle. */
   sourceOffsets: number[];
 }
 
 export interface TranslateOptions {
-  /** Whether `<` starts JSX (`true`) or a type assertion (`false`). Detected when omitted. */
+  /** Czy `<` zaczyna JSX (`true`), czy asercję typu (`false`). Bez tej opcji jest wykrywane. */
   jsx?: boolean;
 }
 
 /**
- * Translates the words that stand in a keyword position and leaves everything
- * else byte for byte. Never throws: invalid input is left for the TypeScript
- * parser to reject.
+ * Tłumaczy słowa stojące w pozycji słowa kluczowego, a resztę zostawia co do
+ * bajta. Nigdy nie rzuca wyjątku: błędne wejście odrzuci parser TypeScriptu.
  */
 export function translate(source: string, options: TranslateOptions = {}): TranslatedSource {
   let classifier = new Classifier(source, options.jsx);
   classifier.run();
-  // A file that declares a dictionary word as a name needs a second look, now
-  // that every declaration (including later, hoisted ones) is known.
+  // Plik, który deklaruje słowo ze słownika jako nazwę, trzeba przejść drugi raz,
+  // gdy znane są już wszystkie deklaracje (także późniejsze, wynoszone).
   if (classifier.bindings.length > 0) {
     classifier = new Classifier(source, options.jsx, classifier.bindings);
     classifier.run();

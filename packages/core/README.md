@@ -1,64 +1,64 @@
 # PolishTS
 
-> The original PolishTS was written by **Mateusz Cichosz** ([@ressca](https://github.com/ressca)): [ressca/polishTS](https://github.com/ressca/polishTS). This is a fork.
+> Oryginalny PolishTS napisał **Mateusz Cichosz** ([@ressca](https://github.com/ressca)): [ressca/polishTS](https://github.com/ressca/polishTS). To jest fork.
 
-<p align="center"><img src="assets/plts-logo.svg" alt="PolishTS PLTS logo" width="112" /></p>
+<p align="center"><img src="assets/plts-logo.svg" alt="Logo PLTS projektu PolishTS" width="112" /></p>
 
 
-**PolishTS** is a source-to-source translator for a Polish-keyword subset of TypeScript. It reads `.plts` files and emits `.ts` files. In TSX mode it reads `.pltsx` and emits `.tsx`. It does not emit JavaScript, type-check programs, or replace `tsc`, React, or a bundler.
+**PolishTS** to translator źródło-do-źródła dla podzbioru TypeScript ze słowami składniowymi po polsku. Czyta pliki `.plts` i emituje `.ts`. W trybie TSX czyta `.pltsx` i emituje `.tsx`. Nie generuje JavaScriptu, nie sprawdza typów i nie zastępuje `tsc`, Reacta ani bundlera.
 
-The current language contract is **0.5** (`LANGUAGE_SPEC.md`; Polish translation: [`LANGUAGE_SPEC.pl.md`](LANGUAGE_SPEC.pl.md)). This release uses a recursive descent pass that translates words by their grammatical position, Babel's TypeScript parser, and Babel's code generator. Parser errors are mapped back to positions in the original source. The translator is not a TypeScript AST-to-AST translator; see the documented limitations before adopting it for a large codebase.
+Bieżący kontrakt języka ma wersję **0.5** ([`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md)). Wydanie używa przebiegu metodą rekurencyjnego zejścia, który tłumaczy słowa według ich pozycji gramatycznej, parsera TypeScript z Babel oraz generatora kodu Babel. Błędy parsera są mapowane na pozycje w oryginalnym źródle. Translator nie jest translacją AST TypeScript na AST TypeScript; przed użyciem w dużym projekcie zapoznaj się z ograniczeniami.
 
-- Polish documentation: [`README.pl.md`](README.pl.md)
-- Language and dictionary contract: [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md)
+- Kontrakt języka i słownika: [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md)
 
-## New in 0.5
+## Nowe w 0.5
 
-- Polish forms for the remaining keywords: `nadklasa`, `w`, `spośród`, `wydaj`, `pobieracz`, `ustawiacz`, `zadeklaruj`, `przestrzeń_nazw`, `moduł`, `jest`, `wywnioskuj` and more (table below).
-- Polish built-in generic types: `Częściowy<T>`, `Rekord<K, V>`, `Obietnica<T>`, `Tablica<T>`, …
+- Polskie formy pozostałych słów kluczowych: `nadklasa`, `w`, `spośród`, `wydaj`, `pobieracz`, `ustawiacz`, `zadeklaruj`, `przestrzeń_nazw`, `moduł`, `jest`, `wywnioskuj` i inne (tabela niżej).
+- Polskie nazwy wbudowanych typów generycznych: `Częściowy<T>`, `Rekord<K, V>`, `Obietnica<T>`, `Tablica<T>`, …
 
-## New in 0.4
+## Nowe w 0.4
 
-- Words inside `${...}` are translated.
-- Source maps: `transpileWithMap`.
-- `plts --project --watch`.
-- New words: `nowy`, `nowa` (`new`), `usuń` (`delete`), `przełącz` (`switch`), `pustka` (`null`).
+- Słowa wewnątrz `${...}` są tłumaczone.
+- Source mapy: `transpilujZMapą` (`transpileWithMap`).
+- `plts --projekt --obserwuj`.
+- Nowe słowa: `nowy`, `nowa`, `usuń`, `przełącz`, `pustka`.
 
-## Requirements
+## Wymagania
 
-- Node.js `>=18` for the `@polishts/core` package and CLI.
-- The React/Vite starter uses Vite 8 and therefore needs Node.js 20.19+ or 22.12+.
-- The parser accepts the TypeScript syntax supported by the resolved `@babel/parser` version. Babel parser compatibility is not the same as TypeScript compiler compatibility; use `tsc` to type-check generated files.
+- Node.js `>=18` dla paczki `@polishts/core` i CLI.
+- Starter React/Vite używa Vite 8, więc wymaga Node.js 20.19+ lub 22.12+.
+- Parser akceptuje składnię TypeScript obsługiwaną przez rozwiązaną wersję `@babel/parser`. Zgodność parsera Babel nie jest tym samym co zgodność kompilatora TypeScript; do sprawdzania wynikowych plików używaj `tsc`.
 
-## Install and use the CLI
+## Instalacja i CLI
 
-> Not published to npm yet; use it from this repository.
+> Paczka nie jest jeszcze opublikowana na npm; używaj jej z tego repozytorium.
 
 ```sh
 npm install @polishts/core
 
-plts src/program.plts                 # writes ./program.ts
-plts src/program.plts --out out.ts    # writes the selected output path
-plts src/program.plts --print         # writes TypeScript to stdout
-cat src/program.plts | plts --stdin   # reads source from stdin
-plts --project                        # translates every configured project source
-plts --help
+plts src/program.plts                 # zapisuje ./program.ts
+plts src/program.plts --wyjście wynik.ts          # zapisuje wskazany plik
+plts src/program.plts --wypisz                    # wypisuje TypeScript na stdout
+cat src/program.plts | plts --wejście-standardowe # czyta źródło ze stdin
+plts --projekt                                    # tłumaczy wszystkie źródła projektu
+plts --projekt --obserwuj                         # ponawia to po każdej zmianie
+plts --pomoc
 ```
 
-The default output is written to the current working directory, using the input basename. `.pltsx` automatically enables JSX parsing and selects a `.tsx` output. Use `--tsx` to enable the same mode for another input filename:
+Domyślny wynik jest zapisywany w bieżącym katalogu pod nazwą bazową pliku wejściowego. `.pltsx` automatycznie włącza parser JSX i wybiera wynik `.tsx`. Opcja `--tsx` włącza ten tryb dla innej nazwy pliku:
 
 ```sh
-plts src/App.pltsx                     # writes ./App.tsx
-plts src/App.plts --tsx --out App.tsx
+plts src/App.pltsx                     # zapisuje ./App.tsx
+plts src/App.plts --tsx --wyjście App.tsx
 ```
 
-`--stdin` and `--print` write generated code to stdout. File mode reports the output path. Errors are written to stderr and return a non-zero exit status.
+`--wejście-standardowe` i `--wypisz` wypisują wygenerowany kod na stdout. Tryb plikowy podaje ścieżkę wyniku. Błędy trafiają na stderr i kończą proces niezerowym kodem. Działają też angielskie nazwy flag (`--out`, `--print`, `--stdin`, `--project`, `--watch`, `--help`).
 
-### Translate a project
+### Translacja projektu
 
-Run `plts --project` from the project root to discover every `.plts` and `.pltsx` file under the configured input paths. By default, PolishTS scans `src/` and writes a mirrored project tree to `pltsxGenerated/`. Polish sources become `.ts`/`.tsx`; other files in the input tree, such as ordinary TypeScript, CSS, and images, are copied so relative imports continue to resolve. If a `.plts`/`.pltsx` source and a same-output-path `.ts`/`.tsx` file coexist, the Polish source generates that output path.
+Uruchom `plts --projekt` w katalogu głównym projektu, aby znaleźć wszystkie pliki `.plts` i `.pltsx` w skonfigurowanych ścieżkach. Domyślnie PolishTS skanuje `src/` i zapisuje lustrzane drzewo projektu w `pltsxGenerated/`. Polskie źródła zamienia na `.ts`/`.tsx`; pozostałe pliki z katalogu wejściowego, np. zwykły TypeScript, CSS i obrazy, kopiuje, aby zachować działanie importów względnych. Jeśli źródło `.plts`/`.pltsx` i plik `.ts`/`.tsx` wskazują tę samą ścieżkę wynikową, wynik powstaje ze źródła polskiego.
 
-Create `polishts.config.json` to change the input paths or output directory:
+Utwórz `polishts.config.json`, aby zmienić ścieżki wejściowe albo katalog wyjściowy:
 
 ```json
 {
@@ -68,18 +68,18 @@ Create `polishts.config.json` to change the input paths or output directory:
 }
 ```
 
-`include` and `exclude` are paths relative to the project root; directories are scanned recursively. The output directory is replaced on each run only if it was created and marked by PolishTS. Add the configured output directory to `.gitignore`. The React/Vite starter demonstrates this flow: its `translate` script runs `plts --project`, and Vite/TypeScript consume `pltsxGenerated/`.
+`include` i `exclude` to ścieżki względem katalogu głównego projektu; katalogi są skanowane rekurencyjnie. Katalog wynikowy jest zastępowany przy każdym uruchomieniu tylko wtedy, gdy PolishTS wcześniej go utworzył i oznaczył. Dodaj skonfigurowany katalog wynikowy do `.gitignore`. Przykład React/Vite pokazuje ten przepływ: skrypt `translate` uruchamia `plts --projekt`, a Vite i TypeScript korzystają z `pltsxGenerated/`.
 
-### React and Vite setup
+### Konfiguracja React i Vite
 
-Keep Polish sources and assets in `src/`. Vite should load the generated entry point, and project scripts should translate before starting Vite or TypeScript:
+Trzymaj polskie źródła i zasoby w `src/`. Vite powinien ładować wygenerowany plik wejściowy, a skrypty projektu tłumaczyć pliki przed uruchomieniem Vite lub TypeScriptu:
 
-The relevant part of `package.json` is:
+Odpowiedni fragment `package.json`:
 
 ```json
 {
   "scripts": {
-    "translate": "plts --project",
+    "translate": "plts --projekt",
     "dev": "npm run translate && vite",
     "typecheck": "npm run translate && tsc --noEmit",
     "build": "npm run translate && tsc --noEmit && vite build"
@@ -87,9 +87,9 @@ The relevant part of `package.json` is:
 }
 ```
 
-The project configuration scans all of `src/`; adding another `.pltsx` file does not require editing the command:
+Konfiguracja projektu skanuje całe `src/`; dodanie kolejnego pliku `.pltsx` nie wymaga zmiany polecenia:
 
-`polishts.config.json`:
+Plik `polishts.config.json`:
 
 ```json
 {
@@ -98,17 +98,17 @@ The project configuration scans all of `src/`; adding another `.pltsx` file does
 }
 ```
 
-Point Vite's HTML entry at the mirrored output tree:
+Wskaż w HTML Vite'a plik wejściowy z lustrzanego drzewa wynikowego:
 
-Add this entry to `index.html`:
+Dodaj ten wpis do `index.html`:
 
 ```html
 <script type="module" src="/pltsxGenerated/src/main.tsx"></script>
 ```
 
-For a React Vite project using the `@/` import alias, point both Vite and TypeScript at the generated `src/` tree:
+Jeśli projekt React/Vite używa aliasu importów `@/`, skieruj zarówno Vite, jak i TypeScript do wygenerowanego drzewa `src/`:
 
-`vite.config.ts`:
+Plik `vite.config.ts`:
 
 ```ts
 import path from 'node:path';
@@ -126,7 +126,7 @@ export default defineConfig({
 });
 ```
 
-Add the alias and generated directory to `tsconfig.app.json` (or `tsconfig.json`):
+Dodaj alias i katalog wynikowy do `tsconfig.app.json` (lub `tsconfig.json`):
 
 ```json
 {
@@ -137,121 +137,121 @@ Add the alias and generated directory to `tsconfig.app.json` (or `tsconfig.json`
 }
 ```
 
-Finally, keep generated output out of version control:
+Na koniec wyklucz wygenerowany katalog z kontroli wersji:
 
 ```gitignore
 /pltsxGenerated/
 ```
 
-The starter in [`examples/react-vite/`](examples/react-vite/) contains a complete working version of this setup.
+Starter w [`examples/react-vite/`](examples/react-vite/) zawiera kompletną, działającą konfigurację.
 
-## Use the library
+## Użycie biblioteki
 
 ```ts
-import { transpile, TranspileError, LANGUAGE_VERSION } from '@polishts/core';
+import { transpiluj, BłądTranspilacji, WERSJA_JĘZYKA } from '@polishts/core';
 
-console.log(LANGUAGE_VERSION); // "0.5"
-const output = transpile('stała wynik: liczba przypisz 42');
+console.log(WERSJA_JĘZYKA); // "0.5"
+const wynik = transpiluj('stała wynik: liczba przypisz 42');
 // const wynik: number = 42;
 
-const tsx = transpile(
+const tsx = transpiluj(
   'eksportuj funkcja App() { zwróć <h1>Cześć</h1>; }',
   { jsx: true },
 );
 
 try {
-  transpile('stała =');
-} catch (error) {
-  if (error instanceof TranspileError) {
-    console.error(error.kind, error.location, error.message);
+  transpiluj('stała =');
+} catch (błąd) {
+  if (błąd instanceof BłądTranspilacji) {
+    console.error(błąd.kind, błąd.location, błąd.message);
   }
 }
 ```
 
-`transpile(source, options?)` returns a string. Options currently are:
+`transpiluj(source, options?)` zwraca tekst. Eksporty mają też nazwy angielskie (`transpile`, `TranspileError`, `LANGUAGE_VERSION`), bo używają ich inne narzędzia. Obecne opcje:
 
-- `jsx?: boolean` — enable JSX parsing; it is `false` by default.
-- `parser?: ParserAdapter` — provide a compatible parser with a `version` label and a `parse` function. The label is informational; PolishTS does not verify that the parser matches a particular TypeScript release.
+- `jsx?: boolean` — włącza parsowanie JSX; domyślnie `false`.
+- `parser?: ParserAdapter` — przyjmuje zgodny parser z etykietą `version` i funkcją `parse`. Etykieta jest informacyjna; PolishTS nie sprawdza, czy parser odpowiada konkretnej wersji TypeScript.
 
-`TranspileError.kind` is `parse` or `transform`. `location`, when available, uses one-based line and column coordinates in the original source. Babel's AST is an implementation detail and is not returned.
+`BłądTranspilacji.kind` ma wartość `parse` albo `transform`. `location`, jeśli jest dostępna, używa numeracji linii i kolumn od 1 w oryginalnym źródle. AST Babel jest szczegółem implementacji i nie jest zwracane.
 
-## Dictionary at a glance
+## Słownik w skrócie
 
-The table lists every entry currently present in the implementation dictionary. An entry is a candidate translation, not an unconditional textual replacement: it is translated only in a keyword position. Names in declaration, property, parameter, import-alias, and JSX positions remain unchanged; for the few ambiguous cases check [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md) for known boundaries.
+Tabela zawiera wszystkie wpisy obecne w słowniku implementacji. Wpis jest kandydatem do translacji, a nie bezwarunkową zamianą tekstową: jest tłumaczony tylko w pozycji słowa kluczowego. Nazwy w pozycjach deklaracji, właściwości, parametrów, aliasów importu i JSX pozostają niezmienione; nieliczne przypadki niejednoznaczne opisuje [`LANGUAGE_SPEC.md`](LANGUAGE_SPEC.md).
 
 
-| Polish spelling                              | TypeScript spelling                | Notes                                                    |
-| -------------------------------------------- | ---------------------------------- | -------------------------------------------------------- |
-| `stała`                                     | `const`                            | Variable declaration                                     |
-| `zmienna`                                    | `let`                              | Variable declaration                                     |
-| `var`                                        | `var`                              | Accepted unchanged                                       |
-| `liczba`                                     | `number`                           | Primitive type position                                  |
-| `ciąg`, `łańcuch`                         | `string`                           | Primitive type position                                  |
-| `logiczna`                                   | `boolean`                          | Primitive type position                                  |
-| `dowolny`                                    | `any`                              | Primitive type position                                  |
-| `nieznany`                                   | `unknown`                          | Primitive type position                                  |
-| `nic`                                        | `void`                             | Primitive type position                                  |
-| `nigdy`                                      | `never`                            | Primitive type position                                  |
-| `obiekt`                                     | `object`                           | Primitive type position                                  |
-| `symbol`                                     | `symbol`                           | Accepted unchanged                                       |
-| `duża_liczba`                               | `bigint`                           | Primitive type position                                  |
-| `prawda`, `fałsz`                           | `true`, `false`                    | Boolean literal position                                 |
-| `nieokreślony`                              | `undefined`                        | Value position                                           |
-| `i`, `lub`, `nie` | `&&`, `\|\|`, `!` | Logical operators |
-| `równa`, `różne`                          | `===`, `!==`                       | Comparison operator positions                            |
-| `mniejsze`, `większe`                       | `<`, `>`                           | Comparison operator positions                            |
-| `mniejsze_równe`, `większe_równe`         | `<=`, `>=`                         | Comparison operator positions                            |
-| `przypisz`                                   | `=`                                | Assignment                                               |
-| `plus_równa`, `minus_równa`, `razy_równa` | `+=`, `-=`, `*=`                   | Compound assignment                                      |
-| `podziel_równo`, `modulo_równa`            | `/=`, `%=`                         | Compound assignment                                      |
-| `pytajnik_kropka`, `podwójne_pytajnik`      | `?.`, `??`                         | Optional chaining and nullish coalescing                 |
-| `jeżeli`, `inaczej`                         | `if`, `else`                       | Conditional statements                                   |
-| `dla`, `dopóki`, `zrób`                    | `for`, `while`, `do`               | Loops                                                    |
-| `przerwij`, `kontynuuj`, `zwróć`           | `break`, `continue`, `return`      | Control flow                                             |
-| `przypadku`, `domyślny`                     | `case`, `default`                  | `domyślny` is recognized in a `default:`-like position  |
-| `funkcja`, `asynchroniczna`, `oczekuj`       | `function`, `async`, `await`       | Function syntax                                          |
-| `klasa`, `rozszerza`, `implementuj`          | `class`, `extends`, `implements`   | Class syntax                                             |
-| `konstruktor`                                | `constructor`                      | Class member                                             |
-| `modyfikator`, `tylko_czytelny`              | `readonly`                         | Modifier                                                 |
-| `publiczny`, `publiczne`                     | `public`                           | Modifier                                                 |
-| `prywatny`, `prywatne`                       | `private`                          | Modifier                                                 |
-| `chroniony`, `chronione`                     | `protected`                        | Modifier                                                 |
-| `statyczny`, `abstrakcyjna`                  | `static`, `abstract`               | Class modifiers                                          |
-| `ten`, `rodzaj`, `instancja`                 | `this`, `typeof`, `instanceof`     | Candidate token translations                             |
-| `interfejs`, `typ`                           | `interface`, `type`                | Declarations                                             |
-| `enumeracja`, `wyliczenie`                   | `enum`                             | Two aliases                                              |
-| `importuj`, `eksportuj`                      | `import`, `export`                 | Module declarations                                      |
-| `domyślny_eksport`                          | `export default`                   | Default export declaration                               |
-| `jako`                                       | `as`                               | Alias/type assertion positions                           |
-| `z`                                          | `from`                             | Import/export module clauses                             |
-| `narzędzie`, `klucze`                       | `keyof`                            | Type operator positions                                  |
-| `spełnia`                                   | `satisfies`                        | TypeScript`satisfies` operator                           |
-| `spróbuj`, `złap`, `na_koniec`, `rzuć`    | `try`, `catch`, `finally`, `throw` | Exception handling                                       |
-| `zmienna_funkcyjna` | `var` | Variable declaration keyword |
-| `w` | `in` | Where a binary operator goes, in `for (… w …)`, mapped types and `<w T>` variance |
-| `spośród` | `of` | In a `for` head |
-| `nadklasa` | `super` | Before `(`, `.` or `[`, unless declared as a name |
-| `nadpisuje`, `akcesor`, `pobieracz`, `ustawiacz` | `override`, `accessor`, `get`, `set` | Member modifiers and accessors |
-| `nowy.cel` | `new.target` | `cel` only after `nowy.`; `importuj.meta` keeps `meta` |
-| `wydaj` | `yield` | Including a bare `wydaj;` and `wydaj*` |
-| `używając` | `using` | Also `oczekuj używając` |
-| `debuguj` | `debugger` | A statement of its own; `debuguj()` stays a call |
-| `wraz_z`, `z_asercją` | `with`, `assert` | Import attributes; `wraz_z (o)` is the `with` statement |
+| Forma polska                                 | Forma TypeScript                   | Uwagi                                                          |
+| -------------------------------------------- | ---------------------------------- | -------------------------------------------------------------- |
+| `stała`                                     | `const`                            | Deklaracja zmiennej                                            |
+| `zmienna`                                    | `let`                              | Deklaracja zmiennej                                            |
+| `var`                                        | `var`                              | Akceptowane bez zmian                                          |
+| `liczba`                                     | `number`                           | Pozycja typu prymitywnego                                      |
+| `ciąg`, `łańcuch`                         | `string`                           | Pozycja typu prymitywnego                                      |
+| `logiczna`                                   | `boolean`                          | Pozycja typu prymitywnego                                      |
+| `dowolny`                                    | `any`                              | Pozycja typu prymitywnego                                      |
+| `nieznany`                                   | `unknown`                          | Pozycja typu prymitywnego                                      |
+| `nic`                                        | `void`                             | Pozycja typu prymitywnego                                      |
+| `nigdy`                                      | `never`                            | Pozycja typu prymitywnego                                      |
+| `obiekt`                                     | `object`                           | Pozycja typu prymitywnego                                      |
+| `symbol`                                     | `symbol`                           | Akceptowane bez zmian                                          |
+| `duża_liczba`                               | `bigint`                           | Pozycja typu prymitywnego                                      |
+| `prawda`, `fałsz`                           | `true`, `false`                    | Pozycja literału logicznego                                   |
+| `nieokreślony`                              | `undefined`                        | Pozycja wartości                                              |
+| `i`, `lub`, `nie` | `&&`, `\|\|`, `!` | Operatory logiczne |
+| `równa`, `różne`                          | `===`, `!==`                       | Pozycje operatorów porównania                                |
+| `mniejsze`, `większe`                       | `<`, `>`                           | Pozycje operatorów porównania                                |
+| `mniejsze_równe`, `większe_równe`         | `<=`, `>=`                         | Pozycje operatorów porównania                                |
+| `przypisz`                                   | `=`                                | Przypisanie                                                    |
+| `plus_równa`, `minus_równa`, `razy_równa` | `+=`, `-=`, `*=`                   | Przypisanie z operacją                                        |
+| `podziel_równo`, `modulo_równa`            | `/=`, `%=`                         | Przypisanie z operacją                                        |
+| `pytajnik_kropka`, `podwójne_pytajnik`      | `?.`, `??`                         | Optional chaining i nullish coalescing                         |
+| `jeżeli`, `inaczej`                         | `if`, `else`                       | Instrukcje warunkowe                                           |
+| `dla`, `dopóki`, `zrób`                    | `for`, `while`, `do`               | Pętle                                                         |
+| `przerwij`, `kontynuuj`, `zwróć`           | `break`, `continue`, `return`      | Sterowanie przepływem                                         |
+| `przypadku`, `domyślny`                     | `case`, `default`                  | `domyślny` jest rozpoznawane w pozycji podobnej do `default:` |
+| `funkcja`, `asynchroniczna`, `oczekuj`       | `function`, `async`, `await`       | Składnia funkcji                                              |
+| `klasa`, `rozszerza`, `implementuj`          | `class`, `extends`, `implements`   | Składnia klas                                                 |
+| `konstruktor`                                | `constructor`                      | Element klasy                                                  |
+| `modyfikator`, `tylko_czytelny`              | `readonly`                         | Modyfikator                                                    |
+| `publiczny`, `publiczne`                     | `public`                           | Modyfikator                                                    |
+| `prywatny`, `prywatne`                       | `private`                          | Modyfikator                                                    |
+| `chroniony`, `chronione`                     | `protected`                        | Modyfikator                                                    |
+| `statyczny`, `abstrakcyjna`                  | `static`, `abstract`               | Modyfikatory klasy                                             |
+| `ten`, `rodzaj`, `instancja`                 | `this`, `typeof`, `instanceof`     | Kandydaci do translacji tokenu                                 |
+| `interfejs`, `typ`                           | `interface`, `type`                | Deklaracje                                                     |
+| `enumeracja`, `wyliczenie`                   | `enum`                             | Dwa aliasy                                                     |
+| `importuj`, `eksportuj`                      | `import`, `export`                 | Deklaracje modułu                                             |
+| `domyślny_eksport`                          | `export default`                   | Domyślny eksport                                              |
+| `jako`                                       | `as`                               | Alias/asercja typu                                             |
+| `z`                                          | `from`                             | W klauzuli import/export                                      |
+| `narzędzie`, `klucze`                       | `keyof`                            | Operator typów                                                |
+| `spełnia`                                   | `satisfies`                        | Operator TypeScript`satisfies`                                 |
+| `spróbuj`, `złap`, `na_koniec`, `rzuć`    | `try`, `catch`, `finally`, `throw` | Obsługa wyjątków                                            |
+| `zmienna_funkcyjna` | `var` | Słowo deklaracji zmiennej |
+| `w` | `in` | W miejscu operatora, w `dla (… w …)`, typach mapowanych i wariancji `<w T>` |
+| `spośród` | `of` | W nagłówku `dla` |
+| `nadklasa` | `super` | Przed `(`, `.` lub `[`, o ile nie jest zadeklarowaną nazwą |
+| `nadpisuje`, `akcesor`, `pobieracz`, `ustawiacz` | `override`, `accessor`, `get`, `set` | Modyfikatory składowych i akcesory |
+| `nowy.cel` | `new.target` | `cel` tylko po `nowy.`; w `importuj.meta` słowo `meta` zostaje |
+| `wydaj` | `yield` | Także samo `wydaj;` i `wydaj*` |
+| `używając` | `using` | Także `oczekuj używając` |
+| `debuguj` | `debugger` | Samodzielna instrukcja; `debuguj()` to wywołanie |
+| `wraz_z`, `z_asercją` | `with`, `assert` | Atrybuty importu; `wraz_z (o)` to instrukcja `with` |
 | `odroczony` | `defer` | `importuj odroczony * jako …` |
-| `wymagaj` | `require` | `wymagaj(…)` / `wymagaj.x`, unless declared as a name |
-| `zadeklaruj` | `declare` | In front of a declaration |
-| `przestrzeń_nazw`, `moduł`, `globalny` | `namespace`, `module`, `global` | Declarations |
-| `jest`, `zapewnia` | `is`, `asserts` | Type predicates |
-| `wywnioskuj`, `unikalny` | `infer`, `unique` | Type operators |
-| `wyjściowy` | `out` | Type parameter variance |
-| `wbudowany` | `intrinsic` | Type position |
-| `nowy`, `nowa`, `usuń`, `przełącz`, `pustka` | `new`, `new`, `delete`, `switch`, `null` | Added in 0.4 |
+| `wymagaj` | `require` | `wymagaj(…)` / `wymagaj.x`, o ile nie jest zadeklarowaną nazwą |
+| `zadeklaruj` | `declare` | Przed deklaracją |
+| `przestrzeń_nazw`, `moduł`, `globalny` | `namespace`, `module`, `global` | Deklaracje |
+| `jest`, `zapewnia` | `is`, `asserts` | Predykaty typów |
+| `wywnioskuj`, `unikalny` | `infer`, `unique` | Operatory typów |
+| `wyjściowy` | `out` | Wariancja parametru typu |
+| `wbudowany` | `intrinsic` | Pozycja typu |
+| `nowy`, `nowa`, `usuń`, `przełącz`, `pustka` | `new`, `new`, `delete`, `switch`, `null` | Dodane w 0.4 |
 
-`new`, `null`, `switch` and the other words above may still be written in English; both spellings mix freely.
+`new`, `null`, `switch` i pozostałe słowa można nadal pisać po angielsku; obie pisownie można mieszać.
 
-### Built-in generic types
+### Wbudowane typy generyczne
 
-Translated only where a type is expected, only in front of `<`, and only when the file does not declare or import the name itself. So a global `interface Parametry` or an imported `Rekord` keeps its name.
+Tłumaczone tylko tam, gdzie oczekiwany jest typ, tylko przed `<` i tylko wtedy, gdy plik sam nie deklaruje ani nie importuje tej nazwy. Globalny `interface Parametry` albo zaimportowany `Rekord` zachowują więc swoje nazwy.
 
 | PolishTS | TypeScript |
 | --- | --- |
@@ -281,17 +281,17 @@ Translated only where a type is expected, only in front of `<`, and only when th
 | `Tablica<…>` | `Array<…>` |
 | `TablicaTylkoDoOdczytu<…>` | `ReadonlyArray<…>` |
 
-## What stays in English
+## Czego język nie tłumaczy
 
-- `package` — a reserved word with no syntax behind it; there is nothing to translate.
-- `arguments`, `eval`, `meta` (in `importuj.meta`) — built-in names rather than keywords (`meta` is the same word in Polish).
-- A bare `require` (`rodzaj require`): `wymagaj` is only read before `(` or `.`.
-- Directive strings such as `"use strict"` and comment pragmas such as `// @ts-ignore` — the tools match them literally.
-- Member names of built-in and library APIs; translating those is the job of the wrapper packages, not of the language.
+- `package` — słowo zarezerwowane, za którym nie stoi żadna składnia; nie ma czego tłumaczyć.
+- `arguments`, `eval`, `meta` (w `importuj.meta`) — wbudowane nazwy, nie słowa kluczowe (`meta` to też polskie słowo).
+- Samo `require` (`rodzaj require`): `wymagaj` jest rozpoznawane tylko przed `(` lub `.`.
+- Dyrektywy w rodzaju `"use strict"` i komentarze sterujące `// @ts-ignore` — narzędzia porównują je dosłownie.
+- Nazwy składowych wbudowanych i bibliotecznych API; od nich są paczki z polskimi nazwami, nie sam język.
 
-## Example: `.plts` to `.ts`
+## Przykład: `.plts` → `.ts`
 
-Input:
+Wejście:
 
 ```ts
 // greeting.plts
@@ -300,7 +300,7 @@ eksportuj funkcja powitaj(imie: ciąg): ciąg {
 }
 ```
 
-Generated TypeScript (formatting may vary with Babel):
+Wygenerowany TypeScript (formatowanie może zależeć od Babel):
 
 ```ts
 export function powitaj(imie: string): string {
@@ -308,9 +308,9 @@ export function powitaj(imie: string): string {
 }
 ```
 
-## React and TSX
+## React i TSX
 
-Use ordinary JSX tags, React props, and hook names. PolishTS does not translate HTML tag names, component names, prop names, hook APIs, JSX text, or quoted attribute values. Code inside JSX expression braces is PolishTS/TypeScript code and is passed through the same keyword translator.
+Używaj zwykłych tagów JSX, propsów Reacta i nazw hooków. PolishTS nie tłumaczy nazw tagów HTML, nazw komponentów, propsów, API hooków, tekstu JSX ani wartości atrybutów w cudzysłowach. Kod wewnątrz klamrowych wyrażeń JSX jest kodem PolishTS/TypeScript i przechodzi przez ten sam translator słów kluczowych.
 
 ```tsx
 // App.pltsx
@@ -321,36 +321,36 @@ eksportuj funkcja Powitanie({ imię }: Props) {
 }
 ```
 
-The checked-in [React + Vite starter](examples/react-vite/) demonstrates a runnable project. From a repository checkout:
+Repozytorium zawiera uruchamialny [starter React + Vite](examples/react-vite/). Po pobraniu repozytorium:
 
 ```sh
 cd examples/react-vite
 npm ci
-npm run dev       # translate .pltsx, then start Vite
-npm run typecheck # translate, then run tsc --noEmit
-npm run build     # translate, type-check, then create a Vite production build
+npm run dev       # tłumaczy .pltsx, a następnie uruchamia Vite
+npm run typecheck # tłumaczy, a następnie uruchamia tsc --noEmit
+npm run build     # tłumaczy, sprawdza typy i buduje produkcyjnie w Vite
 ```
 
-The starter uses TypeScript's `jsx: "react-jsx"`. PolishTS preserves JSX syntax; the project's TypeScript/Vite configuration controls the JSX runtime. The output is not converted to `React.createElement` by PolishTS.
+Starter używa `jsx: "react-jsx"` w TypeScripcie. PolishTS zachowuje składnię JSX; wybrany runtime kontroluje konfiguracja TypeScript projektu. PolishTS nie zamienia JSX na `React.createElement`.
 
-## How translation works
+## Jak działa translacja
 
-1. A recursive descent pass follows the TypeScript grammar and records the words that stand in a keyword position. Member names, binding names, literals, comments and JSX text never do.
-2. Those words are replaced using the dictionary; everything else is copied unchanged.
-3. Babel parses the translated text as a TypeScript module. TSX mode adds Babel's JSX parser plugin. Legacy decorators are enabled in both modes.
-4. Babel's generator prints the parsed program. It may normalize whitespace and punctuation; comments are retained by default.
+1. Przebieg metodą rekurencyjnego zejścia śledzi gramatykę TypeScript i zapisuje słowa stojące w pozycji słowa kluczowego. Nazwy składowych i deklaracji, literały, komentarze i tekst JSX nigdy w niej nie stoją.
+2. Te słowa są zamieniane według słownika; reszta jest kopiowana bez zmian.
+3. Babel parsuje przetłumaczony tekst jako moduł TypeScript. Tryb TSX dodaje wtyczkę JSX. W obu trybach działają dekoratory legacy.
+4. Generator Babel wypisuje program. Może zmieniać odstępy i interpunkcję; domyślnie zachowuje komentarze.
 
-Babel parser errors are translated to `TranspileError` and mapped through the token offset table to the original Polish source. `transpileWithMap` returns a full source map.
+Błędy Babel są opakowywane w `BłądTranspilacji` (`TranspileError`), a ich pozycje są mapowane przez tabelę offsetów tokenów do oryginalnego źródła. `transpilujZMapą` zwraca pełną source mapę.
 
-## Current limitations
+## Bieżące ograniczenia
 
-- A dictionary word declared as a name can be ambiguous (`nie(x)` with a variable `nie`). The rules are in the language spec.
-- On invalid input the translation around the error is best effort; Babel reports the error.
-- Babel parser acceptance does not guarantee that `tsc` accepts the output or that it type-checks. PolishTS does not run TypeScript's checker.
-- Output formatting is generated by Babel. The CLI writes no source map files, and project mode does not type-check the generated tree.
-- The selected Babel parser release determines which TypeScript syntax can be parsed. The library parser adapter can replace the parser function, but `version` is informational.
+- Słowo ze słownika zadeklarowane jako nazwa bywa niejednoznaczne (`nie(x)` przy zmiennej `nie`). Reguły opisuje specyfikacja.
+- Przy błędnym źródle translacja w okolicy błędu jest przybliżona; błąd zgłasza Babel.
+- Akceptacja przez parser Babel nie gwarantuje, że `tsc` zaakceptuje wynik lub że kod będzie typowany poprawnie. PolishTS nie uruchamia TypeScript checkera.
+- Wynik formatuje Babel. CLI nie zapisuje plików source map, a tryb projektowy nie sprawdza typów wygenerowanego drzewa.
+- Zakres składni TypeScript zależy od wybranej wersji parsera Babel. Adapter parsera może podmienić funkcję parsera, ale pole `version` jest tylko opisowe.
 
-## Development and verification
+## Rozwój i weryfikacja
 
 ```sh
 pnpm install
@@ -360,12 +360,13 @@ pnpm test
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 14 z 14 nazw publicznego API (mierzone: `@polishts/core`, `typy @polishts/core`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 20 z 20 nazw publicznego API (mierzone: `@polishts/core`, `flagi plts`, `typy @polishts/core`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `@polishts/core` | 10 | 0 | 10 |
+| `flagi plts` | 6 | 0 | 6 |
 | `typy @polishts/core` | 4 | 0 | 4 |
 
-- Pola opcji i wyników (`jsx`, `parser`, `code`, `map`, `location`) zostają: czytają je wtyczki Vite, webpacka i edytor. Słowa języka opisuje `LANGUAGE.md`.
+- Pola opcji i wyników (`jsx`, `parser`, `code`, `map`, `location`) zostają: czytają je wtyczki Vite, webpacka i edytor. Słowa języka opisuje `LANGUAGE_SPEC.md`.
 <!-- /po-angielsku -->

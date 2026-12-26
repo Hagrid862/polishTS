@@ -1,4 +1,4 @@
-/** Testing Library (React) with Polish queries and events. */
+/** Testing Library (React) z polskimi zapytaniami i zdarzeniami. */
 import {
   act,
   cleanup,
@@ -68,7 +68,7 @@ type Rodzaje = typeof RODZAJE;
 type Cechy = typeof CECHY;
 type Angielskie = `${Rodzaje[keyof Rodzaje]}${Cechy[keyof Cechy]}`;
 
-/** `pobierzPoRoli` = getByRole, `znajdźWszystkiePoTekście` = findAllByText and so on. */
+/** `pobierzPoRoli` = getByRole, `znajdźWszystkiePoTekście` = findAllByText i tak dalej. */
 /** `Queries`. @tłumaczy Queries */
 export type Zapytania = {
   [K in `${keyof Rodzaje}|${keyof Cechy}` as K extends `${infer R}|${infer C}` ? `${R}${C}` : never]:
@@ -87,12 +87,12 @@ function spolszcz(źródło: object): Zapytania {
   return wynik as Zapytania;
 }
 
-/** Queries over the whole document. */
+/** Zapytania po całym dokumencie. */
 export const ekran: Zapytania & { pokaż: typeof screen.debug } = Object.assign(spolszcz(screen), {
   pokaż: ((...argumenty) => screen.debug(...argumenty)) as typeof screen.debug,
 });
 
-/** Queries limited to one element. */
+/** Zapytania ograniczone do jednego elementu. */
 export function wewnątrz(element: HTMLElement): Zapytania {
   return spolszcz(within(element));
 }
@@ -125,11 +125,11 @@ export interface Użytkownik {
   najedź(element: Element): Promise<void>;
   zjedź(element: Element): Promise<void>;
   tabulator(opcje?: { shift?: boolean }): Promise<void>;
-  /** userEvent.keyboard, e.g. "{Enter}" */
+  /** userEvent.keyboard, np. "{Enter}" */
   klawiatura(tekst: string): Promise<void>;
 }
 
-/** A simulated user (`userEvent.setup()`); every action is awaited. */
+/** Symulowany użytkownik (`userEvent.setup()`); na każdą akcję trzeba poczekać. */
 export function użytkownik(opcje?: OpcjeUżytkownika): Użytkownik {
   const u = userEvent.setup(opcje);
   return {
@@ -149,7 +149,7 @@ export function użytkownik(opcje?: OpcjeUżytkownika): Użytkownik {
 
 type Cel = Element | Window | Document | Node;
 
-/** Single DOM events (`fireEvent`). Prefer {@link użytkownik} for user behaviour. */
+/** Pojedyncze zdarzenia DOM (`fireEvent`). Do zachowań użytkownika lepiej użyć {@link użytkownik}. */
 export const zdarzenia = {
   kliknij: (cel: Cel, dane?: {}) => fireEvent.click(cel, dane),
   zmień: (cel: Cel, dane?: {}) => fireEvent.change(cel, dane),
@@ -165,7 +165,7 @@ export const poczekajNa: typeof waitFor = (...argumenty) => waitFor(...argumenty
 export const poczekajNaZniknięcie: typeof waitForElementToBeRemoved = (...argumenty) => waitForElementToBeRemoved(...argumenty);
 export const działaj: typeof act = act;
 export const renderujHook: typeof renderHook = renderHook;
-/** Unmounts everything; automatic in Jest and Vitest with globals, manual elsewhere. */
+/** Odmontowuje wszystko; w Jest i Vitest z globalnymi funkcjami dzieje się to samo, gdzie indziej wywołaj ręcznie. */
 export const posprzątaj: typeof cleanup = cleanup;
 export * from './reszta.js';
 export type * from './typy-pl.js';

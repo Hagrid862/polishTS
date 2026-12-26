@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "translate": "plts --project",
+    "translate": "plts --projekt",
     "dev": "npm run translate && vite",
     "typecheck": "npm run translate && tsc --noEmit",
     "build": "npm run translate && tsc --noEmit && vite build",

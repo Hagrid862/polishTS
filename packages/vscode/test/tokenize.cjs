@@ -1,4 +1,4 @@
-// Runs inside VS Code's Node (ELECTRON_RUN_AS_NODE) with its tokenizer and TypeScript grammar.
+// Działa w Node.js z VS Code (ELECTRON_RUN_AS_NODE), z jego tokenizerem i gramatyką TypeScript.
 const fs = require('node:fs');
 const path = require('node:path');
 const [app, syntaxes, language, file] = process.argv.slice(2);

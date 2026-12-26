@@ -4,7 +4,7 @@ import { createServer, type AddressInfo, type Server } from 'node:net';
 import { after, before, describe, it } from 'node:test';
 import { spolszcz, utwórzKlienta } from '../src/index.js';
 
-/** Fails to type-check unless the two types are identical. */
+/** Nie przechodzi sprawdzania typów, jeśli te dwa typy nie są identyczne. */
 type Równe<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const potwierdź = <T extends true>(): T | void => {};
 
@@ -74,7 +74,7 @@ before(async () => {
 after(() => serwer.close());
 
 describe('@polishts/redis', () => {
-  it('runs an example written in PolishTS', async () => {
+  it('uruchamia przykład napisany w PolishTS', async () => {
     const skrypt = `
       const { przykład } = await import('./test/przyklad.plts');
       console.log(JSON.stringify(await przykład(process.argv[1])));
@@ -99,7 +99,7 @@ describe('@polishts/redis', () => {
     });
   });
 
-  it('keeps reply types and English names on a real client', async () => {
+  it('zachowuje typy odpowiedzi i angielskie nazwy na prawdziwym kliencie', async () => {
     const klient = await utwórzKlienta({ url }).połączSię();
     try {
       await klient.set('x', '1');
@@ -115,7 +115,7 @@ describe('@polishts/redis', () => {
     }
   });
 
-  it('adds aliases to any client-like object', async () => {
+  it('dodaje aliasy do dowolnego obiektu podobnego do klienta', async () => {
     class Atrapa {
       #dane = new Map<string, number>();
       async incr(klucz: string) {

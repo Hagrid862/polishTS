@@ -68,7 +68,7 @@ atrapa.moduł("node:os", () => ({ hostname: atrapa.funkcja().zwraca("atrapa") })
 
 ## Ograniczenia
 
-- Testy `.plts` nie są sprawdzane typami; do tego użyj `plts --project` i `tsc`.
+- Testy `.plts` nie są sprawdzane typami; do tego użyj `plts --projekt` i `tsc`.
 - Brak polskich odpowiedników migawek w linii (`toMatchInlineSnapshot`).
 
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->

@@ -1,4 +1,4 @@
-/** Creates a new PolishTS project from one of the templates. */
+/** Tworzy nowy projekt PolishTS z jednego z szablonów. */
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -13,36 +13,55 @@ interface Przepis {
   scripts: Record<string, string>;
   dependencies: Record<string, string>;
   devDependencies: Record<string, string>;
-  /** `@polishts/*` packages the project needs, including the indirect ones. */
+  /** Paczki `@polishts/*` potrzebne w projekcie, także pośrednie. */
   polishts: string[];
 }
 
-/** Ranges used once the packages are on npm; `--local` replaces them with tarballs. */
+/** Zakresy wersji na czas po publikacji w npm; `--lokalnie` zastępuje je archiwami. */
 const WERSJE: Record<string, string> = {
   core: '^0.4.0',
   node: '^0.1.0',
   check: '^0.1.0',
   express: '^0.1.0',
   react: '^0.1.0',
+  wbudowane: '^0.1.0',
 };
 
 const WSPÓLNE_DEV = { '@types/node': '^24.0.0', typescript: '^5.9.0' };
 
+/**
+ * `start`, `dev` i `build` to konwencje npm i narzędzi, więc zostają; obok stoją polskie nazwy
+ * tych samych poleceń.
+ */
+function skrypty(polecenia: { start?: string; dev: string; build?: string; inne: Record<string, string> }): Record<string, string> {
+  const { start, dev, build, inne } = polecenia;
+  return {
+    ...(start ? { start, uruchom: start } : {}),
+    dev,
+    rozwój: dev,
+    ...(build ? { build, zbuduj: build } : {}),
+    ...inne,
+    sprawdź: 'pltsc',
+  };
+}
+
+const SERWEROWE = skrypty({ start: 'pltsn src/serwer.plts', dev: 'pltsn --obserwuj src/serwer.plts', inne: {} });
+
 const PRZEPISY: Record<Szablon, Przepis> = {
   node: {
-    scripts: { start: 'pltsn src/serwer.plts', dev: 'pltsn --watch src/serwer.plts', typecheck: 'pltsc' },
+    scripts: SERWEROWE,
     dependencies: {},
     devDependencies: {},
-    polishts: ['node', 'check', 'core'],
+    polishts: ['node', 'wbudowane', 'check', 'core'],
   },
   express: {
-    scripts: { start: 'pltsn src/serwer.plts', dev: 'pltsn --watch src/serwer.plts', typecheck: 'pltsc' },
+    scripts: SERWEROWE,
     dependencies: { express: '^5.1.0' },
     devDependencies: { '@types/express': '^5.0.0' },
-    polishts: ['express', 'node', 'check', 'core'],
+    polishts: ['express', 'node', 'wbudowane', 'check', 'core'],
   },
   react: {
-    scripts: { dev: 'vite', build: 'pltsc && vite build', preview: 'vite preview', typecheck: 'pltsc' },
+    scripts: skrypty({ dev: 'vite', build: 'pltsc && vite build', inne: { podgląd: 'vite preview' } }),
     dependencies: { react: '^19.1.0', 'react-dom': '^19.1.0' },
     devDependencies: {
       '@types/react': '^19.1.0',
@@ -57,7 +76,7 @@ const PRZEPISY: Record<Szablon, Przepis> = {
 export interface Opcje {
   katalog: string;
   szablon: Szablon;
-  /** Path to a PolishTS monorepo checkout: install `@polishts/*` from packed tarballs. */
+  /** Ścieżka do monorepo PolishTS: instaluje `@polishts/*` ze spakowanych archiwów. */
   local?: string;
 }
 
@@ -67,7 +86,7 @@ export interface Wynik {
   szablon: Szablon;
 }
 
-/** A valid npm package name made from the directory name; Polish letters lose their accents. */
+/** Poprawna nazwa paczki npm z nazwy katalogu; polskie litery tracą znaki diakrytyczne. */
 export function nazwaPaczki(katalog: string): string {
   const nazwa = path
     .basename(path.resolve(katalog))
@@ -91,14 +110,14 @@ function sprawdźCel(cel: string): void {
   if (zawartość.some((plik) => plik !== '.git')) throw new Error(`Katalog ${cel} nie jest pusty.`);
 }
 
-/** Directories of the monorepo packages, checked before anything is written. */
+/** Katalogi paczek monorepo, sprawdzane, zanim cokolwiek zostanie zapisane. */
 function paczkiLokalne(monorepo: string, paczki: string[]): Map<string, string> {
   const wynik = new Map<string, string>();
   for (const paczka of paczki) {
     const katalog = path.resolve(monorepo, 'packages', paczka);
     const plik = path.join(katalog, 'package.json');
     if (!existsSync(plik) || JSON.parse(readFileSync(plik, 'utf8')).name !== `@polishts/${paczka}`) {
-      throw new Error(`Brak paczki @polishts/${paczka} w ${katalog}. --local musi wskazywać monorepo PolishTS.`);
+      throw new Error(`Brak paczki @polishts/${paczka} w ${katalog}. --lokalnie musi wskazywać monorepo PolishTS.`);
     }
     if (!existsSync(path.join(katalog, 'dist'))) {
       throw new Error(`Paczka @polishts/${paczka} nie jest zbudowana. W monorepo uruchom: pnpm install && pnpm build`);
@@ -108,7 +127,7 @@ function paczkiLokalne(monorepo: string, paczki: string[]): Map<string, string> 
   return wynik;
 }
 
-/** `pnpm pack` turns `workspace:` ranges into ordinary ones, so npm can read the result. */
+/** `pnpm pack` zamienia zakresy `workspace:` na zwykłe, więc npm odczyta wynik. */
 function spakuj(katalog: string, dokąd: string): string {
   const przed = new Set(readdirSync(dokąd));
   const windows = process.platform === 'win32';
@@ -135,7 +154,7 @@ export function utwórzProjekt({ katalog, szablon, local }: Opcje): Wynik {
 
   mkdirSync(cel, { recursive: true });
   cpSync(fileURLToPath(new URL(`../templates/${szablon}`, import.meta.url)), cel, { recursive: true });
-  // npm drops `.gitignore` from published packages, hence the underscore.
+  // npm usuwa `.gitignore` z publikowanych paczek, stąd podkreślnik.
   renameSync(path.join(cel, '_gitignore'), path.join(cel, '.gitignore'));
 
   const nazwa = nazwaPaczki(cel);
@@ -147,7 +166,7 @@ export function utwórzProjekt({ katalog, szablon, local }: Opcje): Wynik {
     for (const [paczka, źródło] of lokalne) {
       const spec = `file:.polishts/${spakuj(źródło, archiwa)}`;
       zakresy.set(paczka, spec);
-      // The packages depend on each other by version, which npm would look up in the registry.
+      // Paczki zależą od siebie po wersji, której npm szukałby w rejestrze.
       overrides[`@polishts/${paczka}`] = spec;
     }
   }
@@ -155,9 +174,9 @@ export function utwórzProjekt({ katalog, szablon, local }: Opcje): Wynik {
   const dependencies: Record<string, string> = { ...przepis.dependencies };
   const devDependencies: Record<string, string> = { ...przepis.devDependencies, ...WSPÓLNE_DEV };
   for (const [paczka, zakres] of zakresy) {
-    // `core` comes with the others; it is only listed to carry the override.
+    // `core` przychodzi razem z innymi; na liście jest tylko po to, żeby nieść nadpisanie.
     if (paczka === 'core' && !lokalne) continue;
-    // The type checker is only needed during development.
+    // Sprawdzanie typów jest potrzebne tylko przy pisaniu.
     const grupa: Record<string, string> = paczka === 'check' ? devDependencies : dependencies;
     grupa[`@polishts/${paczka}`] = zakres;
   }
@@ -175,7 +194,7 @@ export function utwórzProjekt({ katalog, szablon, local }: Opcje): Wynik {
   };
   writeFileSync(path.join(cel, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 
-  // pnpm reads overrides and the permission to run esbuild's install script from here.
+  // Stąd pnpm czyta nadpisania i zgodę na skrypt instalacyjny esbuild.
   const pnpm = ['allowBuilds:', '  esbuild: true', 'onlyBuiltDependencies:', '  - esbuild'];
   if (lokalne) pnpm.push('overrides:', ...Object.entries(overrides).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`));
   writeFileSync(path.join(cel, 'pnpm-workspace.yaml'), `${pnpm.join('\n')}\n`);

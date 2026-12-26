@@ -7,9 +7,9 @@ import { transpile } from '../src/index.js';
 
 const directory = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'grammar');
 
-describe('grammar fixture corpus', () => {
+describe('przykłady gramatyki', () => {
   for (const file of readdirSync(directory).filter(name => name.endsWith('.plts')).sort()) {
-    it(`translates ${file}`, () => {
+    it(`tłumaczy ${file}`, () => {
       const source = readFileSync(path.join(directory, file), 'utf8');
       const expected = readFileSync(path.join(directory, file.replace(/\.plts$/, '.expected.ts')), 'utf8').trim();
       assert.equal(transpile(source).trim(), expected);

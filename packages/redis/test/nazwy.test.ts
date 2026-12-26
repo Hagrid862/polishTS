@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { utwórzKlienta } from '../src/index.js';
 
-test('Polish event names and option keys without a server', () => {
+test('polskie nazwy zdarzeń i klucze opcji bez serwera', () => {
   const klient = utwórzKlienta({ adres: 'redis://127.0.0.1:1', nazwa: 'test' });
   const zdarzenia: string[] = [];
   klient.gdy('błąd', () => zdarzenia.push('błąd'));

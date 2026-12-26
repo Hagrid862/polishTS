@@ -42,12 +42,12 @@ describe('@polishts/axios', () => {
     serwer.close();
   });
 
-  it('runs an example written in PolishTS', async () => {
+  it('uruchamia przykład napisany w PolishTS', async () => {
     const skrypt = `
       const { przykład } = await import('./test/przyklad.plts');
       console.log(JSON.stringify(await przykład(${JSON.stringify(adres)})));
     `;
-    // spawn, not spawnSync: the server lives in this process.
+    // spawn, nie spawnSync: serwer działa w tym procesie.
     const proces = spawn(process.execPath, ['--import', '@polishts/node/register', '--input-type=module', '-e', skrypt], { timeout: 20000 });
     let wyjście = '';
     let błędy = '';
@@ -58,7 +58,7 @@ describe('@polishts/axios', () => {
     assert.deepEqual(JSON.parse(wyjście), { imiona: ['Ola'], status: 201, id: 2, błąd: 'Żądanie nie powiodło się: kod statusu 404' });
   });
 
-  it('sends every method with Polish options', async () => {
+  it('wysyła każdą metodą z polskimi opcjami', async () => {
     for (const [nazwa, metoda] of [['pobierz', 'GET'], ['skasuj', 'DELETE'], ['opcje', 'OPTIONS']] as const) {
       const { dane } = await api[nazwa]('/echo', { parametry: { q: 'ż' } });
       assert.equal(dane.metoda, metoda);
@@ -81,7 +81,7 @@ describe('@polishts/axios', () => {
     assert.equal((await http.pobierz(`${adres}/echo`)).dane.metoda, 'GET');
   });
 
-  it('runs interceptors and keeps translation after clearing them', async () => {
+  it('uruchamia przechwytywacze i zachowuje tłumaczenie po ich wyczyszczeniu', async () => {
     const klient = utwórzKlienta({ adresBazowy: adres });
     klient.przechwytywacze.żądanie.użyj((konfiguracja) => {
       konfiguracja.headers.set('x-dodany', '1');
@@ -96,7 +96,7 @@ describe('@polishts/axios', () => {
     assert.match((await błądZ(klient.pobierz('/brak'))).message, /^Żądanie nie powiodło się/);
   });
 
-  it('reports errors in Polish', async () => {
+  it('zgłasza błędy po polsku', async () => {
     const błąd = await błądZ(api.pobierz('/brak'));
     assert.ok(czyBłądHttp<{ powód: string }>(błąd));
     assert.equal(błąd.odpowiedź?.dane.powód, 'nie ma');

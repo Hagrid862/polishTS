@@ -6,7 +6,7 @@ import { compile } from './compile.js';
 
 process.setSourceMapsEnabled(true);
 
-// Runs before Node prints an uncaught error, without changing whether the process survives it.
+// Działa, zanim Node wypisze nieobsłużony błąd, i nie zmienia tego, czy proces go przeżyje.
 process.on('uncaughtExceptionMonitor', (błąd) => {
   przetłumaczBłąd(błąd);
 });

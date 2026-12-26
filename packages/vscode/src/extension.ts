@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import type { PltsDiagnostic, Location, PltsProject } from '@polishts/check';
+import { przetłumaczBłąd } from '@polishts/core';
 import { Workspace, completionKind } from './features.js';
 
 const LANGUAGES = ['plts', 'pltsx'];
@@ -11,7 +12,7 @@ const SEVERITY = {
 };
 
 const isPolish = (document: vscode.TextDocument): boolean => LANGUAGES.includes(document.languageId) && document.uri.scheme === 'file';
-/** Unsaved changes in these files affect the types seen by Polish files. */
+/** Niezapisane zmiany w tych plikach wpływają na typy widziane przez polskie pliki. */
 const isRelevant = (document: vscode.TextDocument): boolean =>
   document.uri.scheme === 'file' && (isPolish(document) || /^(typescript|javascript)(react)?$/.test(document.languageId));
 
@@ -29,12 +30,13 @@ export function activate(context: vscode.ExtensionContext): void {
     try {
       return action();
     } catch (error) {
-      output.appendLine((error as Error).stack ?? String(error));
+      const polish = przetłumaczBłąd(error) as Error;
+      output.appendLine(`Błąd wewnętrzny rozszerzenia: ${polish.stack ?? String(polish)}`);
       return fallback;
     }
   };
   const range = (location: Location): vscode.Range => {
-    // VS Code keeps Unicode line separators inside a line. Prefer editor offsets.
+    // VS Code trzyma separatory wierszy z Unicode w środku wiersza, więc wolimy przesunięcia z edytora.
     const document = vscode.workspace.textDocuments.find((doc) => doc.uri.fsPath === location.file);
     if (document) {
       const start = document.positionAt(location.start);
@@ -50,7 +52,7 @@ export function activate(context: vscode.ExtensionContext): void {
     return diagnostic;
   };
 
-  // Only open documents are checked; `pltsc` checks the whole project.
+  // Sprawdzane są tylko otwarte dokumenty; cały projekt sprawdza `pltsc`.
   const validate = (): void => {
     for (const document of vscode.workspace.textDocuments) {
       if (!isPolish(document)) continue;
@@ -110,7 +112,7 @@ export function activate(context: vscode.ExtensionContext): void {
               item.sortText = entry.sortText;
               item.range = replace;
               if (entry.detail) item.detail = entry.detail;
-              // `?.name` and `["a-b"]` replace the dot as well, which needs a different range.
+              // `?.name` i `["a-b"]` zastępują też kropkę, a to wymaga innego zakresu.
               if (entry.insertText && !/^[?.[]/.test(entry.insertText)) item.insertText = entry.insertText;
               return item;
             });

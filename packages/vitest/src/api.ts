@@ -1,9 +1,9 @@
 /**
- * The Polish test API, identical in @polishts/jest and @polishts/vitest.
- * Each package passes in its own runner; this file has no imports so the two copies stay equal.
+ * Polskie API testów, identyczne w @polishts/jest i @polishts/vitest.
+ * Każda paczka przekazuje własne narzędzie testowe; ten plik nie ma importów, żeby obie kopie były równe.
  */
 
-/** Polish matcher name to the name shared by Jest and Vitest. */
+/** Polska nazwa dopasowania → nazwa wspólna dla Jest i Vitest. */
 export const DOPASOWANIA = {
   będzie: 'toBe',
   równy: 'toEqual',
@@ -167,7 +167,7 @@ export type Hak = (ciało: Ciało, limit?: number) => void;
 
 type Funkcja = (...argumenty: any[]) => any;
 
-/** A mock function: still an ordinary jest.fn()/vi.fn(), with Polish methods added. */
+/** Funkcja-atrapa: nadal zwykłe jest.fn()/vi.fn(), z dodanymi polskimi metodami. */
 /** @tłumaczy Mock */
 export type Atrapa<F extends Funkcja = Funkcja> = F & {
   zwraca(wartość: ReturnType<F>): Atrapa<F>;
@@ -194,7 +194,7 @@ export type Atrapa<F extends Funkcja = Funkcja> = F & {
 export interface Atrapy extends Narzędzia {
   funkcja<F extends Funkcja = Funkcja>(implementacja?: F): Atrapa<F>;
   szpieguj<T extends object, K extends keyof T>(obiekt: T, metoda: K): Atrapa<Extract<T[K], Funkcja>>;
-  /** Mocks a module. The transformer hoists it above the imports, like jest.mock/vi.mock. */
+  /** Podmienia moduł. Transformer przenosi to wywołanie nad importy, jak jest.mock/vi.mock. */
   moduł(ścieżka: string, fabryka?: () => unknown): void;
   wyczyśćWszystkie(): void;
   zresetujWszystkie(): void;
@@ -299,9 +299,9 @@ export interface Silnik {
   beforeEach: any;
   afterAll: any;
   afterEach: any;
-  /** `jest` or `vi` */
+  /** `jest` albo `vi` */
   narzędzia: any;
-  /** Path of the runtime file, removed from stack traces so failures point at the test. */
+  /** Ścieżka pliku uruchomieniowego, usuwana ze stosów błędów, żeby porażki wskazywały test. */
   własnyPlik: string;
 }
 

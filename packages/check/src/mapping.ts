@@ -21,7 +21,7 @@ export function lineStarts(text: string): number[] {
   return starts;
 }
 
-/** Index of the last item whose key is <= value, or -1. */
+/** Indeks ostatniego elementu o kluczu <= wartość albo -1. */
 function lastAtOrBefore<T>(items: readonly T[], value: number, key: (item: T) => number): number {
   let low = 0;
   let high = items.length - 1;
@@ -41,7 +41,7 @@ export function offsetToPosition(text: string, offset: number, starts = lineStar
   return { line: line + 1, column: offset - starts[line]! + 1 };
 }
 
-/** One-based line and column to a UTF-16 offset, clamped to the text. */
+/** Wiersz i kolumna (od 1) na przesunięcie UTF-16, przycięte do długości tekstu. */
 export function positionToOffset(text: string, line: number, column: number): number {
   const starts = lineStarts(text);
   const index = Math.min(Math.max(line, 1), starts.length) - 1;
@@ -66,7 +66,7 @@ function equivalent(source: string, generated: string): boolean {
 
 const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
-/** Generated offset -> source offset for every segment of a version 3 source map. */
+/** Przesunięcie w kodzie wygenerowanym -> w źródle, dla każdego segmentu mapy źródeł w wersji 3. */
 function anchors(map: SourceMap, generated: string, source: string): Map<number, number> {
   const from = lineStarts(generated);
   const to = lineStarts(source);
@@ -101,8 +101,8 @@ function anchors(map: SourceMap, generated: string, source: string): Map<number,
 }
 
 /**
- * Token-exact translation between Polish and generated positions. The source map
- * only marks node starts, so tokens are aligned one by one between those anchors.
+ * Przelicza pozycje między kodem polskim a wygenerowanym z dokładnością do tokenu. Mapa
+ * źródeł oznacza tylko początki węzłów, więc tokeny między kotwicami są parowane po kolei.
  */
 export class Mapping {
   private readonly byGenerated: Pair[] = [];
@@ -118,7 +118,7 @@ export class Mapping {
         const k = lastAtOrBefore(sourceTokens, anchor, (t) => t.start);
         if (k >= 0 && sourceTokens[k]!.start === anchor && equivalent(sourceTokens[k]!.text, token.text)) j = k;
       }
-      // Skip the few tokens the generator drops (semicolons, commas, parentheses).
+      // Pomijamy nieliczne tokeny gubione przez generator (średniki, przecinki, nawiasy).
       for (let k = j; k < Math.min(j + 8, sourceTokens.length); k++) {
         const candidate = sourceTokens[k]!;
         if (!equivalent(candidate.text, token.text)) continue;
@@ -130,7 +130,7 @@ export class Mapping {
     this.bySource = [...this.byGenerated].sort((a, b) => a.source - b.source);
   }
 
-  /** The aligned token containing a generated offset. */
+  /** Sparowany token zawierający przesunięcie w kodzie wygenerowanym. */
   atGenerated(offset: number): Pair | undefined {
     const pair = this.byGenerated[lastAtOrBefore(this.byGenerated, offset, (p) => p.generated)];
     return pair && offset < pair.generated + pair.generatedLength ? pair : undefined;
@@ -143,7 +143,7 @@ export class Mapping {
     return pair.source + (inside >= pair.generatedLength ? pair.sourceLength : Math.min(inside, pair.sourceLength - 1));
   }
 
-  /** Map a half-open generated range. */
+  /** Przelicza półotwarty zakres z kodu wygenerowanego. */
   spanToSource(start: number, length: number): { start: number; length: number } {
     const from = this.toSource(start);
     if (length <= 0) return { start: from, length: 0 };

@@ -14,9 +14,9 @@ export { translateProject, watchProject, type ProjectTranslationResult } from '.
 export { isPolishFile, isPolishJsx } from './files.js';
 
 export interface TranspileOptions {
-  /** Override the bundled Babel parser, for example to pin a project-specific parser release. */
+  /** Zastępuje wbudowany parser Babel, np. żeby przypiąć w projekcie konkretne wydanie. */
   parser?: ParserAdapter;
-  /** Enable TSX parsing while preserving JSX in the generated output. */
+  /** Włącza parsowanie TSX; JSX zostaje w wyniku. */
   jsx?: boolean;
 }
 
@@ -50,7 +50,7 @@ export function transpile(source: string, options: TranspileOptions = {}): strin
   return run(source, options, false).code;
 }
 
-/** Like {@link transpile}, plus a source map pointing at the original `.plts` text. */
+/** Jak {@link transpile}, a do tego source mapa wskazująca na oryginalny tekst `.plts`. */
 export function transpileWithMap(source: string, options: TranspileOptions & { filename?: string } = {}): { code: string; map: SourceMap } {
   const { code, rawMappings, translated } = run(source, options, true);
   return { code, map: remapSourceMap(source, translated, rawMappings, options.filename ?? 'input.plts') };

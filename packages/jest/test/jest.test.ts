@@ -13,13 +13,13 @@ const run = (file: string) => spawnSync(process.execPath, [jest, '--config', 'te
 });
 
 describe('@polishts/jest', () => {
-  it('runs a .test.plts file', () => {
+  it('uruchamia plik .test.plts', () => {
     const result = run('przyklad');
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stderr, /6 passed/);
   });
 
-  it('reports failing assertions at the Polish line', () => {
+  it('wskazuje polską linię przy nieudanych asercjach', () => {
     const result = run('porazka');
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /at .*porazka\.test\.plts:9:/);
@@ -28,12 +28,12 @@ describe('@polishts/jest', () => {
     assert.doesNotMatch(result.stderr, /dist[/\\]api\.cjs/);
   });
 
-  it('hoists module mocks and resolves .plts imports', () => {
+  it('przenosi atrapy modułów nad importy i rozwiązuje importy .plts', () => {
     const result = run('atrapy');
     assert.equal(result.status, 0, result.stderr);
   });
 
-  it('keeps the same API file as @polishts/vitest', () => {
+  it('ma ten sam plik API co @polishts/vitest', () => {
     assert.equal(readFileSync('src/api.cts', 'utf8'), readFileSync('../vitest/src/api.ts', 'utf8'));
   });
 });

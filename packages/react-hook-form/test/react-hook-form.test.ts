@@ -14,7 +14,7 @@ console.log(JSON.stringify(przykład()));
 type Dane = { imię: string; tagi: { nazwa: string }[] };
 
 describe('@polishts/react-hook-form', () => {
-  it('runs an example written in PolishTS', () => {
+  it('uruchamia przykład napisany w PolishTS', () => {
     const wynik = spawnSync(process.execPath, ['--import', '@polishts/node/register', '--input-type=module', '-e', skrypt], { encoding: 'utf8', timeout: 20000 });
     assert.equal(wynik.status, 0, wynik.stderr);
     const html = JSON.parse(wynik.stdout);
@@ -23,7 +23,7 @@ describe('@polishts/react-hook-form', () => {
     assert.match(html, /name="tagi\.0\.nazwa"/);
   });
 
-  it('validates, submits, resets and edits field arrays', async () => {
+  it('waliduje, wysyła, resetuje i edytuje tablice pól', async () => {
     let formularz!: Formularz<Dane>;
     let tablica!: TablicaPól<Dane, 'tagi'>;
     const wysłane: Dane[] = [];
@@ -71,7 +71,7 @@ describe('@polishts/react-hook-form', () => {
     act(() => korzeń.unmount());
   });
 
-  it('keeps field names and values typed', () => {
+  it('zachowuje typy nazw i wartości pól', () => {
     const sprawdzTypy = (formularz: Formularz<Dane>) => {
       const imię: string = formularz.pobierzWartości('imię');
       // @ts-expect-error nie ma takiego pola

@@ -14,7 +14,7 @@ async function odpytaj(aplikacja: express.Express, ścieżka: string): Promise<{
   }
 }
 
-test('the default 404 page is Polish and escaped, errors keep their status', async () => {
+test('domyślna strona 404 jest po polsku i ma zakodowany HTML, a błędy zachowują status', async () => {
   const aplikacja = utwórzAplikację();
   aplikacja.pobierz('/blad', () => { throw Object.assign(new Error('bum'), { status: 418 }); });
   aplikacja.set('env', 'test');
@@ -24,7 +24,7 @@ test('the default 404 page is Polish and escaped, errors keep their status', asy
   assert.equal((await odpytaj(aplikacja, '/blad')).status, 418);
 });
 
-test('a mounted application still passes unmatched requests to its parent', async () => {
+test('zamontowana aplikacja nadal przekazuje nieobsłużone żądania do nadrzędnej', async () => {
   const rodzic = express();
   rodzic.use('/pod', utwórzAplikację());
   rodzic.use((_żądanie, odpowiedź) => { odpowiedź.send('rodzic'); });

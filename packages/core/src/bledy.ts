@@ -1,4 +1,4 @@
-/** Polish texts for the runtime errors V8 and Node.js raise most often. */
+/** Polskie teksty błędów wykonania, które V8 i Node.js zgłaszają najczęściej. */
 
 const TYPY: Record<string, string> = {
   Error: 'Błąd', TypeError: 'BłądTypu', ReferenceError: 'BłądOdwołania', RangeError: 'BłądZakresu',
@@ -7,7 +7,7 @@ const TYPY: Record<string, string> = {
 
 const czym = (co: string): string => (co === 'undefined' ? 'nieokreślonej wartości (undefined)' : co === 'null' ? 'pustki (null)' : co);
 
-// `$1` is the first captured fragment; order matters where patterns overlap.
+// `$1` to pierwszy przechwycony fragment; gdy wzorce się nakładają, liczy się kolejność.
 const WZORCE: Array<[RegExp, string | ((...części: string[]) => string)]> = [
   [/^Unknown option '(.*?)'(?:\. To specify a positional argument[\s\S]*)?$/, "Nieznana opcja '$1'"],
   [/^Option '(.*?)' argument missing$/, "Opcja '$1' wymaga wartości"],
@@ -58,7 +58,7 @@ const WZORCE: Array<[RegExp, string | ((...części: string[]) => string)]> = [
   [/^All promises were rejected$/, 'Wszystkie obietnice zostały odrzucone'],
 ];
 
-/** The Polish text of a known runtime message; anything else is returned unchanged. */
+/** Polski tekst znanego komunikatu; każdy inny wraca bez zmian. */
 export function przetłumaczKomunikat(komunikat: string): string {
   for (const [wzorzec, polski] of WZORCE) {
     const trafienie = wzorzec.exec(komunikat);
@@ -69,7 +69,7 @@ export function przetłumaczKomunikat(komunikat: string): string {
   return komunikat;
 }
 
-/** Rewrites `message`, and the matching part of `stack`, of an error object in place. */
+/** Podmienia w obiekcie błędu `message` i odpowiadającą mu część `stack`. */
 export function przetłumaczBłąd<T>(błąd: T): T {
   if (!(błąd instanceof Error)) return błąd;
   const angielski = błąd.message;
@@ -78,7 +78,7 @@ export function przetłumaczBłąd<T>(błąd: T): T {
   const stos = błąd.stack;
   try {
     błąd.message = polski;
-    // The stack is text rendered earlier; its first lines repeat the class and message.
+    // Stos to tekst wygenerowany wcześniej; pierwsze wiersze powtarzają klasę i komunikat.
     if (stos) {
       const typ = TYPY[błąd.name];
       let nowy = stos.replace(angielski, () => polski);
@@ -86,7 +86,7 @@ export function przetłumaczBłąd<T>(błąd: T): T {
       błąd.stack = nowy;
     }
   } catch {
-    // Frozen errors keep their English text.
+    // Zamrożone błędy zachowują angielski tekst.
   }
   return błąd;
 }

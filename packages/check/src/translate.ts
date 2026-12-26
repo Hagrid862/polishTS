@@ -12,7 +12,7 @@ export interface Translation {
   failure?: TranslationFailure;
 }
 
-/** Stand-in for a file that does not translate, so its importers get no follow-up errors. */
+/** Zastępnik pliku, który się nie tłumaczy, żeby importujące go pliki nie dostały błędów wtórnych. */
 function stub(source: string): string {
   const declaration = /(?<![\p{ID_Continue}.])(?:eksportuj|export)\s+(?:(?:abstrakcyjna|abstract|asynchroniczna|async|declare)\s+)*(?:funkcja|function|klasa|class|stała|const|zmienna|let|var|interfejs|interface|typ|type|enumeracja|wyliczenie|enum)\s+([\p{ID_Start}$_][\p{ID_Continue}$]*)/gu;
   const lines = [...new Set([...source.matchAll(declaration)].map((match) => match[1]!))].map(
@@ -43,7 +43,7 @@ export function translateText(path: string, source: string): Translation {
 
 export const MARKER = '__pltsKursor';
 
-/** Closers for the brackets still open at the end of `text` (strings and comments skipped). */
+/** Domknięcia nawiasów otwartych na końcu `text` (napisy i komentarze są pomijane). */
 function closers(text: string): string {
   const open: string[] = [];
   const skip = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|[()[\]{}]/g;
@@ -57,8 +57,8 @@ function closers(text: string): string {
 }
 
 /**
- * Translate with a marker identifier at the cursor, so that half-typed code
- * such as `osoba.` still parses. `offset` is where the prefix being typed starts.
+ * Tłumaczy z identyfikatorem-znacznikiem w miejscu kursora, żeby niedokończony kod
+ * taki jak `osoba.` dał się sparsować. `offset` to początek wpisywanego przedrostka.
  */
 export function translateAtCursor(path: string, source: string, offset: number, end: number): { code: string; position: number } | undefined {
   const head = source.slice(0, offset) + MARKER;

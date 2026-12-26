@@ -1,4 +1,4 @@
-/** Polish messages for axios errors. Only axios's own default texts are replaced. */
+/** Polskie komunikaty błędów axiosa. Zastępowane są tylko domyślne teksty samego axiosa. */
 
 const TŁUMACZENIA: [RegExp, (...części: string[]) => string][] = [
   [/^Request failed with status code (\d+)$/, (kod) => `Żądanie nie powiodło się: kod statusu ${kod}`],

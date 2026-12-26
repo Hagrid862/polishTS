@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { PltsDiagnostic, PltsProject } from './project.js';
 
-/** Report now and after every change in the project directory. Returns a stop function. */
+/** Zgłasza wynik od razu i po każdej zmianie w katalogu projektu. Zwraca funkcję kończącą. */
 export function watch(project: PltsProject, onResult: (result: PltsDiagnostic[] | Error) => void): () => void {
   let timer: NodeJS.Timeout | undefined;
   const run = (): void => {

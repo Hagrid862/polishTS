@@ -1,12 +1,12 @@
-asynchroniczna funkcja pobierzTekst(url: ciąg): Promise<ciąg> {
+asynchroniczna funkcja pobierzTekst(url: ciąg): Obietnica<ciąg> {
   spróbuj {
-    stała odpowiedź = await fetch(url);
+    stała odpowiedź = oczekuj fetch(url);
 
-    jeżeli (!odpowiedź.ok) {
+    jeżeli (nie odpowiedź.ok) {
       rzuć nowy Error("Żądanie nie powiodło się: " + odpowiedź.status);
     }
 
-    zwróć await odpowiedź.text();
+    zwróć oczekuj odpowiedź.text();
   } złap (problem) {
     console.error("Nie udało się pobrać tekstu", problem);
     rzuć problem;

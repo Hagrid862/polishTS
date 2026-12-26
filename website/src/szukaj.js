@@ -1,4 +1,4 @@
-// Filter the keyword tables by either spelling.
+// Filtruje tabele słów kluczowych po zapisie polskim lub angielskim.
 const pole = document.querySelector('#szukaj');
 const licznik = document.querySelector('#licznik');
 const sekcje = [...document.querySelectorAll('[data-grupa]')];

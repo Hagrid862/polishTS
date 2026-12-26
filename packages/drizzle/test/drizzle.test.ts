@@ -10,7 +10,7 @@ import { utwórzBazęNodeSqlite } from '../src/node-sqlite.js';
 import * as pg from '../src/pg.js';
 import { całkowita, tabela, tekst } from '../src/sqlite.js';
 
-/** Fails to type-check unless the two types are identical. */
+/** Nie przechodzi sprawdzania typów, jeśli te dwa typy nie są identyczne. */
 type Równe<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const potwierdź = <T extends true>(): T | void => {};
 
@@ -33,13 +33,13 @@ function nowaBaza() {
 }
 
 describe('@polishts/drizzle', () => {
-  it('runs an example written in PolishTS', () => {
+  it('uruchamia przykład napisany w PolishTS', () => {
     const wynik = spawnSync(process.execPath, ['--import', '@polishts/node/register', '--input-type=module', '-e', skrypt], { encoding: 'utf8', timeout: 20000 });
     assert.equal(wynik.status, 0, wynik.stderr);
     assert.deepEqual(JSON.parse(wynik.stdout), { imie: 'Ola', tytul: null, wiek: 31, tytuly: ['Lalka'], ile: 0 });
   });
 
-  it('keeps inferred types through Polish builders', async () => {
+  it('zachowuje wywnioskowane typy przy polskich budowniczych', async () => {
     potwierdź<Równe<Wiersz<typeof ludzie>, { id: number; imie: string; rola: 'admin' | 'gosc'; opis: string | null }>>();
     potwierdź<Równe<NowyWiersz<typeof ludzie>['rola'], 'admin' | 'gosc' | undefined>>();
     const baza = nowaBaza();
@@ -53,7 +53,7 @@ describe('@polishts/drizzle', () => {
     assert.deepEqual(zwrócone, [{ opis: 'x' }]);
   });
 
-  it('handles conflicts and rolls a transaction back', async () => {
+  it('obsługuje konflikty i wycofuje transakcję', async () => {
     const baza = nowaBaza();
     await baza.dodaj(ludzie).wartości({ id: 1, imie: 'Ola' });
     await baza.dodaj(ludzie).wartości({ id: 1, imie: 'Jan' }).przyKonflikcieNic();
@@ -65,14 +65,14 @@ describe('@polishts/drizzle', () => {
     assert.deepEqual(await baza.wybierz({ imie: ludzie.imie }).z(ludzie).wszystkie(), [{ imie: 'Ala' }]);
   });
 
-  it('adds Polish methods to plain drizzle tables too', async () => {
+  it('dodaje polskie metody także do zwykłych tabel drizzle', async () => {
     const zwykła = sqliteTable('ludzie', { id: integer('id'), imie: text('imie') });
     const baza = nowaBaza();
     await baza.insert(zwykła).values({ id: 2, imie: 'Ewa' });
     assert.deepEqual(await baza.wybierz().z(zwykła).gdzie(eq(zwykła.id, 2)), [{ id: 2, imie: 'Ewa' }]);
   });
 
-  it('builds PostgreSQL queries without a server', async () => {
+  it('buduje zapytania PostgreSQL bez serwera', async () => {
     const konta = pg.tabela('konta', {
       id: pg.autonumer('id').kluczGłówny(),
       email: pg.tekstOgraniczony('email', { length: 100 }).wymagana().unikalna(),

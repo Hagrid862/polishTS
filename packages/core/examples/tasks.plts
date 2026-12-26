@@ -23,7 +23,7 @@ klasa ListaZadań implementuj Zadanie {
 eksportuj funkcja listaAktywnych(zadania: Zadanie[]): Zadanie[] {
   stała aktywne: Zadanie[] = [];
 
-  dla (stała zadanie of zadania) {
+  dla (stała zadanie spośród zadania) {
     jeżeli (nie zadanie.ukończone) {
       aktywne.push(zadanie);
     }

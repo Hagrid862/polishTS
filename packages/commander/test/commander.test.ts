@@ -16,7 +16,7 @@ console.log(JSON.stringify([
 `;
 
 describe('@polishts/commander', () => {
-  it('parses arguments in a CLI written in PolishTS', () => {
+  it('parsuje argumenty w narzędziu wiersza poleceń napisanym w PolishTS', () => {
     const wynik = spawnSync(process.execPath, ['--import', '@polishts/node/register', '--input-type=module', '-e', skrypt], { encoding: 'utf8', timeout: 20000 });
     assert.equal(wynik.status, 0, wynik.stderr);
     assert.deepEqual(JSON.parse(wynik.stdout), [
@@ -29,7 +29,7 @@ describe('@polishts/commander', () => {
     ]);
   });
 
-  it('keeps Polish classes for subcommands and handles async actions', async () => {
+  it('zachowuje polskie klasy w podpoleceniach i obsługuje akcje asynchroniczne', async () => {
     let wynik = '';
     const główne = utwórzPolecenie('x');
     const pod = główne.polecenie('pod').dodajArgument(utwórzArgument('[kto]').domyślnie('świat'));
@@ -53,7 +53,7 @@ describe('@polishts/commander po polsku', () => {
     return { polecenie, wyjście: () => wyjście };
   };
 
-  it('translates help headings and built-in descriptions', () => {
+  it('tłumaczy nagłówki pomocy i wbudowane opisy', () => {
     const { polecenie } = zbierz();
     polecenie.wersja('1.0.0').opcja('-i, --ile <n>', 'liczba sztuk', '1');
     polecenie.polecenie('kup').argument('<co>', 'towar').akcja(() => {});
@@ -64,7 +64,7 @@ describe('@polishts/commander po polsku', () => {
     assert.doesNotMatch(pomoc, /Usage|Options|Commands|display help|output the version|default:/);
   });
 
-  it('translates parsing errors and keeps their codes', () => {
+  it('tłumaczy błędy parsowania i zachowuje ich kody', () => {
     const błąd = (argumenty: string[]) => {
       const { polecenie, wyjście } = zbierz();
       polecenie.argument('<co>').opcja('--ile <n>').akcja(() => {});

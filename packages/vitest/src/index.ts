@@ -1,4 +1,4 @@
-/** Polish names for the Vitest test API. */
+/** Polskie nazwy API testów Vitest. */
 import { fileURLToPath } from 'node:url';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { zbuduj } from './api.js';

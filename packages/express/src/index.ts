@@ -1,4 +1,4 @@
-/** Express with Polish method names. Everything underneath stays ordinary Express. */
+/** Express z polskimi nazwami metod. Pod spodem pozostaje zwykły Express. */
 import { createRequire } from 'node:module';
 import express, { type Express, type NextFunction, type Request, type Response, type Router } from 'express';
 

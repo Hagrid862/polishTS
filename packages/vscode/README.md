@@ -3,7 +3,7 @@
 Obsługa plików `.plts` i `.pltsx`:
 
 - kolorowanie składni (słowa kluczowe generowane ze słownika `@polishts/core`),
-- konfiguracja języka (komentarze, nawiasy, wcięcia) i snippety,
+- konfiguracja języka (komentarze, nawiasy, wcięcia) i snippety z polskimi prefiksami (`stała`, `funkcja`, `jeżeli`, `dla`, `komponent` i inne),
 - błędy typów w trakcie pisania, podpowiedzi po najechaniu, uzupełnianie (także polskie słowa kluczowe) i przechodzenie do definicji, na podstawie `@polishts/check`.
 
 ## Budowanie i instalacja
@@ -43,4 +43,5 @@ Test kolorowania jest pomijany, gdy VS Code nie jest zainstalowany (ścieżkę m
 
 - Identyfikatory języków (`plts`, `pltsx`) i klucze manifestu VS Code.
 - Interfejs samego VS Code; po polsku jest z oficjalnym pakietem językowym edytora.
+- Sygnatury w dymkach mają składnię TypeScriptu (`function`, `string`), a opisy z bibliotek (JSDoc) są w języku ich autorów. Po polsku jest rodzaj symbolu, np. `(właściwość)`.
 - Ślady stosu wypisywane do kanału „PolishTS” przy błędzie wewnętrznym rozszerzenia.

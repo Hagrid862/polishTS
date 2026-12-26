@@ -45,14 +45,14 @@ const expected = [
 ];
 
 describe('@polishts/nest', () => {
-  it('boots a .plts app with dependency injection and parameter decorators', () => {
+  it('uruchamia aplikację .plts ze wstrzykiwaniem zależności i dekoratorami parametrów', () => {
     const output = JSON.parse(run(['--import', '@polishts/nest/register', '--input-type=module', '-e', script('./test/serwer.plts')]));
     assert.deepEqual(output.results, expected);
     const line = readFileSync('test/serwer.plts', 'utf8').split('\n').findIndex((text) => text.includes('Error("tu")')) + 1;
     assert.match(output.stack, new RegExp(`serwer\\.plts:${line}:`));
   });
 
-  it('builds to plain JavaScript that runs without the register hook', () => {
+  it('buduje zwykły JavaScript, który działa bez haka register', () => {
     const out = mkdtempSync(path.resolve('test/.wyjscie-'));
     try {
       run(['dist/cli.js', 'buduj', 'test', out]);
@@ -65,11 +65,11 @@ describe('@polishts/nest', () => {
     }
   });
 
-  it('runs a file through the CLI', () => {
+  it('uruchamia plik z wiersza poleceń', () => {
     run(['dist/cli.js', 'test/serwer.plts']);
   });
 
-  it('exports no PolishTS keyword', () => {
+  it('nie eksportuje żadnego słowa kluczowego PolishTS', () => {
     assert.deepEqual(Object.keys(api).filter((name) => name in DICTIONARY), []);
   });
 });

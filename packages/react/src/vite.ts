@@ -1,19 +1,19 @@
-/** Vite plugin: imports `.plts` and `.pltsx` directly, without a generated folder. */
+/** Wtyczka Vite: importuje `.plts` i `.pltsx` bezpośrednio, bez generowanego folderu. */
 import { readFile } from 'node:fs/promises';
 import { TranspileError, isPolishFile, isPolishJsx } from '@polishts/core';
 import { compile } from '@polishts/node/compile';
 import { version, type Plugin } from 'vite';
 
 export interface OpcjePolishts {
-  /** Package providing the JSX runtime. Defaults to `react`. */
+  /** Paczka dostarczająca środowisko uruchomieniowe JSX. Domyślnie `react`. */
   jsxImportSource?: string;
 }
 
-/** Pass this as `include` to `@vitejs/plugin-react` to get Fast Refresh in `.pltsx`. */
+/** Przekaż jako `include` do `@vitejs/plugin-react`, żeby mieć Fast Refresh w `.pltsx`. */
 export const plikiReacta: RegExp = /\.(?:[jt]sx?|pltsx?)(?:$|\?)/;
 
 const POLSKIE = /\.pltsx?$/i;
-// Vite's own loaders turn these into something else than the module's code.
+// Loadery samego Vite zamieniają te zapytania na coś innego niż kod modułu.
 const INNE_ZAPYTANIA = /[?&](?:raw|url|worker|sharedworker)\b/;
 
 export function polishts(opcje: OpcjePolishts = {}): Plugin[] {
@@ -36,7 +36,7 @@ export function polishts(opcje: OpcjePolishts = {}): Plugin[] {
       },
     });
 
-  // Vite's dependency scanner has to read .pltsx too, or it discovers their imports late and reloads the page.
+  // Skaner zależności Vite też musi czytać .pltsx, inaczej odkrywa ich importy późno i przeładowuje stronę.
   function skaner() {
     const include = [`${jsxImportSource}/jsx-runtime`, `${jsxImportSource}/jsx-dev-runtime`];
     const extensions = ['.plts', '.pltsx'];
@@ -67,7 +67,7 @@ export function polishts(opcje: OpcjePolishts = {}): Plugin[] {
         && config.plugins.some((plugin) => plugin.name.startsWith('vite:react'));
     },
     configureServer(server) {
-      // Vite only treats known extensions as modules; `?import` marks `<script src="/main.pltsx">` as one.
+      // Vite traktuje jako moduły tylko znane rozszerzenia; `?import` oznacza tak `<script src="/main.pltsx">`.
       server.middlewares.use((request, _response, next) => {
         const [ścieżka = '', zapytanie] = (request.url ?? '').split(/\?(.*)/s);
         if (POLSKIE.test(ścieżka) && !/(?:^|&)(?:import|raw|url)\b/.test(zapytanie ?? '')) {
@@ -77,7 +77,7 @@ export function polishts(opcje: OpcjePolishts = {}): Plugin[] {
       });
     },
     transform: {
-      // Runs before every other transform, whatever the plugin order in the config.
+      // Działa przed wszystkimi innymi transformacjami, niezależnie od kolejności wtyczek w konfiguracji.
       order: 'pre',
       handler(kod, id) {
         if (!isPolishFile(id) || INNE_ZAPYTANIA.test(id)) return null;

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { utwórzAplikację } from '../src/index.js';
 
-test('the default 404 is Polish and can be replaced', async () => {
+test('domyślne 404 jest po polsku i można je zastąpić', async () => {
   const aplikacja = utwórzAplikację();
   const brak = await aplikacja.request('/nie-ma');
   assert.equal(brak.status, 404);

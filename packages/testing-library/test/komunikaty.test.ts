@@ -13,7 +13,7 @@ for (const próba of [() => ekran.pobierzPoTekście('brak'), () => ekran.pobierz
 console.log(JSON.stringify(komunikaty));
 `;
 
-test('query errors are reported in Polish', () => {
+test('błędy zapytań są zgłaszane po polsku', () => {
   const wynik = spawnSync(process.execPath, ['--import', 'global-jsdom/register', '--import', 'tsx', '--input-type=module', '-e', skrypt], { encoding: 'utf8', timeout: 20000 });
   assert.equal(wynik.status, 0, wynik.stderr);
   const [brak, rola, kilka] = JSON.parse(wynik.stdout) as string[];

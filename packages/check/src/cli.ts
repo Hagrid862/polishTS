@@ -6,15 +6,37 @@ import { createProject, type PltsDiagnostic } from './project.js';
 import { formatDiagnostic } from './frame.js';
 import { watch } from './watch.js';
 
+/** Polskie nazwy flag; angielskie nadal działają. */
+const FLAGI = {
+  '--pomoc': '--help',
+  '--projekt': '--project',
+  '--obserwuj': '--watch',
+  '--język': '--locale',
+  '--bez-zapisu': '--noEmit',
+} as const;
+
+/** Zamienia polską flagę na angielską, także w postaci `--flaga=wartość`. */
+function angielskaFlaga(argument: string): string {
+  const [flaga = '', ...wartość] = argument.split('=');
+  return Object.hasOwn(FLAGI, flaga) ? [FLAGI[flaga as keyof typeof FLAGI], ...wartość].join('=') : argument;
+}
+
+/** Komunikaty `parseArgs` wymieniają angielskie flagi; pokazujemy polskie. */
+function zPolskimiFlagami(komunikat: string): string {
+  return Object.entries(FLAGI)
+    .reduce((tekst, [polska, angielska]) => tekst.replace(new RegExp(`${angielska}(?![\\p{L}-])`, 'gu'), polska), komunikat)
+    .replaceAll('<value>', '<wartość>');
+}
+
 const HELP = `pltsc - sprawdzanie typów plików .plts i .pltsx
 
 Użycie: pltsc [opcje] [pliki...]
 
-  -p, --project <ścieżka>  katalog projektu lub plik tsconfig (domyślnie bieżący katalog)
-  -w, --watch              sprawdzaj ponownie po każdej zmianie
-      --locale <kod>       język komunikatów TypeScript (domyślnie pl; en przywraca angielski)
-      --noEmit             ignorowane: pltsc nigdy niczego nie zapisuje
-  -h, --help               ta pomoc
+  -p, --projekt <ścieżka>  katalog projektu lub plik tsconfig (domyślnie bieżący katalog)
+  -w, --obserwuj           sprawdzaj ponownie po każdej zmianie
+      --język <kod>        język komunikatów TypeScript (domyślnie pl; en przywraca angielski)
+      --bez-zapisu         ignorowane: pltsc nigdy niczego nie zapisuje
+  -h, --pomoc              ta pomoc
 `;
 
 function report(diagnostics: PltsDiagnostic[]): number {
@@ -25,6 +47,7 @@ function report(diagnostics: PltsDiagnostic[]): number {
 
 function main(): void {
   const { values, positionals } = parseArgs({
+    args: process.argv.slice(2).map(angielskaFlaga),
     allowPositionals: true,
     options: {
       project: { type: 'string', short: 'p' },
@@ -65,6 +88,8 @@ function main(): void {
 try {
   main();
 } catch (error) {
-  console.error(`pltsc: ${przetłumaczKomunikat((error as Error).message)}`);
+  const { code, message } = error as NodeJS.ErrnoException;
+  const komunikat = przetłumaczKomunikat(message);
+  console.error(`pltsc: ${code?.startsWith('ERR_PARSE_ARGS') ? zPolskimiFlagami(komunikat) : komunikat}`);
   process.exitCode = 2;
 }

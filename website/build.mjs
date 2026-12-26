@@ -18,15 +18,16 @@ const { DICTIONARY, TYPE_NAMES, LANGUAGE_VERSION, transpile } = await import(pat
 
 const czytaj = (plik) => readFileSync(plik, 'utf8');
 
-/** Descriptions that are not in Polish in package.json. */
-const OPISY = { core: 'Transpiler i CLI plts', vscode: 'Rozszerzenie do VS Code' };
+/** Opisy na stronie, gdy ten z package.json nie pasuje do tabeli paczek. */
+const OPISY = { vscode: 'Rozszerzenie do VS Code' };
 
 const paczki = readdirSync(PACZKI)
   .filter((katalog) => existsSync(path.join(PACZKI, katalog, 'package.json')))
   .sort((a, b) => (a === 'core' ? -1 : b === 'core' ? 1 : a.localeCompare(b)))
   .map((katalog) => {
     const manifest = JSON.parse(czytaj(path.join(PACZKI, katalog, 'package.json')));
-    const readme = ['README.pl.md', 'README.md'].map((n) => path.join(PACZKI, katalog, n)).find(existsSync);
+    const plikReadme = path.join(PACZKI, katalog, 'README.md');
+    const readme = existsSync(plikReadme) ? plikReadme : undefined;
     return {
       katalog,
       nazwa: manifest.name,
@@ -38,7 +39,7 @@ const paczki = readdirSync(PACZKI)
     };
   });
 
-/** Where a relative link from a README leads on the site; null drops the link. */
+/** Dokąd na stronie prowadzi względny odnośnik z README; null usuwa odnośnik. */
 function odnośniki(źródło) {
   return (href) => {
     if (href.startsWith('#')) return href;
@@ -47,21 +48,21 @@ function odnośniki(źródło) {
     const cel = path.relative(ROOT, path.resolve(path.dirname(źródło), ścieżka)).split(path.sep).join('/');
     const dopisz = (strona) => (kotwica ? `${strona}#${kotwica}` : strona);
     if (cel === '' || cel === 'README.md') return dopisz('index.html');
-    if (/^packages\/core\/LANGUAGE_SPEC(\.pl)?\.md$/.test(cel)) return dopisz('specyfikacja.html');
-    const paczka = paczki.find((p) => cel === `packages/${p.katalog}` || /^README(\.pl)?\.md$/.test(cel.replace(`packages/${p.katalog}/`, '')) && cel.startsWith(`packages/${p.katalog}/`));
+    if (cel === 'packages/core/LANGUAGE_SPEC.md') return dopisz('specyfikacja.html');
+    const paczka = paczki.find((p) => cel === `packages/${p.katalog}` || cel === `packages/${p.katalog}/README.md`);
     if (paczka) return dopisz(paczka.strona);
     return null;
   };
 }
 
-/** Keeps the Polish text and marks the dictionary words, for code written in PolishTS. */
+/** W kodzie PolishTS zostawia tekst bez zmian i wyróżnia słowa ze słownika. */
 function kod(tekst, język) {
   if (!['ts', 'tsx', 'plts', 'pltsx'].includes(język) || !/\b(importuj|eksportuj|stała|funkcja|zwróć)(?![\p{L}_])/u.test(tekst)) return escape(tekst);
-  // Strings and comments are matched first so words inside them stay unmarked.
+  // Napisy i komentarze dopasowujemy najpierw, żeby słowa w nich nie zostały wyróżnione.
   return tekst
     .split(/(\/\/.*$|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|[\p{L}_][\p{L}\p{N}_]*)/mu)
     .map((część, i, wszystkie) => {
-      // A word after a dot is a member name, not a keyword.
+      // Słowo po kropce to nazwa składowej, a nie słowo kluczowe.
       const słowo = i % 2 === 1 && Object.hasOwn(DICTIONARY, część) && DICTIONARY[część] !== część && !wszystkie[i - 1].endsWith('.');
       return słowo ? `<b>${escape(część)}</b>` : escape(część);
     })
@@ -137,24 +138,18 @@ strona('index.html', 'TypeScript po polsku', `<h1>TypeScript po polsku</h1>
 cd polishTS
 pnpm install
 pnpm build
-node packages/create-polishts/dist/cli.js ../moj-projekt --szablon node --local .
+node packages/create-polishts/dist/cli.js ../moj-projekt --szablon node --lokalnie .
 cd ../moj-projekt
 npm install
-npm start</code></pre>
+npm run uruchom</code></pre>
 <p>Dostępne szablony: <code>node</code>, <code>express</code> i <code>react</code>. Szczegóły: <a href="paczka-create-polishts.html">create-polishts</a>.</p>`);
 
-// Słowa kluczowe: group names come from the comments in the dictionary's source.
-const GRUPY = {
-  Variables: 'Zmienne', Primitives: 'Typy proste', Values: 'Wartości', Operators: 'Operatory',
-  'Control flow': 'Sterowanie przepływem', Objects: 'Obiekty', Functions: 'Funkcje', OOP: 'Klasy',
-  Types: 'Typy i moduły', 'Exception handling': 'Wyjątki', Generics: 'Implementowanie interfejsów', Classes: 'Klasy',
-  'Loops, generators and statements': 'Pętle, generatory i instrukcje', 'Modules and declarations': 'Moduły i deklaracje',
-};
+// Słowa kluczowe: nazwy grup pochodzą z komentarzy w źródle słownika.
 const grupaSłowa = new Map();
 let grupa;
 for (const linia of czytaj(path.join(PACZKI, 'core/src/dictionary.ts')).split('\n')) {
   const komentarz = linia.match(/^\s*\/\/\s*(.+?)\s*$/);
-  if (komentarz) grupa = GRUPY[komentarz[1]] ?? komentarz[1];
+  if (komentarz) grupa = komentarz[1];
   const wpis = linia.match(/^\s*['"]?([\p{L}_]+)['"]?\s*:/u);
   if (wpis && grupa) grupaSłowa.set(wpis[1], grupa);
 }
@@ -185,7 +180,7 @@ strona('paczki.html', 'Paczki', `<h1>Paczki</h1>\n${NIEOPUBLIKOWANE}\n${spis()}`
 for (const paczka of paczki) {
   let treść = `<h1>${escape(paczka.nazwa)}</h1>\n<p>${inline(paczka.opis, () => null)}</p>`;
   if (paczka.readme) {
-    // The README brings its own heading; an unfinished table of names is left out.
+    // README ma własny nagłówek; z niedokończonej tabeli nazw zostaje pusty wiersz.
     const źródło = czytaj(paczka.readme).replace(/^\|[^\n]*\bTODO\b[^\n]*$/gm, '| - | - |');
     treść = markdown(źródło, { link: odnośniki(paczka.readme), code: kod });
   }
@@ -194,7 +189,7 @@ for (const paczka of paczki) {
 }
 
 // Specyfikacja
-const spec = path.join(PACZKI, 'core/LANGUAGE_SPEC.pl.md');
+const spec = path.join(PACZKI, 'core/LANGUAGE_SPEC.md');
 strona('specyfikacja.html', 'Specyfikacja języka', markdown(czytaj(spec), { link: odnośniki(spec), code: kod }));
 
 console.log(`Zbudowano ${path.relative(process.cwd(), DIST) || DIST}: ${paczki.length} paczek, ${Object.keys(DICTIONARY).length} słów kluczowych.`);

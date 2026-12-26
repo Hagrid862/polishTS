@@ -1,4 +1,4 @@
-/** Polish names for the everyday parts of Node.js. */
+/** Polskie nazwy codziennie używanych części Node.js. */
 import * as fs from 'node:fs/promises';
 import { przetłumaczBłąd, przetłumaczKomunikat } from '@polishts/core';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
@@ -68,7 +68,7 @@ export interface Odpowiedź {
 
 export type Obsługa = (żądanie: Żądanie, odpowiedź: Odpowiedź) => void | Promise<void>;
 
-/** A path starting with `//` would otherwise be read as a host name. */
+/** Bez tego ścieżka zaczynająca się od `//` byłaby odczytana jako nazwa hosta. */
 function adresŻądania(url: string): URL {
   return url.startsWith('/') ? new URL(`http://localhost${url}`) : new URL(url, 'http://localhost');
 }
@@ -117,9 +117,12 @@ function odpowiedź(oryginał: ServerResponse): Odpowiedź {
   return api;
 }
 
-/** A small HTTP server. Errors thrown by the handler become a response instead of crashing. */
-export function utwórzSerwer(obsługa: Obsługa, opcje: { limitTreści?: number } = {}): Server {
-  return createServer((przychodzące, wychodzące) => {
+/** Serwer Node.js z polskimi nazwami uruchamiania i zamykania. */
+export type Serwer = Server & { nasłuchuj: Server['listen']; zamknij: Server['close'] };
+
+/** Mały serwer HTTP. Błąd rzucony w obsłudze staje się odpowiedzią, zamiast wywracać proces. */
+export function utwórzSerwer(obsługa: Obsługa, opcje: { limitTreści?: number } = {}): Serwer {
+  const serwer = createServer((przychodzące, wychodzące) => {
     Promise.resolve()
       .then(() => obsługa(żądanie(przychodzące, opcje.limitTreści ?? 1_000_000), odpowiedź(wychodzące)))
       .catch((błąd: { status?: number }) => {
@@ -129,4 +132,5 @@ export function utwórzSerwer(obsługa: Obsługa, opcje: { limitTreści?: number
         wychodzące.end();
       });
   });
+  return Object.assign(serwer, { nasłuchuj: serwer.listen.bind(serwer), zamknij: serwer.close.bind(serwer) });
 }

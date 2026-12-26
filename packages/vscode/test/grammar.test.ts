@@ -6,10 +6,10 @@ import * as path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { DICTIONARY } from '@polishts/core';
-// @ts-expect-error plain JavaScript build script
+// @ts-expect-error skrypt budujący w zwykłym JavaScripcie
 import { patterns, words, writeGrammars } from '../scripts/grammar.mjs';
 
-test('every dictionary word that needs highlighting has a scope', () => {
+test('każde słowo słownika, które wymaga koloru, ma swój zakres', () => {
   const listed = Object.values(words() as Record<string, string[]>).flat();
   const expected = Object.keys(DICTIONARY).filter((word) => DICTIONARY[word] !== word);
   assert.deepEqual(listed.sort(), expected.sort());
@@ -36,13 +36,13 @@ function tokenize(language: 'plts' | 'pltsx', source: string): [string, string[]
 
 function check(tokens: [string, string[]][], text: string, scope: RegExp, occurrence = 0): void {
   const found = tokens.filter(([value]) => value === text)[occurrence];
-  assert.ok(found, `no token "${text}" #${occurrence}: ${JSON.stringify(tokens.map((t) => t[0]))}`);
-  assert.match(found[1].join(' '), scope, `${text} #${occurrence}`);
+  assert.ok(found, `brak tokenu "${text}" nr ${occurrence}: ${JSON.stringify(tokens.map((t) => t[0]))}`);
+  assert.match(found[1].join(' '), scope, `${text} nr ${occurrence}`);
 }
 
-const skip = binary ? false : 'VS Code not installed (set VSCODE_APP)';
+const skip = binary ? false : 'brak zainstalowanego VS Code (ustaw VSCODE_APP)';
 
-test('tokenizes .plts with the VS Code tokenizer', { skip }, () => {
+test('dzieli .plts na tokeny tokenizerem VS Code', { skip }, () => {
   const tokens = tokenize(
     'plts',
     `importuj { a } z "./a";
@@ -82,7 +82,7 @@ eksportuj asynchroniczna funkcja powitaj(imie: ciąg): liczba {
   }
 });
 
-test('tokenizes .pltsx: code in braces is highlighted, JSX text is not', { skip }, () => {
+test('w .pltsx koloruje kod w nawiasach klamrowych, a tekstu JSX nie', { skip }, () => {
   const tokens = tokenize(
     'pltsx',
     `funkcja A() {
@@ -102,7 +102,7 @@ test('tokenizes .pltsx: code in braces is highlighted, JSX text is not', { skip 
   check(tokens, 'stała', /string\.quoted/);
 });
 
-test('words added in 0.5 are highlighted only where they are keywords', { skip }, () => {
+test('słowa dodane w 0.5 są kolorowane tylko tam, gdzie są słowami kluczowymi', { skip }, () => {
   const tokens = tokenize(
     'plts',
     `dla (stała k w obiekty) {}

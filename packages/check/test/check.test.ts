@@ -30,7 +30,7 @@ eksportuj funkcja powitaj(osoba: Osoba): ciąg {
 }
 `;
 
-/** Offset of `|` in the marked text, and the text without it. */
+/** Przesunięcie znaku `|` w oznaczonym tekście i tekst bez tego znaku. */
 function cursor(marked: string): { text: string; offset: number } {
   const offset = marked.indexOf('|');
   return { offset, text: marked.slice(0, offset) + marked.slice(offset + 1) };
@@ -40,7 +40,7 @@ function at(diagnostics: PltsDiagnostic[]) {
   return diagnostics.map((d) => [d.code, path.basename(d.location!.file), d.location!.line, d.location!.column, d.location!.length]);
 }
 
-test('reports type errors at the Polish line and column', () => {
+test('zgłasza błędy typów w wierszu i kolumnie polskiego kodu', () => {
   const root = fixture({
     'tsconfig.json': tsconfig(),
     'src/a.plts': `stała   x: liczba = 1;\n\n\n// komentarz\nstała wynik:    ciąg przypisz x;\njeżeli (prawda) {\n      zwróćmy(wynik);\n}\n`,
@@ -55,7 +55,7 @@ test('reports type errors at the Polish line and column', () => {
   assert.match(frame, /5 \| stała wynik: {4}ciąg przypisz x;\n {2}\| {7}\^{5}$/);
 });
 
-test('reports TypeScript diagnostics in Polish, in English only on request', () => {
+test('podaje diagnostykę TypeScript po polsku, a po angielsku tylko na życzenie', () => {
   const root = fixture({ 'tsconfig.json': tsconfig(), 'src/a.plts': 'stała a: liczba = "a";\n' });
   const messages = (locale?: string) => createProject({ project: root, locale }).diagnostics().map((d) => d.message);
   assert.deepEqual(messages(), ['Typu „string” nie można przypisać do typu „number”.']);
@@ -63,7 +63,7 @@ test('reports TypeScript diagnostics in Polish, in English only on request', () 
   assert.deepEqual(messages('pl'), ['Typu „string” nie można przypisać do typu „number”.']);
 });
 
-test('keeps diagnostic frames aligned after CR, CRLF and Unicode line breaks', () => {
+test('trzyma ramkę błędu we właściwym miejscu po CR, CRLF i separatorach wierszy z Unicode', () => {
   const text = '// a\r// b\r\n// c\u2028// d\u2029stała x: liczba = "tekst";';
   const root = fixture({ 'tsconfig.json': tsconfig(), 'src/a.plts': text });
   const errors = createProject({ project: root }).diagnostics();
@@ -72,10 +72,10 @@ test('keeps diagnostic frames aligned after CR, CRLF and Unicode line breaks', (
   assert.equal(positionToOffset(text, 2, 99), text.indexOf('\r\n'));
 });
 
-test('follows imports between .plts, .pltsx, .ts and libraries', () => {
+test('śledzi importy między .plts, .pltsx, .ts i bibliotekami', () => {
   const root = fixture({
     'tsconfig.json': tsconfig({ jsx: 'preserve' }),
-    'node_modules/lib/package.json': '{"name":"lib","version":"1.0.0","types":"index.d.ts"}',
+    'node_modules/lib/package.json': JSON.stringify({ name: 'lib', version: '1.0.0', types: 'index.d.ts' }),
     'node_modules/lib/index.d.ts': 'export declare function twice(n: number): number;',
     'src/osoba.plts': PERSON,
     'src/liczby.ts': 'export const siedem: number = 7;\n',
@@ -91,7 +91,7 @@ powitaj({ imię: nazwa, wiek: twice(siedem) });
   assert.deepEqual(at(createProject({ project: root }).diagnostics()), [[2345, 'b.ts', 3, 9, 1]]);
 });
 
-test('resolves explicit extensions under NodeNext', () => {
+test('rozpoznaje jawne rozszerzenia w trybie NodeNext', () => {
   const root = fixture({
     'package.json': '{"type":"module"}',
     'tsconfig.json': tsconfig({ module: 'NodeNext', moduleResolution: 'NodeNext' }),
@@ -101,7 +101,7 @@ test('resolves explicit extensions under NodeNext', () => {
   assert.deepEqual(at(createProject({ project: root }).diagnostics()), [[2345, 'a.plts', 3, 9, 1]]);
 });
 
-test('reports translation errors without follow-up errors in importers', () => {
+test('zgłasza błędy tłumaczenia bez błędów wtórnych w plikach importujących', () => {
   const root = fixture({
     'tsconfig.json': tsconfig(),
     'src/zly.plts': 'eksportuj stała a przypisz ;\n',
@@ -113,14 +113,14 @@ test('reports translation errors without follow-up errors in importers', () => {
   assert.equal(diagnostics[0]!.location!.line, 1);
 });
 
-test('works without tsconfig and with an include that names only .ts', () => {
+test('działa bez tsconfig i z `include` wymieniającym tylko .ts', () => {
   const bad = 'stała x: liczba przypisz "a";\n';
   assert.equal(createProject({ project: fixture({ 'a.plts': bad }) }).diagnostics().length, 1);
   const root = fixture({ 'tsconfig.json': tsconfig({}, ['src/**/*.ts']), 'src/a.plts': bad });
   assert.deepEqual(at(createProject({ project: root }).diagnostics()), [[2322, 'a.plts', 1, 7, 1]]);
 });
 
-test('checks JSX in .pltsx', () => {
+test('sprawdza JSX w .pltsx', () => {
   const root = fixture({
     'tsconfig.json': tsconfig({ jsx: 'preserve' }),
     'src/jsx.d.ts': 'declare namespace JSX { interface IntrinsicElements { p: { id?: string } } }\n',
@@ -138,7 +138,7 @@ function editor(marked: string): { project: PltsProject; file: string; offset: n
   return { project, file, offset };
 }
 
-test('hovers over names and Polish keywords', () => {
+test('pokazuje dymki nad nazwami i polskimi słowami kluczowymi', () => {
   const name = editor('importuj { powitaj } z "./osoba.plts";\n\nstała  tekst = powi|taj({ imię: "a", wiek: 1 });\n');
   const hover = name.project.hover(name.file, name.offset)!;
   assert.match(hover.text, /powitaj\(osoba: Osoba\): string/);
@@ -147,7 +147,7 @@ test('hovers over names and Polish keywords', () => {
   assert.equal(keyword.project.hover(keyword.file, keyword.offset)!.text, 'stała → const');
 });
 
-test('completes members of half-typed code', () => {
+test('uzupełnia składowe w niedokończonym kodzie', () => {
   for (const marked of [
     'importuj { Osoba } z "./osoba.plts";\nfunkcja f(o: Osoba) {\n  o.|\n}\nstała z1 = 1;\n',
     'importuj { Osoba } z "./osoba.plts";\nfunkcja f(o: Osoba) {\n  console.log(o.wi|',
@@ -158,7 +158,7 @@ test('completes members of half-typed code', () => {
   }
 });
 
-test('offers Polish keywords and names in scope, but not inside strings', () => {
+test('podpowiada polskie słowa kluczowe i nazwy z zasięgu, ale nie wewnątrz napisów', () => {
   const { project, file, offset } = editor('stała liczba1 = 1;\nfunkcja f() {\n  zw|\n}\n');
   const result = project.completions(file, offset);
   const labels = result.items.map((i) => i.label);
@@ -169,13 +169,13 @@ test('offers Polish keywords and names in scope, but not inside strings', () => 
   assert.ok(!inString.project.completions(inString.file, inString.offset).items.some((i) => i.kind === 'polish-keyword'));
 });
 
-test('goes to definitions across files with mapped positions', () => {
+test('przechodzi do definicji w innych plikach z przeliczonym położeniem', () => {
   const { project, file, offset } = editor('importuj { powitaj } z "./osoba.plts";\npowi|taj({ imię: "a", wiek: 1 });\n');
   const [definition] = project.definition(file, offset);
   assert.deepEqual([path.basename(definition!.file), definition!.line, definition!.column, definition!.length], ['osoba.plts', 6, 19, 7]);
 });
 
-test('uses unsaved contents and keeps importers working while a file is broken', () => {
+test('używa niezapisanej treści i nie psuje plików importujących, gdy plik jest błędny', () => {
   const root = fixture({ 'tsconfig.json': tsconfig(), 'src/osoba.plts': PERSON, 'src/a.plts': 'importuj { powitaj } z "./osoba.plts";\npowitaj({ imię: "a", wiek: 1 });\n' });
   const project = createProject({ project: root });
   assert.deepEqual(project.diagnostics(), []);
@@ -188,7 +188,7 @@ test('uses unsaved contents and keeps importers working while a file is broken',
   assert.deepEqual(project.diagnostics(), []);
 });
 
-test('watch reports again after a change', async () => {
+test('`watch` zgłasza wynik ponownie po zmianie', async () => {
   const root = fixture({ 'tsconfig.json': tsconfig(), 'src/a.plts': 'stała a: liczba = 1;\n' });
   const counts: number[] = [];
   let stop = () => {};
@@ -202,13 +202,13 @@ test('watch reports again after a change', async () => {
         resolve();
       }
     });
-    // Give the file system watcher a moment to start.
+    // Dajemy obserwatorowi plików chwilę na start.
     setTimeout(() => fs.writeFileSync(path.join(root, 'src/nowy.plts'), 'stała b: liczba = "b";\n'), 300);
   }).finally(() => stop());
   assert.equal(counts[0], 0);
 });
 
-test('the pltsc command exits with 1 on errors and 0 without', () => {
+test('polecenie pltsc kończy się kodem 1 przy błędach i 0 bez nich', () => {
   const directory = fileURLToPath(new URL('..', import.meta.url));
   execFileSync('pnpm', ['run', 'build'], { cwd: directory, stdio: 'ignore' });
   const cli = path.join(directory, 'dist/cli.js');
@@ -220,4 +220,23 @@ test('the pltsc command exits with 1 on errors and 0 without', () => {
   assert.match(spawnSync(process.execPath, [cli, '--nieznane'], { encoding: 'utf8', cwd: root }).stderr, /pltsc: Nieznana opcja '--nieznane'/);
   fs.writeFileSync(path.join(root, 'src/a.plts'), 'stała a: liczba = 1;\n');
   assert.equal(spawnSync(process.execPath, [cli], { cwd: root }).status, 0);
+});
+
+test('pltsc przyjmuje polskie nazwy flag i opisuje dymek po polsku', () => {
+  const directory = fileURLToPath(new URL('..', import.meta.url));
+  const cli = path.join(directory, 'dist/cli.js');
+  const root = fixture({ 'tsconfig.json': tsconfig(), 'src/a.plts': 'stała a: liczba = "a";\n' });
+  const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', cwd: os.tmpdir(), env: { ...process.env, NO_COLOR: '1' } });
+  assert.match(run('--projekt', root, '--bez-zapisu').stdout, /Błędy: 1\. Sprawdzone pliki PolishTS: 1\./);
+  assert.match(run('--projekt', root, '--język=en').stdout, /is not assignable to/);
+  assert.match(run('--projekt', root, '--język', 'pl').stdout, /nie można przypisać/);
+  assert.match(run('--pomoc').stdout, /-w, --obserwuj/);
+  const brak = run('--język');
+  assert.equal(brak.status, 2);
+  assert.match(brak.stderr, /--język <wartość>/);
+});
+
+test('dymek nazywa rodzaj symbolu po polsku', () => {
+  const { project, file, offset } = editor('stała osoba = { imię: "a" };\nosoba.im|ię;\n');
+  assert.match(project.hover(file, offset)!.text, /^\(właściwość\) /);
 });

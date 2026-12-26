@@ -1,4 +1,4 @@
-/** Polish names for the Jest test API. CommonJS, so it loads in Jest's default mode. */
+/** Polskie nazwy API testów Jest. CommonJS, więc ładuje się w domyślnym trybie Jest. */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { zbuduj } from './api.cjs';
 

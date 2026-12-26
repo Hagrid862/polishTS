@@ -63,7 +63,7 @@ atrapa.moduł("node:os", () => ({ hostname: atrapa.funkcja().zwraca("atrapa") })
 
 ## Ograniczenia
 
-- Testy `.plts` nie są sprawdzane typami; do tego użyj `plts --project` i `tsc`.
+- Testy `.plts` nie są sprawdzane typami; do tego użyj `plts --projekt` i `tsc`.
 - `atrapa.moduł` nie działa w trybie ESM Jest (`--experimental-vm-modules`).
 - Preset ustawia `transform` tylko dla `.plts`/`.pltsx`. Jeśli masz też pliki TS lub ESM, dodaj dla nich własny wpis `transform`.
 - Brak polskich odpowiedników migawek w linii (`toMatchInlineSnapshot`).

@@ -63,7 +63,7 @@ export default {
 - Inne środowisko JSX: `polishts({ jsxImportSource: "preact" })`.
 - Mapy źródeł wskazują na polski kod.
 
-Plugin nie sprawdza typów. Do tego użyj `plts --project` i `tsc`.
+Plugin nie sprawdza typów. Do tego użyj `plts --projekt` i `tsc`.
 
 ## Typy dla importów `.pltsx` w TypeScript
 

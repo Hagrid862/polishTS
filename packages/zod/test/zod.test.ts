@@ -4,14 +4,14 @@ import { describe, it } from 'node:test';
 import * as z from 'zod';
 import { schemat, wyłączPolskieBłędy, ustawPolskieBłędy, type Wywnioskuj } from '../src/index.js';
 
-/** Fails to type-check unless the two types are identical. */
+/** Nie przechodzi sprawdzania typów, jeśli te dwa typy nie są identyczne. */
 type Równe<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const potwierdź = <T extends true>(): T | void => {};
 
 const komunikaty = (wynik: { błąd?: z.ZodError }): string[] => wynik.błąd?.issues.map((p) => p.message) ?? [];
 
 describe('@polishts/zod', () => {
-  it('runs a schema written in PolishTS', () => {
+  it('uruchamia schemat napisany w PolishTS', () => {
     const skrypt = `
       const { przywitaj, błądParsowania } = await import('./test/przyklad.plts');
       console.log(JSON.stringify([
@@ -25,7 +25,7 @@ describe('@polishts/zod', () => {
     assert.deepEqual(JSON.parse(wynik.stdout), ['Ola (30, gość)', 'imie: Za krótki ciąg znaków: długość musi wynosić co najmniej 2', 'błąd walidacji']);
   });
 
-  it('keeps inferred types through Polish methods', () => {
+  it('zachowuje wywnioskowane typy przy polskich metodach', () => {
     const Bazowy = schemat.obiekt({ id: schemat.liczba(), nazwa: schemat.ciąg(), opis: schemat.ciąg().opcjonalny() });
     const Rozszerzony = Bazowy.rozszerz({ aktywny: schemat.logiczna() }).pomiń({ opis: true });
     potwierdź<Równe<Wywnioskuj<typeof Rozszerzony>, { id: number; nazwa: string; aktywny: boolean }>>();
@@ -38,7 +38,7 @@ describe('@polishts/zod', () => {
     assert.deepEqual(Rozszerzony.parsuj({ id: 1, nazwa: 'a', aktywny: true, opis: 'x' }), { id: 1, nazwa: 'a', aktywny: true });
   });
 
-  it('adds Polish methods to derived, coerced and plain zod schemas', async () => {
+  it('dodaje polskie metody do schematów pochodnych, wymuszających i zwykłych schematów zoda', async () => {
     assert.equal(z.string().min(1).minimum(2).parsujBezpiecznie('a').sukces, false);
     assert.equal(schemat.email().minimum(100).parsujBezpiecznie('a@b.pl').sukces, false);
     assert.equal(schemat.wymuś.liczba().większyNiż(1).parsuj('2'), 2);
@@ -46,7 +46,7 @@ describe('@polishts/zod', () => {
     assert.equal((await schemat.liczba().parsujBezpiecznieAsynchronicznie(5)).dane, 5);
   });
 
-  it('switches every zod error to Polish on import and can switch it back', async () => {
+  it('przełącza przy imporcie wszystkie błędy zoda na polski i pozwala to cofnąć', async () => {
     const tekst = schemat.ciąg();
     const angielski = () => z.string().safeParse(1).error!.issues[0]!.message;
     assert.match(angielski(), /Nieprawidłowe dane/);
@@ -61,7 +61,7 @@ describe('@polishts/zod', () => {
     assert.match(komunikaty(await tekst.parsujBezpiecznieAsynchronicznie(1))[0]!, /Nieprawidłowe dane/);
   });
 
-  it('keeps schema, per-call and application messages above the Polish default', () => {
+  it('stawia komunikaty schematu, wywołania i aplikacji ponad domyślnymi polskimi', () => {
     const tekst = schemat.ciąg();
     const opcje = { error: () => 'własny komunikat', reportInput: true };
     const wynik = tekst.parsujBezpiecznie(1, opcje);
@@ -76,7 +76,7 @@ describe('@polishts/zod', () => {
     }
   });
 
-  it('offers Polish names for the remaining schema methods', () => {
+  it('ma polskie nazwy pozostałych metod schematów', () => {
     const liczba = schemat.liczba().większyLubRówny(2).krok(2);
     assert.equal(liczba.klonuj().parsuj(4), 4);
     assert.equal(liczba.czyOpcjonalny(), false);
@@ -86,7 +86,7 @@ describe('@polishts/zod', () => {
     assert.equal(schemat.całkowita32().parsuj(5), 5);
   });
 
-  it('reports errors in Polish', () => {
+  it('zgłasza błędy po polsku', () => {
     assert.deepEqual(komunikaty(schemat.ciąg().parsujBezpiecznie(5)), ['Nieprawidłowe dane: oczekiwano ciąg znaków, otrzymano liczba']);
     assert.deepEqual(komunikaty(schemat.obiekt({ a: schemat.logiczna() }).parsujBezpiecznie({})), ['Nieprawidłowe dane: oczekiwano wartość logiczna, otrzymano brak wartości']);
     assert.deepEqual(komunikaty(schemat.liczba().dodatnia().parsujBezpiecznie(0)), ['Za mała liczba: musi być > 0']);

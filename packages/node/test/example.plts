@@ -15,10 +15,10 @@ eksportuj asynchroniczna funkcja przykład(): Promise<Wynik> {
   stała serwer = utwórzSerwer(asynchroniczna (żądanie, odpowiedź) => {
     odpowiedź.status(201).json(oczekuj żądanie.json());
   });
-  oczekuj nowy Promise<nic>((gotowe) => serwer.listen(0, gotowe));
+  oczekuj nowy Promise<nic>((gotowe) => serwer.nasłuchuj(0, gotowe));
   stała { port } = serwer.address() jako { port: liczba };
   stała wynik = oczekuj fetch(`http://localhost:${port}`, { method: "POST", body: "{}" });
-  serwer.close();
+  serwer.zamknij();
   zwróć { zapisane, status: wynik.status };
 }
 

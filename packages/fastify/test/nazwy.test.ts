@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { utwórzSerwer } from '../src/index.js';
 
-test('Polish hook names, option keys and member aliases', async () => {
+test('polskie nazwy haków, klucze opcji i aliasy składowych', async () => {
   const serwer = utwórzSerwer({ limitTreści: 8 });
   serwer.zarejestruj(async (wtyczka) => {
     wtyczka.dodajHak('przyŻądaniu', async (_żądanie, odpowiedź) => void odpowiedź.ustawNagłówek('x-hak', 'tak'));

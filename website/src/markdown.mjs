@@ -1,10 +1,10 @@
-// The subset of Markdown the READMEs use: headings, paragraphs, fenced code, tables, lists, quotes.
+// Podzbiór Markdowna używany w plikach README: nagłówki, akapity, bloki kodu, tabele, listy i cytaty.
 
 export const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export const slug = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s+/g, '-');
 
-/** `link(href)` returns the address to use, or null to keep only the link's text. */
+/** `link(href)` zwraca adres do użycia albo null, gdy ma zostać sam tekst odnośnika. */
 export function inline(text, link) {
   const code = [];
   const keep = (html) => `\u0000${code.push(html) - 1}\u0000`;
@@ -16,11 +16,11 @@ export function inline(text, link) {
     })
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/(?<![\w*])\*([^\s*][^*]*?)\*(?![\w*])/g, '<em>$1</em>');
-  // Code inside a link label is restored too.
+  // Przywraca też kod wewnątrz tekstu odnośnika.
   return out.replace(/\u0000(\d+)\u0000/g, (_, i) => code[i]);
 }
 
-/** Cells of a table row. A `|` inside backticks or written as `\|` does not split. */
+/** Komórki wiersza tabeli. Znak `|` w kodzie albo zapisany jako `\|` nie dzieli komórek. */
 function cells(line) {
   const out = [''];
   let inCode = false;
@@ -94,7 +94,7 @@ export function markdown(source, { link = (href) => href, code = escape } = {}) 
     } else if (ITEM.test(line)) {
       html.push(list(line.match(ITEM)[1].length));
     } else if (line.trim().startsWith('<')) {
-      i += 1; // raw HTML (logos, badges) is not carried over
+      i += 1; // surowego HTML-a (logo, plakietki) nie przenosimy
     } else {
       const body = [line.trim()];
       for (i += 1; i < lines.length && lines[i].trim() && !startsBlock(lines[i]); i += 1) body.push(lines[i].trim());

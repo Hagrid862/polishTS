@@ -1,6 +1,6 @@
 # @polishts/fastify
 
-Fastify 5 z polskimi nazwami. Pod spodem zwykły Fastify: te same typy (`<{ Body, Params, Querystring }>`, type providery), schematy i wtyczki.
+Fastify 5 z polskimi nazwami. Pod spodem zwykły Fastify: te same typy (`<{ Body, Params, Querystring }>`, dostawcy typów), schematy i wtyczki.
 
 ```bash
 npm install @polishts/fastify fastify

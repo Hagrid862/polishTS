@@ -1,6 +1,6 @@
-/** Polish texts for the syntax errors of `@babel/parser`, by its `reasonCode`. */
+/** Polskie teksty błędów składni `@babel/parser` według jego `reasonCode`. */
 
-/** The quoted fragments of the English message, without their quotes. */
+/** Fragmenty angielskiego komunikatu ujęte w cudzysłowy, już bez nich. */
 type Cytaty = string[];
 type Komunikat = string | ((cytaty: Cytaty, angielski: string) => string);
 
@@ -16,6 +16,8 @@ const opisyWęzłów: Record<string, string> = {
   'function parameter list': 'listy parametrów',
   identifier: 'identyfikatora',
   'import specifier': 'importu',
+  'import default specifier': 'importu domyślnego',
+  'import namespace specifier': 'importu przestrzeni nazw',
   'object destructuring pattern': 'destrukturyzacji obiektu',
   'parenthesized expression': 'wyrażenia w nawiasach',
   'rest element': 'elementu `...reszta`',
@@ -50,7 +52,11 @@ const KOMUNIKATY: Record<string, Komunikat> = {
   ConstructorIsAccessor: 'Konstruktor nie może być akcesorem.',
   ConstructorIsAsync: 'Konstruktor nie może być asynchroniczny.',
   ConstructorIsGenerator: 'Konstruktor nie może być generatorem.',
-  DeclarationMissingInitializer: (_, a) => `Deklaracja ${/in (.+) declaration/.exec(a)?.[1] === 'const' ? '`stała`' : 'destrukturyzująca'} wymaga wartości początkowej.`,
+  DeclarationMissingInitializer: (_, a) => {
+    const rodzaj = /in (.+) declaration/.exec(a)?.[1] ?? '';
+    const nazwy: Record<string, string> = { const: '`stała`', using: '`używając`', 'await using': '`oczekuj używając`' };
+    return `Deklaracja ${nazwy[rodzaj] ?? 'destrukturyzująca'} wymaga wartości początkowej.`;
+  },
   DecoratorArgumentsOutsideParentheses: 'Argumenty dekoratora muszą być w nawiasach: `@(dekorator(argumenty))`.',
   DecoratorBeforeExport: 'Dekoratory muszą stać przed `eksportuj`.',
   DecoratorsBeforeAfterExport: 'Dekoratory mogą stać przed albo po `eksportuj`, ale nie w obu miejscach.',
@@ -77,7 +83,7 @@ const KOMUNIKATY: Record<string, Komunikat> = {
   IllegalLanguageModeDirective: 'Dyrektywa "use strict" nie może stać w funkcji z nieprostą listą parametrów.',
   IllegalReturn: '`zwróć` poza funkcją.',
   ImportAttributesUseAssert: '`z_asercją` (`assert`) jest przestarzałe; użyj `wraz_z` (`with`).',
-  ImportBindingIsString: (c) => `Napis "${nazwa(c)}" nie może być nazwą importu. Dodaj \`jako nazwa\`.`,
+  ImportBindingIsString: (_, a) => `Napis "${/import \{ "(.*?)" as/.exec(a)?.[1] ?? ''}" nie może być nazwą importu. Dodaj \`jako nazwa\`.`,
   ImportCallArity: '`import()` wymaga jednego lub dwóch argumentów.',
   ImportCallNotNewExpression: 'Nie można użyć `nowy` z `import(…)`.',
   ImportCallSpreadArgument: '`...` nie jest dozwolone w `import()`.',
@@ -148,6 +154,9 @@ const KOMUNIKATY: Record<string, Komunikat> = {
   UnexpectedReservedWord: (c) => `Nieoczekiwane słowo zastrzeżone '${nazwa(c)}'.`,
   UnexpectedSuper: '`nadklasa` działa tylko w metodach obiektów i klas.',
   UnexpectedToken: (_, a) => {
+    // Wariant JSX: samotny `>` albo `}` w treści elementu.
+    const wJsx = /^Unexpected token `(.+?)`\. Did you mean `(.+?)` or `(.+?)`\?$/.exec(a);
+    if (wJsx) return `Nieoczekiwany znak \`${wJsx[1]}\` w treści JSX. Może chodziło o \`${wJsx[2]}\` albo \`${wJsx[3]}\`?`;
     const znak = /token '(.+?)'/.exec(a)?.[1];
     const oczekiwane = /expected "(.+?)"/.exec(a)?.[1];
     return `Nieoczekiwany symbol${znak ? ` '${znak}'` : ''}${oczekiwane ? `, oczekiwano "${oczekiwane}"` : ''}.`;
@@ -179,6 +188,33 @@ const KOMUNIKATY: Record<string, Komunikat> = {
   StrictOctalLiteral: 'Stary zapis ósemkowy nie jest dozwolony.',
   StrictWith: '`wraz_z` (instrukcja `with`) nie działa w modułach.',
 
+  ExportBindingIsString: 'Napis może być nazwą eksportu tylko z klauzulą `z`: `eksportuj { "nazwa" } z "./moduł"`.',
+  ExportDefaultFromAsIdentifier: 'Po `eksportuj domyślny` nie można użyć `from` (`z`) jako nazwy.',
+  ImportReflectionHasAssertion: 'Deklaracja `import module` nie może mieć atrybutów.',
+  ImportReflectionNotBinding: 'Dozwolona jest tylko forma `importuj module x z "./moduł"`.',
+  InvalidCoverDiscardElement: 'Po `nic` (`void`) musi stać wyrażenie, chyba że zastępuje ono wiązaną nazwę.',
+  InvalidRecordProperty: 'W rekordzie mogą być tylko właściwości i rozwinięcia `...`.',
+  ModuleExportNameHasLoneSurrogate: (_, a) => `Nazwa eksportu nie może zawierać samotnego surogatu ${/found '(.+?)'/.exec(a)?.[1] ?? ''}.`,
+  ObsoleteAwaitStar: '`await*` usunięto z propozycji funkcji asynchronicznych. Użyj `Promise.all()`.',
+  RecordExpressionBarIncorrectEndSyntaxType: "Rekord zakończony `|}` wymaga opcji `syntaxType: 'bar'` wtyczki `recordAndTuple`.",
+  RecordExpressionBarIncorrectStartSyntaxType: "Rekord zaczynający się od `{|` wymaga opcji `syntaxType: 'bar'` wtyczki `recordAndTuple`.",
+  RecordExpressionHashIncorrectStartSyntaxType: "Rekord zaczynający się od `#{` wymaga opcji `syntaxType: 'hash'` wtyczki `recordAndTuple`.",
+  RecordNoProto: 'W rekordzie nie można użyć `__proto__`.',
+  SourcePhaseImportRequiresDefault: 'Dozwolona jest tylko forma `importuj source x z "./moduł"`.',
+  TupleExpressionBarIncorrectEndSyntaxType: "Krotka zakończona `|]` wymaga opcji `syntaxType: 'bar'` wtyczki `recordAndTuple`.",
+  TupleExpressionBarIncorrectStartSyntaxType: "Krotka zaczynająca się od `[|` wymaga opcji `syntaxType: 'bar'` wtyczki `recordAndTuple`.",
+  TupleExpressionHashIncorrectStartSyntaxType: "Krotka zaczynająca się od `#[` wymaga opcji `syntaxType: 'hash'` wtyczki `recordAndTuple`.",
+  UnexpectedArgumentPlaceholder: 'Nieoczekiwane puste miejsce na argument (`?`).',
+  UnexpectedAwaitAfterPipelineBody: 'Nieoczekiwane `oczekuj` po treści potoku; otocz je nawiasami.',
+  UnexpectedUsingDeclaration: 'Deklaracja `używając` nie może stać na najwyższym poziomie skryptu ani bezpośrednio pod `przypadku`.',
+  UnexpectedVoidPattern: 'Nieoczekiwane puste wiązanie `nic` (`void`).',
+  VoidPatternCatchClauseParam: 'Puste wiązanie `nic` (`void`) nie może być parametrem `złap`. Aby pominąć błąd, napisz `spróbuj { … } złap { … }`.',
+  VoidPatternInitializer: 'Puste wiązanie `nic` (`void`) nie może mieć wartości początkowej.',
+
+  // Parsowanie pojedynczego wyrażenia (`parseExpression`)
+  ParseExpressionEmptyInput: 'Brak wyrażenia: wejście jest puste albo zawiera same komentarze.',
+  ParseExpressionExpectsEOF: (_, a) => `Oczekiwano jednego wyrażenia, a po nim stoi znak \`${/character `(.+?)`/.exec(a)?.[1] ?? ''}\`.`,
+
   // JSX
   AttributeIsEmpty: 'Atrybut JSX nie może mieć pustego wyrażenia.',
   MissingClosingTagElement: (_, a) => `Brakuje znacznika zamykającego dla ${/<.*>/.exec(a)?.[0] ?? 'elementu'}.`,
@@ -192,13 +228,14 @@ const KOMUNIKATY: Record<string, Komunikat> = {
   AbstractMethodHasImplementation: (c) => `Metoda abstrakcyjna '${nazwa(c)}' nie może mieć ciała.`,
   AbstractPropertyHasInitializer: (c) => `Właściwość abstrakcyjna '${nazwa(c)}' nie może mieć wartości.`,
   AccessorCannotBeOptional: 'Akcesor nie może być opcjonalny.',
-  AccessorCannotDeclareThisParameter: 'Pobieracz i ustawiacz nie mogą deklarować parametru `ten`.',
-  AccessorCannotHaveTypeParameters: 'Akcesor nie może mieć parametrów typu.',
+  // Babel 7 zgłasza część kodów ze starą pisownią (`Accesor`, `Initiailizer`).
+  AccesorCannotDeclareThisParameter: 'Pobieracz i ustawiacz nie mogą deklarować parametru `ten`.',
+  AccesorCannotHaveTypeParameters: 'Akcesor nie może mieć parametrów typu.',
   ClassMethodHasDeclare: 'Metoda klasy nie może mieć `zadeklaruj`.',
   ClassMethodHasReadonly: 'Metoda klasy nie może mieć `tylko_czytelny`.',
-  ConstInitializerMustBeStringOrNumericLiteralOrLiteralEnumReference: 'W deklaracji otoczenia `stała` może dostać tylko napis, liczbę albo element wyliczenia.',
+  ConstInitiailizerMustBeStringOrNumericLiteralOrLiteralEnumReference: 'W deklaracji otoczenia `stała` może dostać tylko napis, liczbę albo element wyliczenia.',
   ConstructorHasTypeParameters: 'Konstruktor nie może mieć parametrów typu.',
-  DeclareAccessor: (c) => `\`zadeklaruj\` nie może stać przed akcesorem (${nazwa(c)}).`,
+  DeclareAccessor: (_, a) => `\`zadeklaruj\` nie może stać przed ${a.includes('setters') ? 'ustawiaczem' : 'pobieraczem'}.`,
   DeclareClassFieldHasInitializer: 'W deklaracji otoczenia nie można podawać wartości początkowej.',
   DeclareFunctionHasImplementation: 'W deklaracji otoczenia funkcja nie może mieć ciała.',
   DuplicateAccessibilityModifier: 'Podano dwa modyfikatory dostępu.',
@@ -236,9 +273,9 @@ const KOMUNIKATY: Record<string, Komunikat> = {
   ReadonlyForMethodSignature: '`tylko_czytelny` może stać tylko przed właściwością lub sygnaturą indeksu.',
   ReservedArrowTypeParam: 'W plikach .mts/.cts dodaj przecinek: `<T,>() => …`.',
   ReservedTypeAssertion: 'W plikach .mts/.cts użyj `jako` zamiast `<T>wartość`.',
-  SetAccessorCannotHaveOptionalParameter: 'Parametr ustawiacza nie może być opcjonalny.',
-  SetAccessorCannotHaveRestParameter: 'Ustawiacz nie może mieć parametru `...reszta`.',
-  SetAccessorCannotHaveReturnType: 'Ustawiacz nie może mieć typu zwracanego.',
+  SetAccesorCannotHaveOptionalParameter: 'Parametr ustawiacza nie może być opcjonalny.',
+  SetAccesorCannotHaveRestParameter: 'Ustawiacz nie może mieć parametru `...reszta`.',
+  SetAccesorCannotHaveReturnType: 'Ustawiacz nie może mieć typu zwracanego.',
   SingleTypeParameterWithoutTrailingComma: 'Dodaj przecinek po parametrze typu: `<T,>() => …`.',
   StaticBlockCannotHaveModifier: 'Blok statyczny nie może mieć modyfikatorów.',
   TupleOptionalAfterType: 'Opcjonalny element z etykietą zapisuje się `nazwa?: typ`.',
@@ -256,7 +293,7 @@ const KOMUNIKATY: Record<string, Komunikat> = {
   UsingDeclarationInAmbientContext: (c) => `Deklaracja '${nazwa(c)}' nie może być w deklaracji otoczenia.`,
 };
 
-/** An unknown code keeps the English text behind a Polish label. */
+/** Nieznany kod zachowuje angielski tekst poprzedzony polską etykietą. */
 export function popolsku(reasonCode: string | undefined, angielski: string): string {
   const komunikat = reasonCode === undefined ? undefined : Object.hasOwn(KOMUNIKATY, reasonCode) ? KOMUNIKATY[reasonCode] : undefined;
   if (komunikat === undefined) return `Błąd składni: ${angielski}`;

@@ -1,6 +1,6 @@
 import ts from 'typescript';
-// The official Polish localization that ships with TypeScript. Imported, not read
-// from disk, so that bundlers (the VS Code extension) carry it along.
+// Oficjalne polskie tłumaczenie dostarczane z TypeScriptem. Importujemy je, zamiast
+// czytać z dysku, żeby bundler (rozszerzenie VS Code) zabrał je ze sobą.
 import polish from 'typescript/lib/pl/diagnosticMessages.generated.json' with { type: 'json' };
 
 type Localizer = { setLocalizedDiagnosticMessages(messages: Record<string, string> | undefined): void };

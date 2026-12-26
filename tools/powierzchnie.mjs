@@ -14,10 +14,16 @@ export const POWIERZCHNIE = {
   check: [
     { id: '@polishts/check', moduł: '@polishts/check', własna: true, polskie: 'ustawJęzykDiagnostyki' },
     { id: 'PltsProject', moduł: '@polishts/check', typ: 'PltsProject', własna: true, polskie: 'katalog plikKonfiguracji' },
+    { id: 'flagi pltsc', lista: '--help --project --watch --locale --noEmit', tabele: ['FLAGI'] },
   ],
   commander: [e('commander'), t('commander', 'Command'), t('commander', 'Option'), t('commander', 'Argument')],
   'date-fns': [e('date-fns'), t('date-fns', 'Duration')],
-  core: [{ id: '@polishts/core', moduł: '@polishts/core', własna: true, polskie: 'przetłumaczBłąd przetłumaczKomunikat' }],
+  core: [
+    { id: '@polishts/core', moduł: '@polishts/core', własna: true, polskie: 'przetłumaczBłąd przetłumaczKomunikat' },
+    // `--tsx` to nazwa formatu, więc brzmi tak samo po polsku.
+    { id: 'flagi plts', lista: '--help --out --print --project --watch --stdin', tabele: ['FLAGI'] },
+  ],
+  'create-polishts': [{ id: 'flagi create-polishts', lista: '--help --local', tabele: ['FLAGI'] }],
   drizzle: [e('drizzle-orm', { tylkoFunkcje: true })],
   express: [e('express'), t('express', 'Application'), t('express', 'Request'), t('express', 'Response'), t('express', 'Router')],
   fastify: [t('fastify', 'FastifyInstance'), t('fastify', 'FastifyRequest'), t('fastify', 'FastifyReply')],
@@ -61,7 +67,6 @@ for (const powierzchnie of Object.values(POWIERZCHNIE)) {
 
 /** Paczki, w których nie ma czego mierzyć tym narzędziem, z powodem. */
 export const BEZ_POWIERZCHNI = {
-  'create-polishts': 'generator projektów: polecenie z własnymi, polskimi nazwami',
   node: 'własne API, od początku po polsku',
   vscode: 'rozszerzenie VS Code bez API dla kodu użytkownika',
   wbudowane: 'kompletność pilnują testy paczki (`packages/wbudowane/test`)',

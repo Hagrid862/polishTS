@@ -5,7 +5,7 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DostawcaKlientaZapytań, KlientZapytań, useMutacja, useZapytanie } from '../dist/index.js';
 
-test('Polish option keys and result fields drive re-renders', async (t) => {
+test('polskie klucze opcji i pola wyników wywołują ponowne renderowanie', async (t) => {
   const klient = new KlientZapytań();
   t.after(() => klient.wyczyść());
   let zapisz!: (nazwa: string) => Promise<string>;

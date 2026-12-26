@@ -1,7 +1,7 @@
 {
   "name": "@polishts/core",
   "version": "0.4.0",
-  "description": "Polish TypeScript transpiler from plts to ts",
+  "description": "Translator TypeScriptu z polskimi słowami kluczowymi: z plików .plts i .pltsx powstają .ts i .tsx",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -17,9 +17,7 @@
     "dist",
     "assets",
     "README.md",
-    "README.pl.md",
-    "LANGUAGE_SPEC.md",
-    "LANGUAGE_SPEC.pl.md"
+    "LANGUAGE_SPEC.md"
   ],
   "bin": {
     "plts": "./dist/cli.js"
@@ -30,6 +28,7 @@
     "test": "tsx --test test/*.test.ts"
   },
   "keywords": [
+    "polski",
     "polish",
     "typescript",
     "transpiler"

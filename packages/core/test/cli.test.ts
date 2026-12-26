@@ -14,7 +14,7 @@ function run(args: string[], cwd: string, input?: string) {
 }
 
 describe('CLI', () => {
-  it('builds an executable CLI entry point', () => {
+  it('buduje wykonywalny punkt wejścia CLI', () => {
     if (process.platform !== 'win32') {
       assert.notEqual(statSync(cli).mode & 0o111, 0);
       const result = spawnSync(cli, ['--help'], { encoding: 'utf8' });
@@ -23,7 +23,7 @@ describe('CLI', () => {
     }
   });
 
-  it('prints help successfully', () => {
+  it('wypisuje pomoc', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'polishts-'));
     try {
       const result = run(['--help'], dir);
@@ -33,7 +33,7 @@ describe('CLI', () => {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
-  it('reports missing input with a nonzero status', () => {
+  it('zgłasza brak wejścia niezerowym kodem', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'polishts-'));
     try {
       const result = run([], dir);
@@ -43,7 +43,7 @@ describe('CLI', () => {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
-  it('refuses to overwrite its own input', () => {
+  it('nie nadpisuje własnego wejścia', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'polishts-'));
     try {
       writeFileSync(path.join(dir, 'x.ts'), 'stała a = 1;');
@@ -54,7 +54,7 @@ describe('CLI', () => {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
-  it('reads a file and writes generated output', () => {
+  it('czyta plik i zapisuje wynik', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'polishts-'));
     try {
       writeFileSync(path.join(dir, 'input.plts'), 'stała wynik przypisz 42');
@@ -66,7 +66,7 @@ describe('CLI', () => {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
-  it('writes the default output in the current directory', () => {
+  it('domyślnie zapisuje wynik w bieżącym katalogu', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'polishts-'));
     try {
       const nested = path.join(dir, 'source');
@@ -78,7 +78,7 @@ describe('CLI', () => {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
-  it('recognizes .pltsx input and writes .tsx output', () => {
+  it('rozpoznaje wejście .pltsx i zapisuje .tsx', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'polishts-'));
     try {
       writeFileSync(path.join(dir, 'App.pltsx'), 'eksportuj funkcja App() { zwróć <h1>Cześć</h1>; }');
@@ -88,7 +88,7 @@ describe('CLI', () => {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
-  it('enables TSX explicitly for .plts files', () => {
+  it('włącza TSX na żądanie dla plików .plts', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'polishts-'));
     try {
       writeFileSync(path.join(dir, 'App.plts'), 'eksportuj funkcja App() { zwróć <h1>Cześć</h1>; }');
@@ -98,7 +98,7 @@ describe('CLI', () => {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
-  it('supports --out and --print for file input', () => {
+  it('obsługuje --out i --print dla pliku', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'polishts-'));
     try {
       writeFileSync(path.join(dir, 'input.plts'), 'stała wynik przypisz 42');
@@ -113,7 +113,7 @@ describe('CLI', () => {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
-  it('writes only generated code to stdout in stdin mode', () => {
+  it('w trybie standardowego wejścia wypisuje tylko kod', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'polishts-'));
     try {
       const result = run(['--stdin'], dir, 'stała wynik przypisz 42');
@@ -123,7 +123,7 @@ describe('CLI', () => {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
-  it('reports malformed input to stderr with location', () => {
+  it('zgłasza błędne wejście na stderr z położeniem', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'polishts-'));
     try {
       const result = run(['--stdin'], dir, 'stała =');
@@ -134,7 +134,7 @@ describe('CLI', () => {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 
-  it('handles input and output file errors', () => {
+  it('obsługuje błędy plików wejścia i wyjścia', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'polishts-'));
     try {
       const missing = run(['missing.plts'], dir);
@@ -145,6 +145,40 @@ describe('CLI', () => {
       const writeFailure = run(['input.plts', 'absent/out.ts'], dir);
       assert.notEqual(writeFailure.status, 0);
       assert.match(writeFailure.stderr, /nie znaleziono pliku|brak dostępu/);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  it('przyjmuje polskie nazwy flag', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'polishts-'));
+    try {
+      writeFileSync(path.join(dir, 'wejscie.plts'), 'stała wynik przypisz 42');
+      const written = run(['wejscie.plts', '--wyjście', 'wybrany.ts'], dir);
+      assert.equal(written.status, 0, written.stderr);
+      assert.equal(readFileSync(path.join(dir, 'wybrany.ts'), 'utf8'), 'const wynik = 42;');
+
+      const printed = run(['wejscie.plts', '--wypisz'], dir);
+      assert.equal(printed.stdout, 'const wynik = 42;\n', printed.stderr);
+
+      const piped = run(['--wejście-standardowe'], dir, 'stała wynik przypisz 42');
+      assert.equal(piped.stdout, 'const wynik = 42;\n', piped.stderr);
+
+      for (const flaga of ['--pomoc', '-h']) assert.match(run([flaga], dir).stdout, /--wyjście <ścieżka>/);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  it('tłumaczy projekt po --projekt i pilnuje, z czym łączy się --obserwuj', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'polishts-'));
+    try {
+      mkdirSync(path.join(dir, 'src'));
+      writeFileSync(path.join(dir, 'src/a.plts'), 'stała wynik przypisz 42');
+      const project = run(['--projekt'], dir);
+      assert.equal(project.status, 0, project.stderr);
+      assert.equal(readFileSync(path.join(dir, 'pltsxGenerated/src/a.ts'), 'utf8'), 'const wynik = 42;');
+
+      for (const flaga of ['--obserwuj', '-w', '--watch']) {
+        assert.match(run([flaga], dir).stderr, /--obserwuj działa tylko z --projekt/);
+      }
+      assert.match(run(['--nieznana'], dir).stderr, /nieznana opcja: --nieznana/);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 });

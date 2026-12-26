@@ -5,38 +5,53 @@ import { transpile, TranspileError } from './index.js';
 import { translateProject, watchProject } from './project.js';
 import { przetłumaczKomunikat } from './bledy.js';
 
+/** Polskie nazwy flag; angielskie nadal działają. `--tsx` to nazwa formatu i zostaje bez zmian. */
+const FLAGI = {
+  '--pomoc': '--help',
+  '--wyjście': '--out',
+  '--wypisz': '--print',
+  '--projekt': '--project',
+  '--obserwuj': '--watch',
+  '-w': '--watch',
+  '--wejście-standardowe': '--stdin',
+} as const;
+
+/** Angielska postać flagi; każdy inny argument wraca bez zmian. */
+const angielskaFlaga = (argument: string): string =>
+  Object.hasOwn(FLAGI, argument) ? FLAGI[argument as keyof typeof FLAGI] : argument;
+
 function showHelp(): void {
   console.log(`
-PolishTS — translator (plts)
+PolishTS — tłumacz (plts)
 
 Użycie:
   plts <wejście> [wyjście]
-  plts <wejście> --out <wyjście>
-  plts <wejście> --print
+  plts <wejście> --wyjście <wyjście>
+  plts <wejście> --wypisz
   plts <wejście.pltsx> [wyjście.tsx]
-  plts <wejście> --tsx [--out wyjście.tsx]
-  plts --project [--watch]
-  plts --stdin
+  plts <wejście> --tsx [--wyjście wyjście.tsx]
+  plts --projekt [--obserwuj]
+  plts --wejście-standardowe
 
 Opcje:
-  --stdin    czytaj ze standardowego wejścia
-  --out      zapisz pod podaną ścieżką (domyślnie nazwa wejścia w bieżącym katalogu)
-  --print    wypisz kod na standardowe wyjście zamiast do pliku
-  --tsx      parsuj jako TSX i zachowaj JSX
-  --project  przetłumacz wszystkie pliki .plts/.pltsx projektu do ./pltsxGenerated
-  --watch    z --project: tłumacz ponownie po każdej zmianie
-  --help     ta pomoc
+  --wejście-standardowe  czytaj ze standardowego wejścia
+  --wyjście <ścieżka>    zapisz pod podaną ścieżką (domyślnie nazwa wejścia w bieżącym katalogu)
+  --wypisz               wypisz kod na standardowe wyjście zamiast do pliku
+  --tsx                  parsuj jako TSX i zachowaj JSX
+  --projekt              przetłumacz wszystkie pliki .plts/.pltsx projektu do ./pltsxGenerated
+  -w, --obserwuj         z --projekt: tłumacz ponownie po każdej zmianie
+  -h, --pomoc            ta pomoc
 
 Przykłady:
-  plts program.plts          zapisuje program.ts w bieżącym katalogu
-  plts program.plts out.ts   zapisuje out.ts w bieżącym katalogu
-  plts program.plts --out out.ts
-  plts program.plts --print
-  plts App.pltsx --out App.tsx
-  plts App.plts --tsx --out App.tsx
-  plts --project              tłumaczy projekt do ./pltsxGenerated
-  plts program.plts dist/out.ts  zapisuje dist/out.ts
-  plts --stdin < program.plts
+  plts program.plts                zapisuje program.ts w bieżącym katalogu
+  plts program.plts wynik.ts       zapisuje wynik.ts w bieżącym katalogu
+  plts program.plts --wyjście wynik.ts
+  plts program.plts --wypisz
+  plts Aplikacja.pltsx --wyjście Aplikacja.tsx
+  plts Aplikacja.plts --tsx --wyjście Aplikacja.tsx
+  plts --projekt                   tłumaczy projekt do ./pltsxGenerated
+  plts program.plts dist/wynik.ts  zapisuje dist/wynik.ts
+  plts --wejście-standardowe < program.plts
 `);
 }
 
@@ -58,10 +73,11 @@ function fail(error: unknown): void {
 }
 
 function main(): void {
-  const args = process.argv.slice(2);
+  const podane = process.argv.slice(2);
+  const args = podane.map(angielskaFlaga);
   const watchMode = args.includes('--watch');
   if (watchMode && !args.includes('--project')) {
-    console.error('Błąd: --watch działa tylko z --project');
+    console.error('Błąd: --obserwuj działa tylko z --projekt');
     process.exitCode = 1;
     return;
   }
@@ -80,14 +96,14 @@ function main(): void {
     const arg = args[i]!;
     if (arg === '--stdin' || arg === '--print' || arg === '--tsx' || arg === '--project' || arg === '--watch') continue;
     if (arg === '--out') {
-      const value = args[++i];
+      const value = podane[++i];
       if (!value || value.startsWith('--')) {
-        console.error('Błąd: --out wymaga ścieżki wyjściowej');
+        console.error('Błąd: --wyjście wymaga ścieżki wyjściowej');
         process.exitCode = 1;
         return;
       }
       if (outputOption !== undefined) {
-        console.error('Błąd: --out można podać tylko raz');
+        console.error('Błąd: --wyjście można podać tylko raz');
         process.exitCode = 1;
         return;
       }
@@ -103,7 +119,7 @@ function main(): void {
   }
 
   if (projectMode && (stdinMode || printMode || tsxMode || outputOption || positional.length > 0)) {
-    console.error('Błąd: --project nie łączy się z plikiem, --stdin, --print, --tsx ani --out');
+    console.error('Błąd: --projekt nie łączy się z plikiem, --wejście-standardowe, --wypisz, --tsx ani --wyjście');
     process.exitCode = 1;
     return;
   }
@@ -132,12 +148,12 @@ function main(): void {
   }
 
   if (stdinMode && (positional.length || outputOption || printMode)) {
-    console.error('Błąd: --stdin nie łączy się z plikiem wejściowym, --out ani --print');
+    console.error('Błąd: --wejście-standardowe nie łączy się z plikiem wejściowym, --wyjście ani --wypisz');
     process.exitCode = 1;
     return;
   }
   if (printMode && (outputOption || positional.length > 1)) {
-    console.error('Błąd: --print nie łączy się ze ścieżką wyjściową');
+    console.error('Błąd: --wypisz nie łączy się ze ścieżką wyjściową');
     process.exitCode = 1;
     return;
   }
@@ -159,7 +175,7 @@ function main(): void {
 
   const inputFile = positional[0];
   if (!inputFile) {
-    console.error('Błąd: brak pliku wejściowego (--stdin czyta standardowe wejście)');
+    console.error('Błąd: brak pliku wejściowego (--wejście-standardowe czyta standardowe wejście)');
     process.exitCode = 1;
     return;
   }
@@ -172,7 +188,7 @@ function main(): void {
     const defaultOutputName = `${path.basename(inputFile, path.extname(inputFile))}.${useTsx ? 'tsx' : 'ts'}`;
     const legacyOutput = positional[1];
     if (legacyOutput && outputOption) {
-      console.error('Błąd: ścieżkę wyjściową podaj pozycyjnie albo przez --out, nie dwa razy');
+      console.error('Błąd: ścieżkę wyjściową podaj pozycyjnie albo przez --wyjście, nie dwa razy');
       process.exitCode = 1;
       return;
     }
@@ -189,7 +205,7 @@ function main(): void {
     if (fs.existsSync(outputPath)) {
       const [from, to] = [fs.statSync(inputPath), fs.statSync(outputPath)];
       if (from.dev === to.dev && from.ino === to.ino) {
-        console.error('Błąd: wynik nadpisałby plik wejściowy; wybierz inną ścieżkę przez --out');
+        console.error('Błąd: wynik nadpisałby plik wejściowy; wybierz inną ścieżkę przez --wyjście');
         process.exitCode = 1;
         return;
       }

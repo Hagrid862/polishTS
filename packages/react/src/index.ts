@@ -1,6 +1,6 @@
-/** React with Polish names. Plain re-exports, so runtime behaviour and types are React's own. */
+/** React z polskimi nazwami. Zwykłe re-eksporty, więc zachowanie i typy są te z Reacta. */
 
-// Hooks. Every name keeps the `use` prefix, so the rules of hooks (and their linter) still apply.
+// Hooki. Każda nazwa zachowuje przedrostek `use`, więc reguły hooków (i ich linter) nadal obowiązują.
 export {
   use as useZasób,
   useActionState as useStanAkcji,

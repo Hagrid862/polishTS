@@ -1,10 +1,10 @@
 export const DICTIONARY: Record<string, string> = {
-  // Variables
+  // Zmienne
   stała: 'const',
   zmienna: 'let',
   var: 'var',
 
-  // Primitives
+  // Typy proste
   liczba: 'number',
   ciąg: 'string',
   łańcuch: 'string',
@@ -17,13 +17,13 @@ export const DICTIONARY: Record<string, string> = {
   symbol: 'symbol',
   duża_liczba: 'bigint',
 
-  // Values
+  // Wartości
   pustka: 'null',
   prawda: 'true',
   fałsz: 'false',
   nieokreślony: 'undefined',
 
-  // Operators
+  // Operatory
   i: '&&',
   lub: '||',
   nie: '!',
@@ -42,7 +42,7 @@ export const DICTIONARY: Record<string, string> = {
   pytajnik_kropka: '?.',
   podwójne_pytajnik: '??',
 
-  // Control flow
+  // Sterowanie przepływem
   przełącz: 'switch',
   jeżeli: 'if',
   inaczej: 'else',
@@ -55,17 +55,17 @@ export const DICTIONARY: Record<string, string> = {
   przypadku: 'case',
   domyślny: 'default',
 
-  // Objects
+  // Obiekty
   nowy: 'new',
   nowa: 'new',
   usuń: 'delete',
 
-  // Functions
+  // Funkcje
   funkcja: 'function',
   asynchroniczna: 'async',
   oczekuj: 'await',
 
-  // OOP
+  // Programowanie obiektowe
   klasa: 'class',
   rozszerza: 'extends',
   konstruktor: 'constructor',
@@ -82,7 +82,7 @@ export const DICTIONARY: Record<string, string> = {
   rodzaj: 'typeof',
   instancja: 'instanceof',
 
-  // Types
+  // Typy
   interfejs: 'interface',
   typ: 'type',
   enumeracja: 'enum',
@@ -97,24 +97,24 @@ export const DICTIONARY: Record<string, string> = {
   spełnia: 'satisfies',
   tylko_czytelny: 'readonly',
 
-  // Exception handling
+  // Obsługa wyjątków
   spróbuj: 'try',
   złap: 'catch',
   na_koniec: 'finally',
   rzuć: 'throw',
 
-  // Generics
+  // Generyki
   implementuj: 'implements',
 
-  // Classes
+  // Klasy
   nadklasa: 'super',
   nadpisuje: 'override',
   akcesor: 'accessor',
   pobieracz: 'get',
   ustawiacz: 'set',
-  cel: 'target', // only in `nowy.cel`
+  cel: 'target', // tylko w `nowy.cel`
 
-  // Loops, generators and statements
+  // Pętle, generatory i instrukcje
   w: 'in',
   spośród: 'of',
   wydaj: 'yield',
@@ -123,7 +123,7 @@ export const DICTIONARY: Record<string, string> = {
   wraz_z: 'with',
   zmienna_funkcyjna: 'var',
 
-  // Modules and declarations
+  // Moduły i deklaracje
   zadeklaruj: 'declare',
   przestrzeń_nazw: 'namespace',
   moduł: 'module',
@@ -132,7 +132,7 @@ export const DICTIONARY: Record<string, string> = {
   z_asercją: 'assert',
   odroczony: 'defer',
 
-  // Types
+  // Typy
   jest: 'is',
   wywnioskuj: 'infer',
   zapewnia: 'asserts',
@@ -142,9 +142,9 @@ export const DICTIONARY: Record<string, string> = {
 };
 
 /**
- * Built-in generic types. They are translated only where a type is expected,
- * only when type arguments follow (`Rekord<...>`) and only when the file does
- * not declare or import that name itself.
+ * Wbudowane typy generyczne. Są tłumaczone tylko tam, gdzie oczekiwany jest typ,
+ * tylko przed argumentami typu (`Rekord<...>`) i tylko wtedy, gdy plik sam
+ * nie deklaruje ani nie importuje tej nazwy.
  */
 export const TYPE_NAMES: Record<string, string> = {
   Częściowy: 'Partial',
@@ -174,5 +174,5 @@ export const TYPE_NAMES: Record<string, string> = {
   TablicaTylkoDoOdczytu: 'ReadonlyArray',
 };
 
-/** Every Polish spelling the translator can replace. */
+/** Wszystkie polskie formy, które translator potrafi zamienić. */
 export const TRANSLATIONS: Record<string, string> = { ...DICTIONARY, ...TYPE_NAMES };

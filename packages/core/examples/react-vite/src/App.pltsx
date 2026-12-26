@@ -1,11 +1,11 @@
-import { useState } from 'react';
+importuj { useState } z 'react';
 
 typ Właściwości = {
   imię: ciąg;
 };
 
 funkcja Aplikacja({ imię }: Właściwości) {
-  const [licznik, ustawLicznik] = useState<number>(0);
+  stała [licznik, ustawLicznik] = useState<liczba>(0);
 
   zwróć (
     <main>

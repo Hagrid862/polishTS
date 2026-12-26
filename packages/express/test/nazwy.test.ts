@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { utwórzAplikację } from '../src/index.js';
 
-test('Polish member aliases and cookie option keys', async () => {
+test('polskie aliasy składowych i klucze opcji ciasteczek', async () => {
   const aplikacja = utwórzAplikację();
   aplikacja.ustaw('nazwa', 'sklep');
   aplikacja.pobierz('/a', (żądanie, odpowiedź) => {

@@ -7,7 +7,9 @@ Wymaga Node.js 22.15 lub nowszego.
 
 ```sh
 npm install
-npm start           # http://localhost:3000/?imie=Ala
-npm run dev         # restart po każdej zmianie
-npm run typecheck   # pltsc
+npm run uruchom     # http://localhost:3000/?imie=Ala
+npm run rozwój      # ponowne uruchomienie po każdej zmianie
+npm run sprawdź     # sprawdzenie typów (pltsc)
 ```
+
+Zwyczajowe `npm start` i `npm run dev` robią to samo co `uruchom` i `rozwój`.

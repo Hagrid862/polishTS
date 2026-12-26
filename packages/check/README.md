@@ -6,13 +6,14 @@ Sprawdzanie typów plików `.plts` i `.pltsx` kompilatorem TypeScript. Pliki są
 
 ```sh
 pltsc                      # projekt w bieżącym katalogu
-pltsc -p ścieżka           # katalog lub plik tsconfig
-pltsc --watch              # ponowne sprawdzanie po zmianach
-pltsc --locale en          # komunikaty TypeScript po angielsku (domyślnie polskie)
+pltsc --projekt ścieżka    # katalog lub plik tsconfig (skrót: -p)
+pltsc --obserwuj           # ponowne sprawdzanie po zmianach (skrót: -w)
+pltsc --język en           # komunikaty TypeScript po angielsku (domyślnie polskie)
+pltsc --pomoc              # lista flag (skrót: -h)
 pltsc src/a.plts           # tylko wybrane pliki (i to, co importują)
 ```
 
-Kod wyjścia: `0` bez błędów, `1` z błędami, `2` przy błędnym wywołaniu.
+Kod wyjścia: `0` bez błędów, `1` z błędami, `2` przy błędnym wywołaniu. Angielskie nazwy flag (`--project`, `--watch`, `--locale`, `--noEmit`, `--help`) też działają.
 
 `pltsc` czyta `tsconfig.json` (`include`, `files`, `extends`, `paths` itd.) i sprawdza też pliki `.ts` z projektu. Wzorce takie jak `"src"` obejmują pliki polskie. Jeżeli `include` wskazuje tylko pliki `.ts`, dołączane są wszystkie pliki `.plts`/`.pltsx` z katalogu projektu. Zawartość `pltsxGenerated/` jest pomijana.
 
@@ -20,23 +21,23 @@ Importy między plikami: `"./a.plts"`, `"./a"` i `"./a.js"` mogą wskazywać `a.
 
 ## Język komunikatów
 
-Diagnostyka TypeScriptu jest domyślnie po polsku (oficjalna lokalizacja `pl` z paczki `typescript`), także w rozszerzeniu VS Code. `pltsc --locale en` albo `createProject({ locale: 'en' })` przywraca angielski. Ustawienie jest globalne dla modułu `typescript` w danym procesie. Nazwy typów w komunikatach (`string`, `number`) zostają angielskie, bo tak nazywa je kompilator.
+Diagnostyka TypeScriptu jest domyślnie po polsku (oficjalna lokalizacja `pl` z paczki `typescript`), także w rozszerzeniu VS Code. `pltsc --język en` albo `utwórzProjekt({ locale: 'en' })` przywraca angielski. Ustawienie jest globalne dla modułu `typescript` w danym procesie. Nazwy typów w komunikatach (`string`, `number`) zostają angielskie, bo tak nazywa je kompilator.
 
 ## API dla edytorów
 
 ```ts
-import { createProject, formatDiagnostic } from '@polishts/check';
+import { utwórzProjekt, sformatujDiagnostykę } from '@polishts/check';
 
-const project = createProject({ project: '.' });
-project.setFile(plik, niezapisanaTreść);   // closeFile(plik) wraca do wersji z dysku
-project.diagnostics(plik);                 // bez argumentu: cały projekt
-project.hover(plik, offset);
-project.completions(plik, offset);
-project.definition(plik, offset);
-project.refresh();                         // po dodaniu lub usunięciu plików
+const projekt = utwórzProjekt({ project: '.' });
+projekt.ustawPlik(plik, niezapisanaTreść);   // zamknijPlik(plik) wraca do wersji z dysku
+projekt.diagnostyki(plik);                   // bez argumentu: cały projekt
+projekt.dymek(plik, przesunięcie);
+projekt.podpowiedzi(plik, przesunięcie);
+projekt.definicja(plik, przesunięcie);
+projekt.odśwież();                           // po dodaniu lub usunięciu plików
 ```
 
-Pozycje wejściowe to indeksy UTF-16 (`positionToOffset` przelicza linię i kolumnę). Wyniki mają `start`, `length` oraz `line`/`column` liczone od 1. Klasa `Mapping` mapuje pozycje w obie strony.
+Pozycje wejściowe to indeksy UTF-16 (`przesunięcieZPozycji` przelicza wiersz i kolumnę). Wyniki mają `start`, `length` oraz `line`/`column` liczone od 1. Klasa `Mapowanie` przelicza pozycje w obie strony.
 
 ## Ograniczenia
 
@@ -50,12 +51,13 @@ Pozycje wejściowe to indeksy UTF-16 (`positionToOffset` przelicza linię i kolu
 <!-- po-angielsku: generuje tools/pokrycie.mjs --readme -->
 ## Co zostaje po angielsku
 
-Polską nazwę ma 28 z 28 nazw publicznego API (mierzone: `@polishts/check`, `PltsProject`, `typy @polishts/check`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
+Polską nazwę ma 33 z 33 nazw publicznego API (mierzone: `@polishts/check`, `PltsProject`, `flagi pltsc`, `typy @polishts/check`). Składowe liczone są po nazwie, a powierzchnie spoza tabeli nie są mierzone.
 
 | Powierzchnia | Po polsku | Zostaje | Razem |
 |---|---|---|---|
 | `@polishts/check` | 9 | 0 | 9 |
 | `PltsProject` | 11 | 0 | 11 |
+| `flagi pltsc` | 5 | 0 | 5 |
 | `typy @polishts/check` | 8 | 0 | 8 |
 
 - Pola wyników (`file`, `line`, `message`, `severity`, …) i opcji (`locale`) to dane czytane przez inne narzędzia; polskie nazwy mają eksporty i składowe `PltsProject`.

@@ -3,12 +3,12 @@ import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 import * as L from '../src/index.js';
 
-/** Fails to type-check unless the two types are identical. */
+/** Nie przechodzi sprawdzania typów, jeśli te dwa typy nie są identyczne. */
 type Równe<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const potwierdź = <T extends true>(): T | void => {};
 
 describe('@polishts/lodash', () => {
-  it('runs an example written in PolishTS', () => {
+  it('uruchamia przykład napisany w PolishTS', () => {
     const skrypt = `
       const { przykład } = await import('./test/przyklad.plts');
       console.log(JSON.stringify(przykład()));
@@ -18,7 +18,7 @@ describe('@polishts/lodash', () => {
     assert.deepEqual(JSON.parse(wynik.stdout), { sumy: { Łódź: 17, Gdańsk: 5 }, porcje: [[10, 5], [7]], miasto: 'Łódź', równe: true, adres: 'zielona-gora' });
   });
 
-  it('works on arrays and keeps types', () => {
+  it('działa na tablicach i zachowuje typy', () => {
     const porcje = L.podzielNaPorcje([1, 2, 3], 2);
     potwierdź<Równe<typeof porcje, number[][]>>();
     assert.deepEqual(porcje, [[1, 2], [3]]);
@@ -29,7 +29,7 @@ describe('@polishts/lodash', () => {
     assert.deepEqual(L.uporządkuj([{ a: 1 }, { a: 3 }], ['a'], ['desc']), [{ a: 3 }, { a: 1 }]);
   });
 
-  it('works on objects and keeps types', () => {
+  it('działa na obiektach i zachowuje typy', () => {
     const osoba = { imie: 'Ola', wiek: 30, adres: { miasto: 'Łódź' } };
     const bezWieku = L.pomiń(osoba, 'wiek');
     potwierdź<Równe<keyof typeof bezWieku, 'imie' | 'adres'>>();
@@ -42,7 +42,7 @@ describe('@polishts/lodash', () => {
     assert.equal(L.czyPusty({}), true);
   });
 
-  it('works on strings, numbers and functions', () => {
+  it('działa na napisach, liczbach i funkcjach', () => {
     assert.equal(L.zWielkiejLitery('łÓDŹ'), 'Łódź');
     assert.equal(L.ogranicz(15, 0, 10), 10);
     assert.deepEqual(L.zakres(3), [0, 1, 2]);

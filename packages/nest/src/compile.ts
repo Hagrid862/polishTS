@@ -1,12 +1,12 @@
-/** `.plts` to JavaScript with the decorator metadata Nest needs for dependency injection (esbuild cannot emit it). */
+/** `.plts` na JavaScript z metadanymi dekoratorów, których Nest potrzebuje do wstrzykiwania zależności (esbuild ich nie zapisuje). */
 import { SourceMap as NodeSourceMap } from 'node:module';
 import { transpileWithMap, type SourceMap } from '@polishts/core';
 import ts from 'typescript';
 
 export interface CompileOptions {
-  /** Rewrite relative `./x.plts` imports to `./x.js`, for ahead-of-time builds. */
+  /** Przepisuje względne importy `./x.plts` na `./x.js`, do budowania z wyprzedzeniem. */
   rewriteImports?: boolean;
-  /** Path written into the source map; defaults to `filename`. */
+  /** Ścieżka zapisywana w mapie źródeł; domyślnie `filename`. */
   sourceName?: string;
 }
 
@@ -40,7 +40,7 @@ function encode(number: number): string {
   return out;
 }
 
-/** Chain the JavaScript→TypeScript map with the TypeScript→PolishTS map. */
+/** Składa mapę JavaScript→TypeScript z mapą TypeScript→PolishTS. */
 function composeMappings(mappings: string, inner: SourceMap): string {
   const lookup = new NodeSourceMap(inner as unknown as ConstructorParameters<typeof NodeSourceMap>[0]);
   let line = 0;

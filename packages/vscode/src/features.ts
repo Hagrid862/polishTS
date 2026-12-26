@@ -1,9 +1,9 @@
-/** Editor logic without the `vscode` module, so it can be tested in plain Node. */
+/** Logika edytora bez modułu `vscode`, żeby dało się ją testować w zwykłym Node.js. */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createProject, type PltsProject } from '@polishts/check';
 
-/** The nearest directory with a tsconfig.json, not looking above the workspace folder. */
+/** Najbliższy katalog z tsconfig.json, nie wyżej niż folder obszaru roboczego. */
 export function projectDirectory(file: string, root?: string): string {
   let directory = path.dirname(path.resolve(file));
   for (;;) {
@@ -39,7 +39,7 @@ export class Workspace {
     for (const project of this.projects.values()) project.closeFile(file);
   }
 
-  /** Files were created or deleted, or a tsconfig changed. */
+  /** Powstały lub zniknęły pliki albo zmienił się tsconfig. */
   refresh(): void {
     for (const project of this.projects.values()) project.refresh();
   }
@@ -50,7 +50,7 @@ export class Workspace {
   }
 }
 
-/** TypeScript completion kind to the name of a `vscode.CompletionItemKind`. */
+/** Zamienia rodzaj podpowiedzi TypeScript na nazwę z `vscode.CompletionItemKind`. */
 export function completionKind(kind: string): 'Keyword' | 'Function' | 'Method' | 'Variable' | 'Constant' | 'Field' | 'Class' | 'Interface' | 'Enum' | 'EnumMember' | 'Module' | 'TypeParameter' | 'File' | 'Folder' | 'Text' {
   switch (kind) {
     case 'polish-keyword':

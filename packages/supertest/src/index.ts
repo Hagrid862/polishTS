@@ -1,4 +1,4 @@
-/** Supertest with a Polish request chain. Everything underneath is an ordinary supertest request. */
+/** Supertest z polskim łańcuchem żądań. Pod spodem zwykłe żądanie supertest. */
 import { fileURLToPath } from 'node:url';
 import supertest, { type Response, type Test } from 'supertest';
 
@@ -48,7 +48,7 @@ function spolszczBłąd(błąd: any): void {
   if (typeof błąd?.message !== 'string') return;
   const angielski: string = błąd.message;
   const polski = przetłumaczAsercję(angielski);
-  // Drop this file's frames so the failure points at the test.
+  // Usuwamy ramki tego pliku, żeby porażka wskazywała test.
   const stos: unknown = błąd.stack;
   błąd.message = polski;
   if (typeof stos === 'string') {
@@ -58,7 +58,7 @@ function spolszczBłąd(błąd: any): void {
 
 /** @tłumaczy end getHeader method url cookies serverAddress */
 /** @tłumaczy abort buffer ca cert key clearTimeout connect disableTLSCerts maxResponseSize ok parse responseType retry serialize sortQuery trustLocalhost unset use withCredentials write lookup */
-/** One request. Await it (`oczekuj`) to send it and get an {@link Odpowiedź}. */
+/** Jedno żądanie. Poczekaj na nie (`oczekuj`), żeby je wysłać i dostać {@link Odpowiedź}. */
 export class Zapytanie implements PromiseLike<Odpowiedź> {
   constructor(readonly oryginał: Test) {}
 
@@ -70,12 +70,12 @@ export class Zapytanie implements PromiseLike<Odpowiedź> {
     this.oryginał.set(nagłówki);
     return this;
   }
-  /** Query string. */
+  /** Parametry adresu (query string). */
   zapytanie(parametry: Record<string, unknown> | string): this {
     this.oryginał.query(parametry as string);
     return this;
   }
-  /** Request body. */
+  /** Treść żądania. */
   wyślij(treść: string | object): this {
     this.oryginał.send(treść);
     return this;
@@ -98,12 +98,12 @@ export class Zapytanie implements PromiseLike<Odpowiedź> {
     this.oryginał.auth(użytkownik, hasło);
     return this;
   }
-  /** Multipart form field. */
+  /** Pole formularza multipart. */
   pole(nazwa: string, wartość: string): this {
     this.oryginał.field(nazwa, wartość);
     return this;
   }
-  /** Multipart file: a path or a Buffer. */
+  /** Plik w formularzu multipart: ścieżka albo Buffer. */
   plik(pole: string, plik: string | Buffer, nazwaPliku?: string): this {
     this.oryginał.attach(pole, plik, nazwaPliku);
     return this;
@@ -231,12 +231,12 @@ export class Zapytanie implements PromiseLike<Odpowiedź> {
     this.oryginał.expect(nazwa, wartość as string);
     return this;
   }
-  /** Exact body: a string or RegExp is matched against the text, an object against the parsed body. */
+  /** Dokładna treść: napis lub RegExp porównywany jest z tekstem, obiekt ze sparsowaną treścią. */
   sprawdźTreść(treść: string | RegExp | object): this {
     this.oryginał.expect(treść as string);
     return this;
   }
-  /** Any custom assertion; throw to fail. */
+  /** Dowolna własna asercja; rzuć błąd, żeby nie przeszła. */
   sprawdź(warunek: (odpowiedź: Odpowiedź) => void): this {
     this.oryginał.expect((res: Response) => warunek(odpowiedź(res)));
     return this;
@@ -290,12 +290,12 @@ function klient(cel: Metody): Klient {
   };
 }
 
-/** `aplikacja` is an Express app, an http.Server, a request handler or a base URL. */
+/** `aplikacja` to aplikacja Express, http.Server, funkcja obsługi żądań albo bazowy adres URL. */
 export function żądanie(aplikacja: Aplikacja): Klient {
   return klient(supertest(aplikacja) as unknown as Metody);
 }
 
-/** Like {@link żądanie}, but keeps cookies between requests. */
+/** Jak {@link żądanie}, ale zachowuje ciasteczka między żądaniami. */
 export function sesja(aplikacja: Aplikacja): Klient {
   return klient(supertest.agent(aplikacja) as unknown as Metody);
 }

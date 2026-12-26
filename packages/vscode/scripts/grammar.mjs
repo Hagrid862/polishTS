@@ -1,4 +1,4 @@
-// TextMate grammars generated from the dictionary in @polishts/core.
+// Gramatyki TextMate generowane ze słownika w @polishts/core.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { DICTIONARY, TYPE_NAMES } from '@polishts/core';
@@ -7,7 +7,7 @@ const NAME = '[\\p{L}_$][\\p{L}\\p{M}\\p{N}_$]*';
 const START = '(?<![\\p{L}\\p{M}\\p{N}_$.#])';
 const END = '(?![\\p{L}\\p{M}\\p{N}_$])';
 
-// TypeScript spelling -> scope. Anything missing here is highlighted as a plain keyword.
+// Zapis w TypeScripcie -> zakres. Czego tu brakuje, to jest kolorowane jako zwykłe słowo kluczowe.
 const SCOPES = {
   'storage.type': ['const', 'let', 'var', 'function', 'class', 'interface', 'type', 'enum', 'constructor', 'namespace', 'module', 'global', 'using'],
   'storage.modifier': ['async', 'readonly', 'public', 'private', 'protected', 'static', 'abstract', 'extends', 'implements', 'override', 'accessor', 'get', 'set', 'declare', 'unique', 'out'],
@@ -25,7 +25,7 @@ const SCOPES = {
   'variable.language.super': ['super'],
 };
 
-// Words that are ordinary names too are highlighted only where they can be keywords.
+// Słowa, które bywają zwykłymi nazwami, kolorujemy tylko tam, gdzie mogą być słowami kluczowymi.
 const NAMED = '(?=\\s+[\\p{L}_$#\\["\'])';
 const OPERAND_BEFORE = '(?<=[\\p{L}\\p{N}_$)\\]}"\']\\s)';
 const OPERAND_AFTER = '(?=\\s+[\\p{L}\\p{N}_$!~("\'\\[{<`])';
@@ -91,14 +91,14 @@ export function patterns(suffix) {
     const plain = list.filter((word) => !Object.hasOwn(CONTEXT, word) && word !== 'domyślny');
     for (const word of list.filter((one) => Object.hasOwn(CONTEXT, one))) {
       const [before, after] = CONTEXT[word];
-      // The guard keeps a rule with its own context from matching inside another name.
+      // Ten warunek nie pozwala regule z własnym kontekstem trafić w środek innej nazwy.
       result.push({ name, match: `${before}(?<![\\p{L}\\p{M}\\p{N}_$])${word}${after}` });
     }
     if (plain.length === 0) continue;
     let before = START;
     let after = END;
     if (scope === 'support.type.primitive') before = `(?<=[:<|&]|[:<|&]\\s|\\bjako\\s|\\bas\\s)${START}`;
-    // A word followed by `:` is a property or parameter name.
+    // Słowo, po którym stoi `:`, to nazwa właściwości albo parametru.
     else if (scope !== 'constant.language') after = `${END}(?!\\s*\\??:)`;
     result.push({ name, match: `${before}${alternation(plain)}${after}` });
   }
@@ -116,7 +116,7 @@ export function grammars() {
       scopeName: `polishts.injection.${language}`,
       injectionSelector: [
         `${root} - comment - string - meta.jsx.children - entity.other.attribute-name`,
-        // Code inside `${...}` and JSX `{...}` sits below a string or JSX scope.
+        // Kod w `${...}` i w `{...}` w JSX leży pod zakresem napisu albo JSX.
         `${root} meta.template.expression - comment - string.quoted`,
         `${root} meta.embedded.expression - comment - string`,
       ].join(', '),

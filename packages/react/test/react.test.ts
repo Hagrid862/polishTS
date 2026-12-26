@@ -13,7 +13,7 @@ console.log(renderToStaticMarkup(createElement(Licznik, { start: 3, dzieci: 'kon
 `;
 
 describe('@polishts/react', () => {
-  it('renders a .pltsx component on the server', () => {
+  it('renderuje komponent .pltsx na serwerze', () => {
     const result = spawnSync(process.execPath, ['--import', '@polishts/node/register', '--input-type=module', '-e', skrypt], { encoding: 'utf8', timeout: 20000 });
     assert.equal(result.status, 0, result.stderr);
     const html = result.stdout.replaceAll('<!-- -->', '');
@@ -23,16 +23,16 @@ describe('@polishts/react', () => {
     assert.match(html, /<button>Dodaj<\/button>koniec$/m);
   });
 
-  it('does not use names that the translator would rewrite', () => {
+  it('nie używa nazw, które tłumacz by podmienił', () => {
     for (const name of [...Object.keys(polski), ...Object.keys(dom)]) assert.ok(!Object.hasOwn(DICTIONARY, name), name);
   });
 
-  it('names every hook with the use prefix', () => {
+  it('nazywa każdy hook z przedrostkiem use', () => {
     const hooks = Object.entries(polski).filter(([, value]) => typeof value === 'function' && /^use(?:[A-Z]|$)/.test(value.name));
     for (const [name] of hooks) assert.match(name, /^use\p{Lu}/u);
   });
 
-  it('explains that renderuj needs a browser', () => {
+  it('wyjaśnia, że renderuj wymaga przeglądarki', () => {
     assert.throws(() => dom.renderuj(null), /przeglądarce/);
   });
 });

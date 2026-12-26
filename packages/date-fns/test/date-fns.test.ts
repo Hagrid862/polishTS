@@ -8,7 +8,7 @@ import * as D from '../src/index.js';
 const data = new Date(2026, 11, 24, 15, 30);
 
 describe('@polishts/date-fns', () => {
-  it('runs an example written in PolishTS', () => {
+  it('uruchamia przykład napisany w PolishTS', () => {
     const skrypt = `
       const { przykład } = await import('./test/przyklad.plts');
       console.log(JSON.stringify(przykład()));
@@ -25,7 +25,7 @@ describe('@polishts/date-fns', () => {
     });
   });
 
-  it('switches date-fns to Polish on import and can switch it back', () => {
+  it('przełącza date-fns na polski przy imporcie i pozwala to cofnąć', () => {
     assert.equal(D.pobierzOpcjeDomyślne().locale, D.polskaLokalizacja);
     assert.equal(format(data, 'LLLL'), 'grudzień');
     assert.equal(startOfWeek(data).getDay(), 1);
@@ -43,7 +43,7 @@ describe('@polishts/date-fns', () => {
     assert.match(D.formatujWzględnie(D.odejmijDni(data, 1), data), /^wczoraj/);
   });
 
-  it('respects application options', () => {
+  it('szanuje opcje aplikacji', () => {
     try {
       D.ustawOpcjeDomyślne({ weekStartsOn: 3 });
       assert.equal(D.początekTygodnia(data).getDay(), 3);
@@ -57,7 +57,7 @@ describe('@polishts/date-fns', () => {
     }
   });
 
-  it('accepts Polish keys in options and durations', () => {
+  it('przyjmuje polskie klucze w opcjach i czasach trwania', () => {
     const później = D.dodaj(data, { dni: 1, godziny: 2 });
     assert.equal(D.formatuj(później, 'd HH:mm'), '25 17:30');
     assert.equal(D.formatuj(D.odejmij(później, { dni: 1, hours: 2 }), 'd HH:mm'), '24 15:30');
@@ -71,7 +71,7 @@ describe('@polishts/date-fns', () => {
     assert.deepEqual({ ...odstęp }, { days: 1, hours: 2 });
   });
 
-  it('does date arithmetic and comparisons', () => {
+  it('liczy na datach i porównuje je', () => {
     assert.equal(D.formatuj(D.dodaj(data, { months: 1, days: 1 }), 'yyyy-MM-dd'), '2027-01-25');
     assert.equal(D.formatuj(D.koniecMiesiąca(data), 'dd.MM HH:mm'), '31.12 23:59');
     assert.equal(D.formatuj(D.ustaw(data, { hours: 8 }), 'HH:mm'), '08:30');
@@ -83,7 +83,7 @@ describe('@polishts/date-fns', () => {
     assert.equal(D.pobierzLiczbęDniMiesiąca(data), 31);
   });
 
-  it('keeps the date type', () => {
+  it('zachowuje typ daty', () => {
     class MojaData extends Date {}
     const wynik: MojaData = D.dodajDni(new MojaData(2026, 0, 1), 1);
     assert.ok(wynik instanceof MojaData);

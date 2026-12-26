@@ -4,21 +4,33 @@ import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import { jestSzablonem, SZABLONY, utwórzProjekt, type Szablon } from './scaffold.js';
 
+/** Polskie nazwy flag; angielskie nadal działają. */
+const FLAGI = {
+  '--pomoc': '--help',
+  '--lokalnie': '--local',
+} as const;
+
+/** Zamienia polską flagę na angielską, także w postaci `--flaga=wartość`. */
+function angielskaFlaga(argument: string): string {
+  const [flaga = '', ...wartość] = argument.split('=');
+  return Object.hasOwn(FLAGI, flaga) ? [FLAGI[flaga as keyof typeof FLAGI], ...wartość].join('=') : argument;
+}
+
 const POMOC = `create-polishts - nowy projekt PolishTS
 
 Użycie: create-polishts [katalog] [opcje]
 
-  -s, --szablon <nazwa>   ${SZABLONY.join(' | ')}
-      --local <ścieżka>   instaluj paczki @polishts/* z lokalnego monorepo
-  -h, --help              ta pomoc
+  -s, --szablon <nazwa>     ${SZABLONY.join(' | ')}
+      --lokalnie <ścieżka>  instaluj paczki @polishts/* z lokalnego monorepo
+  -h, --pomoc               ta pomoc
 
 Bez katalogu lub szablonu program zapyta o nie w terminalu.
 `;
 
-/** Ask only for what the flags did not say. */
+/** Pyta tylko o to, czego nie podały flagi. */
 async function dopytaj(katalog: string | undefined, szablon: string | undefined): Promise<[string, Szablon]> {
   if (katalog && szablon) return [katalog, sprawdź(szablon)];
-  if (!process.stdin.isTTY) throw new Error('Podaj katalog i --szablon (brak terminala, żeby o nie zapytać). Zobacz --help.');
+  if (!process.stdin.isTTY) throw new Error('Podaj katalog i --szablon (brak terminala, żeby o nie zapytać). Zobacz --pomoc.');
   const pytania = createInterface({ input: process.stdin, output: process.stdout });
   const przerwanie = new AbortController();
   pytania.on('SIGINT', () => przerwanie.abort());
@@ -48,10 +60,11 @@ function sprawdź(szablon: string): Szablon {
 
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({
+    args: process.argv.slice(2).map(angielskaFlaga),
     allowPositionals: true,
     options: {
       szablon: { type: 'string', short: 's', multiple: false },
-      // `multiple` keeps tools/sprawdz-nazwy from reading this as a table of translations.
+      // Dzięki `multiple` tools/sprawdz-nazwy nie bierze tego za tabelę tłumaczeń.
       local: { type: 'string', multiple: false },
       help: { type: 'boolean', short: 'h', multiple: false },
     },
@@ -70,18 +83,23 @@ async function main(): Promise<void> {
   console.log(`\nUtworzono projekt "${wynik.nazwa}" (${wynik.szablon}) w ${wynik.katalog}\n`);
   if (values.local === undefined) {
     console.log('Uwaga: paczki @polishts/* nie są jeszcze opublikowane na npm, więc instalacja się nie powiedzie.');
-    console.log('Utwórz projekt z opcją --local <ścieżka do monorepo>.\n');
+    console.log('Utwórz projekt z opcją --lokalnie <ścieżka do monorepo>.\n');
   }
-  console.log(`Dalej:\n  cd ${/\s/.test(względny) ? JSON.stringify(względny) : względny}\n  ${menedżer} install\n  ${menedżer} run ${wynik.szablon === 'react' ? 'dev' : 'start'}`);
+  console.log(`Dalej:\n  cd ${/\s/.test(względny) ? JSON.stringify(względny) : względny}\n  ${menedżer} install\n  ${menedżer} run ${wynik.szablon === 'react' ? 'rozwój' : 'uruchom'}`);
 }
 
 /** Komunikaty `parseArgs` z Node.js po polsku; własne błędy generatora już są po polsku. */
 function popolsku(komunikat: string): string {
-  return komunikat
-    .replace(/^Unknown option '(.*?)'[\s\S]*$/, "Nieznana opcja '$1'. Zobacz --help.")
+  const polski = komunikat
+    .replace(/^Unknown option '(.*?)'[\s\S]*$/, "Nieznana opcja '$1'. Zobacz --pomoc.")
     .replace(/^Option '(.*?)' argument missing$/, "Opcja '$1' wymaga wartości")
     .replace(/^Option '(.*?)' does not take an argument$/, "Opcja '$1' nie przyjmuje wartości")
     .replace(/^Option '(.*?)' argument is ambiguous[\s\S]*$/, "Niejednoznaczna wartość opcji '$1'; użyj znaku '='");
+  if (polski === komunikat) return komunikat;
+  // Komunikat `parseArgs` wymienia angielską flagę; pokazujemy polską.
+  return Object.entries(FLAGI)
+    .reduce((tekst, [polska, angielska]) => tekst.replace(new RegExp(`${angielska}(?![\\p{L}-])`, 'gu'), polska), polski)
+    .replaceAll('<value>', '<wartość>');
 }
 
 main().catch((błąd: Error) => {

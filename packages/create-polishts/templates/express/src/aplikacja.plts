@@ -1,4 +1,5 @@
 importuj { parsujJson, utwórzAplikację } z "@polishts/express";
+importuj "@polishts/wbudowane";
 
 stała osoby: ciąg[] = ["Ala", "Olek"];
 
@@ -11,10 +12,10 @@ aplikacja.pobierz("/osoby", (żądanie, odpowiedź) => {
 
 aplikacja.dodaj("/osoby", (żądanie, odpowiedź) => {
   stała imię: nieznany = żądanie.treść pytajnik_kropka imie;
-  jeżeli (rodzaj imię różne "string" lub imię.trim() równa "") {
+  jeżeli (rodzaj imię różne "string" lub imię.przytnij() równa "") {
     odpowiedź.status(400).json({ błąd: "Podaj pole imie" });
     zwróć;
   }
-  osoby.push(imię);
+  osoby.dodaj(imię);
   odpowiedź.status(201).json({ imie: imię });
 });

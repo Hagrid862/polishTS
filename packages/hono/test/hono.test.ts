@@ -25,7 +25,7 @@ console.log(JSON.stringify([
 `;
 
 describe('@polishts/hono', () => {
-  it('handles real requests in an app written in PolishTS', () => {
+  it('obsługuje prawdziwe żądania w aplikacji napisanej w PolishTS', () => {
     const wynik = spawnSync(process.execPath, ['--import', '@polishts/node/register', '--input-type=module', '-e', skrypt], { encoding: 'utf8', timeout: 20000 });
     assert.equal(wynik.status, 0, wynik.stderr);
     assert.deepEqual(JSON.parse(wynik.stdout), [
@@ -34,7 +34,7 @@ describe('@polishts/hono', () => {
     ]);
   });
 
-  it('keeps RPC types through Polish method names', async () => {
+  it('zachowuje typy RPC przy polskich nazwach metod', async () => {
     const aplikacja = utwórzAplikację().pobierz('/osoby/:id', (c) => c.json({ id: c.żądanie.parametr('id') }));
     const klient = hc<typeof aplikacja>('http://localhost', { fetch: ((u, i) => aplikacja.żądanie(u as string, i)) as typeof fetch });
     const odpowiedź = await klient.osoby[':id'].$get({ param: { id: '7' } });

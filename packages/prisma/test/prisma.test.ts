@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { BłądPołączeniaPrismy, BłądWalidacjiPrismy, BłądZapytaniaPrismy, czyBrakRekordu, czyNaruszaKluczObcy, czyNaruszaUnikalność, spolszcz } from '../src/index.js';
 import { AtrapaKlienta, type User } from './atrapa.js';
 
-/** Fails to type-check unless the two types are identical. */
+/** Nie przechodzi sprawdzania typów, jeśli te dwa typy nie są identyczne. */
 type Równe<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 const potwierdź = <T extends true>(): T | void => {};
 
@@ -16,13 +16,13 @@ console.log(JSON.stringify(await przykład(new AtrapaKlienta())));
 `;
 
 describe('@polishts/prisma', () => {
-  it('runs an example written in PolishTS', () => {
+  it('uruchamia przykład napisany w PolishTS', () => {
     const wynik = spawnSync(process.execPath, ['--experimental-strip-types', '--import', '@polishts/node/register', '--input-type=module', '-e', skrypt], { encoding: 'utf8', timeout: 20000 });
     assert.equal(wynik.status, 0, wynik.stderr);
     assert.deepEqual(JSON.parse(wynik.stdout), { email: 'ola@example.com', powtórzony: true, suma: 4, imiona: ['Ola', null], brak: null });
   });
 
-  it('keeps generic operation types', async () => {
+  it('zachowuje generyczne typy operacji', async () => {
     const baza = spolszcz(new AtrapaKlienta());
     await baza.user.utwórz({ data: { email: 'a@b.pl' } });
     const całe = await baza.user.znajdźWiele();
@@ -36,7 +36,7 @@ describe('@polishts/prisma', () => {
     potwierdź<Równe<Extract<keyof typeof baza.user, 'popraw'>, never>>();
   });
 
-  it('recognises errors from the CommonJS runtime used by generated clients', () => {
+  it('rozpoznaje błędy ze środowiska CommonJS używanego przez wygenerowanych klientów', () => {
     const runtime: typeof import('@prisma/client/runtime/library') = createRequire(import.meta.url)('@prisma/client/runtime/library');
     for (const [code, check] of [['P2002', czyNaruszaUnikalność], ['P2003', czyNaruszaKluczObcy], ['P2025', czyBrakRekordu]] as const) {
       const error = new runtime.PrismaClientKnownRequestError('test', { code, clientVersion: '6' });
@@ -48,7 +48,7 @@ describe('@polishts/prisma', () => {
     assert.ok(new runtime.PrismaClientValidationError('test', { clientVersion: '6' }) instanceof BłądWalidacjiPrismy);
   });
 
-  it('rolls back through the wrapped transaction and recognises error codes', async () => {
+  it('wycofuje zmiany przez opakowaną transakcję i rozpoznaje kody błędów', async () => {
     const baza = spolszcz(new AtrapaKlienta());
     await assert.rejects(
       baza.transakcja(async (transakcja) => {

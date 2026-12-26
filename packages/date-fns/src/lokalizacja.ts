@@ -5,8 +5,8 @@ import { KLUCZE_CZASU, przełóż, zPolskimiPolami, type CzasTrwania, type Opcje
 let włączona = true;
 
 /**
- * Sets the Polish locale globally (also for direct `date-fns` imports): Polish month names,
- * weeks starting on Monday. Other default options are kept. Importing the package does this.
+ * Ustawia globalnie polską lokalizację (także dla bezpośrednich importów z `date-fns`): polskie
+ * nazwy miesięcy i tydzień od poniedziałku. Pozostałe opcje domyślne zostają. Robi to sam import paczki.
  */
 export function ustawPolskąLokalizację(): void {
   włączona = true;
@@ -22,14 +22,14 @@ export function wyłączPolskąLokalizację(): void {
 // Import włącza polski, chyba że aplikacja wcześniej ustawiła własną lokalizację.
 if (!d.getDefaultOptions().locale) d.setDefaultOptions({ locale: pl });
 
-// A caller's explicit options and the application's defaults take precedence.
-// date-fns checks options.locale before global week settings, so forward those too.
+// Jawne opcje wywołania i ustawienia domyślne aplikacji mają pierwszeństwo.
+// date-fns sprawdza options.locale przed globalnymi ustawieniami tygodnia, więc je też przekazujemy.
 function lokalnie<T extends { locale?: unknown }>(podaneOpcje?: T) {
   const opcje = przełóż(podaneOpcje);
   if (!włączona) return opcje;
   const domyślne = d.getDefaultOptions();
   if (opcje?.locale || domyślne.locale) return opcje;
-  // An explicit `undefined` must not hide the application's week settings.
+  // Jawne `undefined` nie może przesłaniać ustawień tygodnia aplikacji.
   const podane = Object.fromEntries(Object.entries(opcje ?? {}).filter(([, v]) => v !== undefined));
   return { ...domyślne, ...podane, locale: pl } as unknown as T;
 }

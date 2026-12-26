@@ -17,7 +17,7 @@ serwer.close();
 `;
 
 describe('@polishts/express', () => {
-  it('serves an app written in PolishTS', () => {
+  it('obsługuje żądania do aplikacji napisanej w PolishTS', () => {
     const result = spawnSync(process.execPath, ['--import', '@polishts/node/register', '--input-type=module', '-e', skrypt], { encoding: 'utf8', timeout: 20000 });
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual(JSON.parse(result.stdout), ['cześć Ola, 2', 201, ['Jan'], 204, 500, { błąd: 'bum' }, 301, '/nowe']);

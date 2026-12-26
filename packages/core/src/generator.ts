@@ -5,7 +5,7 @@ export interface GenerateOptions {
   comments?: boolean;
   compact?: boolean;
   concise?: boolean;
-  /** Collect mappings from the generated code back to the parsed code. */
+  /** Zbieraj mapowania z wygenerowanego kodu na kod sparsowany. */
   sourceMaps?: boolean;
 }
 

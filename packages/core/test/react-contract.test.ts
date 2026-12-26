@@ -7,8 +7,8 @@ import { transpile } from '../src/index.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-describe('React starter contract', () => {
-  it('translates the starter source while preserving React and JSX semantics', () => {
+describe('kontrakt szablonu React', () => {
+  it('tłumaczy źródło szablonu, zachowując działanie Reacta i JSX', () => {
     const source = readFileSync(path.join(root, 'examples/react-vite/src/App.pltsx'), 'utf8');
     const output = transpile(source, { jsx: true }).trim();
     assert.match(output, /<h1>Cześć, \{imię\}!<\/h1>/);

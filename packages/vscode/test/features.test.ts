@@ -14,13 +14,13 @@ function fixture(files: Record<string, string>): string {
   return root;
 }
 
-test('finds the nearest tsconfig inside the workspace', () => {
+test('znajduje najbliższy tsconfig w obszarze roboczym', () => {
   const root = fixture({ 'pkg/tsconfig.json': '{}', 'pkg/src/a.plts': '', 'b.plts': '' });
   assert.equal(projectDirectory(path.join(root, 'pkg/src/a.plts'), root), path.join(root, 'pkg'));
   assert.equal(projectDirectory(path.join(root, 'b.plts'), root), root);
 });
 
-test('shares unsaved contents and picks up new files after refresh', () => {
+test('przekazuje niezapisaną treść i widzi nowe pliki po odświeżeniu', () => {
   const root = fixture({ 'tsconfig.json': '{"compilerOptions":{"strict":true,"types":[]}}', 'a.plts': 'stała a: liczba = 1;\n' });
   const workspace = new Workspace();
   const file = path.join(root, 'a.plts');
@@ -35,7 +35,7 @@ test('shares unsaved contents and picks up new files after refresh', () => {
   workspace.dispose();
 });
 
-test('maps completion kinds', () => {
+test('przelicza rodzaje podpowiedzi', () => {
   assert.equal(completionKind('polish-keyword'), 'Keyword');
   assert.equal(completionKind('property'), 'Field');
   assert.equal(completionKind('something new'), 'Text');

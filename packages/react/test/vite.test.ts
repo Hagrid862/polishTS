@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { build, createServer } from 'vite';
 import { polishts } from '../dist/vite.js';
 
-// Borrowed from core's dev dependencies.
+// Pożyczone z zależności deweloperskich rdzenia.
 const { TraceMap, originalPositionFor } = createRequire(new URL('../../core/package.json', import.meta.url))('@jridgewell/trace-mapping');
 const root = fileURLToPath(new URL('./aplikacja', import.meta.url));
 const outDir = fileURLToPath(new URL('./aplikacja/dist', import.meta.url));
@@ -15,7 +15,7 @@ const config = { root, configFile: false as const, logLevel: 'silent' as const, 
 describe('@polishts/react/vite', () => {
   after(() => rm(outDir, { recursive: true, force: true }));
 
-  it('builds an app that imports .pltsx and .plts', async () => {
+  it('buduje aplikację, która importuje .pltsx i .plts', async () => {
     await build({ ...config, build: { outDir, sourcemap: true, minify: false } });
     const files = await readdir(`${outDir}/assets`);
     const js = await readFile(`${outDir}/assets/${files.find((file) => file.endsWith('.js'))}`, 'utf8');
@@ -26,13 +26,13 @@ describe('@polishts/react/vite', () => {
     assert.match(map.sourcesContent[index], /eksportuj funkcja App/);
   });
 
-  it('serves modules from the dev server with source maps onto the Polish text', async () => {
-    delete process.env.NODE_ENV; // set to "production" by the build above
+  it('serwuje moduły z serwera deweloperskiego z mapami źródeł na polski tekst', async () => {
+    delete process.env.NODE_ENV; // ustawione na "production" przez budowanie wyżej
     const server = await createServer({ ...config, server: { port: 0, watch: null } });
     try {
       await server.listen();
       const url = server.resolvedUrls!.local[0]!;
-      // The HTML entry asks without `?import`.
+      // Wejściowy HTML pyta bez `?import`.
       const main = await fetch(`${url}main.pltsx`);
       assert.match(main.headers.get('content-type')!, /javascript/);
       assert.match(await main.text(), /\/App\.pltsx\?import/);
@@ -50,7 +50,7 @@ describe('@polishts/react/vite', () => {
       const raw = await fetch(`${url}App.pltsx?raw&import`);
       assert.match(await raw.text(), /export default "/);
     } finally {
-      // Vite hangs if closed before its first dependency optimization ends.
+      // Vite zawiesza się, jeśli zamknąć go przed końcem pierwszej optymalizacji zależności.
       await server.waitForRequestsIdle();
       await server.close();
     }

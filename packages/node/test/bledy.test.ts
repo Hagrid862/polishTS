@@ -20,7 +20,7 @@ const uruchom = (źródło: string) => {
 };
 
 describe('komunikaty błędów po polsku', () => {
-  it('translates real messages of this engine', () => {
+  it('tłumaczy prawdziwe komunikaty tego silnika', () => {
     const komunikat = (działanie: () => unknown): string => {
       try {
         działanie();
@@ -37,13 +37,13 @@ describe('komunikaty błędów po polsku', () => {
     assert.equal(przetłumaczKomunikat('something else'), 'something else');
   });
 
-  it('keeps unknown and non-error values as they are', () => {
+  it('nie rusza nieznanych komunikatów ani wartości niebędących błędami', () => {
     const obcy = new Error('custom');
     assert.equal(przetłumaczBłąd(obcy).message, 'custom');
     assert.equal(przetłumaczBłąd('tekst'), 'tekst');
   });
 
-  it('prints uncaught errors and rejections in Polish and still fails', () => {
+  it('wypisuje nieobsłużone błędy i odrzucenia po polsku i nadal kończy się błędem', () => {
     for (const źródło of ['stała x: dowolny przypisz pustka;\nx.a.b;\neksportuj {};', 'stała x: dowolny przypisz pustka;\nPromise.resolve().then(() => x.a);\neksportuj {};']) {
       const wynik = uruchom(źródło);
       assert.notEqual(wynik.status, 0);
@@ -52,7 +52,7 @@ describe('komunikaty błędów po polsku', () => {
     }
   });
 
-  it('reports syntax errors of a .plts file in Polish', () => {
+  it('zgłasza błędy składni pliku .plts po polsku', () => {
     const wynik = uruchom('stała a przypisz 1; stała a przypisz 2;');
     assert.notEqual(wynik.status, 0);
     assert.match(wynik.stderr, /Nazwa 'a' jest już zadeklarowana\./);

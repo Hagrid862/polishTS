@@ -1,18 +1,18 @@
 /**
- * Test helper: renames names that a file declares to dictionary words, so that a
- * round trip also proves those words survive as identifiers.
+ * Pomocnik testów: zmienia nazwy zadeklarowane w pliku na słowa ze słownika, żeby
+ * test w obie strony dowodził też, że te słowa przetrwają jako identyfikatory.
  */
 import { DICTIONARY } from '../src/dictionary.js';
 import { parseTs } from './reverse.js';
 
 /**
- * Words a declaration is allowed to take over, by design: once declared, they
- * no longer mean the value, type or statement keyword of the same spelling.
+ * Słowa, które deklaracja z założenia przejmuje: po zadeklarowaniu nie oznaczają
+ * już wartości, typu ani słowa instrukcji o tej samej pisowni.
  */
 export const shadowing = new Set([
   'prawda', 'fałsz', 'pustka', 'nieokreślony', 'ten', 'liczba', 'ciąg', 'łańcuch', 'logiczna', 'dowolny', 'nieznany', 'nic', 'nigdy',
   'obiekt', 'duża_liczba', 'jeżeli', 'dopóki', 'przełącz', 'dla', 'zwróć', 'rzuć', 'eksportuj', 'domyślny_eksport', 'konstruktor',
-  // `nadklasa()` and `wymagaj()` call the declared name, not `super` or `require`.
+  // `nadklasa()` i `wymagaj()` wywołują zadeklarowaną nazwę, a nie `super` ani `require`.
   'nadklasa', 'wymagaj',
 ]);
 

@@ -14,8 +14,8 @@ const next = createRequire(import.meta.url).resolve('next/dist/bin/next');
 const env = { ...process.env, NEXT_TELEMETRY_DISABLED: '1', NODE_ENV: 'production' as const };
 
 /**
- * A throwaway copy of the fixture. It has to stay inside the package so `next` and `@polishts/next` resolve.
- * Turbopack needs a `.jsx` boundary for client components; webpack takes `'use client'` in `.pltsx` directly.
+ * Jednorazowa kopia projektu testowego. Musi leżeć w paczce, żeby `next` i `@polishts/next` dały się rozwiązać.
+ * Turbopack wymaga granicy `.jsx` dla komponentów klienckich; webpack przyjmuje `'use client'` wprost w `.pltsx`.
  */
 function przygotuj(bundler: string): string {
   const projekt = fileURLToPath(new URL(`./.kopia-${bundler}/`, import.meta.url));
@@ -45,7 +45,7 @@ async function poczekaj(adres: string): Promise<void> {
   throw new Error(`Serwer nie odpowiada: ${adres}`);
 }
 
-/** All the JavaScript sent to the browser. */
+/** Cały JavaScript wysyłany do przeglądarki. */
 function kodKliencki(projekt: string): string {
   const katalog = path.join(projekt, '.next/static');
   return readdirSync(katalog, { recursive: true, encoding: 'utf8' })
@@ -55,7 +55,7 @@ function kodKliencki(projekt: string): string {
 }
 
 describe('@polishts/next/serwer', () => {
-  it('does not export any name the translator would rewrite', () => {
+  it('nie eksportuje nazw, które tłumacz by podmienił', () => {
     for (const nazwa of Object.keys(serwer)) assert.ok(!(nazwa in DICTIONARY), nazwa);
   });
 });
@@ -65,12 +65,12 @@ for (const bundler of ['turbopack', 'webpack']) {
     let projekt = '';
     after(() => rmSync(projekt, { recursive: true, force: true }));
 
-    it('builds and serves an app written in PolishTS', async (t) => {
+    it('buduje i serwuje aplikację napisaną w PolishTS', async (t) => {
       projekt = przygotuj(bundler);
       const budowa = spawnSync(process.execPath, [next, 'build', `--${bundler}`], { cwd: projekt, env, encoding: 'utf8', timeout: 180_000 });
       assert.equal(budowa.status, 0, budowa.stdout + budowa.stderr);
 
-      // 'use server' became a reference: the function body stays on the server.
+      // 'use server' stało się referencją: treść funkcji zostaje na serwerze.
       const klient = kodKliencki(projekt);
       assert.match(klient, /createServerReference/);
       assert.match(klient, /Stan: /);

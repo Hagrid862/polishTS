@@ -1,6 +1,6 @@
 /**
- * Loader for webpack and Turbopack. It only strips the Polish syntax and the types:
- * JSX and directives stay in place for Next's own compiler to handle.
+ * Loader dla webpacka i Turbopacka. Usuwa tylko polską składnię i typy:
+ * JSX i dyrektywy zostają na miejscu dla kompilatora Next.
  */
 interface Kontekst {
   resourcePath: string;

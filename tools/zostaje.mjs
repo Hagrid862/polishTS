@@ -61,7 +61,7 @@ export const ZOSTAJE = {
 export const UWAGI = {
   axios: ['Pola odpowiedzi i konfiguracji czytane z obiektów samego axiosa (`axios.create().defaults`, przechwytywacze) zostają takie jak w axiosie.'],
   check: ['Pola wyników (`file`, `line`, `message`, `severity`, …) i opcji (`locale`) to dane czytane przez inne narzędzia; polskie nazwy mają eksporty i składowe `PltsProject`.'],
-  core: ['Pola opcji i wyników (`jsx`, `parser`, `code`, `map`, `location`) zostają: czytają je wtyczki Vite, webpacka i edytor. Słowa języka opisuje `LANGUAGE.md`.'],
+  core: ['Pola opcji i wyników (`jsx`, `parser`, `code`, `map`, `location`) zostają: czytają je wtyczki Vite, webpacka i edytor. Słowa języka opisuje `LANGUAGE_SPEC.md`.'],
   drizzle: ['Metody budowniczych (`src/metody.ts`) nie są mierzone; MySQL nie ma polskich tabel. Klucze konfiguracji (`with`, `target`, `set`) zostają.'],
   express: ['Nie są przetłumaczone ustawienia `app.set(...)` ani opcje `express.json()`, `urlencoded()` i `static()`.'],
   fastify: ['Klucze definicji trasy i schematu JSON (`method`, `url`, `schema`, `handler`) zostają.'],

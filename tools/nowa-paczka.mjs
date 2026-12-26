@@ -114,7 +114,7 @@ console.log(JSON.stringify(przykład()));
 \`;
 
 describe('@polishts/${nazwa}', () => {
-  it('runs an example written in PolishTS', () => {
+  it('uruchamia przykład napisany w PolishTS', () => {
     const wynik = spawnSync(process.execPath, ['--import', '@polishts/node/register', '--input-type=module', '-e', skrypt], { encoding: 'utf8', timeout: 20000 });
     assert.equal(wynik.status, 0, wynik.stderr);
     assert.equal(JSON.parse(wynik.stdout), true);

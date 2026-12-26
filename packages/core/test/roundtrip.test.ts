@@ -1,6 +1,6 @@
 /**
- * TypeScript → Polish keywords (test/reverse.ts) → `translate` must give the
- * same AST. A sample runs by default; `ROUNDTRIP_FULL=1` takes every file.
+ * TypeScript → polskie słowa kluczowe (test/reverse.ts) → `translate` musi dać
+ * to samo AST. Domyślnie biegnie próbka; `ROUNDTRIP_FULL=1` bierze wszystkie pliki.
  */
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -16,8 +16,8 @@ const every = (files: string[], step: number): string[] => (full ? files : files
 const report = (failures: ReturnType<typeof roundTrip>['failures']): string =>
   failures.slice(0, 5).map((f) => `${f.stage}: ${f.file}\n  ${f.detail}`).join('\n');
 
-describe('round trip over real TypeScript', () => {
-  it('restores the sources of this package', () => {
+describe('tam i z powrotem na prawdziwym TypeScripcie', () => {
+  it('odtwarza źródła tej paczki', () => {
     const files = [...collect(path.join(core, 'src')), ...collect(path.join(core, 'test'))];
     const result = roundTrip(files);
     assert.deepEqual(result.failures, [], report(result.failures));
@@ -25,16 +25,15 @@ describe('round trip over real TypeScript', () => {
   });
 
   const modules = path.resolve(core, '../../node_modules/.pnpm');
-  it('restores a sample of the installed packages', { skip: !existsSync(modules) }, () => {
+  it('odtwarza próbkę zainstalowanych paczek', { skip: !existsSync(modules) }, () => {
     const result = roundTrip(every(collect(modules), 25));
     assert.deepEqual(result.failures, [], report(result.failures));
     assert.ok(result.checked > 100);
   });
 
-  // Renaming declared names to Polish keywords creates some real ambiguities
-  // (a variable called `nie` next to the operator `nie`), so this has a floor
-  // instead of demanding perfection.
-  it('mostly survives declarations renamed to Polish keywords', { skip: !existsSync(modules) }, () => {
+  // Zmiana nazw na polskie słowa kluczowe tworzy prawdziwe niejednoznaczności
+  // (zmienna `nie` obok operatora `nie`), więc zamiast ideału jest tu próg.
+  it('w większości przetrwa zmianę nazw na polskie słowa kluczowe', { skip: !existsSync(modules) }, () => {
     const result = roundTrip(every(collect(modules), 25), true);
     const failed = new Set(result.failures.map((f) => f.file)).size;
     assert.ok(failed / result.checked < 0.05, `${failed}/${result.checked}\n${report(result.failures)}`);

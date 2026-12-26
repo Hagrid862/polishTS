@@ -1,4 +1,4 @@
-/** Vite plugin that lets Vitest run .plts/.pltsx files. */
+/** Wtyczka Vite, dzięki której Vitest uruchamia pliki .plts/.pltsx. */
 import { compile } from '@polishts/node/compile';
 import type { Plugin } from 'vite';
 
@@ -13,7 +13,7 @@ export default function polishts(): Plugin {
       const test = (config as { test?: { include?: string[] } }).test;
       return {
         resolve: { extensions: ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json', '.plts', '.pltsx'] },
-        // An explicit `include` is left to the user; Vite would otherwise concatenate the two lists.
+        // Jawne `include` zostawiamy użytkownikowi; inaczej Vite skleiłby obie listy.
         ...(test?.include ? {} : { test: { include: [TESTY] } }),
       };
     },
@@ -22,7 +22,7 @@ export default function polishts(): Plugin {
       if (!POLSKIE.test(filename)) return null;
       const result = compile(source, filename, { esbuild: { charset: 'utf8' } });
       let code = result.code;
-      // Vitest only hoists calls spelled `vi.mock`. Padding keeps the columns of the source map.
+      // Vitest przenosi tylko wywołania zapisane jako `vi.mock`. Dopełnienie zachowuje kolumny mapy źródeł.
       if (/\batrapa\.moduł\(/.test(code)) {
         code = code.replace(/\batrapa\.moduł\(/g, (match) => 'vi.' + 'mock('.padStart(match.length - 3));
         if (!/import\s*\{[^}]*\bvi\b[^}]*\}\s*from\s*["']vitest["']/.test(code)) code = `import { vi } from "vitest";${code}`;

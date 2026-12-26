@@ -1,4 +1,4 @@
-// Assemble dist/extension/ (a self-contained extension) and, with --vsix, package it.
+// Składa dist/extension/ (samodzielne rozszerzenie), a z flagą --vsix pakuje je.
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -25,7 +25,7 @@ await build({
   logLevel: 'warning',
 });
 
-// The bundled TypeScript looks for lib.*.d.ts next to itself.
+// Dołączony TypeScript szuka plików lib.*.d.ts obok siebie.
 const typescript = dirname(require.resolve('typescript'));
 for (const file of readdirSync(typescript)) {
   if (/^lib.*\.d\.ts$/.test(file)) copyFileSync(join(typescript, file), join(out, 'lib', file));
@@ -38,7 +38,7 @@ for (const item of ['syntaxes', 'snippets', 'language-configuration.json', 'READ
 const license = join(root, '../../LICENSE');
 if (existsSync(license)) copyFileSync(license, join(out, 'LICENSE'));
 
-// vsce refuses scoped package names, so the extension gets its own manifest.
+// vsce nie przyjmuje nazw paczek z zakresem, więc rozszerzenie dostaje własny manifest.
 const source = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const manifest = {
   name: 'polishts',

@@ -9,10 +9,10 @@ import { POLISH_KEYWORDS } from './keywords.js';
 
 export interface Location {
   file: string;
-  /** UTF-16 offset in the file as the user sees it. */
+  /** Przesunięcie UTF-16 w pliku takim, jakim widzi go użytkownik. */
   start: number;
   length: number;
-  /** One-based. */
+  /** Liczone od 1. */
   line: number;
   column: number;
   endLine: number;
@@ -21,15 +21,15 @@ export interface Location {
 
 export interface PltsDiagnostic {
   message: string;
-  /** TypeScript error code; absent for PolishTS translation errors. */
+  /** Kod błędu TypeScript; brak go przy błędach tłumaczenia PolishTS. */
   code?: number;
   category: 'error' | 'warning' | 'suggestion' | 'message';
-  /** Absent for errors that concern the whole project (tsconfig, options). */
+  /** Brak przy błędach dotyczących całego projektu (tsconfig, opcje). */
   location?: Location;
 }
 
 export interface Hover {
-  /** TypeScript signature, or the meaning of a Polish keyword. */
+  /** Sygnatura TypeScript albo znaczenie polskiego słowa kluczowego. */
   text: string;
   documentation: string;
   location: Location;
@@ -37,7 +37,7 @@ export interface Hover {
 
 export interface Completion {
   label: string;
-  /** TypeScript completion kind, or `polish-keyword`. */
+  /** Rodzaj podpowiedzi TypeScript albo `polish-keyword`. */
   kind: string;
   detail?: string;
   sortText: string;
@@ -45,7 +45,7 @@ export interface Completion {
 }
 
 export interface CompletionResult {
-  /** Offset where the word being completed starts. */
+  /** Przesunięcie, od którego zaczyna się uzupełniane słowo. */
   start: number;
   length: number;
   items: Completion[];
@@ -54,9 +54,9 @@ export interface CompletionResult {
 export interface ProjectOptions {
   /** Język komunikatów TypeScript; domyślnie `pl`. */
   locale?: string | undefined;
-  /** Project directory, or a path to a tsconfig file. Defaults to the current directory. */
+  /** Katalog projektu albo ścieżka do pliku tsconfig. Domyślnie bieżący katalog. */
   project?: string;
-  /** Check just these files (and what they import) with the tsconfig options. */
+  /** Sprawdza tylko te pliki (i to, co importują) z opcjami z tsconfig. */
   files?: string[];
 }
 
@@ -68,7 +68,7 @@ const EXTRA_EXTENSIONS: ts.FileExtensionInfo[] = ['.plts', '.pltsx'].map((extens
   scriptKind: ts.ScriptKind.Deferred,
 }));
 
-/** `a.plts` is shown to TypeScript as `a.plts.ts`, `a.pltsx` as `a.pltsx.tsx`. */
+/** TypeScript widzi `a.plts` jako `a.plts.ts`, a `a.pltsx` jako `a.pltsx.tsx`. */
 function toVirtual(file: string): string {
   return isPolishFile(file) ? file + (isPolishJsx(file) ? '.tsx' : '.ts') : file;
 }
@@ -119,7 +119,7 @@ export class PltsProject {
     this.service = ts.createLanguageService(this.createHost());
   }
 
-  /** Re-read tsconfig and the file list after files were added or removed. */
+  /** Czyta od nowa tsconfig i listę plików po ich dodaniu lub usunięciu. */
   refresh(): void {
     let json: unknown = {};
     const errors: ts.Diagnostic[] = [];
@@ -143,7 +143,7 @@ export class PltsProject {
 
     let files = this.onlyFiles ?? parsed.fileNames.map((file) => path.resolve(file));
     files = files.filter((file) => !file.split(path.sep).includes('pltsxGenerated'));
-    // An `include` written for plain TypeScript does not see Polish files: add them all.
+    // `include` napisany dla zwykłego TypeScriptu nie widzi polskich plików: dodajemy wszystkie.
     if (!this.onlyFiles && !files.some(isPolishFile)) {
       const found = ts.sys
         .readDirectory(base, ['.plts', '.pltsx'], SKIPPED_DIRECTORIES.map((name) => `**/${name}`), ['**/*'])
@@ -155,19 +155,19 @@ export class PltsProject {
     this.roots = [...new Set(files.map(toVirtual))];
   }
 
-  /** Use unsaved editor contents for a file. */
+  /** Używa niezapisanej treści pliku z edytora. */
   setFile(file: string, text: string): void {
     const absolute = path.resolve(file);
     if (this.overlays.get(absolute)?.text === text) return;
     this.overlays.set(absolute, { text, version: ++this.counter });
   }
 
-  /** Forget the unsaved contents and go back to the file on disk. */
+  /** Porzuca niezapisaną treść i wraca do pliku z dysku. */
   closeFile(file: string): void {
     this.overlays.delete(path.resolve(file));
   }
 
-  /** Files of the program that belong to the project (no libraries or declarations). */
+  /** Pliki programu należące do projektu (bez bibliotek i deklaracji). */
   files(): string[] {
     const program = this.service.getProgram()!;
     return program
@@ -176,12 +176,12 @@ export class PltsProject {
       .map((source) => polishOf(source.fileName) ?? path.resolve(source.fileName));
   }
 
-  /** The TypeScript a Polish file is checked as. */
+  /** TypeScript, jako który sprawdzany jest polski plik. */
   generatedCode(file: string): string {
     return this.translation(path.resolve(file)).translation.code;
   }
 
-  /** Diagnostics for one file, or for the whole project. */
+  /** Diagnostyka jednego pliku albo całego projektu. */
   diagnostics(file?: string): PltsDiagnostic[] {
     if (file !== undefined) {
       const absolute = path.resolve(file);
@@ -226,7 +226,7 @@ export class PltsProject {
     if (!info) return undefined;
     const span = polish?.translation.mapping?.spanToSource(info.textSpan.start, info.textSpan.length) ?? info.textSpan;
     return {
-      text: ts.displayPartsToString(info.displayParts),
+      text: polskiRodzaj(ts.displayPartsToString(info.displayParts)),
       documentation: ts.displayPartsToString(info.documentation),
       location: this.location(absolute, span.start, span.length),
     };
@@ -324,7 +324,7 @@ export class PltsProject {
       const text = this.text(file) ?? '';
       let translation = translateText(file, text);
       const previous = cached?.translation;
-      // While the user is typing, keep the last good types for importers.
+      // Gdy użytkownik pisze, pliki importujące widzą ostatnie poprawne typy.
       if (translation.failure && previous && this.overlays.has(file) && previous.code) {
         translation = { code: previous.code, mapping: undefined, failure: translation.failure };
       }
@@ -423,7 +423,7 @@ export class PltsProject {
           const resolve = (name: string) => ts.resolveModuleName(name, containingFile, options, resolutionHost, undefined, redirected, mode);
           const name = literal.text;
           let result = resolve(name);
-          // `./a.plts`, `./a.js` and `./a` may all mean the Polish file `./a.plts`.
+          // `./a.plts`, `./a.js` i `./a` mogą oznaczać polski plik `./a.plts`.
           const stem = name.replace(/\.jsx?$/, '');
           const fallbacks = isPolishFile(name)
             ? [`${name}.js`]
@@ -454,7 +454,30 @@ export class PltsProject {
   zwolnij(): void { this.dispose(); }
 }
 
-/** The unterminated string or comment the text ends in, if any. */
+/** Rodzaje, które TypeScript dopisuje w nawiasie na początku dymka i których sam nie tłumaczy. */
+const RODZAJE: Record<string, string> = {
+  property: 'właściwość',
+  method: 'metoda',
+  parameter: 'parametr',
+  'local var': 'zmienna lokalna',
+  'local function': 'funkcja lokalna',
+  'local class': 'klasa lokalna',
+  alias: 'alias',
+  'enum member': 'element wyliczenia',
+  'type parameter': 'parametr typu',
+  getter: 'pobieracz',
+  setter: 'ustawiacz',
+  accessor: 'akcesor',
+  index: 'indeks',
+  'JSX attribute': 'atrybut JSX',
+};
+
+/** Tłumaczy sam opis rodzaju; sygnatura zostaje w składni TypeScriptu. */
+function polskiRodzaj(tekst: string): string {
+  return tekst.replace(/^\(([^)]+)\)/, (całość, rodzaj: string) => (Object.hasOwn(RODZAJE, rodzaj) ? `(${RODZAJE[rodzaj]})` : całość));
+}
+
+/** Niedomknięty napis lub komentarz, którym kończy się tekst, jeśli taki jest. */
 function lastPiece(text: string): string {
   const pieces = /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\.|[^`\\])*`?/g;
   for (const match of text.matchAll(pieces)) {

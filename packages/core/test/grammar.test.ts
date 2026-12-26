@@ -3,25 +3,25 @@ import { describe, it } from 'node:test';
 import { translate } from '../src/translator.js';
 import { DICTIONARY, transpile } from '../src/index.js';
 
-/** Each pair is Polish input and the exact translation; layout is never touched. */
+/** Każda para to polskie wejście i dokładne tłumaczenie; układ tekstu zostaje nietknięty. */
 function cases(pairs: Array<[string, string]>): void {
   for (const [source, expected] of pairs) assert.equal(translate(source, { jsx: true }).code, expected, source);
 }
 
-describe('words are translated by grammatical position', () => {
-  it('keeps member names', () => {
+describe('słowa są tłumaczone według pozycji gramatycznej', () => {
+  it('zostawia nazwy składowych', () => {
     cases([
       ['stała o = { jeżeli: 1, zwróć() {}, nowy: 2 }', 'const o = { jeżeli: 1, zwróć() {}, nowy: 2 }'],
       ['o.jeżeli; o?.zwróć; o pytajnik_kropka nowy', 'o.jeżeli; o?.zwróć; o ?. nowy'],
       ['klasa A { nowy() {} klasa = 1; z: ciąg; f() { zwróć ten.z } }', 'class A { nowy() {} klasa = 1; z: string; f() { return this.z } }'],
-      // In a type literal `nowy()` is a construct signature, as `new()` is in TypeScript.
+      // W literale typu `nowy()` to sygnatura konstruktora, tak jak `new()` w TypeScripcie.
       ['typ T = { prawda: prawda; nowy(): nic; mniejsze: liczba }', 'type T = { prawda: true; new(): void; mniejsze: number }'],
       ['eksportuj { a jako domyślny } z "./b"', 'export { a as domyślny } from "./b"'],
       ['x = <div nie="1" z={prawda}>i z nie {nie x} prawda</div>', 'x = <div nie="1" z={true}>i z nie {! x} prawda</div>'],
     ]);
   });
 
-  it('keeps binding names and what refers to them', () => {
+  it('zostawia deklarowane nazwy i odwołania do nich', () => {
     cases([
       ['stała i = 1; stała z = i i 2;', 'const i = 1; const z = i && 2;'],
       ['stała nie = 1; x = nie - 1; f(nie)', 'const nie = 1; x = nie - 1; f(nie)'],
@@ -34,9 +34,9 @@ describe('words are translated by grammatical position', () => {
     ]);
   });
 
-  it('preserves dictionary names across independently written TypeScript patterns', () => {
+  it('zachowuje nazwy ze słownika w różnych konstrukcjach TypeScriptu', () => {
     for (const name of Object.keys(DICTIONARY)) {
-      if (name === 'var') continue; // reserved in TypeScript
+      if (name === 'var') continue; // zarezerwowane w TypeScripcie
       for (const source of [
         `function f(${name}) { return ${name}; }`,
         `let ${name} = 0; ${name}++; ${name} && f(); ${name} || g(); ${name} ?? h();`,
@@ -48,7 +48,7 @@ describe('words are translated by grammatical position', () => {
     }
   });
 
-  it('limits bindings to the applicable value or type scope', () => {
+  it('ogranicza nazwy do właściwego zakresu wartości lub typów', () => {
     cases([
       ['stała funkcja = f; funkcja<liczba>()', 'const funkcja = f; funkcja<number>()'],
       ['stała nie = tag; nie`tekst`', 'const nie = tag; nie`tekst`'],
@@ -84,14 +84,14 @@ describe('words are translated by grammatical position', () => {
     ]);
   });
 
-  it('keeps escaped CRLF and the rest of a quoted string intact', () => {
+  it('nie rusza CRLF po ukośniku ani reszty napisu', () => {
     for (const quote of ["'", '"']) {
       const literal = `${quote}a\\\r\n prawda zwróć${quote}`;
       assert.equal(translate(`stała s = ${literal}; f(prawda)`).code, `const s = ${literal}; f(true)`);
     }
   });
 
-  it('understands types', () => {
+  it('rozumie typy', () => {
     cases([
       ['typ F = Box<<T>() => T rozszerza X ? prawda : fałsz>', 'type F = Box<<T>() => T extends X ? true : false>'],
       ['f<<T>(x: liczba) => T>(); a << b; a <<= 1', 'f<<T>(x: number) => T>(); a << b; a <<= 1'],
@@ -105,7 +105,7 @@ describe('words are translated by grammatical position', () => {
     ]);
   });
 
-  it('understands statements and expressions', () => {
+  it('rozumie instrukcje i wyrażenia', () => {
     cases([
       ['etykieta: dopóki (prawda) przerwij etykieta', 'etykieta: while (true) break etykieta'],
       ['a = x ? (y) : z => pustka', 'a = x ? (y) : z => null'],
@@ -116,11 +116,11 @@ describe('words are translated by grammatical position', () => {
     ]);
   });
 
-  it('leaves names that Object.prototype also has', () => {
+  it('zostawia nazwy obecne też w Object.prototype', () => {
     assert.equal(transpile('f(toString, constructor, valueOf);'), 'f(toString, constructor, valueOf);');
   });
 
-  it('never throws and keeps offsets aligned on broken input', () => {
+  it('na zepsutym wejściu nie rzuca i pilnuje pozycji', () => {
     for (const source of ['jeżeli (', '`${', '<a', '{{{', 'f(async (a = '.repeat(30), '(a = '.repeat(40), 'typ A = <']) {
       const { code, sourceOffsets } = translate(source);
       assert.equal(sourceOffsets.length, code.length + 1);

@@ -27,7 +27,7 @@ function position(starts: number[], offset: number): { line: number; column: num
   return { line: low + 1, column: offset - starts[low]! };
 }
 
-/** Babel maps to the translated TypeScript; move every mapping back onto the Polish source. */
+/** Babel mapuje na przetłumaczony TypeScript; przenosi każde mapowanie z powrotem na polskie źródło. */
 export function remapSourceMap(source: string, translated: TranslatedSource, mappings: RawMapping[], filename: string): SourceMap {
   const from = lineStarts(translated.code);
   const to = lineStarts(source);

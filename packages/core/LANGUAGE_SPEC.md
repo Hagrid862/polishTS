@@ -1,112 +1,113 @@
-# PolishTS language contract 0.5
+# Kontrakt języka PolishTS 0.5
 
-Polish translation: [`LANGUAGE_SPEC.pl.md`](LANGUAGE_SPEC.pl.md). This document describes the vocabulary currently present in `src/dictionary.ts` and the behavior implemented by the lexer, translator, and parser. “Dictionary entry” does not mean “unconditional replacement”: translation depends on the grammatical position of the word.
+Dokument opisuje słownik obecny w `src/dictionary.ts` i zachowanie zaimplementowane w lexerze, translatorze oraz parserze. „Wpis słownika” nie oznacza bezwarunkowej zamiany — translacja zależy od pozycji gramatycznej słowa.
 
-## 1. Processing model
+## 1. Model przetwarzania
 
-The implementation runs these stages:
+Implementacja wykonuje następujące etapy:
 
-1. `translate(source)` runs a recursive descent pass over the source. It follows the grammar of TypeScript (and TSX) spelled with either English or Polish keywords, and records which words stand in a keyword position: statement, expression operator, type, or module clause. Member names, binding names, labels, comments, literals, JSX tag and attribute names and JSX text are never in a keyword position. The pass builds no tree and reports no errors; the scanner reads regular expressions, templates and JSX text only when the grammar calls for them.
-2. The recorded words are replaced using `DICTIONARY`. Every other character is copied unchanged, and an output-offset-to-source-offset table is created.
-3. Babel parses the translated text as a TypeScript module. `jsx: true` enables JSX; legacy decorators are enabled in both modes. All syntax errors come from this step.
-4. Babel generator emits formatted source code with comments enabled.
+1. `translate(source)` przechodzi przez źródło metodą rekurencyjnego zejścia. Śledzi gramatykę TypeScript (i TSX) zapisaną angielskimi lub polskimi słowami kluczowymi i zapisuje, które słowa stoją w pozycji słowa kluczowego: instrukcja, operator w wyrażeniu, typ lub klauzula modułu. Nazwy składowych i deklaracji, etykiety, komentarze, literały, nazwy tagów i atrybutów JSX oraz tekst JSX nigdy nie są w takiej pozycji. Przebieg nie buduje drzewa i nie zgłasza błędów; skaner czyta wyrażenia regularne, template literal i tekst JSX tylko wtedy, gdy wymaga tego gramatyka.
+2. Zapisane słowa są zamieniane według `DICTIONARY`. Pozostałe znaki są kopiowane bez zmian; powstaje tabela offsetów wyniku do źródła.
+3. Babel parsuje przetłumaczony tekst jako moduł TypeScript. `jsx: true` włącza JSX; w obu trybach działają dekoratory legacy. Wszystkie błędy składni pochodzą z tego etapu.
+4. Generator Babel emituje sformatowany kod z komentarzami.
 
-Words decide positions, not their neighbours. TypeScript spellings keep working and can be mixed with Polish ones.
+O tłumaczeniu decyduje pozycja słowa, a nie jego sąsiedzi. Pisownię TypeScript można mieszać z polską.
 
-## 2. Supported input modes and parser
+## 2. Tryby wejścia i parser
 
-| Input/use | JSX parser | Intended output |
+| Wejście/użycie | Parser JSX | Zamierzony wynik |
 | --- | --- | --- |
-| `transpile(source)` | Disabled | TypeScript text |
-| `transpile(source, { jsx: true })` | Enabled | TypeScript text preserving JSX |
-| CLI `.plts` | Disabled unless `--tsx` | `.ts` |
-| CLI `.pltsx` | Enabled automatically | `.tsx` |
-| CLI `--tsx` | Enabled | `.tsx` by default for file input |
-| CLI `--project` | Enabled per `.pltsx` extension | Mirrors configured project inputs into `pltsxGenerated/` by default |
+| `transpile(source)` | Wyłączony | Tekst TypeScript |
+| `transpile(source, { jsx: true })` | Włączony | TypeScript z zachowanym JSX |
+| CLI `.plts` | Wyłączony bez `--tsx` | `.ts` |
+| CLI `.pltsx` | Włączany automatycznie | `.tsx` |
+| CLI `--tsx` | Włączony | Domyślnie `.tsx` dla pliku |
+| CLI `--projekt` | Włączany dla plików `.pltsx` | Domyślnie kopiuje skonfigurowane drzewo projektu do `pltsxGenerated/` |
 
-The bundled parser is `@babel/parser` resolved by the package lock. It uses Babel's `typescript`, `decorators-legacy`, `decoratorAutoAccessors` and `deferredImportEvaluation` plugins; TSX additionally uses `jsx`. The public `ParserAdapter` lets a caller replace the parser function. Its `version` property is informational; the implementation does not enforce a TypeScript grammar version or configure TypeScript compiler options.
+Domyślnym parserem jest `@babel/parser` rozwiązany przez lockfile pakietu. Używane są pluginy Babel `typescript`, `decorators-legacy`, `decoratorAutoAccessors` i `deferredImportEvaluation`; TSX dodatkowo używa `jsx`. Publiczny `ParserAdapter` pozwala podmienić funkcję parsera. Pole `version` jest informacyjne — implementacja nie wymusza wersji gramatyki TypeScript ani nie ustawia opcji kompilatora.
 
-The grammar therefore follows the selected Babel parser release. Type checking and target/compiler compatibility are separate checks performed by TypeScript (`tsc`).
+Gramatyka zależy więc od wybranego wydania parsera Babel. Sprawdzanie typów i zgodności kompilatora/targetu to osobny etap wykonywany przez TypeScript (`tsc`).
 
-## 3. Translation vocabulary
+## 3. Słownik translacji
 
-This table is generated from the current implementation dictionary. The context column summarizes the implemented behavior; it is not a promise that every syntactic position is recognized.
+Tabela jest wygenerowana na podstawie obecnego słownika implementacji. Kolumna kontekstu podsumowuje działanie; nie gwarantuje rozpoznania każdej możliwej pozycji składniowej.
 
-| Input token(s) | Output token(s) | Current context / notes |
+| Token wejściowy | Token(y) wynikowe | Obecny kontekst/uwagi |
 | --- | --- | --- |
-| `stała` | `const` | Variable declaration keyword |
-| `zmienna` | `let` | Variable declaration keyword |
-| `var` | `var` | No-op entry |
-| `liczba` | `number` | Type position |
-| `ciąg`, `łańcuch` | `string` | Type position |
-| `logiczna` | `boolean` | Type position |
-| `dowolny` | `any` | Type position |
-| `nieznany` | `unknown` | Type position |
-| `nic` | `void` | Type position; `void` operator in an expression |
-| `nigdy` | `never` | Type position |
-| `obiekt` | `object` | Type position |
-| `symbol` | `symbol` | No spelling change |
-| `duża_liczba` | `bigint` | Type position |
-| `prawda`, `fałsz` | `true`, `false` | Literal or literal type, unless declared as a name |
-| `nieokreślony` | `undefined` | Value or type, unless declared as a name |
-| `i` | `&&` | Where a binary operator goes |
-| `lub` | `||` | Where a binary operator goes |
-| `nie` | `!` | Prefix operator, in front of an operand |
-| `równa`, `różne` | `===`, `!==` | Where a binary operator goes |
-| `mniejsze`, `większe` | `<`, `>` | Where a binary operator goes; never a generic delimiter |
-| `mniejsze_równe`, `większe_równe` | `<=`, `>=` | Where a binary operator goes |
-| `przypisz` | `=` | Assignment token |
-| `plus_równa`, `minus_równa`, `razy_równa` | `+=`, `-=`, `*=` | Compound assignment tokens |
-| `podziel_równo`, `modulo_równa` | `/=`, `%=` | Compound assignment tokens |
-| `pytajnik_kropka`, `podwójne_pytajnik` | `?.`, `??` | Optional chaining/nullish coalescing tokens |
-| `jeżeli`, `inaczej` | `if`, `else` | Start of a statement; `inaczej` after its `if` |
-| `dla`, `dopóki`, `zrób` | `for`, `while`, `do` | Start of a statement |
-| `przerwij`, `kontynuuj`, `zwróć` | `break`, `continue`, `return` | Start of a statement |
-| `przypadku` | `case` | Switch label keyword |
-| `domyślny` | `default` | Switch label, or after `eksportuj` |
-| `funkcja` | `function` | Function declaration or expression |
-| `asynchroniczna`, `oczekuj` | `async`, `await` | Dictionary entries; use/test in ordinary TS positions |
-| `klasa` | `class` | Class declaration or expression |
-| `rozszerza` | `extends` | Dictionary entry; class/type context is parsed by Babel |
-| `implementuj` | `implements` | Class declaration modifier |
-| `konstruktor` | `constructor` | Name of a class member followed by `(` |
-| `modyfikator`, `tylko_czytelny` | `readonly` | Modifier tokens |
-| `publiczny`, `publiczne` | `public` | Modifier tokens |
-| `prywatny`, `prywatne` | `private` | Modifier tokens |
-| `chroniony`, `chronione` | `protected` | Modifier tokens |
-| `statyczny`, `abstrakcyjna` | `static`, `abstract` | Modifier tokens |
-| `ten`, `rodzaj`, `instancja` | `this`, `typeof`, `instanceof` | `this` as a value, a type, or a first `this:` parameter |
-| `interfejs`, `typ` | `interface`, `type` | Declaration |
-| `enumeracja`, `wyliczenie` | `enum` | Declaration |
-| `importuj`, `eksportuj` | `import`, `export` | Module statement |
-| `domyślny_eksport` | `export default` | Multi-token replacement |
-| `jako` | `as` | Alias/type assertion token |
-| `z` | `from` | Module clause, between the names and the module string |
-| `narzędzie`, `klucze` | `keyof` | Type operator |
-| `spełnia` | `satisfies` | TypeScript `satisfies` token |
-| `spróbuj`, `złap`, `na_koniec`, `rzuć` | `try`, `catch`, `finally`, `throw` | Start of a statement |
-| `zmienna_funkcyjna` | `var` | Variable declaration keyword |
-| `w` | `in` | Where a binary operator goes, in `for (… w …)`, mapped types and `<w T>` variance |
-| `spośród` | `of` | In a `for` head |
-| `nadklasa` | `super` | Before `(`, `.` or `[`, unless declared as a name |
-| `nadpisuje`, `akcesor`, `pobieracz`, `ustawiacz` | `override`, `accessor`, `get`, `set` | Member modifiers and accessors |
-| `nowy.cel` | `new.target` | `cel` only after `nowy.`; `importuj.meta` keeps `meta` |
-| `wydaj` | `yield` | Including a bare `wydaj;` and `wydaj*` |
-| `używając` | `using` | Also `oczekuj używając` |
-| `debuguj` | `debugger` | A statement of its own; `debuguj()` stays a call |
-| `wraz_z`, `z_asercją` | `with`, `assert` | Import attributes; `wraz_z (o)` is the `with` statement |
+| `stała` | `const` | Słowo deklaracji zmiennej |
+| `zmienna` | `let` | Słowo deklaracji zmiennej |
+| `var` | `var` | Wpis bez zmiany zapisu |
+| `liczba` | `number` | Pozycja typu |
+| `ciąg`, `łańcuch` | `string` | Pozycja typu |
+| `logiczna` | `boolean` | Pozycja typu |
+| `dowolny` | `any` | Pozycja typu |
+| `nieznany` | `unknown` | Pozycja typu |
+| `nic` | `void` | Pozycja typu; operator `void` w wyrażeniu |
+| `nigdy` | `never` | Pozycja typu |
+| `obiekt` | `object` | Pozycja typu |
+| `symbol` | `symbol` | Bez zmiany pisowni |
+| `duża_liczba` | `bigint` | Pozycja typu |
+| `prawda`, `fałsz` | `true`, `false` | Literał lub typ literałowy, o ile nie jest zadeklarowaną nazwą |
+| `nieokreślony` | `undefined` | Wartość lub typ, o ile nie jest zadeklarowaną nazwą |
+| `i` | `&&` | W miejscu operatora dwuargumentowego |
+| `lub` | `||` | W miejscu operatora dwuargumentowego |
+| `nie` | `!` | Operator przedrostkowy przed operandem |
+| `równa`, `różne` | `===`, `!==` | W miejscu operatora dwuargumentowego |
+| `mniejsze`, `większe` | `<`, `>` | W miejscu operatora dwuargumentowego; nigdy jako ogranicznik generyków |
+| `mniejsze_równe`, `większe_równe` | `<=`, `>=` | W miejscu operatora dwuargumentowego |
+| `przypisz` | `=` | Token przypisania |
+| `plus_równa`, `minus_równa`, `razy_równa` | `+=`, `-=`, `*=` | Tokeny przypisania z operacją |
+| `podziel_równo`, `modulo_równa` | `/=`, `%=` | Tokeny przypisania z operacją |
+| `pytajnik_kropka`, `podwójne_pytajnik` | `?.`, `??` | Optional chaining i nullish coalescing |
+| `jeżeli`, `inaczej` | `if`, `else` | Początek instrukcji; `inaczej` po swoim `if` |
+| `dla`, `dopóki`, `zrób` | `for`, `while`, `do` | Początek instrukcji |
+| `przerwij`, `kontynuuj`, `zwróć` | `break`, `continue`, `return` | Początek instrukcji |
+| `przypadku` | `case` | Słowo etykiety switch |
+| `domyślny` | `default` | Etykieta w `switch` lub po `eksportuj` |
+| `funkcja` | `function` | Deklaracja lub wyrażenie funkcji |
+| `asynchroniczna`, `oczekuj` | `async`, `await` | Wpisy słownika; używać/testować w zwykłych pozycjach TS |
+| `klasa` | `class` | Deklaracja lub wyrażenie klasy |
+| `rozszerza` | `extends` | Wpis słownika; kontekst klasy/typu parsuje Babel |
+| `implementuj` | `implements` | Modyfikator deklaracji klasy |
+| `konstruktor` | `constructor` | Nazwa składowej klasy, po której stoi `(` |
+| `modyfikator`, `tylko_czytelny` | `readonly` | Modyfikatory |
+| `publiczny`, `publiczne` | `public` | Modyfikatory |
+| `prywatny`, `prywatne` | `private` | Modyfikatory |
+| `chroniony`, `chronione` | `protected` | Modyfikatory |
+| `statyczny`, `abstrakcyjna` | `static`, `abstract` | Modyfikatory klasy |
+| `ten`, `rodzaj`, `instancja` | `this`, `typeof`, `instanceof` | `this` jako wartość, typ lub pierwszy parametr `this:` |
+| `interfejs`, `typ` | `interface`, `type` | Deklaracja |
+| `enumeracja`, `wyliczenie` | `enum` | Deklaracja |
+| `importuj`, `eksportuj` | `import`, `export` | Instrukcja modułu |
+| `domyślny_eksport` | `export default` | Zamiana wielotokenowa |
+| `jako` | `as` | Token aliasu/asercji typu |
+| `z` | `from` | Klauzula modułu, między nazwami a ścieżką |
+| `narzędzie`, `klucze` | `keyof` | Operator typu |
+| `spełnia` | `satisfies` | Token TypeScript `satisfies` |
+| `spróbuj`, `złap`, `na_koniec`, `rzuć` | `try`, `catch`, `finally`, `throw` | Początek instrukcji |
+| `zmienna_funkcyjna` | `var` | Słowo deklaracji zmiennej |
+| `w` | `in` | W miejscu operatora, w `dla (… w …)`, typach mapowanych i wariancji `<w T>` |
+| `spośród` | `of` | W nagłówku `dla` |
+| `nadklasa` | `super` | Przed `(`, `.` lub `[`, o ile nie jest zadeklarowaną nazwą |
+| `nadpisuje`, `akcesor`, `pobieracz`, `ustawiacz` | `override`, `accessor`, `get`, `set` | Modyfikatory składowych i akcesory |
+| `nowy.cel` | `new.target` | `cel` tylko po `nowy.`; w `importuj.meta` słowo `meta` zostaje |
+| `wydaj` | `yield` | Także samo `wydaj;` i `wydaj*` |
+| `używając` | `using` | Także `oczekuj używając` |
+| `debuguj` | `debugger` | Samodzielna instrukcja; `debuguj()` to wywołanie |
+| `wraz_z`, `z_asercją` | `with`, `assert` | Atrybuty importu; `wraz_z (o)` to instrukcja `with` |
 | `odroczony` | `defer` | `importuj odroczony * jako …` |
-| `wymagaj` | `require` | `wymagaj(…)` / `wymagaj.x`, unless declared as a name |
-| `zadeklaruj` | `declare` | In front of a declaration |
-| `przestrzeń_nazw`, `moduł`, `globalny` | `namespace`, `module`, `global` | Declarations |
-| `jest`, `zapewnia` | `is`, `asserts` | Type predicates |
-| `wywnioskuj`, `unikalny` | `infer`, `unique` | Type operators |
-| `wyjściowy` | `out` | Type parameter variance |
-| `wbudowany` | `intrinsic` | Type position |
+| `wymagaj` | `require` | `wymagaj(…)` / `wymagaj.x`, o ile nie jest zadeklarowaną nazwą |
+| `zadeklaruj` | `declare` | Przed deklaracją |
+| `przestrzeń_nazw`, `moduł`, `globalny` | `namespace`, `module`, `global` | Deklaracje |
+| `jest`, `zapewnia` | `is`, `asserts` | Predykaty typów |
+| `wywnioskuj`, `unikalny` | `infer`, `unique` | Operatory typów |
+| `wyjściowy` | `out` | Wariancja parametru typu |
+| `wbudowany` | `intrinsic` | Pozycja typu |
+| `nowy`, `nowa`, `usuń`, `przełącz`, `pustka` | `new`, `new`, `delete`, `switch`, `null` | Dodane w 0.4 |
 
-### Built-in generic types
+### Wbudowane typy generyczne
 
-Translated only where a type is expected, only in front of `<`, and only when the file does not declare or import the name itself. So a global `interface Parametry` or an imported `Rekord` keeps its name.
+Tłumaczone tylko tam, gdzie oczekiwany jest typ, tylko przed `<` i tylko wtedy, gdy plik sam nie deklaruje ani nie importuje tej nazwy. Globalny `interface Parametry` albo zaimportowany `Rekord` zachowują więc swoje nazwy.
 
 | PolishTS | TypeScript |
 | --- | --- |
@@ -137,57 +138,57 @@ Translated only where a type is expected, only in front of `<`, and only when th
 | `TablicaTylkoDoOdczytu<…>` | `ReadonlyArray<…>` |
 
 
-## 4. Names, literals, comments, and JSX
+## 4. Nazwy, literały, komentarze i JSX
 
-### Names
+### Nazwy
 
-A dictionary word used as a name is preserved:
+Słowo ze słownika użyte jako nazwa jest zachowywane:
 
-- Member names are always preserved: object, class, interface and type literal members, enum members, anything after `.` or `?.`, import and export specifier names, JSX tags and attributes.
-- Binding names are always preserved: variables, functions, classes, types, type parameters, parameters, patterns, imports and labels.
-- A reference is translated unless the grammar or a declaration says it is a name. Declarations are followed by scope, with values and types kept apart.
+- Nazwy składowych są zawsze zachowywane: składowe obiektów, klas, interfejsów, literałów typów i enumów, wszystko po `.` i `?.`, nazwy w specyfikatorach importu i eksportu, tagi i atrybuty JSX.
+- Nazwy deklaracji są zawsze zachowywane: zmienne, funkcje, klasy, typy, parametry typów, parametry, wzorce, importy i etykiety.
+- Odwołanie jest tłumaczone, chyba że gramatyka lub deklaracja wskazuje, że to nazwa. Deklaracje są śledzone zakresami, osobno dla wartości i typów.
 
-Some programs can be read both ways. These rules settle them:
+Niektóre programy można odczytać dwojako. Rozstrzygają to reguły:
 
-- A declared name wins over the value, type or operator it spells: after `stała prawda = 1`, `prawda` in that scope is the variable, and after `typ liczba = string`, `: liczba` is that type.
-- A declared `nie`, `rodzaj`, `usuń`, `nowy`, `oczekuj`, `funkcja` and the like is still an operator or keyword when a plain name or literal follows it (`nie x`), and a name otherwise (`nie(x)`, `nie - 1`). Without a declaration, `nie(x)` means `!(x)`.
-- A statement keyword followed by `=`, `.`, `,`, `)` and similar is a variable (`zwróć = 1`). Followed by `(` it is a name only if declared.
-- A binary word at the start of a line is an operator only if an operand follows on the same line (`i b`); `i++` and `i = 0` are statements about `i`.
-- As in TypeScript, `new()` inside a type literal or interface is a construct signature, so `nowy()` there is too. In a class or object, `nowy()` is a method name.
-- A first parameter `ten:` of a function (not an arrow function) is TypeScript's `this` parameter. Bare `ten` names a regular parameter. Use `this` for an untyped receiver. In a class, `konstruktor(` is the constructor.
+- Zadeklarowana nazwa ma pierwszeństwo przed wartością, typem lub operatorem o tej pisowni: po `stała prawda = 1` słowo `prawda` w tym zakresie oznacza zmienną, a po `typ liczba = string` zapis `: liczba` oznacza ten typ.
+- Zadeklarowane `nie`, `rodzaj`, `usuń`, `nowy`, `oczekuj`, `funkcja` itp. są nadal operatorem lub słowem kluczowym przed zwykłą nazwą lub literałem (`nie x`), a w innym przypadku nazwą (`nie(x)`, `nie - 1`). Bez deklaracji `nie(x)` oznacza `!(x)`.
+- Słowo instrukcji, po którym stoi `=`, `.`, `,`, `)` itp., jest zmienną (`zwróć = 1`). Przed `(` jest nazwą tylko wtedy, gdy ją zadeklarowano.
+- Operator słowny na początku wiersza jest operatorem tylko wtedy, gdy w tym samym wierszu następuje operand (`i b`); `i++` i `i = 0` to instrukcje dotyczące `i`.
+- Jak w TypeScript, `new()` w literale typu lub interfejsie to sygnatura konstruktora, więc `nowy()` również. W klasie lub obiekcie `nowy()` jest nazwą metody.
+- Pierwszy parametr `ten:` funkcji (nie strzałkowej) to parametr `this` z TypeScript. Samo `ten` oznacza zwykły parametr. Dla `this` bez adnotacji typu zachowaj pisownię angielską. W klasie `konstruktor(` to konstruktor.
 
-### Comments and literals
+### Komentarze i literały
 
-Line comments, block comments, single-quoted strings, and double-quoted strings are lexed as opaque tokens and copied. Escapes in quoted strings are scanned so that escaped quotes do not end the token early. The grammar decides whether `/` begins a regular expression or a division; regular expressions are copied.
+Komentarze liniowe/blokowe i tekst w pojedynczych/podwójnych cudzysłowach są nieprzezroczyste dla translacji. Escape’y w cytowanych tekstach są skanowane, by escaped quote nie kończył tokenu. O tym, czy `/` zaczyna wyrażenie regularne, czy dzielenie, decyduje gramatyka; wyrażenia regularne są kopiowane.
 
-Template text is protected; code inside `${...}` interpolations is translated like any other code.
+Tekst template literal jest chroniony; kod wewnątrz interpolacji `${...}` jest tłumaczony jak każdy inny.
 
 ### JSX
 
-JSX is available only when the parser is explicitly in JSX mode. The CLI selects this mode for `.pltsx` and `--tsx`; library callers use `{ jsx: true }`. Tag names, attribute names, attribute strings and child text are never translated; code inside `{ ... }` is. `translate(source)` called without a `jsx` option detects elements itself.
+JSX jest dostępny tylko w jawnym trybie JSX. CLI wybiera go dla `.pltsx` i `--tsx`; biblioteka używa `{ jsx: true }`. Nazwy tagów i atrybutów, tekstowe wartości atrybutów i tekst dzieci nigdy nie są tłumaczone; kod wewnątrz `{ ... }` jest tłumaczony. `translate(source)` wywołane bez opcji `jsx` samo wykrywa elementy.
 
-PolishTS preserves JSX for the downstream TypeScript/React toolchain. It does not lower JSX to `React.createElement`. TypeScript's `jsx` option (`react-jsx`, `react`, or `preserve`) is configured by the consuming project.
+PolishTS zachowuje JSX dla dalszego toolchainu TypeScript/React. Nie obniża go do `React.createElement`. Opcję TypeScript `jsx` (`react-jsx`, `react` lub `preserve`) ustawia projekt korzystający z wyniku.
 
-## 5. TypeScript syntax and pass-through
+## 5. Składnia TypeScript i pass-through
 
-The translator changes only dictionary words in keyword positions. Babel then parses the result as TypeScript (and optionally JSX). The tests translate real TypeScript into Polish keywords and back and require an identical AST; this is broad coverage, not proof of support for every TypeScript form.
+Translator zmienia tylko słowa ze słownika w pozycjach słów kluczowych. Następnie Babel parsuje wynik jako TypeScript (i opcjonalnie JSX). Testy przekładają prawdziwy kod TypeScript na polskie słowa kluczowe i z powrotem, wymagając identycznego AST; to szerokie pokrycie, ale nie dowód obsługi każdej formy TypeScript.
 
-There is no configured “TypeScript language version” option: the selected Babel parser release controls parser grammar. The library's `ParserAdapter` can replace the parse function, but no parser/TypeScript version negotiation is performed.
+Nie ma opcji konfiguracji „wersji języka TypeScript”: gramatykę parsera określa wybrane wydanie Babel. `ParserAdapter` zastępuje funkcję parsującą, lecz nie negocjuje wersji parsera z TypeScriptem.
 
-## 6. Diagnostics and output
+## 6. Diagnostyka i wynik
 
-`TranspileError` exposes `kind: 'parse' | 'transform'`, a message, an optional one-based `location`, and the parser/generator failure in `cause`. Parse positions are converted from translated text offsets to the original source with a token-offset table. The translator does not currently emit source-map files.
+`TranspileError` udostępnia `kind: 'parse' | 'transform'`, komunikat, opcjonalne `location` i pierwotny błąd parsera/generatora w `cause`. Pozycje błędów parsowania są mapowane z offsetów tekstu przetworzonego na oryginalne źródło przez tabelę offsetów tokenów. Translator nie zapisuje plików source map; samą mapę zwraca `transpileWithMap` (`transpilujZMapą`).
 
-Babel generator can normalize whitespace, semicolons, and line wrapping. The output is TypeScript/TSX source, not JavaScript. PolishTS does not type-check, resolve imports, execute code, or bundle a project.
+Generator Babel może normalizować białe znaki, średniki i łamanie wierszy. Wynik to źródło TypeScript/TSX, nie JavaScript. PolishTS nie sprawdza typów, nie rozwiązuje importów, nie uruchamia kodu ani nie buduje projektu.
 
-## 7. Grammar versioning
+## 7. Wersjonowanie gramatyki
 
-`LANGUAGE_VERSION` is exported by the package and currently equals `0.5`. It versions the documented Polish vocabulary/behavior, not the npm package or the Babel/TypeScript parser. Version 0.5 adds Polish forms for the remaining TypeScript keywords and contextual words (table above) and for the built-in generic types. Version 0.4 adds `nowy`, `nowa` (`new`), `usuń` (`delete`), `przełącz` (`switch`), `pustka` (`null`) and translation inside template interpolations. Every stable vocabulary change should update this document, its Polish counterpart, tests, and `LANGUAGE_VERSION` when the contract version changes.
+Pakiet eksportuje `LANGUAGE_VERSION`, obecnie `0.5`. Wersjonuje ona udokumentowany słownik/zachowanie, a nie numer npm ani wersję parsera Babel/TypeScript. Wersja 0.5 dodaje polskie formy pozostałych słów kluczowych i kontekstowych TypeScript (tabela wyżej) oraz wbudowanych typów generycznych. Wersja 0.4 dodaje `nowy`, `nowa` (`new`), `usuń` (`delete`), `przełącz` (`switch`), `pustka` (`null`) i tłumaczenie wewnątrz interpolacji. Każda stabilna zmiana słownika powinna aktualizować ten dokument, testy oraz `LANGUAGE_VERSION`, jeśli zmienia się kontrakt.
 
-## What stays in English
+## Czego język nie tłumaczy
 
-- `package` — a reserved word with no syntax behind it; there is nothing to translate.
-- `arguments`, `eval`, `meta` (in `importuj.meta`) — built-in names rather than keywords (`meta` is the same word in Polish).
-- A bare `require` (`rodzaj require`): `wymagaj` is only read before `(` or `.`.
-- Directive strings such as `"use strict"` and comment pragmas such as `// @ts-ignore` — the tools match them literally.
-- Member names of built-in and library APIs; translating those is the job of the wrapper packages, not of the language.
+- `package` — słowo zarezerwowane, za którym nie stoi żadna składnia; nie ma czego tłumaczyć.
+- `arguments`, `eval`, `meta` (w `importuj.meta`) — wbudowane nazwy, nie słowa kluczowe (`meta` to też polskie słowo).
+- Samo `require` (`rodzaj require`): `wymagaj` jest rozpoznawane tylko przed `(` lub `.`.
+- Dyrektywy w rodzaju `"use strict"` i komentarze sterujące `// @ts-ignore` — narzędzia porównują je dosłownie.
+- Nazwy składowych wbudowanych i bibliotecznych API; od nich są paczki z polskimi nazwami, nie sam język.

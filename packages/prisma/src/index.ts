@@ -129,8 +129,8 @@ export function spolszcz<K extends object>(klient: K): Spolszczony<K> {
   }) as Spolszczony<K>;
 }
 
-// The generated prisma-client-js uses CommonJS even in an ESM application.
-// Each entry point defines its own classes. Keep instanceof valid for both.
+// Wygenerowany prisma-client-js używa CommonJS nawet w aplikacji ESM.
+// Każde wejście definiuje własne klasy. instanceof ma działać dla obu.
 const commonjs: typeof import('@prisma/client/runtime/library') = createRequire(import.meta.url)('@prisma/client/runtime/library');
 
 function obaFormaty<T extends new (...args: any[]) => Error>(esm: T, cjs: T): T {

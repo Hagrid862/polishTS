@@ -44,7 +44,7 @@ await serwer.zamknij();
 `;
 
 describe('@polishts/socket-io', () => {
-  it('serves real socket.io connections from a server written in PolishTS', () => {
+  it('obsługuje prawdziwe połączenia socket.io na serwerze napisanym w PolishTS', () => {
     const wynik = spawnSync(process.execPath, ['--import', '@polishts/node/register', '--input-type=module', '-e', skrypt], { encoding: 'utf8', timeout: 20000 });
     assert.equal(wynik.status, 0, wynik.stderr);
     assert.deepEqual(JSON.parse(wynik.stdout), [

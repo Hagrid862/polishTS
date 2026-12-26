@@ -1,6 +1,6 @@
 /**
- * On-demand scanner. It never guesses: the parser knows which goal it is in
- * (regular expression, template text, JSX text) and asks for that scan itself.
+ * Skaner na żądanie. Niczego nie zgaduje: parser wie, czego w danym miejscu szuka
+ * (wyrażenia regularnego, tekstu szablonu, tekstu JSX), i sam o to prosi.
  */
 export type TokenKind = 'name' | 'literal' | 'punct' | 'eof';
 
@@ -9,7 +9,7 @@ export interface Token {
   value: string;
   start: number;
   end: number;
-  /** A line break separates this token from the previous one. */
+  /** Ten token dzieli od poprzedniego koniec linii. */
   nl: boolean;
 }
 
@@ -18,7 +18,7 @@ const lineBreak = /[\n\r\u2028\u2029]/;
 const identifier = /(?:[$_\p{ID_Start}]|\\u[\da-fA-F]{4}|\\u\{[\da-fA-F]+\})(?:[$\u200c\u200d\p{ID_Continue}]|\\u[\da-fA-F]{4}|\\u\{[\da-fA-F]+\})*/uy;
 const number = /(?:0[xXbBoO][\da-fA-F_]+|(?:\d[\d_]*(?:\.[\d_]*)?|\.\d[\d_]*)(?:[eE][+-]?\d+)?)n?/y;
 const string = /"(?:[^"\\\n\r]|\\(?:\r\n|[\s\S]))*"?|'(?:[^'\\\n\r]|\\(?:\r\n|[\s\S]))*'?/y;
-// `>` is always a single character so that generics close; the parser joins shift and comparison operators.
+// `>` to zawsze jeden znak, żeby domykały się generyki; operatory przesunięć i porównań skleja parser.
 const punct = /\.\.\.|===|!==|\*\*=|<<=|&&=|\|\|=|\?\?=|=>|==|!=|<=|&&|\|\||\?\?|\?\.(?!\d)|\+\+|--|\+=|-=|\*=|\/=|%=|&=|\|=|\^=|\*\*|<<|[\s\S]/y;
 
 function match(pattern: RegExp, source: string, at: number): string | undefined {
@@ -48,7 +48,7 @@ export function scan(source: string, at: number): Token {
   return { kind, value: value!, start, end: start + value!.length, nl };
 }
 
-/** Reads a regular expression literal that starts at the `/` at `start`. */
+/** Czyta literał wyrażenia regularnego zaczynający się od `/` na pozycji `start`. */
 export function scanRegex(source: string, start: number): number {
   let i = start + 1;
   let inClass = false;
@@ -67,7 +67,7 @@ export function scanRegex(source: string, start: number): number {
   return source.length;
 }
 
-/** Scans template text from `from` up to the closing backtick or the next `${`. */
+/** Skanuje tekst szablonu od `from` do zamykającego grawisa albo następnego `${`. */
 export function scanTemplateChunk(source: string, from: number): { end: number; interpolation: boolean } {
   let i = from;
   while (i < source.length) {

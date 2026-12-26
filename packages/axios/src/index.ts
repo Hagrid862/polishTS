@@ -13,7 +13,7 @@ import { naKonfiguracjęAxios, type Konfiguracja } from './konfiguracja.js';
 export { przetłumaczKomunikat } from './bledy.js';
 export { naKonfiguracjęAxios, type Konfiguracja, type PolskieOpcje } from './konfiguracja.js';
 
-/** An axios response that can also be read in Polish. `status` is the same word in both. */
+/** Odpowiedź axiosa, którą można czytać także po polsku. `status` brzmi tak samo w obu językach. */
 export type Odpowiedź<T = any, D = any> = AxiosResponse<T, D> & {
   readonly dane: T;
   readonly tekstStatusu: string;
@@ -23,7 +23,7 @@ export type Odpowiedź<T = any, D = any> = AxiosResponse<T, D> & {
   readonly czasTrwania: number | undefined;
 };
 
-/** `AxiosError` with a Polish `message`, `kod` and `odpowiedź`. */
+/** `AxiosError` z polskim `message` oraz polami `kod` i `odpowiedź`. */
 export type BłądHttp<T = any, D = any> = AxiosError<T, D> & {
   readonly kod: string | undefined;
   readonly odpowiedź: Odpowiedź<T, D> | undefined;
@@ -62,9 +62,9 @@ export interface Klient {
     żądanie: Przechwytywacz<InternalAxiosRequestConfig>;
     odpowiedź: Przechwytywacz<Odpowiedź>;
   };
-  /** Default options of the underlying instance (English keys). */
+  /** Domyślne opcje instancji pod spodem (klucze angielskie). */
   domyślne: AxiosInstance['defaults'];
-  /** The underlying instance, for libraries that expect axios. */
+  /** Instancja pod spodem, dla bibliotek, które oczekują axiosa. */
   axios: AxiosInstance;
 }
 
@@ -110,7 +110,7 @@ function przechwytywacz<V>(menedżer: { use: (...a: any[]) => number; eject(id: 
       menedżer.eject(id);
       własne.delete(id);
     },
-    // Removes only the ones added here, so the Polish translation stays.
+    // Usuwa tylko te dodane tutaj, więc polskie tłumaczenie zostaje.
     wyczyść() {
       for (const id of własne) menedżer.eject(id);
       własne.clear();
@@ -118,7 +118,7 @@ function przechwytywacz<V>(menedżer: { use: (...a: any[]) => number; eject(id: 
   };
 }
 
-/** Wraps an existing axios instance. Adds one response interceptor to it. */
+/** Opakowuje istniejącą instancję axiosa. Dodaje do niej jeden przechwytywacz odpowiedzi. */
 export function naKlienta(instancja: AxiosInstance): Klient {
   instancja.interceptors.response.use(
     (odpowiedź) => {
@@ -164,7 +164,7 @@ export function utwórzKlienta(konfiguracja?: Konfiguracja): Klient {
   return naKlienta(axios.create(naKonfiguracjęAxios(konfiguracja) as CreateAxiosDefaults));
 }
 
-/** Ready-to-use client, like the default `axios` import. */
+/** Gotowy klient, jak domyślny import `axios`. */
 export const http: Klient = utwórzKlienta();
 
 export function czyBłądHttp<T = any, D = any>(błąd: unknown): błąd is BłądHttp<T, D> {
